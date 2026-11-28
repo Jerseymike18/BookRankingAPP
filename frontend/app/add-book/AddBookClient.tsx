@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
 import { LandingLadder } from "@/components/LandingLadder";
+import BookCover from "@/components/BookCover";
 import type { LookupResult, BookKind, RepredictReport, RepredictHandle } from "@/lib/types";
 import { componentLabel, standingText } from "@/lib/format";
 import { tierNoticeStyle, tierButtonStyle } from "@/lib/tier-tint";
@@ -233,18 +234,34 @@ function ScoreGrid({
 }) {
   return (
     <div className="space-y-5">
-      {Object.entries(categories).map(([cat, comps]) => (
+      {Object.entries(categories).map(([cat, comps]) => {
+        const filled = comps.filter((c) => (scores[c] ?? "").trim() !== "").length;
+        return (
         <div key={cat}>
-          <p className="text-xs font-semibold uppercase tracking-widest mb-2"
-            style={{ color: "var(--color-muted)" }}>
-            {cat}
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-widest"
+              style={{ color: "var(--color-muted)" }}>
+              {cat}
+            </p>
+            <span
+              className="text-[10px] font-semibold tabular-nums px-1.5 rounded-full"
+              style={{
+                background: filled === comps.length ? "var(--color-sage-light)" : "var(--color-surface-2)",
+                color: filled === comps.length ? "var(--color-sage)" : "var(--color-faint)",
+              }}
+            >
+              {filled}/{comps.length}
+            </span>
+          </div>
           <div
-            className="grid gap-3"
+            className="grid gap-2.5"
             style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9rem, 1fr))" }}
           >
-            {comps.map((comp) => (
-              <div key={comp}>
+            {comps.map((comp) => {
+              const v = parseFloat(scores[comp] ?? "");
+              const pct = Number.isFinite(v) ? Math.min(10, Math.max(0, v)) * 10 : 0;
+              return (
+              <div key={comp} className="score-field">
                 <label className="block text-xs mb-1" style={{ color: "var(--color-muted)" }}>
                   {componentLabel(comp, kind)}
                 </label>
@@ -259,14 +276,20 @@ function ScoreGrid({
                     if (raw === "" || SCORE_INPUT_RE.test(raw)) onChange(comp, raw);
                   }}
                   onBlur={(e) => onChange(comp, clampScoreInput(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+                  className="w-full px-2 py-1.5 rounded-lg text-sm font-display font-semibold tabular-nums border focus:outline-none focus:ring-2"
                   style={inputStyle}
                 />
+                {/* What's typed, as a fill out of 10 — just the input echoed back. */}
+                <span className="score-meter" aria-hidden="true">
+                  <span style={{ width: `${pct}%` }} />
+                </span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -306,6 +329,14 @@ export default function AddBookClient({
   const [monthRead, setMonthRead] = useState(new Date().getMonth() + 1);
   const [scores, setScores] = useState<Record<string, string>>(defaultScores("fiction"));
   const [prefilled, setPrefilled] = useState(false);
+  // The title + author the jacket preview shows — settled 700ms after typing
+  // stops, so a cover is looked up once per book, not once per keystroke.
+  const [coverFor, setCoverFor] = useState<{ title: string; author: string } | null>(null);
+  useEffect(() => {
+    const t = title.trim(), a = author.trim();
+    const id = setTimeout(() => setCoverFor(t.length >= 2 && a.length >= 2 ? { title: t, author: a } : null), 700);
+    return () => clearTimeout(id);
+  }, [title, author]);
   // Set when the form came back from a stored draft, so the reader is told these
   // are their own earlier answers rather than finding the boxes mysteriously full.
   const [restored, setRestored] = useState<number | null>(null);
@@ -670,6 +701,9 @@ export default function AddBookClient({
                 ★ From your existing prediction — no LLM call
               </p>
             )}
+            <div className="flex items-start gap-3 mb-2">
+              <BookCover title={lookupResult.title} author={lookupResult.author} className="w-12" />
+              <div className="min-w-0">
             <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-ink)" }}>
               Found: <span className="font-bold">{lookupResult.title}</span> by {lookupResult.author}
             </p>
@@ -678,6 +712,8 @@ export default function AddBookClient({
               {lookupResult.words ? `~${lookupResult.words.toLocaleString()} words` : "word count unknown"} ·{" "}
               {lookupResult.series || "standalone"}
             </p>
+              </div>
+            </div>
             {lookupResult.blurb && (
               <p className="text-xs mb-3 italic" style={{ color: "var(--color-muted)" }}>
                 {lookupResult.blurb}
@@ -719,6 +755,15 @@ export default function AddBookClient({
           </p>
         )}
 
+        {coverFor && (
+          <div className="flex items-center gap-4 mb-5">
+            <BookCover key={`${coverFor.title}|${coverFor.author}`} title={coverFor.title} author={coverFor.author} className="w-16 sm:w-20" />
+            <div className="min-w-0">
+              <p className="font-display text-xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>{coverFor.title}</p>
+              <p className="text-sm mt-0.5" style={{ color: "var(--color-muted)" }}>{coverFor.author}</p>
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
             <FieldLabel>Title</FieldLabel>
