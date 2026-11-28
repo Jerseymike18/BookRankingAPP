@@ -10,6 +10,9 @@ export type PodiumEntry = {
   score: string;
   /** The row's tier fill (tierBadgeFill), so the podium matches the list. */
   fill: string;
+  /** The book whose cover stands for this entry (a series uses its first
+   *  volume); defaults to title + author. */
+  cover?: { title: string; author: string };
   onSelect?: () => void;
 };
 
@@ -34,7 +37,7 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
           aria-label={`#${places[i]} ${e.title} by ${e.author}, ${e.score}`}
         >
           <span className="podium-cover">
-            <BookCover title={e.title} author={e.author} className="w-full" />
+            <BookCover title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} className="w-full" />
             <span className="wa-badge podium-badge" style={{ background: e.fill }}>{e.score}</span>
           </span>
           <span className="podium-rank">{places[i]}</span>

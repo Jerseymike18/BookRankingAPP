@@ -10,7 +10,8 @@ import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
-import { CoverStack, TierTag } from "@/components/BookCover";
+import BookCover, { CoverStack, TierTag } from "@/components/BookCover";
+import { Podium } from "@/components/Podium";
 import { tierSpineClass } from "@/lib/tier-tint";
 
 /** series name → its read volumes in series order (title + author, for covers). */
@@ -88,12 +89,16 @@ function Term({
   label,
   value,
   detail,
+  scale = 0.25,
 }: {
   label: string;
   value: number | null | undefined;
   detail: string;
+  /** The |value| that fills half the bar (the series' largest term). */
+  scale?: number;
 }) {
   const on = value != null && Math.abs(value) >= 0.0005;
+  const half = on ? Math.min(1, Math.abs(value!) / scale) * 50 : 0;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
@@ -112,7 +117,17 @@ function Term({
           {signed(value)}
         </span>
       </div>
-      <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>{detail}</p>
+      {/* The term as a bar off the centre line: right = adds, left = takes away. */}
+      <div className="term-bar" aria-hidden="true">
+        <span
+          style={{
+            left: value != null && value < 0 ? `${50 - half}%` : "50%",
+            width: `${half}%`,
+            background: value != null && value < 0 ? "var(--color-spine-c)" : "var(--color-sage)",
+          }}
+        />
+      </div>
+      <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{detail}</p>
     </div>
   );
 }
@@ -121,11 +136,13 @@ function Term({
  *  switch that licenses the Finale term. */
 function ScoreBreakdown({
   s,
+  volumes,
   onToggleComplete,
   pending,
   error,
 }: {
   s: SeriesEntry;
+  volumes: { title: string; author: string }[];
   onToggleComplete: () => void;
   pending: boolean;
   error: string | null;
@@ -134,10 +151,28 @@ function ScoreBreakdown({
   const complete = s.complete === true;
   const solo = s.books < 2;
 
+  // Bars share one scale within a series: its largest term (at least 0.25, so a
+  // series of tiny terms doesn't draw them as huge).
+  const scale = Math.max(
+    0.25,
+    ...[s.consistency, s.peak, s.finale, s.unfinished, s.evidence].map((v) => Math.abs(v ?? 0)),
+  );
+
   return (
     <div className="px-3 py-4" style={{ background: "var(--color-surface-2)" }}>
+      {volumes.length > 0 && (
+        <div className="series-shelf mb-4" aria-label="Volumes read, in order">
+          {volumes.map((v, i) => (
+            <span key={v.title} className="series-shelf-item" title={v.title}>
+              <BookCover title={v.title} author={v.author} className="w-full" />
+              <span className="series-shelf-num">{i + 1}</span>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
         <Term
+          scale={scale}
           label="Consistency"
           value={s.consistency}
           detail={
@@ -149,6 +184,7 @@ function ScoreBreakdown({
           }
         />
         <Term
+          scale={scale}
           label="Peak"
           value={s.peak}
           detail={
@@ -158,6 +194,7 @@ function ScoreBreakdown({
           }
         />
         <Term
+          scale={scale}
           label="Finale"
           value={s.finale}
           detail={
@@ -169,6 +206,7 @@ function ScoreBreakdown({
           }
         />
         <Term
+          scale={scale}
           label="Unfinished"
           value={s.unfinished}
           detail={
@@ -178,6 +216,7 @@ function ScoreBreakdown({
           }
         />
         <Term
+          scale={scale}
           label="Evidence"
           value={s.evidence}
           detail={
@@ -295,6 +334,23 @@ function RankingsTab({
       {/* One tappable row per series at every screen size; tap opens its score
           breakdown. */}
       <div>
+        {podium && sorted.length >= 3 && (
+          <Podium
+            entries={sorted.slice(0, 3).map((s) => {
+              const t = tierOf[s.series];
+              const c = t ? tierSpineClass(t) : undefined;
+              return {
+                key: s.series,
+                title: s.series,
+                author: s.author,
+                score: s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : "—",
+                fill: c ? `var(--circle-hi-${c})` : "var(--color-sage)",
+                cover: volumes[s.series]?.[0],
+                onSelect: scored ? () => setOpen(s.series) : undefined,
+              };
+            })}
+          />
+        )}
         <MobileSortBar cols={cols} sortState={sortState} onSort={handleSort} />
         {/* Each series is its own card, 6px apart — like the book rankings. */}
         <ul className="flex flex-col gap-1.5">
@@ -360,6 +416,7 @@ function RankingsTab({
                   <div style={{ borderTop: "1px solid var(--color-rule)" }}>
                     <ScoreBreakdown
                       s={row}
+                      volumes={volumes[s.series] ?? []}
                       onToggleComplete={() => toggleComplete(s)}
                       pending={pending === s.series}
                       error={error?.series === s.series ? error.message : null}
