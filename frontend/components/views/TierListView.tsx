@@ -100,7 +100,7 @@ function TierListSingle({
         <SubTabs tabs={yearTabs} active={yearTab} onChange={handleYearTab} />
       )}
 
-      <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} />
+      <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import BookCover from "@/components/BookCover";
 import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 
 const TIER_COLORS: Record<string, string> = {
@@ -118,11 +119,13 @@ function TierRow({
   items,
   onHover,
   onLeave,
+  covers = false,
 }: {
   tier: string;
   items: TierItem[];
-  onHover: (item: TierItem, e: React.MouseEvent<HTMLDivElement>) => void;
+  onHover: (item: TierItem, e: React.MouseEvent<HTMLDivElement>, toggle?: boolean) => void;
   onLeave: () => void;
+  covers?: boolean;
 }) {
   const color = TIER_COLORS[tier] ?? "var(--color-faint)";
   const spine = tierSpineClass(tier);
@@ -173,7 +176,53 @@ function TierRow({
           minHeight: 64,
         }}
       >
-        {items.map((item, i) => (
+        {covers && items.map((item, i) => {
+          const fill = spine ? tierBadgeFill(spine, i, items.length) : "var(--color-surface-2)";
+          return (
+            <div
+              key={i}
+              className="tier-wall-item"
+              role="button"
+              tabIndex={0}
+              aria-label={item.author ? `${item.label} by ${item.author}` : item.label}
+              onMouseEnter={(e) => onHover(item, e)}
+              onMouseLeave={onLeave}
+              // Touch has no hover: a tap shows the same card, a second tap hides it.
+              onClick={(e) => {
+                // A mouse already opened it on enter; toggling here would shut it.
+                if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
+                onHover(item, e, true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onHover(item, e as unknown as React.MouseEvent<HTMLDivElement>, true);
+                }
+              }}
+              onBlur={onLeave}
+            >
+              <BookCover
+                title={item.label}
+                author={item.author ?? ""}
+                className="w-full"
+                placeholder={
+                  // No cover (yet): the old filled title box, in jacket shape.
+                  <span
+                    className="tier-wall-title"
+                    style={{
+                      background: fill,
+                      color: spine ? "var(--color-on-accent)" : "var(--color-ink)",
+                      textShadow: spine ? "0 1px 2px rgba(0, 0, 0, 0.3)" : undefined,
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                }
+              />
+            </div>
+          );
+        })}
+        {!covers && items.map((item, i) => (
           <div
             key={i}
             onMouseEnter={(e) => onHover(item, e)}
@@ -216,22 +265,38 @@ function TierRow({
 export function TierLadder({
   tierOrder,
   itemsByTier,
+  covers = false,
 }: {
   tierOrder: string[];
   itemsByTier: Record<string, TierItem[]>;
+  /** Show each book as its cover (a Tiermaker-style wall). Books only — series
+   *  have no single cover, so the series ladder keeps the title boxes. */
+  covers?: boolean;
 }) {
   const [hover, setHover] = useState<HoverState | null>(null);
 
-  const onHover = useCallback((item: TierItem, e: React.MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const flipUp = r.bottom > window.innerHeight - 150;
-    setHover({
-      item,
-      left: Math.max(8, Math.min(r.left, window.innerWidth - 268)),
-      top: flipUp ? r.top - 6 : r.bottom + 6,
-      flipUp,
-    });
-  }, []);
+  const onHover = useCallback(
+    (item: TierItem, e: React.MouseEvent<HTMLDivElement>, toggle = false) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const flipUp = r.bottom > window.innerHeight - 150;
+      const next = {
+        item,
+        left: Math.max(8, Math.min(r.left, window.innerWidth - 268)),
+        top: flipUp ? r.top - 6 : r.bottom + 6,
+        flipUp,
+      };
+      setHover((h) => (toggle && h?.item === item ? null : next));
+    },
+    [],
+  );
+
+  // A tapped card is fixed-position, so it would float off its cover on scroll.
+  useEffect(() => {
+    if (!hover) return;
+    const close = () => setHover(null);
+    window.addEventListener("scroll", close, { passive: true, capture: true });
+    return () => window.removeEventListener("scroll", close, { capture: true });
+  }, [hover]);
 
   const onLeave = useCallback(() => setHover(null), []);
 
@@ -254,6 +319,7 @@ export function TierLadder({
               items={itemsByTier[tier] ?? []}
               onHover={onHover}
               onLeave={onLeave}
+              covers={covers}
             />
           </div>
         ))}

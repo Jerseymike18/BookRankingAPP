@@ -13,11 +13,14 @@ export default function BookCover({
   title,
   author,
   className = "",
+  placeholder,
 }: {
   title: string;
   author: string;
   /** Sizing utilities (width; height follows from the 2:3 ratio). */
   className?: string;
+  /** What shows until (or instead of) the image — the title's initial by default. */
+  placeholder?: React.ReactNode;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [url, setUrl] = useState<string | null | undefined>(() => knownCover(title, author));
@@ -48,7 +51,9 @@ export default function BookCover({
   return (
     <span ref={ref} className={`book-cover ${className}`} aria-hidden="true">
       {!(showImg && loaded) && (
-        <span className="book-cover-initial">{(title.trim()[0] ?? "").toUpperCase()}</span>
+        placeholder ?? (
+          <span className="book-cover-initial">{(title.trim()[0] ?? "").toUpperCase()}</span>
+        )
       )}
       {showImg && (
         // Plain <img>: covers are third-party, already sized (-M), and lazy; the
