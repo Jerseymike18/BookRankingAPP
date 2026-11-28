@@ -190,7 +190,7 @@ function TierRow({
           return (
             <div
               key={i}
-              className="tier-wall-item"
+              className={`tier-wall-item${tier === "S+" ? " is-xl" : tier === "S" ? " is-lg" : ""}`}
               role="button"
               tabIndex={0}
               aria-label={item.author ? `${item.label} by ${item.author}` : item.label}
@@ -228,9 +228,16 @@ function TierRow({
                   </span>
                 }
               />
+              {/* The score, fading up from the jacket's foot on hover. */}
+              {item.score != null && (
+                <span className="tier-wall-score" aria-hidden="true">{item.score.toFixed(2)}</span>
+              )}
             </div>
           );
         })}
+        {items.length === 0 && (
+          <span className="self-center text-xs italic" style={{ color: "var(--color-faint)" }}>No books yet</span>
+        )}
         {!covers && items.map((item, i) => (
           <div
             key={i}

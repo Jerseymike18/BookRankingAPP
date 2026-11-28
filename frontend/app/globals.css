@@ -393,10 +393,35 @@ select:not([multiple]):not([size]) {
 }
 .tier-wall-item:hover { transform: translateY(-2px); }
 .tier-wall-item:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
+.tier-wall-item { position: relative; overflow: hidden; }
 .tier-wall-item .book-cover { display: block; }
+/* The top tiers are the headline: their covers are larger. */
+.tier-wall-item.is-lg { width: 4rem; }
+.tier-wall-item.is-xl { width: 4.5rem; }
 @media (min-width: 640px) {
   .tier-wall-item { width: 4rem; }
+  .tier-wall-item.is-lg { width: 4.75rem; }
+  .tier-wall-item.is-xl { width: 5.5rem; }
 }
+.tier-wall-score {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.1rem 0.25rem 0.25rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-accent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
+  border-radius: 0 0 var(--radius-cover) var(--radius-cover);
+}
+.tier-wall-item:hover .tier-wall-score,
+.tier-wall-item:focus-visible .tier-wall-score { opacity: 1; }
 .tier-wall-title {
   position: absolute;
   inset: 0;
@@ -413,7 +438,7 @@ select:not([multiple]):not([size]) {
   overflow-wrap: anywhere;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tier-wall-item { transition: none; }
+  .tier-wall-item, .tier-wall-score { transition: none; }
   .tier-wall-item:hover { transform: none; }
 }
 
