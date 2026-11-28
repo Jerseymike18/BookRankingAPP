@@ -88,7 +88,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
+      <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
         Model Calibration
       </h1>
       <p className="text-sm mb-6" style={{ color: "var(--color-muted)" }}>
@@ -116,8 +116,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
       {/* ── Regression coefficients ── */}
       <SectionHeader>Regression coefficients</SectionHeader>
       <div
-        className="rounded-md border overflow-hidden text-sm"
-        style={{ borderColor: "var(--color-rule)" }}
+        className="rounded-xl overflow-hidden text-sm"
+        style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
       >
         <table className="w-full">
           <thead>
@@ -158,8 +158,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
       {/* ── Per-genre bias ── */}
       <SectionHeader>Per-genre bias &amp; trust</SectionHeader>
       <div
-        className="rounded-md border overflow-hidden text-sm"
-        style={{ borderColor: "var(--color-rule)" }}
+        className="rounded-xl overflow-hidden text-sm"
+        style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
       >
         <table className="w-full">
           <thead>
@@ -294,8 +294,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
 
           {/* Bias correction */}
           <div
-            className="rounded-md border px-4 py-3 text-sm mb-6"
-            style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}
+            className="rounded-xl px-4 py-3 text-sm mb-6"
+            style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <span className="font-medium" style={{ color: "var(--color-ink)" }}>
               Bias correction on held-out books:&nbsp;
@@ -314,8 +314,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
             Per-genre accuracy
           </h3>
           <div
-            className="rounded-md border overflow-hidden text-sm mb-6"
-            style={{ borderColor: "var(--color-rule)" }}
+            className="rounded-xl overflow-hidden text-sm mb-6"
+            style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">
               <thead>
@@ -367,8 +367,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
             High-MAE components are where researched scores add the most value.
           </p>
           <div
-            className="rounded-md border overflow-hidden text-sm"
-            style={{ borderColor: "var(--color-rule)" }}
+            className="rounded-xl overflow-hidden text-sm"
+            style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">
               <thead>
@@ -460,8 +460,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
           </div>
 
           <div
-            className="rounded-md border overflow-hidden text-sm mb-6"
-            style={{ borderColor: "var(--color-rule)" }}
+            className="rounded-xl overflow-hidden text-sm mb-6"
+            style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">
               <thead>
@@ -516,8 +516,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div
-              className="rounded-md border px-4 py-3 text-sm"
-              style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}
+              className="rounded-xl px-4 py-3 text-sm"
+              style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
             >
               <div className="font-medium mb-1" style={{ color: "var(--color-sage)" }}>
                 Trust the crowd — web-ground these
@@ -527,8 +527,8 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
               </p>
             </div>
             <div
-              className="rounded-md border px-4 py-3 text-sm"
-              style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}
+              className="rounded-xl px-4 py-3 text-sm"
+              style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
             >
               <div className="font-medium mb-1" style={{ color: "var(--color-spine-c)" }}>
                 Trust the reader&apos;s own analogs — don&apos;t web-ground these

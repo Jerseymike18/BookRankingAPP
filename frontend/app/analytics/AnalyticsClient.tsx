@@ -47,7 +47,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
       <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
         {label}
       </span>
-      <span className="font-display text-2xl font-bold" style={{ color: "var(--color-ink)" }}>
+      <span className="font-display text-3xl font-bold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
         {value}
       </span>
     </div>

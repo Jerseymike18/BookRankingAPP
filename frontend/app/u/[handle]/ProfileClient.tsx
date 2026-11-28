@@ -17,6 +17,7 @@ import StatsClient from "@/app/stats/StatsClient";
 import ReadQueueTypeSwitch from "@/app/read-queue/ReadQueueTypeSwitch";
 import ExportLibraryButton from "@/components/ExportLibraryButton";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
+import Avatar from "@/components/Avatar";
 
 const TABS = ["rankings", "tiers", "queue", "stats"] as const;
 type Tab = (typeof TABS)[number];
@@ -54,17 +55,20 @@ export default function ProfileClient({
   return (
     <div>
       {/* Profile header */}
-      <div className="mb-6">
-        <h1
-          className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          {name}
-        </h1>
-        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
-          @{header.handle} · {header.fiction_books} fiction ·{" "}
-          {header.nonfiction_books} nonfiction
-        </p>
+      <div className="mb-6 flex items-center gap-4">
+        <Avatar name={name} size="lg" />
+        <div className="min-w-0">
+          <h1
+            className="font-display text-3xl font-bold leading-tight"
+            style={{ color: "var(--color-ink)" }}
+          >
+            {name}
+          </h1>
+          <p className="mt-1 text-sm tabular-nums" style={{ color: "var(--color-muted)" }}>
+            @{header.handle} · <strong style={{ color: "var(--color-ink)" }}>{header.fiction_books}</strong> fiction ·{" "}
+            <strong style={{ color: "var(--color-ink)" }}>{header.nonfiction_books}</strong> nonfiction
+          </p>
+        </div>
       </div>
 
       <SegmentedTabs

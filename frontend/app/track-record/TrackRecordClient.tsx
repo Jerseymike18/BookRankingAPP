@@ -37,7 +37,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="comp-tile flex flex-col gap-1" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span className="text-xl font-semibold tabular-nums" style={{ color: "var(--color-ink)" }}>{value}</span>
+      <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>{value}</span>
       {note && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{note}</span>}
     </div>
   );
@@ -219,8 +219,8 @@ function CoverageBar({ row, tone, verdict }: { row: TrackRecordIntervalRow; tone
 function NotAvailable() {
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
-      <div className="rounded-md border px-4 py-8 text-center text-sm mt-6" style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)", color: "var(--color-muted)" }}>
+      <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
+      <div className="rounded-xl px-4 py-8 text-center text-sm mt-6" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)", color: "var(--color-muted)" }}>
         Your Track Record shows up once you&apos;ve predicted and then read a handful of books.
         Come back after you&apos;ve rated a few more — every finished prediction adds a row here.
       </div>
@@ -243,15 +243,15 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
+      <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
       <p className="text-sm mb-6" style={{ color: "var(--color-muted)" }}>
         How well the engine predicted <em>your</em> books <em>before</em> you read them — the score it served, next to the score you actually gave.
       </p>
 
       {/* ── Headline ── */}
-      <div className="rounded-lg border px-5 py-5" style={{ borderColor: "var(--color-rule)", background: "var(--color-sage-light)" }}>
+      <div className="rounded-xl px-5 py-5" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-sage-light)" }}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-display text-4xl font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>{f2(headline.wa_mae)}</span>
+          <span className="font-display text-6xl font-extrabold leading-none tabular-nums" style={{ color: "var(--color-sage)" }}>{f2(headline.wa_mae)}</span>
           <span className="text-sm" style={{ color: "var(--color-ink)" }}>average error (WA points, 0–10 scale)</span>
         </div>
         <p className="text-sm mt-2" style={{ color: "var(--color-ink)" }}>
@@ -290,7 +290,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
         Worst-predicted genres first — an honest look at where your taste is hardest to pin down. Small-<em>n</em> genres are noisy.
       </p>
-      <div className="rounded-md border overflow-hidden text-sm" style={{ borderColor: "var(--color-rule)" }}>
+      <div className="rounded-xl overflow-hidden text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
         <table className="w-full">
           <thead>
             <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
@@ -338,7 +338,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
         The band shown on the Predict page claims to contain the true score 80% of the time. Here&apos;s how often it actually did, across your books.
       </p>
-      <div className="rounded-md border px-4 py-4" style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}>
+      <div className="rounded-xl px-4 py-4" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
         <CoverageBar row={served} tone="var(--color-sage)" verdict="on target ✓" />
       </div>
       {served.measured != null && (

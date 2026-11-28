@@ -1,4 +1,5 @@
-import { fetchSeries, fetchSeriesTiers } from "@/lib/api";
+import { fetchBooks, fetchSeries, fetchSeriesTiers } from "@/lib/api";
+import type { Book } from "@/lib/types";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import SeriesView from "@/components/views/SeriesView";
@@ -15,17 +16,35 @@ export default async function SeriesPage({
 }) {
   const token = await getServerAccessToken();
   const { type } = await searchParams;
-  const [fSeries, fTiers, nSeries, nTiers] = await Promise.all([
+  const [fSeries, fTiers, nSeries, nTiers, fBooks, nBooks] = await Promise.all([
     fetchSeries("fiction", token),
     fetchSeriesTiers("fiction", token),
     fetchSeries("nonfiction", token),
     fetchSeriesTiers("nonfiction", token),
+    // Only for the covers: each series' volumes, in series order.
+    fetchBooks("fiction", token).catch(() => ({ books: [] as Book[] })),
+    fetchBooks("nonfiction", token).catch(() => ({ books: [] as Book[] })),
   ]);
   return (
     <SeriesView
-      fiction={{ seriesData: fSeries, tiersData: fTiers }}
-      nonfiction={{ seriesData: nSeries, tiersData: nTiers }}
+      fiction={{ seriesData: fSeries, tiersData: fTiers, volumes: volumesBySeries(fBooks.books) }}
+      nonfiction={{ seriesData: nSeries, tiersData: nTiers, volumes: volumesBySeries(nBooks.books) }}
       initialType={parseTypeScope(type, "fiction", false)}
     />
+  );
+}
+
+/** series name → its read volumes in series order (unnumbered last), title +
+ *  author only — what the cover stacks need. */
+function volumesBySeries(books: Book[]): Record<string, { title: string; author: string }[]> {
+  const out: Record<string, (Book)[]> = {};
+  for (const b of books) if (b.series) (out[b.series] ??= []).push(b);
+  return Object.fromEntries(
+    Object.entries(out).map(([name, vols]) => [
+      name,
+      vols
+        .sort((a, b) => (a.series_number ?? 1e9) - (b.series_number ?? 1e9))
+        .map((v) => ({ title: v.title, author: v.author })),
+    ]),
   );
 }

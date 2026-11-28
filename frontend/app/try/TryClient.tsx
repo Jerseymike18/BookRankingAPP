@@ -7,6 +7,8 @@ import type { DemoPrediction, ResearchResult } from "@/lib/types";
 import { ProgressBar } from "@/components/ProgressBar";
 import { componentLabel } from "@/lib/format";
 import { Skeleton } from "@/components/Skeleton";
+import { CoverScore } from "@/components/BookCover";
+import IntervalBar from "@/components/IntervalBar";
 
 // The static public showcase has no backend to answer /api/demo/predict, so the
 // live demo only runs on the hosted app. If someone lands here on the static build,
@@ -115,11 +117,9 @@ function ComponentGrid({
 /* ── The prediction result (always expanded, read-only) ──────────────────────── */
 function ResultCard({ result }: { result: ResearchResult }) {
   return (
-    <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--color-rule)" }}>
+    <div className="rounded-xl overflow-hidden" style={{ boxShadow: "var(--shadow-card)" }}>
       <div className="flex items-center gap-4 px-5 py-4" style={{ background: "var(--color-surface)" }}>
-        <div className="wa-badge flex-shrink-0" style={{ width: "3rem", height: "3rem", fontSize: "0.9rem" }}>
-          {result.wa.toFixed(2)}
-        </div>
+        <CoverScore title={result.title} author={result.author} score={result.wa.toFixed(2)} className="w-16 sm:w-20" />
         <div className="flex-1 min-w-0">
           <p className="font-display font-semibold text-lg leading-tight" style={{ color: "var(--color-ink)" }}>
             {result.title}
@@ -148,6 +148,9 @@ function ResultCard({ result }: { result: ResearchResult }) {
         <GroundingBadge nGenre={result.n_genre} nAuthor={result.n_author} />
 
         {/* Empirical 80% interval from leave-one-out residuals at this data density */}
+        {result.wa_low != null && result.wa_high != null && (
+          <IntervalBar point={result.wa} low={result.wa_low} high={result.wa_high} />
+        )}
         {result.wa_low != null && result.wa_high != null && (
           <p className="text-sm" style={{ color: "var(--color-ink)" }}>
             <strong>{result.wa.toFixed(2)}</strong>{" "}
@@ -220,7 +223,7 @@ export default function TryClient() {
   if (STATIC) {
     return (
       <div className="max-w-xl mx-auto text-center space-y-4 py-12">
-        <h1 className="font-display text-2xl font-semibold" style={{ color: "var(--color-ink)" }}>
+        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           Try the prediction engine
         </h1>
         <p className="text-sm" style={{ color: "var(--color-muted)" }}>
@@ -242,7 +245,7 @@ export default function TryClient() {
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-sage)" }}>
           Live demo · no sign-up
         </p>
-        <h1 className="font-display text-3xl font-semibold leading-tight" style={{ color: "var(--color-ink)" }}>
+        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           Predict a book before you read it
         </h1>
         <p className="text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>

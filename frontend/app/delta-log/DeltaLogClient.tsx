@@ -5,6 +5,7 @@ import { fetchDeltaLog } from "@/lib/api";
 import type { DeltaLogResponse, DeltaLogEntry } from "@/lib/types";
 import { PageSkeleton, SkeletonTable } from "@/components/Skeleton";
 import Glyph from "@/components/Glyph";
+import BookCover from "@/components/BookCover";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -74,6 +75,32 @@ function DriftBar({
   );
 }
 
+/* ── Predicted → actual on the 0–10 scale ──────────────────────────────────
+   A hollow dot for the forecast, a filled one for the rating, joined by a line
+   in the entry's drift colour. Both numbers are the logged ones, as printed. */
+function PredActual({ pred, act, color }: { pred: number | null; act: number | null; color: string }) {
+  if (pred == null || act == null) return null;
+  const pct = (v: number) => (Math.min(10, Math.max(0, v)) / 10) * 100;
+  const lo = Math.min(pct(pred), pct(act));
+  const hi = Math.max(pct(pred), pct(act));
+  return (
+    <div className="relative h-4 mt-3" aria-hidden="true">
+      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full" style={{ background: "var(--color-surface-2)" }} />
+      <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full" style={{ left: `${lo}%`, width: `${hi - lo}%`, background: color }} />
+      <span
+        className="absolute top-1/2 w-3 h-3 rounded-full -translate-x-1/2 -translate-y-1/2"
+        style={{ left: `${pct(pred)}%`, background: "var(--color-surface)", boxShadow: `inset 0 0 0 2px ${color}` }}
+        title={`predicted ${pred.toFixed(2)}`}
+      />
+      <span
+        className="absolute top-1/2 w-3 h-3 rounded-full -translate-x-1/2 -translate-y-1/2"
+        style={{ left: `${pct(act)}%`, background: color, boxShadow: "0 0 0 2px var(--color-surface)" }}
+        title={`actual ${act.toFixed(2)}`}
+      />
+    </div>
+  );
+}
+
 /* ── Single entry card ───────────────────────────────────────────────────── */
 
 function EntryCard({
@@ -87,18 +114,27 @@ function EntryCard({
 
   return (
     <div
-      className="book-card rounded-xl mb-3"
-      style={{ borderLeft: "4px solid var(--color-rule)", padding: "1rem 1.25rem" }}
+      className="rounded-xl mb-2"
+      style={{
+        background: "var(--color-surface)",
+        boxShadow: "var(--shadow-card)",
+        // The edge carries how far off the forecast was (same colours as the badge).
+        borderLeft: `4px solid ${driftColor(entry.d_wa)}`,
+        padding: "1rem 1.25rem",
+      }}
     >
       {/* Header row */}
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-display font-semibold text-base" style={{ color: "var(--color-ink)" }}>
-            {entry.title}
-          </p>
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
-            {readWhen(entry)}
-          </p>
+        <div className="flex items-start gap-3 min-w-0">
+          <BookCover title={entry.title} author={(entry.author as string | undefined) ?? ""} className="w-10" />
+          <div className="min-w-0">
+            <p className="font-display font-semibold text-base leading-tight" style={{ color: "var(--color-ink)" }}>
+              {entry.title}
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
+              {readWhen(entry)}
+            </p>
+          </div>
         </div>
 
         {/* WA delta badge */}
@@ -122,6 +158,7 @@ function EntryCard({
           </p>
         </div>
       </div>
+      <PredActual pred={entry.pred_wa} act={entry.act_wa} color={driftColor(entry.d_wa)} />
 
       {/* Toggle */}
       <button
@@ -189,7 +226,7 @@ export default function DeltaLogClient() {
   return (
     <div>
       <h1
-        className="font-display text-2xl font-semibold mb-1"
+        className="font-display text-3xl font-bold leading-tight mb-1"
         style={{ color: "var(--color-ink)" }}
       >
         Delta Log

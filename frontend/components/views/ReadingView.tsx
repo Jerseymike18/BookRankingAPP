@@ -7,6 +7,7 @@ import { seriesLabel } from "@/lib/format";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { FinishedMidBookReviews, MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
+import BookCover, { CoverScore } from "@/components/BookCover";
 
 /* ── Status tab ───────────────────────────────────────────────────────────── */
 
@@ -20,15 +21,18 @@ function SlotCard({
   slot,
   predicted,
   kind,
+  hero = false,
 }: {
   label: string;
   slot: StatusSlot | null;
   predicted: boolean;
   kind: BookKind;
+  /** The book in your hands right now — drawn as the lead card. */
+  hero?: boolean;
 }) {
   const cardStyle = {
     background: "var(--color-surface)",
-    boxShadow: "var(--shadow-card)",
+    boxShadow: hero ? "0 0 0 1.5px var(--color-sage), var(--shadow-card)" : "var(--shadow-card)",
   };
 
   if (!slot) {
@@ -71,22 +75,34 @@ function SlotCard({
         )}
       </div>
 
-      {/* Title / meta */}
-      <div>
-        <p
-          className="font-display font-bold text-lg leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          {slot.title}
-        </p>
-        <p className="text-sm mt-0.5" style={{ color: "var(--color-muted)" }}>
-          {[slot.author, slot.genre].filter(Boolean).join(" · ")}
-        </p>
-        {slot.series && (
-          <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
-            {seriesLabel(slot.series, slot.series_number)}
-          </p>
+      {/* Cover + title / meta */}
+      <div className="flex items-start gap-4">
+        {slot.wa != null ? (
+          <CoverScore title={slot.title} author={slot.author} score={slot.wa.toFixed(2)} className="w-16 sm:w-20" />
+        ) : (
+          <BookCover title={slot.title} author={slot.author} className="w-16 sm:w-20" />
         )}
+        <div className="min-w-0 pt-1">
+          <p
+            className="font-display font-bold text-lg leading-tight"
+            style={{ color: "var(--color-ink)" }}
+          >
+            {slot.title}
+          </p>
+          <p className="text-sm mt-0.5" style={{ color: "var(--color-muted)" }}>
+            {[slot.author, slot.genre].filter(Boolean).join(" · ")}
+          </p>
+          {slot.series && (
+            <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
+              {seriesLabel(slot.series, slot.series_number)}
+            </p>
+          )}
+          {slot.rank != null && (
+            <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
+              rank <span className="font-semibold tabular-nums" style={{ color: "var(--color-ink)" }}>#{slot.rank}</span> of {slot.total}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Score section */}
@@ -104,16 +120,6 @@ function SlotCard({
         </p>
       ) : (
         <>
-          {/* WA badge + rank */}
-          <div className="flex items-center gap-3">
-            <span className="wa-badge">{slot.wa?.toFixed(2)}</span>
-            {slot.rank != null && (
-              <span className="text-sm" style={{ color: "var(--color-muted)" }}>
-                rank {slot.rank} of {slot.total}
-              </span>
-            )}
-          </div>
-
           {/* Category averages */}
           {Object.keys(slot.category_avgs).length > 0 && (
             <div className="grid grid-cols-3 gap-1.5 mt-1">
@@ -145,6 +151,7 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
         slot={status.currently_reading}
         predicted={true}
         kind={kind}
+        hero
       />
       <SlotCard label="Reading Next" slot={status.reading_next} predicted={true} kind={kind} />
       {status.currently_reading && !readOnly && (

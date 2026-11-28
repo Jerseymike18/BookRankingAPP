@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverScore } from "@/components/BookCover";
 import { useState, useEffect, useRef } from "react";
 import { fetchBookScores, editRating } from "@/lib/api";
 import type { BooksResponse, CategoryComponents } from "@/lib/types";
@@ -226,13 +227,20 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
         </select>
 
         {selectedBook && (
-          <div className="flex items-center gap-3 mt-3">
-            <div className="wa-badge" style={{ width: "2.5rem", height: "2.5rem", fontSize: "0.75rem" }}>
-              {selectedBook.wa.toFixed(2)}
-            </div>
-            <div>
-              <p className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>
+          <div className="flex items-center gap-4 mt-4">
+            <CoverScore
+              title={selectedBook.title}
+              author={selectedBook.author}
+              score={selectedBook.wa.toFixed(2)}
+              className="w-14 sm:w-16"
+            />
+            <div className="min-w-0">
+              <p className="font-display font-semibold text-base leading-tight" style={{ color: "var(--color-ink)" }}>
+                {selectedBook.title}
+              </p>
+              <p className="text-sm mt-0.5" style={{ color: "var(--color-muted)" }}>
                 {selectedBook.author}
+                {selectedBook.rank ? <> · <span className="tabular-nums">#{selectedBook.rank}</span></> : null}
               </p>
               <p className="text-xs" style={{ color: "var(--color-muted)" }}>
                 {selectedBook.genre}

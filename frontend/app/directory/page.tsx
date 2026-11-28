@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { fetchProfileDirectory } from "@/lib/api";
 import RefreshOnFocus from "./RefreshOnFocus";
+import Avatar from "@/components/Avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -50,18 +51,22 @@ export default async function DirectoryPage() {
             <Link
               key={p.handle}
               href={`/u/${encodeURIComponent(p.handle)}`}
-              className="block rounded-xl p-4 no-underline transition-colors"
-              style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+              className="lift-card flex items-center gap-3 rounded-xl p-4 no-underline"
+              style={{ background: "var(--color-surface)" }}
             >
-              <p className="font-display text-lg font-semibold" style={{ color: "var(--color-ink)" }}>
-                {p.display_name || p.handle}
-              </p>
-              <p className="text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
-                @{p.handle}
-              </p>
-              <p className="text-sm mt-2" style={{ color: "var(--color-muted)" }}>
-                {p.fiction_books} fiction · {p.nonfiction_books} nonfiction
-              </p>
+              <Avatar name={p.display_name || p.handle} />
+              <span className="min-w-0">
+                <span className="block font-display text-lg font-semibold leading-tight truncate" style={{ color: "var(--color-ink)" }}>
+                  {p.display_name || p.handle}
+                </span>
+                <span className="block text-xs mt-0.5" style={{ color: "var(--color-faint)" }}>
+                  @{p.handle}
+                </span>
+                <span className="block text-sm mt-1.5 tabular-nums" style={{ color: "var(--color-muted)" }}>
+                  <strong style={{ color: "var(--color-ink)" }}>{p.fiction_books}</strong> fiction ·{" "}
+                  <strong style={{ color: "var(--color-ink)" }}>{p.nonfiction_books}</strong> nonfiction
+                </span>
+              </span>
             </Link>
           ))}
         </div>

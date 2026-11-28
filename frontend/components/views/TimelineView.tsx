@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, BookKind } from "@/lib/types";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
+import BookCover from "@/components/BookCover";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -64,7 +65,7 @@ function LineChart({
   }
 
   return (
-    <div className="mb-8">
+    <div className="mb-8 rounded-xl p-4" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <h3
         className="font-display font-semibold text-base mb-3"
         style={{ color: "var(--color-ink)" }}
@@ -110,15 +111,32 @@ function LineChart({
               .filter(Boolean);
             if (pts.length < 2) return null;
             return (
-              <polyline
-                key={cat}
-                points={pts.join(" ")}
-                fill="none"
-                stroke={CAT_COLORS[cat] ?? "var(--color-muted)"}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
+              <g key={cat}>
+                <polyline
+                  points={pts.join(" ")}
+                  fill="none"
+                  stroke={CAT_COLORS[cat] ?? "var(--color-muted)"}
+                  strokeWidth={2.5}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+                {points.map((p, i) => {
+                  const v = p[key] as number | null;
+                  return v == null ? null : (
+                    <circle
+                      key={i}
+                      cx={xOf(i)}
+                      cy={yOf(v)}
+                      r={3.5}
+                      fill={CAT_COLORS[cat] ?? "var(--color-muted)"}
+                      stroke="var(--color-surface)"
+                      strokeWidth={1.5}
+                    >
+                      <title>{`${cat} · ${p.label}: ${v.toFixed(2)}`}</title>
+                    </circle>
+                  );
+                })}
+              </g>
             );
           })}
 
@@ -146,7 +164,7 @@ function LineChart({
 function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: string[] }) {
   const headers = ["Year", "Books", "Avg WA", ...categories, "Avg Words"];
   return (
-    <div className="mb-8 rounded-xl overflow-hidden" style={{ border: "1px solid var(--color-rule)" }}>
+    <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <div style={{ overflowX: "auto" }}>
         <table className="w-full text-sm">
           <thead>
@@ -177,9 +195,13 @@ function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: 
                 : "—";
               return (
                 <tr key={r.year} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
-                  <td className="px-3 py-2.5 font-semibold" style={{ color: "var(--color-ink)" }}>{r.year}</td>
+                  <td className="px-3 py-2.5 font-display font-bold text-base" style={{ color: "var(--color-ink)" }}>{r.year}</td>
                   <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{r.books}</td>
-                  <td className="px-3 py-2.5" style={{ color: "var(--color-sage)", fontWeight: 600 }}>{r.avg_wa?.toFixed(2) ?? "—"}</td>
+                  <td className="px-3 py-2">
+                    {r.avg_wa != null ? (
+                      <span className="wa-badge" style={{ width: "2.25rem", height: "2.25rem", fontSize: "0.7rem" }}>{r.avg_wa.toFixed(2)}</span>
+                    ) : "—"}
+                  </td>
                   {catVals.map((v, j) => (
                     <td key={j} className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{v}</td>
                   ))}
@@ -215,7 +237,7 @@ function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; cate
   // Newest month first (data arrives oldest→newest).
   const rows = [...months].reverse();
   return (
-    <div className="mb-8 rounded-xl overflow-hidden" style={{ border: "1px solid var(--color-rule)" }}>
+    <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <div style={{ overflowX: "auto" }}>
         <table className="w-full text-sm">
           <thead>
@@ -244,9 +266,15 @@ function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; cate
                   <td key={cat} className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{num(r[cat.toLowerCase()])}</td>
                 ))}
                 <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: "var(--color-ink)" }}>
-                  {typeof r.top_book === "string"
-                    ? <>{r.top_book}{typeof r.top_wa === "number" && <span style={{ color: "var(--color-sage)" }}> {r.top_wa.toFixed(2)}</span>}</>
-                    : "—"}
+                  {typeof r.top_book === "string" ? (
+                    <span className="inline-flex items-center gap-2">
+                      <BookCover title={r.top_book} author="" className="w-6" />
+                      <span>
+                        {r.top_book}
+                        {typeof r.top_wa === "number" && <span style={{ color: "var(--color-sage)" }}> {r.top_wa.toFixed(2)}</span>}
+                      </span>
+                    </span>
+                  ) : "—"}
                 </td>
               </tr>
             ))}

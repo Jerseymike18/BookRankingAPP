@@ -92,7 +92,7 @@ export default function LoginPage() {
         className="rounded-xl p-6 mt-8"
         style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
       >
-        <h1 className="font-display font-semibold text-lg mb-1" style={{ color: "var(--color-ink)" }}>
+        <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
           The Reading Ledger
         </h1>
         <p className="text-xs mb-5" style={{ color: "var(--color-muted)" }}>

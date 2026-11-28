@@ -113,3 +113,46 @@ export function TierTag({ tier, fill }: { tier: string; fill: string }) {
     </span>
   );
 }
+
+
+/**
+ * A series' first few volumes fanned out, volume one in front and the next two
+ * peeking out behind it — the series equivalent of a single cover. `score`
+ * (optional) is pinned to the front cover's corner like CoverScore.
+ */
+export function CoverStack({
+  volumes,
+  score,
+  badgeStyle,
+  className = "w-10 sm:w-11",
+}: {
+  volumes: { title: string; author: string }[];
+  score?: string;
+  badgeStyle?: React.CSSProperties;
+  className?: string;
+}) {
+  const shown = volumes.slice(0, 3);
+  const behind = shown.slice(1);
+  const step = 7; // px each volume behind peeks out
+  return (
+    <span className="cover-stack">
+      {behind.map((v, k) => (
+        <span
+          key={v.title}
+          className={`cover-stack-back ${className}`}
+          style={{ left: (behind.length - 1 - k) * step, zIndex: k }}
+        >
+          <BookCover title={v.title} author={v.author} className="w-full" placeholder={<span />} />
+        </span>
+      ))}
+      <span className={`cover-stack-front ${className}`} style={{ marginLeft: behind.length * step }}>
+        <BookCover title={shown[0]?.title ?? ""} author={shown[0]?.author ?? ""} className="w-full" />
+        {score && (
+          <span className="wa-badge cover-score-badge" style={{ ...badgeStyle, boxShadow: undefined }}>
+            {score}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}

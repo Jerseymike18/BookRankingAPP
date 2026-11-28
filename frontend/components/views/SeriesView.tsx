@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
-import { TierLadder } from "@/components/TierLadder";
+import { TierLadder, type TierItem } from "@/components/TierLadder";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { useSortable, MobileSortBar } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
@@ -10,6 +10,11 @@ import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
+import { CoverStack, TierTag } from "@/components/BookCover";
+import { tierSpineClass } from "@/lib/tier-tint";
+
+/** series name → its read volumes in series order (title + author, for covers). */
+type Volumes = Record<string, { title: string; author: string }[]>;
 
 /* ── Sub-tab bar ──────────────────────────────────────────────────────────── */
 
@@ -217,10 +222,15 @@ function RankingsTab({
   data,
   emptyMsg,
   kind,
+  volumes,
+  tierOf,
 }: {
   data: SeriesResponse;
   emptyMsg: string;
   kind: BookKind;
+  volumes: Volumes;
+  /** series → its tier on the Series Tier List (server-banded). */
+  tierOf: Record<string, string>;
 }) {
   const [genre, setGenre] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -253,6 +263,8 @@ function RankingsTab({
     { key: "adjusted_wa", dir: "desc" }
   );
   const { visible, ...limit } = useRowLimit(sorted);
+  // The podium size is for the real top three: best-first by the series score.
+  const podium = sortState.key === "adjusted_wa" && sortState.dir === "desc";
 
   async function toggleComplete(s: SeriesEntry) {
     const next = !(completeOverride[s.series] ?? s.complete === true);
@@ -284,30 +296,47 @@ function RankingsTab({
           breakdown. */}
       <div>
         <MobileSortBar cols={cols} sortState={sortState} onSort={handleSort} />
-        <ul
-          className="rounded-xl overflow-hidden"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-        >
+        {/* Each series is its own card, 6px apart — like the book rankings. */}
+        <ul className="flex flex-col gap-1.5">
           {visible.map((s, i) => {
             const expanded = scored && open === s.series;
             const row = { ...s, complete: completeOverride[s.series] ?? s.complete };
             const adj = adjustment(s);
+            const tier = tierOf[s.series];
+            const cls = tier ? tierSpineClass(tier) : undefined;
+            const fill = cls ? `var(--circle-hi-${cls})` : undefined;
             return (
-              <li key={s.series} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
+              <li
+                key={s.series}
+                className="rounded-xl overflow-hidden"
+                style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+              >
                 <button
                   type="button"
                   onClick={scored ? () => setOpen(expanded ? null : s.series) : undefined}
                   aria-expanded={scored ? expanded : undefined}
                   className="app-row w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 text-left"
                 >
-                  <span className="w-5 shrink-0 text-right font-display italic text-sm" style={{ color: "var(--color-faint)" }}>
-                    {i + 1}
-                  </span>
+                  <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
+                  <CoverStack
+                    volumes={volumes[s.series] ?? []}
+                    score={s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : undefined}
+                    badgeStyle={
+                      fill
+                        ? { background: fill, color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" }
+                        : undefined
+                    }
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="font-display font-semibold text-sm leading-snug line-clamp-2 break-words" style={{ color: "var(--color-ink)" }}>
                       {s.series}
                     </span>
                     <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+                      {tier && fill && (
+                        <>
+                          <TierTag tier={tier} fill={fill} />{" "}
+                        </>
+                      )}
                       {s.author} · {s.books} book{s.books !== 1 ? "s" : ""}
                       {scored && row.complete === true ? " · finished" : ""}
                     </span>
@@ -315,19 +344,17 @@ function RankingsTab({
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own
                     display would beat a `hidden` utility on the same element. */}
                 <span className="hidden sm:inline-flex shrink-0"><span className="genre-chip">{s.genre}</span></span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-sm font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>
-                      {s.adjusted_wa?.toFixed(2) ?? "—"}
-                    </span>
-                    {scored && (
+                  {scored && (
+                    <span className="shrink-0 text-right">
                       <span
-                        className="block text-[11px] tabular-nums"
+                        className="block text-sm font-semibold tabular-nums"
                         style={{ color: Math.abs(adj) < 0.0005 ? "var(--color-faint)" : adj > 0 ? "var(--color-sage)" : "var(--color-spine-c)" }}
                       >
-                        {signed(adj)}
+                        {signed(adj, 2)}
                       </span>
-                    )}
-                  </span>
+                      <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>vs avg</span>
+                    </span>
+                  )}
                 </button>
                 {expanded && (
                   <div style={{ borderTop: "1px solid var(--color-rule)" }}>
@@ -352,7 +379,7 @@ function RankingsTab({
 
 /* ── Tiers tab ────────────────────────────────────────────────────────────── */
 
-function TiersTab({ data, emptyMsg }: { data: SeriesTiersResponse; emptyMsg: string }) {
+function TiersTab({ data, emptyMsg, volumes }: { data: SeriesTiersResponse; emptyMsg: string; volumes: Volumes }) {
   const [genre, setGenre] = useState("");
 
   const genres = useMemo(
@@ -362,16 +389,24 @@ function TiersTab({ data, emptyMsg }: { data: SeriesTiersResponse; emptyMsg: str
 
   const itemsByTier = useMemo(() => {
     const filtered = genre ? data.series.filter((s) => s.genre === genre) : data.series;
-    const map: Record<string, { label: string }[]> = {};
+    const map: Record<string, TierItem[]> = {};
     for (const t of data.tier_order) map[t] = [];
     for (const t of data.tier_order) {
       const entries = filtered
         .filter((s: SeriesTierEntry) => s.tier === t)
         .sort((a: SeriesTierEntry, b: SeriesTierEntry) => (b.adjusted_wa ?? 0) - (a.adjusted_wa ?? 0));
-      map[t] = entries.map((s: SeriesTierEntry) => ({ label: s.series }));
+      map[t] = entries.map((s: SeriesTierEntry) => ({
+        label: s.series,
+        author: s.author,
+        genre: s.genre,
+        score: s.adjusted_wa ?? undefined,
+        scoreLabel: "Score",
+        tier: s.tier,
+        cover: volumes[s.series]?.[0],
+      }));
     }
     return map;
-  }, [data, genre]);
+  }, [data, genre, volumes]);
 
   if (data.series.length === 0) {
     return <p className="text-sm" style={{ color: "var(--color-muted)" }}>{emptyMsg}</p>;
@@ -382,7 +417,7 @@ function TiersTab({ data, emptyMsg }: { data: SeriesTiersResponse; emptyMsg: str
       <div className="flex items-center gap-3 mb-4">
         <GenreFilter genres={genres} active={genre} onChange={setGenre} />
       </div>
-      <TierLadder tierOrder={data.tier_order} itemsByTier={itemsByTier} />
+      <TierLadder tierOrder={data.tier_order} itemsByTier={itemsByTier} covers />
     </div>
   );
 }
@@ -392,12 +427,18 @@ function TiersTab({ data, emptyMsg }: { data: SeriesTiersResponse; emptyMsg: str
 function SeriesSingle({
   seriesData,
   tiersData,
+  volumes,
   kind = "fiction",
 }: {
   seriesData: SeriesResponse;
   tiersData: SeriesTiersResponse;
+  volumes: Volumes;
   kind?: BookKind;
 }) {
+  const tierOf = useMemo(
+    () => Object.fromEntries(tiersData.series.map((s) => [s.series, s.tier])),
+    [tiersData],
+  );
   const [tab, setTab] = useState<Tab>("rankings");
   const emptyMsg =
     kind === "nonfiction"
@@ -418,9 +459,9 @@ function SeriesSingle({
       <SubTabs active={tab} onChange={setTab} />
 
       {tab === "rankings" ? (
-        <RankingsTab data={seriesData} emptyMsg={emptyMsg} kind={kind} />
+        <RankingsTab data={seriesData} emptyMsg={emptyMsg} kind={kind} volumes={volumes} tierOf={tierOf} />
       ) : (
-        <TiersTab data={tiersData} emptyMsg={emptyMsg} />
+        <TiersTab data={tiersData} emptyMsg={emptyMsg} volumes={volumes} />
       )}
     </div>
   );
@@ -441,8 +482,8 @@ export default function SeriesView({
   nonfiction,
   initialType = "fiction",
 }: {
-  fiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse };
-  nonfiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse };
+  fiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes };
+  nonfiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes };
   initialType?: TypeScope;
 }) {
   const [type, setType] = useState<TypeScope>(initialType === "nonfiction" ? "nonfiction" : "fiction");
@@ -454,6 +495,7 @@ export default function SeriesView({
       <SeriesSingle
         seriesData={active.seriesData}
         tiersData={active.tiersData}
+        volumes={active.volumes ?? {}}
         kind={isNon ? "nonfiction" : "fiction"}
       />
     </div>

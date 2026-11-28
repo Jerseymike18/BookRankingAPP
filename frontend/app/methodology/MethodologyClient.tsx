@@ -93,8 +93,8 @@ function Callout({ children, tone = "neutral" }: { children: React.ReactNode; to
   const bg = tone === "sage" ? "var(--color-sage-light)" : "var(--color-surface)";
   return (
     <div
-      className="rounded-md border px-4 py-3 text-sm leading-relaxed my-3"
-      style={{ borderColor: "var(--color-rule)", background: bg, color: "var(--color-ink)" }}
+      className="rounded-xl px-4 py-3 text-sm leading-relaxed my-3"
+      style={{ boxShadow: "var(--shadow-card)", background: bg, color: "var(--color-ink)" }}
     >
       {children}
     </div>
@@ -143,8 +143,8 @@ function FlowStage({
       </div>
       {/* card */}
       <div
-        className="flex-1 rounded-md border px-4 py-3 mb-3"
-        style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}
+        className="flex-1 rounded-xl px-4 py-3 mb-3"
+        style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
       >
         <div className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>{title}</div>
         <div className="text-xs mt-1 leading-relaxed" style={{ color: "var(--color-muted)" }}>{detail}</div>
@@ -207,7 +207,7 @@ function GenreWeights({ params }: { params: EngineParameters }) {
         </span>
       </div>
 
-      <div className="rounded-md border overflow-hidden text-sm" style={{ borderColor: "var(--color-rule)" }}>
+      <div className="rounded-xl overflow-hidden text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
         <table className="w-full">
           <thead>
             <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
@@ -263,7 +263,7 @@ function GenreWeights({ params }: { params: EngineParameters }) {
 function BucketTable({ params }: { params: EngineParameters }) {
   const buckets = params.interval.buckets;
   return (
-    <div className="rounded-md border overflow-hidden text-sm" style={{ borderColor: "var(--color-rule)" }}>
+    <div className="rounded-xl overflow-hidden text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
       <table className="w-full">
         <thead>
           <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
@@ -690,7 +690,7 @@ function TechnicalView({
         genre → author, with two live constants:
       </Body>
       <div className="grid grid-cols-2 gap-3 my-4">
-        <div className="rounded-md border px-4 py-3" style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}>
+        <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
           <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Genre → global</div>
           <TeXBlock>{`w_g = \\dfrac{n_g}{n_g + ${wt(kg)}}`}</TeXBlock>
           <div className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -698,7 +698,7 @@ function TechnicalView({
             picture — a 10-book genre gets weight <span className="font-mono">{f2(wGenre10)}</span>.
           </div>
         </div>
-        <div className="rounded-md border px-4 py-3" style={{ borderColor: "var(--color-rule)", background: "var(--color-surface)" }}>
+        <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
           <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Author → genre</div>
           <TeXBlock>{`w_a = \\dfrac{n_a}{n_a + ${wt(ka)}}`}</TeXBlock>
           <div className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -901,7 +901,7 @@ export default function MethodologyClient({
 
   return (
     <div className="max-w-3xl mx-auto">
-      <h1 className="font-display text-3xl font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
+      <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
         How the Engine Works
       </h1>
       <p className="text-sm mb-6 leading-relaxed" style={{ color: "var(--color-muted)" }}>

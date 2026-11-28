@@ -21,6 +21,9 @@ const TIER_COLORS: Record<string, string> = {
 export interface TierItem {
   label: string;
   author?: string;
+  /** The book whose cover stands for this item in the cover wall (a series
+   *  uses its first volume); defaults to label + author. */
+  cover?: { title: string; author: string };
   genre?: string;
   series?: string;
   seriesNumber?: number | null;
@@ -208,8 +211,8 @@ function TierRow({
               onBlur={onLeave}
             >
               <BookCover
-                title={item.label}
-                author={item.author ?? ""}
+                title={item.cover?.title ?? item.label}
+                author={item.cover?.author ?? item.author ?? ""}
                 className="w-full"
                 placeholder={
                   // No cover (yet): the old filled title box, in jacket shape.
@@ -323,8 +326,8 @@ export function TierLadder({
 }: {
   tierOrder: string[];
   itemsByTier: Record<string, TierItem[]>;
-  /** Show each book as its cover (a Tiermaker-style wall). Books only — series
-   *  have no single cover, so the series ladder keeps the title boxes. */
+  /** Show each item as a cover (a Tiermaker-style wall). Series pass their
+   *  first volume as `cover`. */
   covers?: boolean;
 }) {
   const [hover, setHover] = useState<HoverState | null>(null);

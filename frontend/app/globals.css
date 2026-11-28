@@ -593,6 +593,72 @@ select:not([multiple]):not([size]) {
   transform: translate(-50%, -50%);
 }
 
+/* Series cover stack (components/BookCover.tsx CoverStack): volume one in
+   front, up to two more peeking out behind it. */
+.cover-stack {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-right: 0.375rem;
+}
+.cover-stack-back {
+  position: absolute;
+  top: 0;
+  opacity: 0.7;
+  transform: scale(0.92);
+  transform-origin: left center;
+}
+.cover-stack-back .book-cover,
+.cover-stack-front .book-cover { display: block; }
+.cover-stack-front {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+}
+.cover-stack .wa-badge.cover-score-badge {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.375rem;
+  width: 2.125rem;
+  height: 2.125rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.app-row:hover .cover-stack .wa-badge.cover-score-badge {
+  box-shadow: 0 0 0 2px var(--color-surface-2), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Reader avatar (components/Avatar.tsx): the initial on the accent circle. */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(28, 131, 85, 0.35);
+}
+.avatar.is-lg { width: 4rem; height: 4rem; font-size: 1.75rem; }
+
+/* A link card that lifts on hover (Directory). */
+.lift-card {
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 150ms ease, transform 150ms ease-out;
+}
+.lift-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .lift-card { transition: none; }
+  .lift-card:hover { transform: none; }
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;
