@@ -120,50 +120,56 @@ function TierRow({
   onHover,
   onLeave,
   covers = false,
+  last = false,
 }: {
   tier: string;
   items: TierItem[];
   onHover: (item: TierItem, e: React.MouseEvent<HTMLDivElement>, toggle?: boolean) => void;
   onLeave: () => void;
   covers?: boolean;
+  last?: boolean;
 }) {
   const color = TIER_COLORS[tier] ?? "var(--color-faint)";
   const spine = tierSpineClass(tier);
 
   return (
     <div
+      id={tierAnchor(tier)}
+      className="scroll-mt-24"
       style={{
         display: "flex",
         alignItems: "stretch",
-        borderBottom: "1px solid var(--color-rule)",
+        borderBottom: last ? "none" : "1px solid var(--color-rule)",
       }}
     >
-      {/* Label block */}
+      {/* Label block: the letter, how many it holds, on the tier's own fill
+          (its lo → hi circle shades, the same pair the badges blend between). */}
       <div
         style={{
           width: 72,
           flexShrink: 0,
-          background: color,
+          background: spine
+            ? `linear-gradient(160deg, var(--circle-lo-${spine}), var(--circle-hi-${spine}))`
+            : color,
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
+          gap: 2,
           minHeight: 64,
+          color: "var(--color-on-accent)",
+          textShadow: "0 1px 2px rgba(0,0,0,0.25)",
         }}
       >
-        <span
-          style={{
-            fontFamily: "var(--font-display)",
-            fontWeight: 700,
-            fontSize: "1.25rem",
-            color: "var(--color-on-accent)",
-            textShadow: "0 1px 2px rgba(0,0,0,0.25)",
-          }}
-        >
+        <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.6rem", lineHeight: 1 }}>
           {tier}
+        </span>
+        <span style={{ fontSize: "0.65rem", fontWeight: 600, opacity: 0.9, fontVariantNumeric: "tabular-nums" }}>
+          {items.length}
         </span>
       </div>
 
-      {/* Book/series boxes */}
+      {/* Book/series boxes, on a faint wash of the tier colour */}
       <div
         style={{
           flex: 1,
@@ -171,7 +177,7 @@ function TierRow({
           flexWrap: "wrap",
           gap: 6,
           padding: "8px 10px",
-          background: "var(--color-surface)",
+          background: `color-mix(in srgb, ${color} 7%, var(--color-surface))`,
           alignContent: "flex-start",
           minHeight: 64,
         }}
@@ -262,6 +268,54 @@ function TierRow({
   );
 }
 
+/** In-page anchor for a tier row ("S+" → "tier-S-plus"). */
+function tierAnchor(tier: string): string {
+  return `tier-${tier.replace("+", "-plus")}`;
+}
+
+/* ── Tier mix strip ───────────────────────────────────────────────────────────
+   The ladder's shape at a glance: one segment per non-empty tier, sized by how
+   many it holds, in the tier colours. Each segment jumps to its row. Counts are
+   just the lengths of the lists the ladder is about to draw. */
+function TierStrip({ tierOrder, itemsByTier }: { tierOrder: string[]; itemsByTier: Record<string, TierItem[]> }) {
+  const tiers = tierOrder.filter((t) => (itemsByTier[t]?.length ?? 0) > 0);
+  const total = tiers.reduce((n, t) => n + itemsByTier[t].length, 0);
+  if (tiers.length < 2) return null;
+  const jump = (t: string) =>
+    document.getElementById(tierAnchor(t))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return (
+    <div className="mb-4">
+      <div className="flex h-3 rounded-full overflow-hidden gap-px" style={{ background: "var(--color-surface-2)" }}>
+        {tiers.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => jump(t)}
+            aria-label={`Jump to ${t} tier (${itemsByTier[t].length})`}
+            title={`${t}: ${itemsByTier[t].length}`}
+            style={{ width: `${(itemsByTier[t].length / total) * 100}%`, background: TIER_COLORS[t] }}
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+        {tiers.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => jump(t)}
+            className="flex items-center gap-1 text-xs"
+            style={{ color: "var(--color-muted)" }}
+          >
+            <span className="inline-block w-2 h-2 rounded-full" style={{ background: TIER_COLORS[t] }} />
+            {t} <span className="tabular-nums" style={{ color: "var(--color-ink)" }}>{itemsByTier[t].length}</span>
+          </button>
+        ))}
+        <span className="text-xs ml-auto tabular-nums" style={{ color: "var(--color-faint)" }}>{total} total</span>
+      </div>
+    </div>
+  );
+}
+
 export function TierLadder({
   tierOrder,
   itemsByTier,
@@ -302,26 +356,25 @@ export function TierLadder({
 
   return (
     <>
+      <TierStrip tierOrder={tierOrder} itemsByTier={itemsByTier} />
       <div
         style={{
-          border: "1px solid var(--color-rule)",
-          borderRadius: 12,
+          borderRadius: 16,
           overflow: "hidden",
+          boxShadow: "var(--shadow-card)",
+          background: "var(--color-surface)",
         }}
       >
         {tierOrder.map((tier, i) => (
-          <div
+          <TierRow
             key={tier}
-            style={i === tierOrder.length - 1 ? { borderBottom: "none" } : undefined}
-          >
-            <TierRow
-              tier={tier}
-              items={itemsByTier[tier] ?? []}
-              onHover={onHover}
-              onLeave={onLeave}
-              covers={covers}
-            />
-          </div>
+            tier={tier}
+            items={itemsByTier[tier] ?? []}
+            onHover={onHover}
+            onLeave={onLeave}
+            covers={covers}
+            last={i === tierOrder.length - 1}
+          />
         ))}
       </div>
       {hover && <TierTip hover={hover} />}
