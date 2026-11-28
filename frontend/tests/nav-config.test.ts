@@ -11,6 +11,7 @@ import {
   activeGroup,
   isChromeless,
   isDetailRoute,
+  isRememberablePath,
 } from "@/components/nav-config";
 
 const groupOf = (p: string) => activeGroup(NAV_GROUPS, p)?.id ?? null;
@@ -76,5 +77,21 @@ describe("isChromeless", () => {
     expect(isChromeless("/login")).toBe(true);
     expect(isChromeless("/stats")).toBe(false);
     expect(isChromeless("/loginx")).toBe(false);
+  });
+});
+
+describe("isRememberablePath", () => {
+  const remember = (p: string) => {
+    const g = activeGroup(NAV_GROUPS, p);
+    return g ? isRememberablePath(NAV_GROUPS, g, p) : false;
+  };
+  it("remembers a section's own pages and detail pages", () => {
+    expect(remember("/reading")).toBe(true);
+    expect(remember("/read-queue")).toBe(true);
+    expect(remember("/u/someone")).toBe(true);
+  });
+  it("never remembers Add a Book, so the Reading tab can't reopen it", () => {
+    expect(remember("/add-book")).toBe(false);
+    expect(remember("/edit-ratings")).toBe(false);
   });
 });

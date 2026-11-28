@@ -30,6 +30,7 @@ import {
   activeItemHref,
   isChromeless,
   isDetailRoute,
+  isRememberablePath,
   type IconName,
   type NavGroup,
 } from "@/components/nav-config";
@@ -435,7 +436,7 @@ export function TabBar() {
 
   // Remember where the reader is inside each group, and how far down each page.
   useEffect(() => {
-    if (group) lastInGroup[group.id] = path;
+    if (group && isRememberablePath(NAV_GROUPS, group, path)) lastInGroup[group.id] = path;
   }, [group, path]);
   useTabScrollMemory(path);
 

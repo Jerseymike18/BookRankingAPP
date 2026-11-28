@@ -138,6 +138,15 @@ export function isDetailRoute(groups: NavGroup[], currentPath: string): boolean 
   return currentPath.split("/").filter(Boolean).length > 1;
 }
 
+/** Whether a tab may return the reader to `path` later. Only the group's own
+ *  pages and detail pages beneath them (e.g. /u/<handle>) qualify. Routes that
+ *  merely BELONG to a group via ROUTE_GROUP_HINTS (Add a Book under Reading,
+ *  Edit Ratings under Stats) do not: Add a Book opens as a sheet from the "+"
+ *  button, and remembering it made the Reading tab reopen the form. */
+export function isRememberablePath(groups: NavGroup[], group: NavGroup, currentPath: string): boolean {
+  return activeItemHref(group.items, currentPath) !== null || isDetailRoute(groups, currentPath);
+}
+
 /** Routes rendered with no shell chrome at all (a full-screen flow). */
 export function isChromeless(currentPath: string): boolean {
   return currentPath === "/login" || currentPath.startsWith("/login/");
