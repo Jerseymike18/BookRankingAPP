@@ -13,6 +13,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { SkeletonCardList } from "@/components/Skeleton";
 import { SegmentedTabs, KIND_TABS } from "@/components/SegmentedTabs";
 import Glyph from "@/components/Glyph";
+import { CoverScore } from "@/components/BookCover";
 import { componentLabel } from "@/lib/format";
 
 /* ── Candidate table columns ─────────────────────────────────────────────── */
@@ -479,6 +480,7 @@ function PredictFlow({
               key={r.title}
               result={r}
               rank={i + 1}
+              lead={multi && i === 0 && kept.length > 1}
               defaultOpen={!multi}
               primaryScore={config.primaryScore(r)}
               showGroundingBadge={config.showGroundingBadge}
@@ -642,6 +644,26 @@ function RunStrip({
 }
 
 /* ── Scored candidate card ───────────────────────────────────────────────── */
+/** The served conformal 80% interval drawn on the 0–10 score scale: a band from
+ *  low to high with the point estimate marked. Presentation only — all three
+ *  numbers arrive from the server exactly as the text line below prints them. */
+function IntervalBar({ point, low, high }: { point: number; low: number; high: number }) {
+  const pct = (v: number) => `${(Math.min(10, Math.max(0, v)) / 10) * 100}%`;
+  return (
+    <div aria-hidden="true">
+      <div className="interval-track">
+        <span className="interval-band" style={{ left: pct(low), width: `calc(${pct(high)} - ${pct(low)})` }} />
+        <span className="interval-point" style={{ left: pct(point) }} />
+      </div>
+      <div className="flex justify-between text-[10px] tabular-nums mt-1" style={{ color: "var(--color-faint)" }}>
+        <span>0</span>
+        <span>5</span>
+        <span>10</span>
+      </div>
+    </div>
+  );
+}
+
 function ScoredCard({
   result,
   rank,
@@ -657,9 +679,12 @@ function ScoredCard({
   repredicting,
   onRepredict,
   repredictError,
+  lead = false,
 }: {
   result: ScoredCandidate;
   rank: number;
+  /** The top card of a multi-book run — drawn larger, labelled "Best match". */
+  lead?: boolean;
   /** Open on first render — used when the run is a single named book, where the
    *  detail IS the answer. */
   defaultOpen?: boolean;
@@ -697,31 +722,26 @@ function ScoredCard({
         : null;
 
   return (
-    <div
-      className="rounded-xl overflow-hidden"
-      style={{ border: "1px solid var(--color-rule)" }}
-    >
+    <div className={`queue-card${lead ? " is-next" : ""}`}>
       {/* Header row */}
       <div
-        className="flex items-center gap-4 px-5 py-4 cursor-pointer"
+        className="app-row flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 cursor-pointer"
         style={{ background: "var(--color-surface)" }}
         onClick={() => setOpen((o) => !o)}
       >
-        <span
-          className="font-display italic text-sm w-6 text-right flex-shrink-0"
-          style={{ color: "var(--color-faint)" }}
-        >
-          {rank}
+        <span className={`rank-num${lead ? " is-podium" : ""}`}>{rank}</span>
+        <span className={refining || repredicting ? "animate-pulse" : undefined}>
+          <CoverScore
+            title={result.title}
+            author={result.author}
+            score={primaryScore.toFixed(2)}
+            className={lead ? "w-14 sm:w-16" : "w-10 sm:w-11"}
+          />
         </span>
-        <div
-          className={`wa-badge flex-shrink-0${refining || repredicting ? " animate-pulse" : ""}`}
-          style={{ width: "2.5rem", height: "2.5rem", fontSize: "0.75rem" }}
-        >
-          {primaryScore.toFixed(2)}
-        </div>
         <div className="flex-1 min-w-0">
+          {lead && <p className="queue-next-label">Best match</p>}
           <p
-            className="font-display font-semibold text-base leading-tight truncate"
+            className={`font-display font-semibold leading-tight ${lead ? "text-lg line-clamp-2" : "text-base truncate"}`}
             style={{ color: "var(--color-ink)" }}
           >
             {result.title}
@@ -842,6 +862,9 @@ function ScoredCard({
 
           {/* Empirical 80% interval from LOO residuals at this data density.
               Secondary to grounding, per the display decision. */}
+          {result.wa_low != null && result.wa_high != null && (
+            <IntervalBar point={result.wa} low={result.wa_low} high={result.wa_high} />
+          )}
           {result.wa_low != null && result.wa_high != null && (
             <p className="text-sm" style={{ color: "var(--color-ink)" }}>
               <strong>{result.wa.toFixed(2)}</strong>{" "}

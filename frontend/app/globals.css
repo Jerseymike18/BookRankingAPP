@@ -566,6 +566,33 @@ select:not([multiple]):not([size]) {
 }
 .mood-pip.is-on { background: var(--color-sage); }
 
+/* Predict: the served 80% interval as a band on the 0–10 scale. */
+.interval-track {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+.interval-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--color-sage-light);
+  box-shadow: inset 0 0 0 1.5px var(--color-sage);
+}
+.interval-point {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;
