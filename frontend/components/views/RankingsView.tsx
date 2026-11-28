@@ -1,5 +1,6 @@
 "use client";
 
+import BookCover from "@/components/BookCover";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { editRating, deleteBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
@@ -938,6 +939,7 @@ function BookMobileList<T>({
                   >
                     {i + 1}
                   </span>
+                  <BookCover title={book.title} author={book.author} className="w-8 sm:w-9" />
                   <span
                     className="wa-badge w-9! h-9! sm:w-11! sm:h-11!"
                     style={{

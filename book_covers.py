@@ -1,0 +1,175 @@
+"""
+book_covers.py — resolve a (title, author) to a cover-image URL
+==============================================================
+Presentation only. Nothing here touches reader data, the scoring model or the DB
+schema: a cover is looked up from Open Library's free, keyless search API and the
+answer is cached.
+
+Caching (three layers, cheapest first):
+  1. an in-process dict — every worker, every backend;
+  2. `app_state` under the `cover:` prefix — ONLY when the deployment has shared
+     storage (`shared=True`, i.e. hosted Postgres). Local dev never writes it, so
+     the tracked `books.db` doesn't churn (same rule as the other app_state users);
+  3. Open Library itself.
+
+A hit is kept permanently. A miss ("Open Library has no cover for this book") is
+kept for NEG_TTL_S so a book with no cover isn't re-searched on every page view,
+but a cover added upstream is eventually picked up. A NETWORK failure is not
+cached at all: the next request simply tries again.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import threading
+import unicodedata
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from typing import Callable, Iterable, Optional
+
+SEARCH_URL = "https://openlibrary.org/search.json"
+COVER_URL = "https://covers.openlibrary.org/b/id/{id}-M.jpg"
+# Generic client name on purpose — no owner details in outbound requests.
+USER_AGENT = "TheReadingLedger/1.0 (book cover lookup)"
+TIMEOUT_S = 6.0
+NEG_TTL_S = 7 * 24 * 3600
+MAX_LOCAL = 5000
+FETCH_CONCURRENCY = 8
+KEY_PREFIX = "cover:"
+_MISS = ""            # stored value meaning "looked, no cover"
+
+_log = logging.getLogger(__name__)
+_lock = threading.Lock()
+_local: dict[str, str] = {}
+
+
+def cover_key(title: str, author: str) -> str:
+    """Normalized cache key: case-, accent-, punctuation- and spacing-insensitive."""
+    def norm(s: str) -> str:
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+        return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+    return f"{norm(title)}|{norm(author)}"
+
+
+def _search(params: dict) -> Optional[list]:
+    """One Open Library search. Returns its docs, or None on a network/parse error."""
+    q = urllib.parse.urlencode({**params, "fields": "cover_i,title", "limit": 5})
+    req = urllib.request.Request(f"{SEARCH_URL}?{q}", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            return json.loads(r.read().decode("utf-8")).get("docs") or []
+    except Exception:
+        _log.info("open library search failed for %r", params.get("title"), exc_info=True)
+        return None
+
+
+def fetch_cover(title: str, author: str) -> Optional[str]:
+    """Look one book up upstream. Returns a URL, `_MISS` (no cover exists), or None
+    (couldn't reach Open Library — don't cache)."""
+    # Drop a trailing "(Series #1)" or ": subtitle" — Open Library indexes the bare title.
+    bare = re.sub(r"\s*\(.*?\)\s*$", "", title or "").strip()
+    attempts = [{"title": bare, "author": author}] if author else []
+    last = (author or "").split()[-1:] or []
+    if last and last[0] != author:
+        attempts.append({"title": bare, "author": last[0]})
+    if ":" in bare:
+        attempts.append({"title": bare.split(":", 1)[0].strip(), "author": author})
+    if not attempts:
+        attempts = [{"title": bare}]
+    reached = False
+    for p in attempts:
+        docs = _search(p)
+        if docs is None:
+            continue
+        reached = True
+        for d in docs:
+            if d.get("cover_i"):
+                return COVER_URL.format(id=int(d["cover_i"]))
+    return _MISS if reached else None
+
+
+def _remember(key: str, value: str) -> None:
+    with _lock:
+        if len(_local) >= MAX_LOCAL:
+            _local.pop(next(iter(_local)))
+        _local[key] = value
+
+
+_warmed = False
+
+
+def _warm_once(store_load: Callable[[str], dict]) -> None:
+    """Load every shared `cover:` row into this worker once — one round trip
+    instead of one per book. A cover another worker resolves afterwards is just
+    re-fetched here on demand; that costs a free upstream call, never a wrong one."""
+    global _warmed
+    if _warmed:
+        return
+    try:
+        rows = store_load(KEY_PREFIX)
+    except Exception:
+        _log.warning("cover cache warm failed", exc_info=True)
+        return                                  # try again next call
+    for k, v in rows.items():
+        if k.startswith(KEY_PREFIX):
+            _remember(k[len(KEY_PREFIX):], v)
+    _warmed = True
+
+
+def resolve_many(
+    books: Iterable[tuple[str, str]],
+    *,
+    shared: bool = False,
+    max_fetch: int = 24,
+    store_load: Optional[Callable[[str], dict]] = None,
+    store_put: Optional[Callable[..., None]] = None,
+    fetch: Callable[[str, str], Optional[str]] = fetch_cover,
+) -> dict:
+    """Map each book's `cover_key` → URL (or None when there is no cover, or it
+    wasn't resolved this call). At most `max_fetch` books go upstream per call; the
+    rest come back as `pending` so the client can ask again.
+
+    Returns {"covers": {key: url|None}, "pending": [keys]}."""
+    want: dict[str, tuple[str, str]] = {}
+    for t, a in books:
+        want.setdefault(cover_key(t, a), (t, a))
+
+    if shared and store_load:
+        _warm_once(store_load)
+
+    out: dict[str, Optional[str]] = {}
+    misses: list[str] = []
+    for k in want:
+        with _lock:
+            v = _local.get(k)
+        if v is None:
+            misses.append(k)
+        else:
+            out[k] = v or None
+
+    todo, pending = misses[:max_fetch], misses[max_fetch:]
+    if todo:
+        with ThreadPoolExecutor(max_workers=min(FETCH_CONCURRENCY, len(todo))) as ex:
+            results = list(ex.map(lambda k: fetch(*want[k]), todo))
+        for k, v in zip(todo, results):
+            if v is None:                       # unreachable: not cached, retry later
+                out[k] = None
+                continue
+            _remember(k, v)
+            if shared and store_put:
+                try:
+                    store_put(KEY_PREFIX + k, v, ttl_s=None if v else NEG_TTL_S)
+                except Exception:
+                    _log.warning("cover cache write failed", exc_info=True)
+            out[k] = v or None
+    return {"covers": out, "pending": pending}
+
+
+def _reset_for_tests() -> None:
+    global _warmed
+    _warmed = False
+    with _lock:
+        _local.clear()

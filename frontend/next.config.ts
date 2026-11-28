@@ -34,7 +34,8 @@ const securityHeaders = [
       "base-uri 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      "img-src 'self' data:",
+      // Book covers: Open Library serves them, redirecting to archive.org storage.
+      "img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       // Both already fall back to default-src 'self'; stated explicitly so a

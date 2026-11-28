@@ -2597,6 +2597,38 @@ def _resolve_version() -> dict:
 _VERSION = _resolve_version()
 
 
+class CoverBook(BaseModel):
+    title: _CleanText
+    author: Annotated[str, AfterValidator(lambda v: _sanitize_user_text(v, 120))] = ""
+
+
+class CoversRequest(BaseModel):
+    books: list[CoverBook] = Field(default_factory=list, max_length=60)
+
+
+_RL_COVERS = dict(max_calls=int(os.environ.get("COVERS_RL_MAX", "120")), window_s=60.0)
+
+
+@app.post("/api/covers")
+def get_covers(req: CoversRequest, request: Request):
+    """Cover-image URLs for a batch of books, keyed by `book_covers.cover_key`.
+
+    Presentation only: no tenant data is read or written, which is why it is
+    unauthenticated (public profiles and /try show covers too). It costs nothing
+    but a free Open Library lookup, so it sits on an in-memory per-IP bucket, not a
+    shared money bucket. Results are cached per worker and, on the hosted app, in
+    `app_state` under `cover:` (never on local SQLite; see book_covers)."""
+    _rate_limit(request, "covers", **_RL_COVERS, user_id=None)
+    import book_covers
+    shared = _shared_state()
+    return book_covers.resolve_many(
+        [(b.title, b.author) for b in req.books if b.title],
+        shared=shared,
+        store_load=db_write.app_state_prefix if shared else None,
+        store_put=db_write.app_state_put if shared else None,
+    )
+
+
 @app.get("/api/version")
 def version():
     """Deployed backend build identity — the git commit SHA the running process
