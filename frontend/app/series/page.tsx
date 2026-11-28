@@ -34,9 +34,10 @@ export default async function SeriesPage({
   );
 }
 
-/** series name → its read volumes in series order (unnumbered last), title +
- *  author only — what the cover stacks need. */
-function volumesBySeries(books: Book[]): Record<string, { title: string; author: string }[]> {
+/** series name → its read volumes in series order (unnumbered last): title +
+ *  author for the covers, and each volume's WA so the series can lead with its
+ *  best book. */
+function volumesBySeries(books: Book[]): Record<string, { title: string; author: string; wa: number }[]> {
   const out: Record<string, (Book)[]> = {};
   for (const b of books) if (b.series) (out[b.series] ??= []).push(b);
   return Object.fromEntries(
@@ -44,7 +45,7 @@ function volumesBySeries(books: Book[]): Record<string, { title: string; author:
       name,
       vols
         .sort((a, b) => (a.series_number ?? 1e9) - (b.series_number ?? 1e9))
-        .map((v) => ({ title: v.title, author: v.author })),
+        .map((v) => ({ title: v.title, author: v.author, wa: v.wa })),
     ]),
   );
 }

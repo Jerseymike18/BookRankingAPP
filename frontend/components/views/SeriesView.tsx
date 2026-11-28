@@ -15,7 +15,15 @@ import { Podium } from "@/components/Podium";
 import { tierSpineClass } from "@/lib/tier-tint";
 
 /** series name → its read volumes in series order (title + author, for covers). */
-type Volumes = Record<string, { title: string; author: string }[]>;
+type Volume = { title: string; author: string; wa?: number };
+type Volumes = Record<string, Volume[]>;
+
+/** A series' volumes with its best book (highest WA) first, then the rest
+ *  best-first — what the cover stack, podium and tier wall lead with. Sorting
+ *  only; the breakdown's shelf keeps series order. */
+function bestFirst(vols: Volume[] | undefined): Volume[] {
+  return [...(vols ?? [])].sort((a, b) => (b.wa ?? -Infinity) - (a.wa ?? -Infinity));
+}
 
 /* ── Sub-tab bar ──────────────────────────────────────────────────────────── */
 
@@ -345,7 +353,7 @@ function RankingsTab({
                 author: s.author,
                 score: s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : "—",
                 fill: c ? `var(--circle-hi-${c})` : "var(--color-sage)",
-                cover: volumes[s.series]?.[0],
+                cover: bestFirst(volumes[s.series])[0],
                 onSelect: scored ? () => setOpen(s.series) : undefined,
               };
             })}
@@ -375,7 +383,7 @@ function RankingsTab({
                 >
                   <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
                   <CoverStack
-                    volumes={volumes[s.series] ?? []}
+                    volumes={bestFirst(volumes[s.series])}
                     score={s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : undefined}
                     badgeStyle={
                       fill
@@ -459,7 +467,7 @@ function TiersTab({ data, emptyMsg, volumes }: { data: SeriesTiersResponse; empt
         score: s.adjusted_wa ?? undefined,
         scoreLabel: "Score",
         tier: s.tier,
-        cover: volumes[s.series]?.[0],
+        cover: bestFirst(volumes[s.series])[0],
       }));
     }
     return map;
