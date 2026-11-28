@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import type { BookKind, FinishedCheckpointBook, ReadingCheckpoint, StatusSlot } from "@/lib/types";
 import { addCheckpoint, deleteCheckpoint, fetchCheckpoints, fetchFinishedCheckpoints } from "@/lib/api";
+import BookCover from "@/components/BookCover";
 import {
   gapFromWa,
   parseGutScore,
@@ -212,6 +213,7 @@ function signed(n: number) {
 
 export function FinishedMidBookReviews({ kind }: { kind: BookKind }) {
   const [books, setBooks] = useState<FinishedCheckpointBook[] | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -223,64 +225,112 @@ export function FinishedMidBookReviews({ kind }: { kind: BookKind }) {
 
   if (!books || books.length === 0) return null;
   const sum = summarizeGutVsFinal(books);
+  const paired = sum.paired > 0 && sum.pairedGutMae != null && sum.pairedPredMae != null;
+
+  // One shared scale for every track, so books compare at a glance: from just
+  // under the lowest score shown (gut, prediction or final) up to 10.
+  const all = books.flatMap((b) => [
+    b.final_wa,
+    ...(b.predicted_wa != null ? [b.predicted_wa] : []),
+    ...b.checkpoints.map((c) => c.gut_score),
+  ]);
+  const lo = Math.max(0, Math.floor(Math.min(...all) - 0.5));
+  const pct = (v: number) => `${((Math.min(10, Math.max(lo, v)) - lo) / (10 - lo)) * 100}%`;
 
   return (
     <div
-      className="rounded-xl p-5 flex flex-col gap-4 sm:col-span-3"
+      className="rounded-xl p-5 flex flex-col gap-3 sm:col-span-3"
       style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
     >
-      <div>
-        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-          Mid-book vs final
-        </span>
-        <p className="text-sm mt-1" style={{ color: "var(--color-ink)" }}>
-          {sum.gutMae != null && (
-            <>Your last gut score landed {sum.gutMae.toFixed(2)} from the final WA on average
-              {" "}({sum.books} book{sum.books !== 1 ? "s" : ""}).</>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+            Mid-book vs final
+          </span>
+          <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>
+            Average distance from the final WA — lower is closer.
+            {sum.books < 8 && " A handful of books is too few to call a winner."}
+          </p>
+        </div>
+        <div className="flex gap-4 shrink-0 text-right">
+          {/* Like for like: when some books have a logged prediction, both
+              numbers come from those same books; otherwise gut alone. */}
+          {(paired ? sum.pairedGutMae : sum.gutMae) != null && (
+            <div>
+              <p className="font-display text-2xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>
+                {(paired ? sum.pairedGutMae! : sum.gutMae!).toFixed(2)}
+              </p>
+              <p className="text-[11px] mt-1" style={{ color: "var(--color-muted)" }}>
+                your gut · {paired ? sum.paired : sum.books}
+              </p>
+            </div>
           )}
-          {sum.paired > 0 && sum.pairedGutMae != null && sum.pairedPredMae != null && (
-            <>{" "}On the {sum.paired} with a logged prediction: gut {sum.pairedGutMae.toFixed(2)},
-              {" "}prediction {sum.pairedPredMae.toFixed(2)}.</>
+          {paired && (
+            <div>
+              <p className="font-display text-2xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>
+                {sum.pairedPredMae!.toFixed(2)}
+              </p>
+              <p className="text-[11px] mt-1" style={{ color: "var(--color-muted)" }}>prediction · {sum.paired}</p>
+            </div>
           )}
-        </p>
-        <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>
-          Average distance, lower is closer. A handful of books is too few to say which guide is better.
-        </p>
+        </div>
       </div>
 
-      <ul className="flex flex-col divide-y" style={{ borderColor: "var(--color-rule)" }}>
-        {books.map((b) => (
-          <li key={b.title} className="py-3 flex flex-col gap-2" style={{ borderColor: "var(--color-rule)" }}>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="font-display font-bold leading-tight truncate" style={{ color: "var(--color-ink)" }}>
-                  {b.title}
-                </p>
-                <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
-                  {[b.author, b.genre].filter(Boolean).join(" · ")}
-                  {b.predicted_wa != null && (
-                    <span style={{ color: "var(--color-faint)" }}>
-                      {" "}· predicted {b.predicted_wa.toFixed(2)} ({signed(b.predicted_wa - b.final_wa)})
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="self-start text-xs font-semibold inline-flex items-center gap-1"
+        style={{ color: "var(--color-sage)" }}
+      >
+        {open ? "Hide books" : `Show ${books.length} book${books.length !== 1 ? "s" : ""}`}
+        <span aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 150ms" }}>▾</span>
+      </button>
+
+      {open && (
+        <>
+          <ul className="flex flex-col gap-2.5">
+            {books.map((b) => {
+              const cps = [...b.checkpoints].sort((x, y) => x.progress_pct - y.progress_pct);
+              return (
+                <li key={b.title} className="flex items-center gap-3">
+                  <BookCover title={b.title} author={b.author ?? ""} className="w-7" />
+                  <span className="w-28 sm:w-40 min-w-0 shrink-0">
+                    <span className="block text-sm font-display font-semibold leading-tight truncate" style={{ color: "var(--color-ink)" }}>
+                      {b.title}
                     </span>
-                  )}
-                </p>
-              </div>
-              <span className="wa-badge shrink-0" title="Final WA">{b.final_wa.toFixed(2)}</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {[...b.checkpoints].sort((x, y) => x.progress_pct - y.progress_pct).map((cp) => (
-                <div key={cp.id} className="comp-tile" style={{ minWidth: "4.5rem" }} title={cp.note ?? undefined}>
-                  <span className="comp-label">{cp.progress_pct}%</span>
-                  <span className="comp-value">{cp.gut_score.toFixed(1)}</span>
-                  <span className="text-xs" style={{ color: "var(--color-faint)" }}>
-                    {signed(cp.gut_score - b.final_wa)}
+                    <span className="block text-[11px] tabular-nums" style={{ color: "var(--color-faint)" }}>
+                      final {b.final_wa.toFixed(2)}
+                    </span>
                   </span>
-                </div>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
+                  <span className="checkpoint-track flex-1" role="img"
+                    aria-label={`${b.title}: ${cps.map((c) => `${c.progress_pct}% in, gut ${c.gut_score.toFixed(1)}`).join("; ")}; final ${b.final_wa.toFixed(2)}${b.predicted_wa != null ? `; predicted ${b.predicted_wa.toFixed(2)}` : ""}`}>
+                    {b.predicted_wa != null && (
+                      <span className="checkpoint-pred" style={{ left: pct(b.predicted_wa) }}
+                        title={`predicted ${b.predicted_wa.toFixed(2)} (${signed(b.predicted_wa - b.final_wa)})`} />
+                    )}
+                    {cps.map((c, i) => (
+                      <span
+                        key={c.id}
+                        className="checkpoint-dot"
+                        style={{ left: pct(c.gut_score), opacity: 0.45 + 0.55 * ((i + 1) / cps.length) }}
+                        title={`${c.progress_pct}% in · gut ${c.gut_score.toFixed(1)} (${signed(c.gut_score - b.final_wa)})${c.note ? ` — ${c.note}` : ""}`}
+                      />
+                    ))}
+                    <span className="checkpoint-final" style={{ left: pct(b.final_wa) }} title={`final ${b.final_wa.toFixed(2)}`} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]" style={{ color: "var(--color-muted)" }}>
+            <span className="inline-flex items-center gap-1.5"><span className="checkpoint-dot is-key" /> gut score (darker = later)</span>
+            <span className="inline-flex items-center gap-1.5"><span className="checkpoint-pred is-key" /> prediction</span>
+            <span className="inline-flex items-center gap-1.5"><span className="checkpoint-final is-key" /> final WA</span>
+            <span className="ml-auto tabular-nums" style={{ color: "var(--color-faint)" }}>scale {lo}–10</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

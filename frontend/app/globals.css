@@ -811,6 +811,55 @@ select:not([multiple]):not([size]) {
   color: var(--color-ink);
 }
 
+/* Mid-book vs final: one score track per finished book (components/MidBookReviews). */
+.checkpoint-track {
+  position: relative;
+  height: 1rem;
+}
+.checkpoint-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: var(--color-rule);
+}
+.checkpoint-dot, .checkpoint-final, .checkpoint-pred {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.checkpoint-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 1.5px var(--color-surface);
+}
+.checkpoint-final {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  z-index: 1;
+}
+.checkpoint-pred {
+  width: 2px;
+  height: 1rem;
+  border-radius: 1px;
+  background: var(--color-faint);
+}
+.checkpoint-dot.is-key, .checkpoint-final.is-key, .checkpoint-pred.is-key {
+  position: static;
+  transform: none;
+  display: inline-block;
+}
+.checkpoint-pred.is-key { height: 0.75rem; }
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;
