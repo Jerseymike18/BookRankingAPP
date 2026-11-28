@@ -1,10 +1,10 @@
 "use client";
 
-import BookCover from "@/components/BookCover";
+import { CoverScore, TierTag } from "@/components/BookCover";
 import { seriesLabel } from "@/lib/format";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import Glyph from "./Glyph";
-import { tierCircleStyle } from "@/lib/tier-tint";
+import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint";
 
 /**
  * QUEUE LIST — the Read Queue results at every screen size (fiction and
@@ -57,6 +57,8 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   // Open short; the reader expands into the whole to-read list on request.
   const { visible, ...limit } = useRowLimit(items);
   const showSortVal = sortField !== ("wa" as F);
+  // The podium size is for the real top three: best-first by predicted WA.
+  const podium = !showSortVal && sortDir === "desc";
   return (
     <div>
       <div className="flex items-center gap-2 text-sm mb-3">
@@ -87,6 +89,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
           const { rec } = item;
           const open = expandedTitle === rec.title;
           const v = showSortVal ? sortValue(item, sortField) : null;
+          const tierCls = rec.tier ? tierSpineClass(rec.tier) : undefined;
           return (
             <li key={rec.title} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
               <button
@@ -95,17 +98,30 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                 aria-expanded={open}
                 className="app-row w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 text-left"
               >
-                <span className="w-5 shrink-0 text-right font-display italic text-sm" style={{ color: "var(--color-faint)" }}>
-                  {i + 1}
-                </span>
-                <BookCover title={rec.title} author={rec.author} className="w-8 sm:w-9" />
-                <span className="wa-badge w-9! h-9! sm:w-11! sm:h-11!" style={tierCircleStyle(rec)}>{rec.wa != null ? rec.wa.toFixed(2) : "—"}</span>
+                <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
+                <CoverScore
+                  title={rec.title}
+                  author={rec.author}
+                  score={rec.wa != null ? rec.wa.toFixed(2) : "—"}
+                  badgeStyle={tierCircleStyle(rec)}
+                />
                 <span className="min-w-0 flex-1">
                   <span className="font-display font-semibold text-sm leading-snug line-clamp-2 break-words" style={{ color: "var(--color-ink)" }}>
                     {rec.title}
                   </span>
                   <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
-                    {rec.author} · {rec.series ? seriesLabel(rec.series, rec.series_number as never) : rec.genre}
+                    {tierCls && rec.tier && (
+                      <>
+                        <TierTag tier={rec.tier} fill={tierBadgeFill(tierCls, rec.tier_index ?? 0, rec.tier_count ?? 1)} />{" "}
+                      </>
+                    )}
+                    {rec.author}
+                    {rec.series ? (
+                      ` · ${seriesLabel(rec.series, rec.series_number as never)}`
+                    ) : (
+                      // Wider screens show the genre chip at the row's end; don't say it twice.
+                      <span className="sm:hidden">{` · ${rec.genre}`}</span>
+                    )}
                   </span>
                   {interval?.(item) && (
                     <span className="block text-[11px] mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>

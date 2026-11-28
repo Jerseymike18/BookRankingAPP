@@ -1,6 +1,6 @@
 "use client";
 
-import BookCover from "@/components/BookCover";
+import { CoverScore, TierTag } from "@/components/BookCover";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { editRating, deleteBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
@@ -887,6 +887,8 @@ function BookMobileList<T>({
 }) {
   const sortCol = cols.find((c) => c.key === sortState.key);
   const showSortVal = !!sortCol && sortCol.type === "numeric" && sortCol.key !== primaryKey;
+  // The podium size is for the real top three: best-first by the primary score.
+  const podium = sortState.key === primaryKey && sortState.dir === "desc";
   // Open short; the reader expands into the full library on request.
   const { visible, ...limit } = useRowLimit(items);
   const bandPos = useMemo(
@@ -917,15 +919,11 @@ function BookMobileList<T>({
             const pos = tierCls ? tierPos : bandPos.get(key);
             const row = (sortRows ? sortRows[i] : book) as T;
             const sortVal = showSortVal ? Number(sortCol!.getValue(row) ?? 0) : 0;
+            const fill = tierBadgeFill(cls, pos?.index ?? 0, pos?.count ?? 1);
             return (
               <li
                 key={key}
-                className={cls}
-                style={{
-                  borderLeftWidth: 3,
-                  borderLeftStyle: "solid",
-                  borderTop: i === 0 ? "none" : "1px solid var(--color-rule)",
-                }}
+                style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}
               >
                 <button
                   type="button"
@@ -933,25 +931,17 @@ function BookMobileList<T>({
                   aria-expanded={isExpanded}
                   className="app-row w-full flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5 text-left"
                 >
-                  <span
-                    className="w-5 shrink-0 text-right font-display italic text-sm"
-                    style={{ color: "var(--color-faint)" }}
-                  >
-                    {i + 1}
-                  </span>
-                  <BookCover title={book.title} author={book.author} className="w-8 sm:w-9" />
-                  <span
-                    className="wa-badge w-9! h-9! sm:w-11! sm:h-11!"
-                    style={{
-                      background: tierBadgeFill(cls, pos?.index ?? 0, pos?.count ?? 1),
+                  <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
+                  <CoverScore
+                    title={book.title}
+                    author={book.author}
+                    score={primaryScore(book).toFixed(2)}
+                    badgeStyle={{
+                      background: fill,
                       color: "var(--color-on-accent)",
-                      fontWeight: 800,
                       textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)",
-                      boxShadow: "0 1px 3px rgba(0, 0, 0, 0.25)",
                     }}
-                  >
-                    {primaryScore(book).toFixed(2)}
-                  </span>
+                  />
                   <span className="min-w-0 flex-1">
                     <span
                       className="font-display font-semibold text-sm leading-snug line-clamp-2 break-words"
@@ -960,9 +950,19 @@ function BookMobileList<T>({
                       {book.title}
                     </span>
                     <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+                      {tierPos && tierCls && (
+                        <>
+                          <TierTag tier={tierPos.tier} fill={fill} />{" "}
+                        </>
+                      )}
                       {book.author}
                       {typeLabel ? ` · ${kind === "nonfiction" ? "Nonfiction" : "Fiction"}` : ""}
-                      {book.series ? ` · ${seriesLabel(book.series, book.series_number)}` : ` · ${book.genre}`}
+                      {book.series ? (
+                        ` · ${seriesLabel(book.series, book.series_number)}`
+                      ) : (
+                        // Wider screens show the genre chip at the row's end; don't say it twice.
+                        <span className="sm:hidden">{` · ${book.genre}`}</span>
+                      )}
                     </span>
                   </span>
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own

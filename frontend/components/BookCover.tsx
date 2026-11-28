@@ -68,3 +68,43 @@ export default function BookCover({
     </span>
   );
 }
+
+/**
+ * The row's left anchor: the cover with the score badge pinned to its
+ * bottom-right corner (Letterboxd/Beli style), replacing a separate circle.
+ * `badgeStyle` is the caller's tier fill (tierBadgeFill / tierCircleStyle).
+ */
+export function CoverScore({
+  title,
+  author,
+  score,
+  badgeStyle,
+  className = "w-11 sm:w-12",
+}: {
+  title: string;
+  author: string;
+  score: string;
+  badgeStyle?: React.CSSProperties;
+  className?: string;
+}) {
+  return (
+    <span className={`cover-score ${className}`}>
+      <BookCover title={title} author={author} className="w-full" />
+      {/* The caller's fill, but the ring shadow stays the class's (an inline
+          boxShadow from tierCircleStyle would erase it). */}
+      <span className="wa-badge cover-score-badge" style={{ ...badgeStyle, boxShadow: undefined }}>
+        {score}
+      </span>
+    </span>
+  );
+}
+
+/** The tier label as a small pill in the tier's own fill (white text holds >= 3:1
+ *  on every fill — see globals.css). Only for SERVER tiers; never a guessed band. */
+export function TierTag({ tier, fill }: { tier: string; fill: string }) {
+  return (
+    <span className="tier-tag" style={{ background: fill }}>
+      {tier}
+    </span>
+  );
+}
