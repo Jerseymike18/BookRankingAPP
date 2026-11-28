@@ -16,13 +16,15 @@ describe("coverKey", () => {
 describe("searchAttempts", () => {
   it("mirrors book_covers.fetch_cover's search order", () => {
     expect(searchAttempts("The Way of Kings (Stormlight #1)", "Brandon Sanderson")).toEqual([
-      { title: "The Way of Kings", author: "Brandon Sanderson" },
-      { title: "The Way of Kings", author: "Sanderson" },
+      { params: { title: "The Way of Kings", author: "Brandon Sanderson" } },
+      { params: { title: "The Way of Kings", author: "Sanderson" } },
+      { params: { q: "The Way of Kings Brandon Sanderson" }, surname: "sanderson" },
     ]);
     expect(searchAttempts("Mistborn: The Final Empire", "Sanderson")).toEqual([
-      { title: "Mistborn: The Final Empire", author: "Sanderson" },
-      { title: "Mistborn", author: "Sanderson" },
+      { params: { title: "Mistborn: The Final Empire", author: "Sanderson" } },
+      { params: { title: "Mistborn", author: "Sanderson" } },
+      { params: { q: "Mistborn: The Final Empire Sanderson" }, surname: "sanderson" },
     ]);
-    expect(searchAttempts("Dune", "")).toEqual([{ title: "Dune" }]);
+    expect(searchAttempts("Dune", "")).toEqual([{ params: { title: "Dune" } }]);
   });
 });

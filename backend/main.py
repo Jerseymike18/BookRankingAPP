@@ -2642,6 +2642,9 @@ class CoverReport(BaseModel):
     # An Open Library cover URL, or "" = searched and none exists. Validated
     # strictly in book_covers.record_reported; anything else is dropped.
     url: Annotated[str, Field(max_length=120)] = ""
+    # The browser's search version (lib/covers.ts SEARCH_VERSION). A "no cover"
+    # from an older search is not stored. 0 = a bundle from before versioning.
+    v: int = 0
 
 
 class CoverReportRequest(BaseModel):
@@ -2658,7 +2661,7 @@ def report_covers(req: CoverReportRequest, request: Request,
     import book_covers
     shared = _shared_state()
     n = book_covers.record_reported(
-        [(i.title, i.author, i.url) for i in req.items if i.title],
+        [(i.title, i.author, i.url, i.v) for i in req.items if i.title],
         shared=shared,
         store_load=db_write.app_state_prefix if shared else None,
         store_put=db_write.app_state_put if shared else None,

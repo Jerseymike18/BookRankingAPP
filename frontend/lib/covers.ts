@@ -20,6 +20,9 @@ const BATCH = 60;          // the endpoint's max per call
 const FLUSH_MS = 150;      // gather a scroll's worth of covers into one call
 const OL_CONCURRENCY = 4;  // Open Library slows sharply past a few at once
 const OL_TIMEOUT_MS = 8000;
+/** Must match book_covers.SEARCH_VERSION. Bump when the search gains fallbacks:
+ *  the server then retries every "no cover" an older search stored. */
+export const SEARCH_VERSION = 2;
 
 /** Must match book_covers.cover_key exactly: NFKD, strip marks, lowercase,
  *  runs of non [a-z0-9] → one space, trimmed; "title|author". */
@@ -34,9 +37,14 @@ export function coverKey(title: string, author: string): string {
   return `${norm(title)}|${norm(author)}`;
 }
 
+/** One Open Library search; `surname`, when set, must appear in a result's
+ *  author_name for it to count (the loose free-text fallback). */
+export type Attempt = { params: Record<string, string>; surname?: string };
+
 /** The Open Library searches to try, in order — mirrors book_covers.fetch_cover:
- *  bare title + author, + author surname, then the title before a colon. */
-export function searchAttempts(title: string, author: string): Record<string, string>[] {
+ *  bare title + author, + author surname, the title before a colon, then free
+ *  text (forgives "11" vs "Eleven", a leading "The") checked against the surname. */
+export function searchAttempts(title: string, author: string): Attempt[] {
   const bare = (title ?? "").replace(/\s*\(.*?\)\s*$/, "").trim();
   const a = (author ?? "").trim();
   const out: Record<string, string>[] = [];
@@ -48,7 +56,9 @@ export function searchAttempts(title: string, author: string): Record<string, st
     out.push(a ? { title: head, author: a } : { title: head });
   }
   if (out.length === 0) out.push({ title: bare });
-  return out;
+  const attempts: Attempt[] = out.map((params) => ({ params }));
+  if (last) attempts.push({ params: { q: `${bare} ${a}` }, surname: last.toLowerCase() });
+  return attempts;
 }
 
 type Waiter = (url: string | null) => void;
@@ -85,16 +95,21 @@ function settle(key: string, url: string | null) {
 /** One book on Open Library: a cover URL, "" (searched, none), or null (unreachable). */
 async function lookUp(title: string, author: string): Promise<string | null> {
   let reached = false;
-  for (const params of searchAttempts(title, author)) {
-    const q = new URLSearchParams({ ...params, fields: "cover_i", limit: "5" });
+  for (const { params, surname } of searchAttempts(title, author)) {
+    const q = new URLSearchParams({ ...params, fields: "cover_i,author_name", limit: "5" });
     try {
       const res = await fetch(`https://openlibrary.org/search.json?${q}`, {
         signal: AbortSignal.timeout(OL_TIMEOUT_MS),
       });
       if (!res.ok) continue;
       reached = true;
-      const docs: { cover_i?: number }[] = (await res.json()).docs ?? [];
-      const hit = docs.find((d) => Number.isInteger(d.cover_i) && d.cover_i! > 0);
+      const docs: { cover_i?: number; author_name?: string[] }[] = (await res.json()).docs ?? [];
+      const hit = docs.find(
+        (d) =>
+          Number.isInteger(d.cover_i) &&
+          d.cover_i! > 0 &&
+          (!surname || (d.author_name ?? []).some((n) => n.toLowerCase().includes(surname))),
+      );
       if (hit) return `https://covers.openlibrary.org/b/id/${hit.cover_i}-M.jpg`;
     } catch {
       /* timeout / network — try the next form, else report unreachable */
@@ -105,10 +120,10 @@ async function lookUp(title: string, author: string): Promise<string | null> {
 
 const olQueue: Book[] = [];
 let olActive = 0;
-let toReport: { title: string; author: string; url: string }[] = [];
+let toReport: { title: string; author: string; url: string; v: number }[] = [];
 let reportTimer: ReturnType<typeof setTimeout> | null = null;
 
-function queueReport(item: { title: string; author: string; url: string }) {
+function queueReport(item: { title: string; author: string; url: string; v: number }) {
   toReport.push(item);
   if (toReport.length >= BATCH) sendReports();
   else if (!reportTimer) reportTimer = setTimeout(sendReports, 1500);
@@ -129,7 +144,7 @@ function pumpOpenLibrary() {
     lookUp(b.title, b.author)
       .then((url) => {
         settle(b.key, url || null);
-        if (url !== null) queueReport({ title: b.title, author: b.author, url });
+        if (url !== null) queueReport({ title: b.title, author: b.author, url, v: SEARCH_VERSION });
       })
       .finally(() => {
         olActive--;

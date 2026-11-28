@@ -47,7 +47,23 @@ NEG_TTL_S = 7 * 24 * 3600
 MAX_LOCAL = 5000
 FETCH_CONCURRENCY = 8
 KEY_PREFIX = "cover:"
-_MISS = ""            # stored value meaning "looked, no cover"
+# Bump when the search gets better (more fallbacks): every stored "no cover"
+# answer from an older search is then treated as unknown and retried, while
+# found covers are kept. Must match SEARCH_VERSION in frontend/lib/covers.ts.
+#   1 — title+author, +surname, pre-colon title (stored as "")
+#   2 — + free-text `q` fallback with a surname check ("Station 11" → Station
+#       Eleven, "The Stone of Farewell" → Stone of Farewell)
+SEARCH_VERSION = 2
+_MISS = f"none:v{SEARCH_VERSION}"   # stored value meaning "looked, no cover"
+
+
+def _is_hit(v: Optional[str]) -> bool:
+    return bool(v) and v.startswith("https://")
+
+
+def _is_current(v: Optional[str]) -> bool:
+    """A stored value we can serve: a cover, or a miss from the CURRENT search."""
+    return _is_hit(v) or v == _MISS
 
 _log = logging.getLogger(__name__)
 _lock = threading.Lock()
@@ -65,7 +81,7 @@ def cover_key(title: str, author: str) -> str:
 
 def _search(params: dict) -> Optional[list]:
     """One Open Library search. Returns its docs, or None on a network/parse error."""
-    q = urllib.parse.urlencode({**params, "fields": "cover_i,title", "limit": 5})
+    q = urllib.parse.urlencode({**params, "fields": "cover_i,title,author_name", "limit": 5})
     req = urllib.request.Request(f"{SEARCH_URL}?{q}", headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
@@ -88,13 +104,21 @@ def fetch_cover(title: str, author: str) -> Optional[str]:
         attempts.append({"title": bare.split(":", 1)[0].strip(), "author": author})
     if not attempts:
         attempts = [{"title": bare}]
+    # Last resort: free text, which forgives "11" vs "Eleven" and a leading "The".
+    # Looser, so a result only counts when the author's surname matches.
+    surname = last[0].lower() if last else ""
+    if surname:
+        attempts.append({"q": f"{bare} {author}", "_surname": surname})
     reached = False
     for p in attempts:
+        need = p.pop("_surname", None)
         docs = _search(p)
         if docs is None:
             continue
         reached = True
         for d in docs:
+            if need and not any(need in (n or "").lower() for n in d.get("author_name") or []):
+                continue
             if d.get("cover_i"):
                 return COVER_URL.format(id=int(d["cover_i"]))
     return _MISS if reached else None
@@ -123,7 +147,7 @@ def _warm_once(store_load: Callable[[str], dict]) -> None:
         _log.warning("cover cache warm failed", exc_info=True)
         return                                  # try again next call
     for k, v in rows.items():
-        if k.startswith(KEY_PREFIX):
+        if k.startswith(KEY_PREFIX) and _is_current(v):
             _remember(k[len(KEY_PREFIX):], v)
     _warmed = True
 
@@ -154,10 +178,10 @@ def resolve_many(
     for k in want:
         with _lock:
             v = _local.get(k)
-        if v is None:
+        if not _is_current(v):          # unknown, or a miss from an older search
             misses.append(k)
         else:
-            out[k] = v or None
+            out[k] = v if _is_hit(v) else None
 
     todo, pending = misses[:max_fetch], misses[max_fetch:]
     if todo:
@@ -170,10 +194,10 @@ def resolve_many(
             _remember(k, v)
             if shared and store_put:
                 try:
-                    store_put(KEY_PREFIX + k, v, ttl_s=None if v else NEG_TTL_S)
+                    store_put(KEY_PREFIX + k, v, ttl_s=None if _is_hit(v) else NEG_TTL_S)
                 except Exception:
                     _log.warning("cover cache write failed", exc_info=True)
-            out[k] = v or None
+            out[k] = v if _is_hit(v) else None
     return {"covers": out, "pending": pending}
 
 
@@ -182,14 +206,16 @@ _REPORTED_URL = re.compile(r"^https://covers\.openlibrary\.org/b/id/\d{1,12}-M\.
 
 
 def record_reported(
-    items: Iterable[tuple[str, str, str]],
+    items: Iterable[tuple[str, str, str, int]],
     *,
     shared: bool = False,
     store_load: Optional[Callable[[str], dict]] = None,
     store_put: Optional[Callable[..., None]] = None,
 ) -> int:
-    """Store browser-reported lookups: (title, author, url) with url either an
-    Open Library cover URL or "" (searched, no cover). Anything else is dropped.
+    """Store browser-reported lookups: (title, author, url, search_version) with
+    url either an Open Library cover URL or "" (searched, no cover). Anything else
+    is dropped, and so is a "no cover" from a browser running an older search (a
+    stale bundle mid-deploy) — its miss may be one the current search would find.
 
     First writer wins for a hit — a report never overwrites a cover already known,
     so a bad client can't swap an existing cover. A miss never overwrites anything
@@ -197,24 +223,27 @@ def record_reported(
     if shared and store_load:
         _warm_once(store_load)
     stored = 0
-    for title, author, url in items:
+    for title, author, url, version in items:
         url = url or ""
         if url and not _REPORTED_URL.match(url):
+            continue
+        if not url and version != SEARCH_VERSION:
             continue
         k = cover_key(title, author)
         if not k.strip("|"):
             continue
         with _lock:
             cur = _local.get(k)
-        if cur:                         # a known cover is never replaced
+        if _is_hit(cur):                # a known cover is never replaced
             continue
         if cur == _MISS and not url:    # nothing new
             continue
-        _remember(k, url)
+        value = url or _MISS
+        _remember(k, value)
         stored += 1
         if shared and store_put:
             try:
-                store_put(KEY_PREFIX + k, url, ttl_s=None if url else NEG_TTL_S)
+                store_put(KEY_PREFIX + k, value, ttl_s=None if url else NEG_TTL_S)
             except Exception:
                 _log.warning("cover cache write failed", exc_info=True)
     return stored

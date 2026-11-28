@@ -155,7 +155,7 @@ async function apiFetch(
  * (public profiles, /try) simply don't report — never a /login bounce, so this
  * deliberately bypasses apiFetch. */
 export async function reportCovers(
-  items: { title: string; author: string; url: string }[],
+  items: { title: string; author: string; url: string; v: number }[],
 ): Promise<void> {
   if (STATIC || items.length === 0) return;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
