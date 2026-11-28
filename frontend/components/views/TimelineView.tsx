@@ -3,7 +3,68 @@
 import { useState } from "react";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, BookKind } from "@/lib/types";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
-import BookCover from "@/components/BookCover";
+import BookCover, { CoverScore } from "@/components/BookCover";
+
+/** One book in a year card's strip (title + author for the cover, its WA). */
+export type YearBook = { title: string; author: string; wa: number };
+
+/* ── Year chapter cards ───────────────────────────────────────────────────
+   Newest year first: the year as the headline, how many books and their
+   average WA (both straight off the timeline row), the year's best book, and
+   every cover read that year, best first. */
+const STRIP_MAX = 14;
+
+function YearCards({ rows, booksByYear }: { rows: TimelineRow[]; booksByYear: Record<number, YearBook[]> }) {
+  const years = [...rows].sort((a, b) => b.year - a.year);
+  return (
+    <div className="flex flex-col gap-3 mb-10">
+      {years.map((r, i) => {
+        const books = booksByYear[r.year] ?? [];
+        const best = books[0];
+        const extra = books.length - STRIP_MAX;
+        return (
+          <section key={r.year} className={`year-card${i === 0 ? " is-current" : ""}`}>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="year-card-year">{r.year}</p>
+                <p className="text-sm mt-1 tabular-nums" style={{ color: "var(--color-muted)" }}>
+                  <strong style={{ color: "var(--color-ink)" }}>{r.books}</strong> book{r.books === 1 ? "" : "s"}
+                  {r.avg_wa != null && (
+                    <>
+                      {" · avg WA "}
+                      <strong style={{ color: "var(--color-ink)" }}>{r.avg_wa.toFixed(2)}</strong>
+                    </>
+                  )}
+                </p>
+              </div>
+              {best && (
+                <div className="flex items-center gap-3 min-w-0 max-w-[55%]">
+                  <div className="min-w-0 text-right">
+                    <p className="hero-label" style={{ color: "var(--color-sage)" }}>Best of {r.year}</p>
+                    <p className="font-display font-semibold text-sm leading-tight line-clamp-2" style={{ color: "var(--color-ink)" }}>
+                      {best.title}
+                    </p>
+                  </div>
+                  <CoverScore title={best.title} author={best.author} score={best.wa.toFixed(2)} className="w-12 sm:w-14" />
+                </div>
+              )}
+            </div>
+            {books.length > 1 && (
+              <div className="year-strip" aria-label={`Books read in ${r.year}, best first`}>
+                {books.slice(0, STRIP_MAX).map((b) => (
+                  <span key={b.title} className="year-strip-item" title={`${b.title} · ${b.wa.toFixed(2)}`}>
+                    <BookCover title={b.title} author={b.author} className="w-full" />
+                  </span>
+                ))}
+                {extra > 0 && <span className="year-strip-more">+{extra}</span>}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -290,9 +351,11 @@ function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; cate
 function TimelineSingle({
   data,
   kind = "fiction",
+  booksByYear = {},
 }: {
   data: TimelineResponse;
   kind?: BookKind;
+  booksByYear?: Record<number, YearBook[]>;
 }) {
   if (data.rows.length === 0) {
     return (
@@ -320,6 +383,8 @@ function TimelineSingle({
           Timeline
         </h1>
       </div>
+
+      <YearCards rows={data.rows} booksByYear={booksByYear} />
 
       {/* By year */}
       <h2 className="font-display text-xl font-semibold mb-4" style={{ color: "var(--color-ink)" }}>
@@ -368,17 +433,23 @@ export default function TimelineView({
   fiction,
   nonfiction,
   initialType = "fiction",
+  booksByYear,
 }: {
   fiction: TimelineResponse;
   nonfiction: TimelineResponse;
   initialType?: TypeScope;
+  booksByYear?: { fiction: Record<number, YearBook[]>; nonfiction: Record<number, YearBook[]> };
 }) {
   const [type, setType] = useState<TypeScope>(initialType === "nonfiction" ? "nonfiction" : "fiction");
   const isNon = type === "nonfiction";
   return (
     <div>
       <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} />
-      <TimelineSingle data={isNon ? nonfiction : fiction} kind={isNon ? "nonfiction" : "fiction"} />
+      <TimelineSingle
+        data={isNon ? nonfiction : fiction}
+        kind={isNon ? "nonfiction" : "fiction"}
+        booksByYear={booksByYear?.[isNon ? "nonfiction" : "fiction"]}
+      />
     </div>
   );
 }

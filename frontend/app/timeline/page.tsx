@@ -1,4 +1,6 @@
-import { fetchTimeline } from "@/lib/api";
+import { fetchBooks, fetchTimeline } from "@/lib/api";
+import type { Book } from "@/lib/types";
+import type { YearBook } from "@/components/views/TimelineView";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import TimelineView from "@/components/views/TimelineView";
@@ -15,15 +17,30 @@ export default async function TimelinePage({
 }) {
   const token = await getServerAccessToken();
   const { type } = await searchParams;
-  const [fiction, nonfiction] = await Promise.all([
+  const [fiction, nonfiction, fBooks, nBooks] = await Promise.all([
     fetchTimeline("fiction", token),
     fetchTimeline("nonfiction", token),
+    // Only for the year cards' cover strips: who was read when, best first.
+    fetchBooks("fiction", token).catch(() => ({ books: [] as Book[] })),
+    fetchBooks("nonfiction", token).catch(() => ({ books: [] as Book[] })),
   ]);
   return (
     <TimelineView
       fiction={fiction}
       nonfiction={nonfiction}
+      booksByYear={{ fiction: byYear(fBooks.books), nonfiction: byYear(nBooks.books) }}
       initialType={parseTypeScope(type, "fiction", false)}
     />
   );
+}
+
+/** year read → that year's books, best (highest WA) first. Sorting only. */
+function byYear(books: Book[]): Record<number, YearBook[]> {
+  const out: Record<number, YearBook[]> = {};
+  for (const b of books) {
+    if (b.year_read == null) continue;
+    (out[b.year_read] ??= []).push({ title: b.title, author: b.author, wa: b.wa });
+  }
+  for (const list of Object.values(out)) list.sort((a, b) => b.wa - a.wa);
+  return out;
 }
