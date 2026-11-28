@@ -449,6 +449,92 @@ select:not([multiple]):not([size]) {
   .hero-card .hero-number { font-size: 3.75rem; }
 }
 
+/* Top-three podium (components/Podium.tsx): #2 · #1 · #3, the first raised. */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 0.75rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.podium-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  transition: transform 150ms ease-out;
+}
+.podium-place:hover { transform: translateY(-2px); }
+.podium-place:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
+.podium-cover {
+  position: relative;
+  display: block;
+  width: 72%;
+  max-width: 6.5rem;
+}
+.podium-place.is-first .podium-cover { width: 88%; max-width: 8.5rem; }
+.podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
+.podium-cover .wa-badge.podium-badge {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.podium-rank {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-muted);
+}
+.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-ink); }
+.podium-title {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--color-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.podium-author {
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-place { transition: none; }
+  .podium-place:hover { transform: none; }
+}
+
+/* Books-per-year chart: a hovered column comes forward. */
+.year-col .year-bar { transition: opacity 150ms ease, transform 150ms ease-out; transform-origin: bottom; }
+.year-col:hover .year-bar { opacity: 1 !important; transform: scaleY(1.02); }
+@media (prefers-reduced-motion: reduce) {
+  .year-col .year-bar { transition: none; }
+  .year-col:hover .year-bar { transform: none; }
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;

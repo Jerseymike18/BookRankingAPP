@@ -186,34 +186,72 @@ function TierBar({ label, counts, order, avgWA }: { label: string; counts: Recor
   );
 }
 
-/** Books per year as stacked columns (fiction under nonfiction). */
+/** Books per year as stacked columns (fiction under nonfiction), headed by the
+ *  latest year's count as one big number. The latest column is full strength;
+ *  earlier years sit back a little so the eye lands on "now". */
 function YearChart({ rows }: { rows: { year: number; fiction: number; nonfiction: number; books: number }[] }) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
+  const latest = data[data.length - 1];
+  const prev = data[data.length - 2];
+  const delta = latest && prev ? latest.books - prev.books : null;
   return (
-    <div className="rounded-2xl p-4" style={tileStyle}>
-      <div className="flex justify-end mb-3"><Legend /></div>
-      <div className="flex items-end gap-2 h-40 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-        {data.map((r) => (
-          <div key={r.year} className="flex flex-col items-center gap-1 flex-1 min-w-8 h-full justify-end">
-            <span className="text-[11px] tabular-nums" style={{ color: "var(--color-muted)" }}>{r.books}</span>
-            {/* The bar's % height resolves against this flex-1 well, not the
-                whole column (which also holds the two labels). */}
-            <div className="flex-1 w-full flex items-end justify-center min-h-0">
-              <div
-                className="w-full max-w-10 rounded-md overflow-hidden flex flex-col"
-                style={{ height: `${(r.books / max) * 100}%`, minHeight: 4 }}
-                title={`${r.year}: ${r.fiction} fiction, ${r.nonfiction} nonfiction`}
-              >
-                <div style={{ flex: r.nonfiction, background: NONFICTION_COLOR }} />
-                <div style={{ flex: r.fiction, background: FICTION_COLOR }} />
-              </div>
-            </div>
-            <span className="text-[11px] tabular-nums" style={{ color: "var(--color-faint)" }}>
-              {r.year}
-            </span>
+    <div className="rounded-2xl p-4 sm:p-5" style={tileStyle}>
+      <div className="flex items-end justify-between gap-3 mb-4">
+        {latest && (
+          <div className="min-w-0">
+            <p className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>Read in {latest.year}</p>
+            <p className="font-display text-5xl font-extrabold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
+              {latest.books}
+            </p>
+            {delta != null && (
+              <p className="text-xs mt-1.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
+                {delta === 0 ? "Same as" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)} vs`} {prev!.year}
+              </p>
+            )}
           </div>
-        ))}
+        )}
+        <Legend />
+      </div>
+      <div
+        className="flex items-end gap-2 h-48 overflow-x-auto pt-1"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {data.map((r) => {
+          const isLatest = r === latest;
+          return (
+            <div key={r.year} className="year-col flex flex-col items-center gap-1 flex-1 min-w-9 h-full justify-end">
+              <span
+                className="text-xs font-semibold tabular-nums"
+                style={{ color: isLatest ? "var(--color-ink)" : "var(--color-muted)" }}
+              >
+                {r.books}
+              </span>
+              {/* The bar's % height resolves against this flex-1 well, not the
+                  whole column (which also holds the two labels). */}
+              <div className="flex-1 w-full flex items-end justify-center min-h-0">
+                <div
+                  className="year-bar w-full max-w-12 rounded-t-lg overflow-hidden flex flex-col"
+                  style={{ height: `${(r.books / max) * 100}%`, minHeight: 4, opacity: isLatest ? 1 : 0.72 }}
+                  title={`${r.year}: ${r.fiction} fiction, ${r.nonfiction} nonfiction`}
+                >
+                  <div style={{ flex: r.nonfiction, background: NONFICTION_COLOR }} />
+                  <div style={{ flex: r.fiction, background: FICTION_COLOR }} />
+                </div>
+              </div>
+              <span
+                className="w-full text-center text-[11px] tabular-nums pt-1.5"
+                style={{
+                  color: isLatest ? "var(--color-ink)" : "var(--color-faint)",
+                  fontWeight: isLatest ? 700 : 400,
+                  borderTop: "1px solid var(--color-rule)",
+                }}
+              >
+                {r.year}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { CoverScore, TierTag } from "@/components/BookCover";
+import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { editRating, deleteBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
@@ -898,8 +899,28 @@ function BookMobileList<T>({
       ),
     [items],
   );
+  // Same fill the row's badge gets, so the podium and the list agree.
+  const fillOf = (item: BookListItem) => {
+    const tierPos = tierPosOf?.(item);
+    const tierCls = tierPos ? tierSpineClass(tierPos.tier) : undefined;
+    const cls = tierCls ?? spineClass(primaryScore(item.book));
+    const pos = tierCls ? tierPos : bandPos.get(item.key);
+    return tierBadgeFill(cls, pos?.index ?? 0, pos?.count ?? 1);
+  };
   return (
     <div>
+      {podium && items.length >= 3 && (
+        <Podium
+          entries={items.slice(0, 3).map((item) => ({
+            key: item.key,
+            title: item.book.title,
+            author: item.book.author,
+            score: primaryScore(item.book).toFixed(2),
+            fill: fillOf(item),
+            onSelect: () => setExpandedKey(item.key),
+          }))}
+        />
+      )}
       <MobileSortBar cols={cols} sortState={sortState} onSort={onSort} />
       {items.length === 0 ? (
         <p className="text-center py-16 text-sm" style={{ color: "var(--color-muted)" }}>
