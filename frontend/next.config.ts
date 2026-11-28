@@ -19,7 +19,8 @@ const scriptSrc = isDev
 // *.up.railway.app, which is listed. Development only: production keeps exactly
 // the origins it had.
 const connectSrc =
-  "connect-src 'self' https://*.supabase.co https://*.up.railway.app" +
+  // openlibrary.org: the browser looks book covers up itself (lib/covers.ts).
+  "connect-src 'self' https://*.supabase.co https://*.up.railway.app https://openlibrary.org" +
   (isDev ? " http://localhost:* http://127.0.0.1:*" : "");
 
 const securityHeaders = [

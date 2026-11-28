@@ -12,6 +12,15 @@ Caching (three layers, cheapest first):
      the tracked `books.db` doesn't churn (same rule as the other app_state users);
   3. Open Library itself.
 
+WHO LOOKS UP: the reader's BROWSER, not this server. Open Library tarpits
+requests from Railway's datacenter egress (every lookup hung to the timeout —
+measured 2026-11-27: 36s per batch, ~0 resolved), while it answers residential
+clients in ~0.5s and sends `Access-Control-Allow-Origin: *`. So the hosted
+endpoint serves cache only (`max_fetch=0`); unknown books come back `pending`,
+the browser searches Open Library itself (frontend/lib/covers.ts), and reports
+what it found through `record_reported`, which fills the shared cache for
+everyone. `fetch_cover` stays for local/offline use (seeding, scripts).
+
 A hit is kept permanently. A miss ("Open Library has no cover for this book") is
 kept for NEG_TTL_S so a book with no cover isn't re-searched on every page view,
 but a cover added upstream is eventually picked up. A NETWORK failure is not
@@ -166,6 +175,49 @@ def resolve_many(
                     _log.warning("cover cache write failed", exc_info=True)
             out[k] = v or None
     return {"covers": out, "pending": pending}
+
+
+# The only URL shape a report may store: an Open Library cover by numeric id.
+_REPORTED_URL = re.compile(r"^https://covers\.openlibrary\.org/b/id/\d{1,12}-M\.jpg$")
+
+
+def record_reported(
+    items: Iterable[tuple[str, str, str]],
+    *,
+    shared: bool = False,
+    store_load: Optional[Callable[[str], dict]] = None,
+    store_put: Optional[Callable[..., None]] = None,
+) -> int:
+    """Store browser-reported lookups: (title, author, url) with url either an
+    Open Library cover URL or "" (searched, no cover). Anything else is dropped.
+
+    First writer wins for a hit — a report never overwrites a cover already known,
+    so a bad client can't swap an existing cover. A miss never overwrites anything
+    (it only fills an unknown key). Returns how many were stored."""
+    if shared and store_load:
+        _warm_once(store_load)
+    stored = 0
+    for title, author, url in items:
+        url = url or ""
+        if url and not _REPORTED_URL.match(url):
+            continue
+        k = cover_key(title, author)
+        if not k.strip("|"):
+            continue
+        with _lock:
+            cur = _local.get(k)
+        if cur:                         # a known cover is never replaced
+            continue
+        if cur == _MISS and not url:    # nothing new
+            continue
+        _remember(k, url)
+        stored += 1
+        if shared and store_put:
+            try:
+                store_put(KEY_PREFIX + k, url, ttl_s=None if url else NEG_TTL_S)
+            except Exception:
+                _log.warning("cover cache write failed", exc_info=True)
+    return stored
 
 
 def _reset_for_tests() -> None:

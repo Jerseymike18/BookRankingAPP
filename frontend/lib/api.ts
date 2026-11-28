@@ -150,6 +150,28 @@ async function apiFetch(
   return res;
 }
 
+/** Share covers this browser looked up on Open Library with the server's cover
+ * cache (POST /api/covers/report). Best-effort and silent: signed-out visitors
+ * (public profiles, /try) simply don't report — never a /login bounce, so this
+ * deliberately bypasses apiFetch. */
+export async function reportCovers(
+  items: { title: string; author: string; url: string }[],
+): Promise<void> {
+  if (STATIC || items.length === 0) return;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (AUTH_ON) {
+    const { data } = await createSupabaseBrowserClient().auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    headers.Authorization = `Bearer ${token}`;
+  }
+  await fetch(`${API}/api/covers/report`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ items }),
+  }).catch(() => undefined);
+}
+
 /** Invite-gated account creation. Posts to the backend, which validates the one
  * shared invite code and mints a PRE-CONFIRMED Supabase user via the admin API
  * (see signup.py). The invite code + service key never reach the client bundle —

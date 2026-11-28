@@ -80,5 +80,26 @@ r = bc.resolve_many([("Z", "q")], shared=True, store_put=store_put,
 check("warmed row served without fetching", not calls and
       r["covers"][bc.cover_key("Z", "q")] == "https://z")
 
+# 6. browser reports: strict URL shape, first writer wins, misses never overwrite
+bc._reset_for_tests()
+puts.clear()
+good = "https://covers.openlibrary.org/b/id/123-M.jpg"
+n = bc.record_reported([("R", "x", good), ("Evil", "x", "https://evil.example/x.jpg"),
+                        ("Js", "x", "javascript:alert(1)")],
+                       shared=True, store_put=store_put, store_load=lambda p: {})
+check("only the Open Library URL is stored", n == 1 and len(puts) == 1)
+n = bc.record_reported([("R", "x", "https://covers.openlibrary.org/b/id/999-M.jpg")],
+                       shared=True, store_put=store_put, store_load=lambda p: {})
+check("a known cover is never replaced", n == 0 and
+      bc.resolve_many([("R", "x")], max_fetch=0)["covers"][bc.cover_key("R", "x")] == good)
+n = bc.record_reported([("R", "x", "")], store_load=None)
+check("a miss never overwrites a hit", n == 0)
+n = bc.record_reported([("M", "x", "")])
+check("a miss fills an unknown key", n == 1 and
+      bc.resolve_many([("M", "x")], max_fetch=0)["covers"][bc.cover_key("M", "x")] is None)
+r = bc.resolve_many([("Unknown", "x")], max_fetch=0, fetch=fake)
+check("cache-only mode defers unknowns to the browser",
+      r["pending"] == [bc.cover_key("Unknown", "x")] and not r["covers"])
+
 print(f"\n{passed}/{passed + failed} passed")
 raise SystemExit(1 if failed else 0)

@@ -2621,12 +2621,46 @@ def get_covers(req: CoversRequest, request: Request):
     _rate_limit(request, "covers", **_RL_COVERS, user_id=None)
     import book_covers
     shared = _shared_state()
+    # Cache only (max_fetch=0): Open Library tarpits this server's egress, so
+    # every unknown book comes back `pending` and the BROWSER looks it up, then
+    # reports it via /api/covers/report. See book_covers' module docstring.
     return book_covers.resolve_many(
         [(b.title, b.author) for b in req.books if b.title],
+        shared=shared,
+        max_fetch=0,
+        store_load=db_write.app_state_prefix if shared else None,
+        store_put=db_write.app_state_put if shared else None,
+    )
+
+
+class CoverReport(BaseModel):
+    title: _CleanText
+    author: Annotated[str, AfterValidator(lambda v: _sanitize_user_text(v, 120))] = ""
+    # An Open Library cover URL, or "" = searched and none exists. Validated
+    # strictly in book_covers.record_reported; anything else is dropped.
+    url: Annotated[str, Field(max_length=120)] = ""
+
+
+class CoverReportRequest(BaseModel):
+    items: list[CoverReport] = Field(default_factory=list, max_length=60)
+
+
+@app.post("/api/covers/report")
+def report_covers(req: CoverReportRequest, request: Request,
+                  user_id: str = Depends(auth.get_current_user_id)):
+    """A signed-in reader's browser reporting the covers it looked up, so the
+    shared cache fills for everyone. Auth-gated (only invited readers can write
+    the shared cache) and first-writer-wins (a known cover is never replaced)."""
+    _rate_limit(request, "covers_report", **_RL_COVERS, user_id=user_id)
+    import book_covers
+    shared = _shared_state()
+    n = book_covers.record_reported(
+        [(i.title, i.author, i.url) for i in req.items if i.title],
         shared=shared,
         store_load=db_write.app_state_prefix if shared else None,
         store_put=db_write.app_state_put if shared else None,
     )
+    return {"stored": n}
 
 
 @app.get("/api/version")

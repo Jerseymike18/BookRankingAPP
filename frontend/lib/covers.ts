@@ -1,17 +1,24 @@
 /**
- * Book covers — client side of POST /api/covers (backend/book_covers.py).
+ * Book covers — the browser half of backend/book_covers.py.
  *
- * Presentation only. Each <BookCover> asks for its own cover when it scrolls near
- * the viewport; requests made in the same tick are batched into one call. Answers
- * live in a module-level map for the life of the page (survives client-side
- * navigation, no storage). The static showcase has no backend, so it never asks
- * and every cover renders its fallback.
+ * 1. Ask POST /api/covers for what the shared cache already knows (instant).
+ * 2. For the rest ("pending"), search Open Library from THIS browser. The server
+ *    can't: Open Library tarpits Railway's datacenter egress, while it answers
+ *    browsers quickly and allows CORS.
+ * 3. Report what was found back (/api/covers/report, signed-in readers only), so
+ *    the next visitor gets it from step 1.
+ *
+ * Presentation only. Requests from <BookCover>s in the same tick are batched;
+ * answers live in a module-level map for the life of the page. The static
+ * showcase has no backend and never asks.
  */
+import { reportCovers } from "@/lib/api";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const STATIC = process.env.NEXT_PUBLIC_STATIC_DATA === "1";
-const BATCH = 60;       // the endpoint's max per call
-const MAX_ROUNDS = 6;   // re-asks for books the server deferred ("pending")
+const BATCH = 60;          // the endpoint's max per call
+const OL_CONCURRENCY = 4;  // Open Library slows sharply past a few at once
+const OL_TIMEOUT_MS = 8000;
 
 /** Must match book_covers.cover_key exactly: NFKD, strip marks, lowercase,
  *  runs of non [a-z0-9] → one space, trimmed; "title|author". */
@@ -26,7 +33,25 @@ export function coverKey(title: string, author: string): string {
   return `${norm(title)}|${norm(author)}`;
 }
 
+/** The Open Library searches to try, in order — mirrors book_covers.fetch_cover:
+ *  bare title + author, + author surname, then the title before a colon. */
+export function searchAttempts(title: string, author: string): Record<string, string>[] {
+  const bare = (title ?? "").replace(/\s*\(.*?\)\s*$/, "").trim();
+  const a = (author ?? "").trim();
+  const out: Record<string, string>[] = [];
+  if (a) out.push({ title: bare, author: a });
+  const last = a.split(/\s+/).pop();
+  if (last && last !== a) out.push({ title: bare, author: last });
+  if (bare.includes(":")) {
+    const head = bare.split(":")[0].trim();
+    out.push(a ? { title: head, author: a } : { title: head });
+  }
+  if (out.length === 0) out.push({ title: bare });
+  return out;
+}
+
 type Waiter = (url: string | null) => void;
+type Book = { key: string; title: string; author: string };
 
 const known = new Map<string, string | null>();
 const waiting = new Map<string, { title: string; author: string; waiters: Waiter[] }>();
@@ -56,30 +81,87 @@ function settle(key: string, url: string | null) {
   w?.waiters.forEach((fn) => fn(url));
 }
 
+/** One book on Open Library: a cover URL, "" (searched, none), or null (unreachable). */
+async function lookUp(title: string, author: string): Promise<string | null> {
+  let reached = false;
+  for (const params of searchAttempts(title, author)) {
+    const q = new URLSearchParams({ ...params, fields: "cover_i", limit: "5" });
+    try {
+      const res = await fetch(`https://openlibrary.org/search.json?${q}`, {
+        signal: AbortSignal.timeout(OL_TIMEOUT_MS),
+      });
+      if (!res.ok) continue;
+      reached = true;
+      const docs: { cover_i?: number }[] = (await res.json()).docs ?? [];
+      const hit = docs.find((d) => Number.isInteger(d.cover_i) && d.cover_i! > 0);
+      if (hit) return `https://covers.openlibrary.org/b/id/${hit.cover_i}-M.jpg`;
+    } catch {
+      /* timeout / network — try the next form, else report unreachable */
+    }
+  }
+  return reached ? "" : null;
+}
+
+const olQueue: Book[] = [];
+let olActive = 0;
+let toReport: { title: string; author: string; url: string }[] = [];
+let reportTimer: ReturnType<typeof setTimeout> | null = null;
+
+function queueReport(item: { title: string; author: string; url: string }) {
+  toReport.push(item);
+  if (toReport.length >= BATCH) sendReports();
+  else if (!reportTimer) reportTimer = setTimeout(sendReports, 1500);
+}
+
+function sendReports() {
+  if (reportTimer) clearTimeout(reportTimer);
+  reportTimer = null;
+  const items = toReport;
+  toReport = [];
+  void reportCovers(items);
+}
+
+function pumpOpenLibrary() {
+  while (olActive < OL_CONCURRENCY && olQueue.length) {
+    const b = olQueue.shift()!;
+    olActive++;
+    lookUp(b.title, b.author)
+      .then((url) => {
+        settle(b.key, url || null);
+        if (url !== null) queueReport({ title: b.title, author: b.author, url });
+      })
+      .finally(() => {
+        olActive--;
+        pumpOpenLibrary();
+      });
+  }
+}
+
 async function flush() {
   timer = null;
   const batch = [...waiting.entries()].slice(0, BATCH);
   if (waiting.size > BATCH) timer = setTimeout(flush, 30);
-  let todo = batch.map(([key, { title, author }]) => ({ key, title, author }));
-  for (let round = 0; todo.length && round < MAX_ROUNDS; round++) {
-    let data: { covers?: Record<string, string | null>; pending?: string[] };
-    try {
-      const res = await fetch(`${API}/api/covers`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ books: todo.map(({ title, author }) => ({ title, author })) }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      data = await res.json();
-    } catch {
-      todo.forEach(({ key }) => settle(key, null));   // fallback; no retry storm
-      return;
+  const books: Book[] = batch.map(([key, { title, author }]) => ({ key, title, author }));
+  let pending: Set<string>;
+  try {
+    const res = await fetch(`${API}/api/covers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ books: books.map(({ title, author }) => ({ title, author })) }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const data: { covers?: Record<string, string | null>; pending?: string[] } = await res.json();
+    pending = new Set(data.pending ?? []);
+    for (const b of books) {
+      if (!pending.has(b.key)) settle(b.key, data.covers?.[b.key] ?? null);
     }
-    const pending = new Set(data.pending ?? []);
-    for (const t of todo) {
-      if (!pending.has(t.key)) settle(t.key, data.covers?.[t.key] ?? null);
-    }
-    todo = todo.filter((t) => pending.has(t.key));
+  } catch {
+    // Cache unreachable: look everything up directly; nothing is lost.
+    pending = new Set(books.map((b) => b.key));
   }
-  todo.forEach(({ key }) => settle(key, null));
+  // Guard against a batch re-entering the queue while its lookups are in flight.
+  for (const b of books) {
+    if (pending.has(b.key) && !olQueue.some((q) => q.key === b.key)) olQueue.push(b);
+  }
+  pumpOpenLibrary();
 }
