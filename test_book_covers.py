@@ -116,5 +116,20 @@ check("a stale browser's miss is not stored", n == 0)
 n = bc.record_reported([("Stale", "x", "https://covers.openlibrary.org/b/id/5-M.jpg", 1)])
 check("a stale browser's hit is still stored", n == 1)
 
+# 8. search v3: Apple artwork URLs are accepted in exactly one shape
+bc._reset_for_tests()
+apple = ("https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ff/5b/6c/"
+         "ff5b6cfe-afd2-c7f5-fced-7f0ca7ae33ff/9780765399953.jpg/400x600bb.jpg")
+n = bc.record_reported([("A1", "x", apple, bc.SEARCH_VERSION),
+                        ("A2", "x", apple.replace("400x600bb", "100x100bb"), bc.SEARCH_VERSION),
+                        ("A3", "x", "https://is1-ssl.mzstatic.com.evil.example/x/400x600bb.jpg", bc.SEARCH_VERSION)])
+check("Apple 400x600 artwork is stored, other shapes are not", n == 1)
+check("apple_artwork resizes the 100px URL",
+      bc.apple_artwork(apple.replace("400x600bb", "100x100bb")) == apple)
+check("same_title ignores subtitle and (Unabridged)",
+      bc.same_title("The Way of Edan: The Edan Trilogy, Book One (Unabridged)", "The Way of Edan"))
+check("same_title rejects a different book", not bc.same_title("Dream A Carnal Dream", "A Succession of Bad Days"))
+check("a v2 miss is retried under v3", not bc._is_current("none:v2"))
+
 print(f"\n{passed}/{passed + failed} passed")
 raise SystemExit(1 if failed else 0)

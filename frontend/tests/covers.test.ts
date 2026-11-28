@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { coverKey, searchAttempts } from "@/lib/covers";
+import { coverKey, searchAttempts, sameTitle, appleArtwork } from "@/lib/covers";
 
 // Must stay byte-identical to book_covers.cover_key (Python) — the server keys
 // its answers this way and the client looks them up by the same string.
@@ -26,5 +26,18 @@ describe("searchAttempts", () => {
       { params: { q: "Mistborn: The Final Empire Sanderson" }, surname: "sanderson" },
     ]);
     expect(searchAttempts("Dune", "")).toEqual([{ params: { title: "Dune" } }]);
+  });
+});
+
+describe("Apple fallback", () => {
+  it("matches a listing only on the same title (mirrors book_covers.same_title)", () => {
+    expect(sameTitle("The Way of Edan: The Edan Trilogy, Book One (Unabridged)", "The Way of Edan")).toBe(true);
+    expect(sameTitle("Soldiers and Ghosts", "Soldiers and Ghosts: A History of Battle in Classical Antiquity")).toBe(true);
+    expect(sameTitle("Dream A Carnal Dream", "A Succession of Bad Days")).toBe(false);
+  });
+  it("resizes Apple's 100px artwork to the stored 400x600 shape", () => {
+    const base = "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ff/5b/6c/x/9780765399953.jpg";
+    expect(appleArtwork(`${base}/100x100bb.jpg`)).toBe(`${base}/400x600bb.jpg`);
+    expect(appleArtwork("https://evil.example/100x100bb.jpg")).toBeNull();
   });
 });

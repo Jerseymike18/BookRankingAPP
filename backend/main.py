@@ -2661,9 +2661,9 @@ def get_covers(req: CoversRequest, request: Request):
 class CoverReport(BaseModel):
     title: _CleanText
     author: Annotated[str, AfterValidator(lambda v: _sanitize_user_text(v, 120))] = ""
-    # An Open Library cover URL, or "" = searched and none exists. Validated
+    # An Open Library or Apple Books cover URL, or "" = searched and none exists. Validated
     # strictly in book_covers.record_reported; anything else is dropped.
-    url: Annotated[str, Field(max_length=120)] = ""
+    url: Annotated[str, Field(max_length=400)] = ""   # Apple artwork URLs run ~150
     # The browser's search version (lib/covers.ts SEARCH_VERSION). A "no cover"
     # from an older search is not stored. 0 = a bundle from before versioning.
     v: int = 0

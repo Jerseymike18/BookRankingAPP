@@ -2,9 +2,11 @@
  * Book covers — the browser half of backend/book_covers.py.
  *
  * 1. Ask POST /api/covers for what the shared cache already knows (instant).
- * 2. For the rest ("pending"), search Open Library from THIS browser. The server
- *    can't: Open Library tarpits Railway's datacenter egress, while it answers
- *    browsers quickly and allows CORS.
+ * 2. For the rest ("pending"), search from THIS browser — Open Library, then
+ *    Apple Books / audiobooks for what it lacks (a few percent: indie and
+ *    newer titles, or works with no image). The server can't: Open Library
+ *    tarpits Railway's datacenter egress, while both answer browsers quickly
+ *    and allow CORS.
  * 3. Report what was found back (/api/covers/report, signed-in readers only), so
  *    the next visitor gets it from step 1.
  *
@@ -22,7 +24,7 @@ const OL_CONCURRENCY = 4;  // Open Library slows sharply past a few at once
 const OL_TIMEOUT_MS = 8000;
 /** Must match book_covers.SEARCH_VERSION. Bump when the search gains fallbacks:
  *  the server then retries every "no cover" an older search stored. */
-export const SEARCH_VERSION = 2;
+export const SEARCH_VERSION = 3;
 
 /** Must match book_covers.cover_key exactly: NFKD, strip marks, lowercase,
  *  runs of non [a-z0-9] → one space, trimmed; "title|author". */
@@ -92,8 +94,73 @@ function settle(key: string, url: string | null) {
   w?.waiters.forEach((fn) => fn(url));
 }
 
-/** One book on Open Library: a cover URL, "" (searched, none), or null (unreachable). */
+/** Lowercased, accent-free, punctuation-free — for comparing titles. */
+function normTitle(s: string): string {
+  return (s ?? "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Does a store listing's name ("The Way of Edan: The Edan Trilogy, Book One
+ *  (Unabridged)") name this book? Compares the part before any colon or
+ *  bracket, on both sides. Must match exactly — a shared surname alone isn't
+ *  enough (that's how "A Succession of Bad Days" matched the wrong Saunders). */
+export function sameTitle(listing: string, title: string): boolean {
+  const head = (t: string) => normTitle(t.replace(/\s*\(.*?\)\s*/g, " ").split(":")[0]);
+  const a = head(listing), b = head(title);
+  return a.length > 0 && a === b;
+}
+
+/** Turn Apple's 100px artwork URL into the 400×600 bounding-box size. */
+export function appleArtwork(url100: string): string | null {
+  const m = /^(https:\/\/is\d-ssl\.mzstatic\.com\/image\/thumb\/[A-Za-z0-9._/-]+)\/\d+x\d+bb\.(?:jpg|png)$/.exec(url100);
+  return m ? `${m[1]}/400x600bb.jpg` : null;
+}
+
+/** One Apple Books / audiobook search. A URL, "" (answered, no match), or null
+ *  (refused or unreachable — e.g. its per-visitor rate limit). */
+async function appleLookUp(title: string, author: string, media: "ebook" | "audiobook"): Promise<string | null> {
+  const surname = (author ?? "").trim().split(/\s+/).pop()?.toLowerCase() ?? "";
+  if (!surname) return "";
+  const q = new URLSearchParams({ term: `${title} ${author}`, media, limit: "8" });
+  try {
+    const res = await fetch(`https://itunes.apple.com/search?${q}`, { signal: AbortSignal.timeout(OL_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const results: { trackName?: string; collectionName?: string; artistName?: string; artworkUrl100?: string }[] =
+      (await res.json()).results ?? [];
+    for (const r of results) {
+      const name = r.trackName ?? r.collectionName ?? "";
+      if (!(r.artistName ?? "").toLowerCase().includes(surname)) continue;
+      if (!sameTitle(name, title)) continue;
+      const art = r.artworkUrl100 && appleArtwork(r.artworkUrl100);
+      if (art) return art;
+    }
+    return "";
+  } catch {
+    return null;
+  }
+}
+
+/** One book: Open Library first, then Apple Books, then Apple audiobooks.
+ *  A cover URL, "" (every source answered and none has it), or null (a source
+ *  couldn't be asked — so the answer isn't final and isn't reported). */
 async function lookUp(title: string, author: string): Promise<string | null> {
+  const ol = await openLibraryLookUp(title, author);
+  if (ol) return ol;
+  let final = ol === "";
+  for (const media of ["ebook", "audiobook"] as const) {
+    const a = await appleLookUp(title, author, media);
+    if (a) return a;
+    if (a === null) final = false;
+  }
+  return final ? "" : null;
+}
+
+/** One book on Open Library: a cover URL, "" (searched, none), or null (unreachable). */
+async function openLibraryLookUp(title: string, author: string): Promise<string | null> {
   let reached = false;
   for (const { params, surname } of searchAttempts(title, author)) {
     const q = new URLSearchParams({ ...params, fields: "cover_i,author_name", limit: "5" });

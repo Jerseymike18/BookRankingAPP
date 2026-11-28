@@ -19,8 +19,9 @@ const scriptSrc = isDev
 // *.up.railway.app, which is listed. Development only: production keeps exactly
 // the origins it had.
 const connectSrc =
-  // openlibrary.org: the browser looks book covers up itself (lib/covers.ts).
-  "connect-src 'self' https://*.supabase.co https://*.up.railway.app https://openlibrary.org" +
+  // openlibrary.org + itunes.apple.com: the browser looks book covers up itself
+  // (lib/covers.ts) — Open Library first, Apple Books for what it lacks.
+  "connect-src 'self' https://*.supabase.co https://*.up.railway.app https://openlibrary.org https://itunes.apple.com" +
   (isDev ? " http://localhost:* http://127.0.0.1:*" : "");
 
 const securityHeaders = [
@@ -35,8 +36,9 @@ const securityHeaders = [
       "base-uri 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
-      // Book covers: Open Library serves them, redirecting to archive.org storage.
-      "img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org",
+      // Book covers: Open Library (redirecting to archive.org storage), and Apple
+      // Books' artwork CDN for the ones Open Library lacks.
+      "img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org https://*.mzstatic.com",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       // Both already fall back to default-src 'self'; stated explicitly so a

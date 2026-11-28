@@ -53,7 +53,10 @@ KEY_PREFIX = "cover:"
 #   1 — title+author, +surname, pre-colon title (stored as "")
 #   2 — + free-text `q` fallback with a surname check ("Station 11" → Station
 #       Eleven, "The Stone of Farewell" → Stone of Farewell)
-SEARCH_VERSION = 2
+#   3 — + Apple Books then Apple audiobooks when Open Library has nothing
+#       (indie / newer titles, or works with no image); title AND surname
+#       must match. 19 of 555 to-read books missed on v2; Apple found 12.
+SEARCH_VERSION = 3
 _MISS = f"none:v{SEARCH_VERSION}"   # stored value meaning "looked, no cover"
 
 
@@ -121,7 +124,15 @@ def fetch_cover(title: str, author: str) -> Optional[str]:
                 continue
             if d.get("cover_i"):
                 return COVER_URL.format(id=int(d["cover_i"]))
-    return _MISS if reached else None
+    # Open Library had nothing: Apple Books, then Apple audiobooks (search v3).
+    final = reached
+    for media in ("ebook", "audiobook"):
+        a = _apple_cover(title, author, media)
+        if a and a != _MISS:
+            return a
+        if a is None:
+            final = False
+    return _MISS if final else None
 
 
 def _remember(key: str, value: str) -> None:
@@ -201,8 +212,55 @@ def resolve_many(
     return {"covers": out, "pending": pending}
 
 
-# The only URL shape a report may store: an Open Library cover by numeric id.
-_REPORTED_URL = re.compile(r"^https://covers\.openlibrary\.org/b/id/\d{1,12}-M\.jpg$")
+# The only URL shapes a report may store: an Open Library cover by numeric id,
+# or Apple's artwork CDN at the 400x600 size lib/covers.ts asks for.
+_REPORTED_URL = re.compile(
+    r"^(?:https://covers\.openlibrary\.org/b/id/\d{1,12}-M\.jpg"
+    r"|https://is\d-ssl\.mzstatic\.com/image/thumb/[A-Za-z0-9._/-]{1,300}/400x600bb\.jpg)$"
+)
+
+APPLE_SEARCH_URL = "https://itunes.apple.com/search"
+_APPLE_ART = re.compile(r"^(https://is\d-ssl\.mzstatic\.com/image/thumb/[A-Za-z0-9._/-]+)/\d+x\d+bb\.(?:jpg|png)$")
+
+
+def _norm_title(t: str) -> str:
+    t = unicodedata.normalize("NFKD", t or "")
+    t = "".join(c for c in t if not unicodedata.combining(c)).lower()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+
+def same_title(listing: str, title: str) -> bool:
+    """Mirrors lib/covers.ts sameTitle: the part before any colon / bracket must
+    match exactly on both sides — a shared surname alone isn't enough."""
+    head = lambda t: _norm_title(re.sub(r"\s*\(.*?\)\s*", " ", t or "").split(":")[0])
+    a, b = head(listing), head(title)
+    return bool(a) and a == b
+
+
+def apple_artwork(url100: str) -> Optional[str]:
+    m = _APPLE_ART.match(url100 or "")
+    return f"{m.group(1)}/400x600bb.jpg" if m else None
+
+
+def _apple_cover(title: str, author: str, media: str) -> Optional[str]:
+    """One Apple Books / audiobook search: URL, _MISS (answered, no match), None (unreachable)."""
+    surname = ((author or "").split() or [""])[-1].lower()
+    if not surname:
+        return _MISS
+    q = urllib.parse.urlencode({"term": f"{title} {author}", "media": media, "limit": 8})
+    req = urllib.request.Request(f"{APPLE_SEARCH_URL}?{q}", headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            results = json.loads(r.read().decode("utf-8")).get("results") or []
+    except Exception:
+        return None
+    for res in results:
+        name = res.get("trackName") or res.get("collectionName") or ""
+        if surname in (res.get("artistName") or "").lower() and same_title(name, title):
+            art = apple_artwork(res.get("artworkUrl100") or "")
+            if art:
+                return art
+    return _MISS
 
 
 def record_reported(
