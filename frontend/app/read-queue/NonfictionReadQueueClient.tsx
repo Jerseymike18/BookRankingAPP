@@ -11,6 +11,8 @@ import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
+import BookCover, { CoverScore } from "@/components/BookCover";
+import { tierCircleStyle } from "@/lib/tier-tint";
 
 /* ── Nonfiction schema: 12 components across 5 categories (2026 redesign; mirrors
  *    nonfiction_engine.NONFICTION_CATEGORY_ORDER + the DB component→category map). ── */
@@ -542,16 +544,14 @@ function QueueCard({
   onToggleExpand: () => void;
 }) {
   const words = rec ? formatWords(rec.words) : null;
+  const next = rank === 1;
   return (
     <article
-      className="book-card shadow-sm"
+      className={`queue-card${next ? " is-next" : ""}`}
       style={{
-        borderTop: "1px solid var(--color-rule)",
-        borderRight: "1px solid var(--color-rule)",
-        borderBottom: isExpanded ? "none" : "1px solid var(--color-rule)",
-        borderLeft: `3px solid ${isOver || isExpanded ? "var(--color-sage)" : "var(--color-rule)"}`,
         opacity: isDragging ? 0.4 : 1,
-        transition: "opacity 150ms, border-color 150ms",
+        // A drop target gets the accent ring (same as the fiction queue).
+        boxShadow: isOver ? "0 0 0 2px var(--color-sage), var(--shadow-card)" : undefined,
         background: isOver ? "var(--color-sage-light)" : undefined,
       }}
       draggable
@@ -566,14 +566,28 @@ function QueueCard({
           <path d="M7 4a1 1 0 100-2 1 1 0 000 2zM7 8a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zM7 16a1 1 0 100-2 1 1 0 000 2zM13 4a1 1 0 100-2 1 1 0 000 2zM13 8a1 1 0 100-2 1 1 0 000 2zM13 12a1 1 0 100-2 1 1 0 000 2zM13 16a1 1 0 100-2 1 1 0 000 2z" />
         </svg>
 
-        {/* Rank badge */}
-        <div className="wa-badge flex-shrink-0" style={{ background: rank === 1 ? "var(--color-sage)" : "var(--color-faint)", minWidth: "2.2rem" }}>
-          #{rank}
-        </div>
+        <span className={`rank-num${next ? " is-podium" : ""}`}>{rank}</span>
+        {rec && rec.wa != null ? (
+          <CoverScore
+            title={title}
+            author={rec.author}
+            score={rec.wa.toFixed(2)}
+            badgeStyle={tierCircleStyle(rec)}
+            className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"}
+          />
+        ) : (
+          <BookCover title={title} author={rec?.author ?? ""} className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
+        )}
 
         {/* Title / author / series */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-display font-semibold text-base leading-tight truncate" style={{ color: "var(--color-ink)" }}>{title}</h3>
+          {next && <p className="queue-next-label">Up next</p>}
+          <h3
+            className={`font-display font-semibold leading-tight ${next ? "text-lg line-clamp-2" : "text-base truncate"}`}
+            style={{ color: "var(--color-ink)" }}
+          >
+            {title}
+          </h3>
           {rec && (
             <p className="text-sm mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
               {rec.author}
@@ -587,14 +601,6 @@ function QueueCard({
           <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
             <span className="genre-chip">{rec.genre}</span>
             {words && <span className="text-xs" style={{ color: "var(--color-faint)" }}>{words} words</span>}
-          </div>
-        )}
-
-        {/* Predicted WA inline (collapsed) */}
-        {rec && !isExpanded && rec.wa != null && (
-          <div className="hidden sm:flex flex-col items-end flex-shrink-0 ml-1">
-            <span className="text-xs font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>{rec.wa.toFixed(2)}</span>
-            <span className="text-xs" style={{ color: "var(--color-faint)" }}>pred WA</span>
           </div>
         )}
 
@@ -933,7 +939,7 @@ export default function NonfictionReadQueueClient({
           {/* Mood — dial a mood up to re-rank the to-read list (mirrors fiction). */}
           <section className="mb-6 rounded-xl p-5" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>Mood</h2>
+              <h2 className="section-title" style={{ color: "var(--color-ink)" }}>Mood</h2>
               {hasMoods && (
                 <button onClick={resetMoods} className="text-xs px-2 py-1 rounded-lg" style={{ color: "var(--color-muted)", background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
                   Reset all
@@ -949,7 +955,7 @@ export default function NonfictionReadQueueClient({
 
           {/* Filters */}
           <section className="mb-6 rounded-xl p-5" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-            <h2 className="font-display font-semibold text-lg mb-4" style={{ color: "var(--color-ink)" }}>Filters</h2>
+            <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>Filters</h2>
             <div className="flex flex-wrap gap-3">
               <FilterText placeholder="Title or series…" value={fTitle} onChange={setFTitle} />
               {genreOptions.length > 1 && (
@@ -978,7 +984,7 @@ export default function NonfictionReadQueueClient({
           <section>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <h2 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>Results</h2>
+                <h2 className="section-title" style={{ color: "var(--color-ink)" }}>Results</h2>
                 <div className="px-3 py-1 rounded-full text-sm font-medium" style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}>
                   {results.length}
                 </div>

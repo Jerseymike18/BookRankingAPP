@@ -890,8 +890,13 @@ function BookMobileList<T>({
   const showSortVal = !!sortCol && sortCol.type === "numeric" && sortCol.key !== primaryKey;
   // The podium size is for the real top three: best-first by the primary score.
   const podium = sortState.key === primaryKey && sortState.dir === "desc";
+  // When the podium shows the top three, the list picks up at #4 rather than
+  // repeating them; `skip` keeps ranks and sort-row alignment right.
+  const skip = podium && items.length >= 3 ? 3 : 0;
+  const listItems = useMemo(() => items.slice(skip), [items, skip]);
   // Open short; the reader expands into the full library on request.
-  const { visible, ...limit } = useRowLimit(items);
+  const { visible, ...limit } = useRowLimit(listItems);
+  const podiumOpen = skip ? items.slice(0, 3).find((it) => it.key === expandedKey) : undefined;
   const bandPos = useMemo(
     () =>
       positionsInGroups(
@@ -917,9 +922,29 @@ function BookMobileList<T>({
             author: item.book.author,
             score: primaryScore(item.book).toFixed(2),
             fill: fillOf(item),
-            onSelect: () => setExpandedKey(item.key),
+            onSelect: () => setExpandedKey(expandedKey === item.key ? null : item.key),
           }))}
         />
+      )}
+      {/* A podium book's details open here, since it has no row of its own. */}
+      {podiumOpen && (
+        <div
+          className="rounded-xl overflow-hidden mb-4 page-enter"
+          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+        >
+          <BookExpandedPanel
+            book={podiumOpen.book}
+            categoryOrder={podiumOpen.categoryOrder}
+            kind={podiumOpen.kind}
+            onRefresh={onRefresh}
+            refreshing={refreshing}
+            onClose={() => setExpandedKey(null)}
+            currentTier={(() => {
+              const tp = tierPosOf?.(podiumOpen);
+              return tp && tierSpineClass(tp.tier) ? tp : null;
+            })()}
+          />
+        </div>
       )}
       <MobileSortBar cols={cols} sortState={sortState} onSort={onSort} />
       {items.length === 0 ? (
@@ -936,7 +961,7 @@ function BookMobileList<T>({
             const tierCls = tierPos ? tierSpineClass(tierPos.tier) : undefined;
             const cls = tierCls ?? spineClass(primaryScore(book));
             const pos = tierCls ? tierPos : bandPos.get(key);
-            const row = (sortRows ? sortRows[i] : book) as T;
+            const row = (sortRows ? sortRows[i + skip] : book) as T;
             const sortVal = showSortVal ? Number(sortCol!.getValue(row) ?? 0) : 0;
             const fill = tierBadgeFill(cls, pos?.index ?? 0, pos?.count ?? 1);
             return (
@@ -951,7 +976,7 @@ function BookMobileList<T>({
                   aria-expanded={isExpanded}
                   className="app-row w-full flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5 text-left"
                 >
-                  <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
+                  <span className={`rank-num${podium && i + skip < 3 ? " is-podium" : ""}`}>{i + skip + 1}</span>
                   <CoverScore
                     title={book.title}
                     author={book.author}

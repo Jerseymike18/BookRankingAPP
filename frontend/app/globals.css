@@ -669,7 +669,8 @@ select:not([multiple]):not([size]) {
   font-weight: 800;
   font-size: 1.25rem;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  box-shadow: 0 1px 3px rgba(28, 131, 85, 0.35);
+  /* Tracks the theme's sage (it brightens in dark mode). */
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-sage) 35%, transparent);
 }
 .avatar.is-lg { width: 4rem; height: 4rem; font-size: 1.75rem; }
 
@@ -798,6 +799,16 @@ select:not([multiple]):not([size]) {
   font-weight: 700;
   color: var(--color-muted);
   padding: 0 0.25rem;
+}
+
+/* Page section heading — one style for every section title on every page
+   (card titles inside a panel stay smaller). */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--color-ink);
 }
 
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */

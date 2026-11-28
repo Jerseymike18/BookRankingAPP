@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
+import BookCover from "@/components/BookCover";
 import Glyph from "./Glyph";
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
@@ -200,13 +201,15 @@ function MobileRow<T extends object>({ row, rank, columns, sortState }: {
   const active = columns.find((c) => c.key === sortState.key);
   const trailing = active && active.type === "numeric" && !active.autoRank ? active : nums[0];
   const extra = nums.find((c) => c !== trailing);
+  const titleKeyCol = columns.find((c) => c.key === "title");
+  const authorKeyCol = columns.find((c) => c.key === "author");
+  const coverTitle = titleKeyCol && authorKeyCol ? String(titleKeyCol.getValue(row) ?? "") : "";
+  const coverAuthor = authorKeyCol ? String(authorKeyCol.getValue(row) ?? "") : "";
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
-      {rankCol && (
-        <span className="w-6 text-right font-display italic text-sm shrink-0" style={{ color: "var(--color-faint)" }}>
-          {rank}
-        </span>
-      )}
+      {rankCol && <span className="rank-num">{rank}</span>}
+      {/* A book table (it has "title" + "author" columns) shows the cover. */}
+      {coverTitle && <BookCover title={coverTitle} author={coverAuthor} className="w-8" />}
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium leading-snug line-clamp-2 break-words" style={{ color: "var(--color-ink)" }}>
           {title ? show(title) : null}

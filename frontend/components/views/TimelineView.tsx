@@ -223,7 +223,8 @@ function LineChart({
 /* ── Table view ───────────────────────────────────────────────────────────── */
 
 function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: string[] }) {
-  const headers = ["Year", "Books", "Avg WA", ...categories, "Avg Words"];
+  // Books + avg WA live on the year cards above; the table carries the rest.
+  const headers = ["Year", ...categories, "Avg Words"];
   return (
     <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <div style={{ overflowX: "auto" }}>
@@ -257,12 +258,6 @@ function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: 
               return (
                 <tr key={r.year} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
                   <td className="px-3 py-2.5 font-display font-bold text-base" style={{ color: "var(--color-ink)" }}>{r.year}</td>
-                  <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{r.books}</td>
-                  <td className="px-3 py-2">
-                    {r.avg_wa != null ? (
-                      <span className="wa-badge" style={{ width: "2.25rem", height: "2.25rem", fontSize: "0.7rem" }}>{r.avg_wa.toFixed(2)}</span>
-                    ) : "—"}
-                  </td>
                   {catVals.map((v, j) => (
                     <td key={j} className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{v}</td>
                   ))}
@@ -387,7 +382,7 @@ function TimelineSingle({
       <YearCards rows={data.rows} booksByYear={booksByYear} />
 
       {/* By year */}
-      <h2 className="font-display text-xl font-semibold mb-4" style={{ color: "var(--color-ink)" }}>
+      <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
         By year
       </h2>
       {/* The table carries the exact figures (books, avg WA, category averages,
@@ -401,7 +396,7 @@ function TimelineSingle({
       />
 
       {/* By month */}
-      <h2 className="font-display text-xl font-semibold mb-1 mt-12" style={{ color: "var(--color-ink)" }}>
+      <h2 className="section-title mb-1 mt-12" style={{ color: "var(--color-ink)" }}>
         By month
       </h2>
       {hasMonths ? (

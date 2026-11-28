@@ -27,7 +27,7 @@ const errColor = (absErr: number) => mixColor(SAGE, TERRA, absErr / 2); // ≥2.
 /* ── shared primitives (match CalibrationClient / AnalyticsClient) ──────── */
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-sm font-semibold uppercase tracking-wide mt-10 mb-2" style={{ color: "var(--color-muted)" }}>
+    <h2 className="section-title mt-10 mb-2" style={{ color: "var(--color-ink)" }}>
       {children}
     </h2>
   );

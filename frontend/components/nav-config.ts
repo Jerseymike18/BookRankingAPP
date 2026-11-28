@@ -150,7 +150,9 @@ export function isRememberablePath(groups: NavGroup[], group: NavGroup, currentP
   return activeItemHref(group.items, currentPath) !== null || isDetailRoute(groups, currentPath);
 }
 
-/** Routes rendered with no shell chrome at all (a full-screen flow). */
+/** Routes rendered with no shell chrome at all (a full-screen flow). /try is
+ *  the public no-login demo: the app's nav and "+" would only bounce a visitor
+ *  to sign-in, so it draws its own slim header instead (app/try/TryClient). */
 export function isChromeless(currentPath: string): boolean {
-  return currentPath === "/login" || currentPath.startsWith("/login/");
+  return ["/login", "/try"].some((p) => currentPath === p || currentPath.startsWith(p + "/"));
 }

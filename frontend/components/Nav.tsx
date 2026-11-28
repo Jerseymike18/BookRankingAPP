@@ -13,7 +13,7 @@
  *
  * No new visual language: surfaces, rules, sage active states and the
  * surface-2 pill track are the existing Fable tokens / SubTabs pattern.
- * Every piece renders nothing on chromeless routes (/login).
+ * Every piece renders nothing on chromeless routes (/login, /try).
  */
 
 import Link from "next/link";

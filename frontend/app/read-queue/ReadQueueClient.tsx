@@ -1449,7 +1449,7 @@ export default function ReadQueueClient({
             style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
           >
             <div className="flex items-center justify-between mb-1">
-              <h2 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>
+              <h2 className="section-title" style={{ color: "var(--color-ink)" }}>
                 Mood
               </h2>
               {hasMoods && (
@@ -1479,7 +1479,7 @@ export default function ReadQueueClient({
             className="mb-6 rounded-xl p-5"
             style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
           >
-            <h2 className="font-display font-semibold text-lg mb-4" style={{ color: "var(--color-ink)" }}>
+            <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
               Filters
             </h2>
             <div className="flex flex-wrap gap-3">
@@ -1528,7 +1528,7 @@ export default function ReadQueueClient({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <h2
-                  className="font-display font-semibold text-lg"
+                  className="section-title"
                   style={{ color: "var(--color-ink)" }}
                 >
                   Results

@@ -363,7 +363,7 @@ function Section({
         {eyebrow}
       </p>
       <h2
-        className="font-display text-lg font-semibold mb-2"
+        className="section-title mb-2"
         style={{ color: "var(--color-ink)" }}
       >
         {title}
@@ -382,7 +382,7 @@ function Panel({ title, subtitle, children }: { title: string; subtitle?: string
       className="rounded-xl p-5 mb-4"
       style={{ background: "var(--color-surface)", border: "1px solid var(--color-sage)" }}
     >
-      <h2 className="font-display text-lg font-semibold" style={{ color: "var(--color-ink)" }}>
+      <h2 className="section-title" style={{ color: "var(--color-ink)" }}>
         {title}
       </h2>
       {subtitle && (
@@ -944,8 +944,8 @@ export default function WelcomeClient({
         >
           {/* Book-length preference → cold-start length slope. */}
           <div
-            className="rounded-lg p-4 mb-5"
-            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+            className="rounded-xl p-4 mb-5"
+            style={{ background: "var(--color-surface-2)" }}
           >
             <h3 className="font-display font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
               How long do you like your books?
@@ -986,8 +986,8 @@ export default function WelcomeClient({
 
           {/* Favorite authors → cold-start author prior. */}
           <div
-            className="rounded-lg p-4 mb-5"
-            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+            className="rounded-xl p-4 mb-5"
+            style={{ background: "var(--color-surface-2)" }}
           >
             <h3 className="font-display font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
               Your favorite authors
@@ -1015,8 +1015,8 @@ export default function WelcomeClient({
 
           {/* Favorite genres → the genres tuned in the next window. */}
           <div
-            className="rounded-lg p-4"
-            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+            className="rounded-xl p-4"
+            style={{ background: "var(--color-surface-2)" }}
           >
             <h3 className="font-display font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
               Your favorite genres
@@ -1199,8 +1199,8 @@ export default function WelcomeClient({
           </div>
 
           <div
-            className="rounded-lg p-4"
-            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+            className="rounded-xl p-4"
+            style={{ background: "var(--color-surface-2)" }}
           >
             <p className="text-xs mb-2" style={{ color: "var(--color-muted)" }}>
               What a component scores when reviewers describe it this way — best
@@ -1237,8 +1237,8 @@ export default function WelcomeClient({
           subtitle="Already track your reading on Goodreads? Import your library so you're not starting from an empty shelf."
         >
           <div
-            className="rounded-lg p-4"
-            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+            className="rounded-xl p-4"
+            style={{ background: "var(--color-surface-2)" }}
           >
             <h3 className="font-display font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
               Import from Goodreads

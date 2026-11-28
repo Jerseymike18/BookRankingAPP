@@ -56,7 +56,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="font-display text-lg font-semibold mt-10 mb-1" style={{ color: "var(--color-ink)" }}>
+    <h3 className="section-title mt-10 mb-1" style={{ color: "var(--color-ink)" }}>
       {children}
     </h3>
   );

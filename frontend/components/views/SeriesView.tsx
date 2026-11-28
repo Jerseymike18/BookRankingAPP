@@ -309,7 +309,11 @@ function RankingsTab({
     cols,
     { key: "adjusted_wa", dir: "desc" }
   );
-  const { visible, ...limit } = useRowLimit(sorted);
+  // The podium (below) shows the top three, so the list picks up at #4.
+  const podiumOn = sortState.key === "adjusted_wa" && sortState.dir === "desc" && sorted.length >= 3;
+  const skip = podiumOn ? 3 : 0;
+  const listed = useMemo(() => sorted.slice(skip), [sorted, skip]);
+  const { visible, ...limit } = useRowLimit(listed);
   // The podium size is for the real top three: best-first by the series score.
   const podium = sortState.key === "adjusted_wa" && sortState.dir === "desc";
 
@@ -354,11 +358,30 @@ function RankingsTab({
                 score: s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : "—",
                 fill: c ? `var(--circle-hi-${c})` : "var(--color-sage)",
                 cover: bestFirst(volumes[s.series])[0],
-                onSelect: scored ? () => setOpen(s.series) : undefined,
+                onSelect: scored ? () => setOpen(open === s.series ? null : s.series) : undefined,
               };
             })}
           />
         )}
+        {/* A podium series' breakdown opens here, since it has no row of its own. */}
+        {(() => {
+          const p = skip && scored ? sorted.slice(0, 3).find((x) => x.series === open) : undefined;
+          if (!p) return null;
+          return (
+            <div
+              className="rounded-xl overflow-hidden mb-4 page-enter"
+              style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+            >
+              <ScoreBreakdown
+                s={{ ...p, complete: completeOverride[p.series] ?? p.complete }}
+                volumes={volumes[p.series] ?? []}
+                onToggleComplete={() => toggleComplete(p)}
+                pending={pending === p.series}
+                error={error?.series === p.series ? error.message : null}
+              />
+            </div>
+          );
+        })()}
         <MobileSortBar cols={cols} sortState={sortState} onSort={handleSort} />
         {/* Each series is its own card, 6px apart — like the book rankings. */}
         <ul className="flex flex-col gap-1.5">
@@ -381,7 +404,7 @@ function RankingsTab({
                   aria-expanded={scored ? expanded : undefined}
                   className="app-row w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 text-left"
                 >
-                  <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
+                  <span className={`rank-num${podium && i + skip < 3 ? " is-podium" : ""}`}>{i + skip + 1}</span>
                   <CoverStack
                     volumes={bestFirst(volumes[s.series])}
                     score={s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : undefined}

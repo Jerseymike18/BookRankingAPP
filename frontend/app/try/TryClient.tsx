@@ -240,6 +240,21 @@ export default function TryClient() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-8">
+      {/* Its own slim header — /try is chromeless (no app nav or "+"). The link
+          lands a signed-in reader on their stats and anyone else on sign-in. */}
+      <div className="flex items-center justify-between pt-2">
+        <Link href="/stats" className="font-display text-lg font-bold no-underline" style={{ color: "var(--color-ink)" }}>
+          The Reading Ledger
+        </Link>
+        <Link
+          href="/stats"
+          className="text-sm font-semibold px-3 py-1.5 rounded-lg no-underline"
+          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+        >
+          Open your ledger
+        </Link>
+      </div>
+
       {/* Hero */}
       <header className="space-y-3">
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-sage)" }}>

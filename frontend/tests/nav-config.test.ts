@@ -77,6 +77,7 @@ describe("isChromeless", () => {
     expect(isChromeless("/login")).toBe(true);
     expect(isChromeless("/stats")).toBe(false);
     expect(isChromeless("/loginx")).toBe(false);
+    expect(isChromeless("/try")).toBe(true);
   });
 });
 

@@ -693,8 +693,8 @@ export default function ImportClient({
             </p>
           )}
           {enriching && (
-            <div className="rounded-lg px-4 py-3 mb-4"
-              style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
+            <div className="rounded-xl px-4 py-3 mb-4"
+              style={{ background: "var(--color-surface-2)" }}>
               <ProgressBar
                 value={Math.max(0, enrichTotal - enrichPending)}
                 max={enrichTotal || 1}
@@ -711,8 +711,8 @@ export default function ImportClient({
             // its worker went away mid-run. Nothing restarts it on its own, and an
             // unclassified row has no kind/genre, so `commit` skips it. Say so, and
             // make finishing one press rather than N by hand.
-            <div className="rounded-lg px-4 py-3 mb-4"
-              style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
+            <div className="rounded-xl px-4 py-3 mb-4"
+              style={{ background: "var(--color-surface-2)" }}>
               <p className="text-sm mb-2" style={{ color: "var(--color-ink)" }}>
                 {enrichStalled} book{enrichStalled === 1 ? " is" : "s are"} still
                 unclassified — a classification pass covers a batch at a time.

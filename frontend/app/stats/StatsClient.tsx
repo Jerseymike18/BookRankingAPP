@@ -125,7 +125,7 @@ function Highlights({ data }: { data: CombinedStatsResponse }) {
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="font-display text-lg font-semibold mt-8 mb-3" style={{ color: "var(--color-ink)" }}>
+    <h3 className="section-title mt-8 mb-3" style={{ color: "var(--color-ink)" }}>
       {children}
     </h3>
   );

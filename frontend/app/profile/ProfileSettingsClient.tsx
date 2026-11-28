@@ -64,7 +64,7 @@ export default function ProfileSettingsClient({
       {summary}
 
       <div className="max-w-lg">
-      <h2 className="font-display text-lg font-semibold mt-8 mb-1" style={{ color: "var(--color-ink)" }}>
+      <h2 className="section-title mt-8 mb-1" style={{ color: "var(--color-ink)" }}>
         Public profile
       </h2>
       <p className="mb-4 text-sm" style={{ color: "var(--color-muted)" }}>
