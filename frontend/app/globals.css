@@ -535,6 +535,37 @@ select:not([multiple]):not([size]) {
   .year-col:hover .year-bar { transform: none; }
 }
 
+/* Read Queue tab cards (app/read-queue): the same card language as the list
+   rows; the #1 book is the larger "Up next" card. */
+.queue-card {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: opacity 150ms, box-shadow 150ms, background-color 150ms;
+}
+.queue-card.is-next { box-shadow: 0 0 0 1.5px var(--color-sage), var(--shadow-card); }
+.queue-card.is-next > div:first-child { padding-top: 1rem; padding-bottom: 1rem; }
+.queue-next-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-sage);
+  margin-bottom: 0.125rem;
+}
+
+/* Mood intensity meter: five pips, filled sage up to the chosen weight. */
+.mood-pips { display: inline-flex; gap: 3px; padding: 0 0.25rem; }
+.mood-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-rule);
+  transition: background-color 150ms;
+}
+.mood-pip.is-on { background: var(--color-sage); }
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;

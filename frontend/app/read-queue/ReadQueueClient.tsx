@@ -13,6 +13,8 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
+import BookCover, { CoverScore } from "@/components/BookCover";
+import { tierCircleStyle } from "@/lib/tier-tint";
 
 /* ── Mood engine constants (mirrors app.py MOODS exactly) ──────────────── */
 const MOOD_COMPONENTS: Record<string, string[]> = {
@@ -93,11 +95,10 @@ function MoodInput({
           >
             <Glyph name="minus" size={12} />
           </button>
-          <span
-            className="w-5 text-center text-sm font-bold tabular-nums"
-            style={{ color: active ? "var(--color-sage)" : "var(--color-muted)", fontFamily: "var(--font-display)" }}
-          >
-            {value}
+          <span className="mood-pips" role="img" aria-label={`${name}: ${value} of 5`}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span key={n} className={`mood-pip${n <= value ? " is-on" : ""}`} />
+            ))}
           </span>
           <button
             onClick={() => onChange(Math.min(5, value + 1))}
@@ -834,17 +835,15 @@ function QueueCard({
   onToggleExpand: () => void;
 }) {
   const words = rec ? formatWords(rec.words) : null;
+  const next = rank === 1;
 
   return (
     <article
-      className="book-card shadow-sm"
+      className={`queue-card${next ? " is-next" : ""}`}
       style={{
-        borderTop: "1px solid var(--color-rule)",
-        borderRight: "1px solid var(--color-rule)",
-        borderBottom: isExpanded ? "none" : "1px solid var(--color-rule)",
-        borderLeft: `3px solid ${isOver ? "var(--color-sage)" : isExpanded ? "var(--color-sage)" : "var(--color-rule)"}`,
         opacity: isDragging ? 0.4 : 1,
-        transition: "opacity 150ms, border-color 150ms",
+        // A drop target gets the accent ring, the same signal the old spine gave.
+        boxShadow: isOver ? "0 0 0 2px var(--color-sage), var(--shadow-card)" : undefined,
         background: isOver ? "var(--color-sage-light)" : undefined,
       }}
       draggable
@@ -868,15 +867,24 @@ function QueueCard({
           <path d="M7 4a1 1 0 100-2 1 1 0 000 2zM7 8a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zM7 16a1 1 0 100-2 1 1 0 000 2zM13 4a1 1 0 100-2 1 1 0 000 2zM13 8a1 1 0 100-2 1 1 0 000 2zM13 12a1 1 0 100-2 1 1 0 000 2zM13 16a1 1 0 100-2 1 1 0 000 2z" />
         </svg>
 
-        {/* Rank badge */}
-        <div className="wa-badge flex-shrink-0" style={{ background: rank === 1 ? "var(--color-sage)" : "var(--color-faint)", minWidth: "2.2rem" }}>
-          #{rank}
-        </div>
+        <span className={`rank-num${next ? " is-podium" : ""}`}>{rank}</span>
+        {rec ? (
+          <CoverScore
+            title={title}
+            author={rec.author}
+            score={rec.wa.toFixed(2)}
+            badgeStyle={tierCircleStyle(rec)}
+            className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"}
+          />
+        ) : (
+          <BookCover title={title} author="" className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
+        )}
 
         {/* Title / author / series */}
         <div className="flex-1 min-w-0">
+          {next && <p className="queue-next-label">Up next</p>}
           <h3
-            className="font-display font-semibold text-base leading-tight truncate"
+            className={`font-display font-semibold leading-tight ${next ? "text-lg line-clamp-2" : "text-base truncate"}`}
             style={{ color: "var(--color-ink)" }}
           >
             {title}
@@ -898,16 +906,6 @@ function QueueCard({
             {words && (
               <span className="text-xs" style={{ color: "var(--color-faint)" }}>{words} words</span>
             )}
-          </div>
-        )}
-
-        {/* Predicted WA inline (collapsed) */}
-        {rec && !isExpanded && (
-          <div className="hidden sm:flex flex-col items-end flex-shrink-0 ml-1">
-            <span className="text-xs font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>
-              {rec.wa.toFixed(2)}
-            </span>
-            <span className="text-xs" style={{ color: "var(--color-faint)" }}>pred WA</span>
           </div>
         )}
 
