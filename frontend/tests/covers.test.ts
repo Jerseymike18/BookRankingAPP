@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { coverKey, searchAttempts, sameTitle, appleArtwork } from "@/lib/covers";
+import { coverKey, searchAttempts, sameTitle, appleArtwork, pickOpenLibraryCover } from "@/lib/covers";
 
 // Must stay byte-identical to book_covers.cover_key (Python) — the server keys
 // its answers this way and the client looks them up by the same string.
@@ -39,5 +39,25 @@ describe("Apple fallback", () => {
     const base = "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ff/5b/6c/x/9780765399953.jpg";
     expect(appleArtwork(`${base}/100x100bb.jpg`)).toBe(`${base}/400x600bb.jpg`);
     expect(appleArtwork("https://evil.example/100x100bb.jpg")).toBeNull();
+  });
+});
+
+describe("title check (search v4)", () => {
+  it("never takes another book's cover by the same author", () => {
+    expect(sameTitle("Memories of Ice", "Deadhouse Gates")).toBe(false);
+    const docs = [
+      { title: "Deadhouse Gates", author_name: ["Steven Erikson"] },
+      { title: "Memories of Ice", author_name: ["Steven Erikson"], cover_i: 111 },
+    ];
+    expect(pickOpenLibraryCover(docs, "Deadhouse Gates")).toBeNull();
+    expect(pickOpenLibraryCover(docs, "Deadhouse Gates", "erikson")).toBeNull();
+    docs.push({ title: "Deadhouse Gates", author_name: ["Steven Erikson"], cover_i: 222 });
+    expect(pickOpenLibraryCover(docs, "Deadhouse Gates", "erikson")).toBe(222);
+  });
+  it("forgives what the free-text fallback exists for (mirrors book_covers.same_title)", () => {
+    expect(sameTitle("Station Eleven", "Station 11")).toBe(true);
+    expect(sameTitle("Stone of Farewell", "The Stone of Farewell")).toBe(true);
+    expect(sameTitle("Malazan Book of the Fallen: Deadhouse Gates", "Deadhouse Gates")).toBe(true);
+    expect(sameTitle("Ice", "A")).toBe(false);
   });
 });

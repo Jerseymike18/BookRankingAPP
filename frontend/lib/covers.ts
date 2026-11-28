@@ -24,7 +24,7 @@ const OL_CONCURRENCY = 4;  // Open Library slows sharply past a few at once
 const OL_TIMEOUT_MS = 8000;
 /** Must match book_covers.SEARCH_VERSION. Bump when the search gains fallbacks:
  *  the server then retries every "no cover" an older search stored. */
-export const SEARCH_VERSION = 3;
+export const SEARCH_VERSION = 4;
 
 /** Must match book_covers.cover_key exactly: NFKD, strip marks, lowercase,
  *  runs of non [a-z0-9] → one space, trimmed; "title|author". */
@@ -104,14 +104,48 @@ function normTitle(s: string): string {
     .trim();
 }
 
-/** Does a store listing's name ("The Way of Edan: The Edan Trilogy, Book One
- *  (Unabridged)") name this book? Compares the part before any colon or
- *  bracket, on both sides. Must match exactly — a shared surname alone isn't
- *  enough (that's how "A Succession of Bad Days" matched the wrong Saunders). */
+const NUM_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve " +
+  "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty").split(" ");
+const ARTICLES = new Set(["the", "a", "an"]);
+
+/** Loose form of the part of a title before any colon / bracket — mirrors
+ *  book_covers._title_head: normalized, a leading article dropped, small
+ *  numbers spelled out ("Station 11" ≡ "Station Eleven"). */
+function titleHead(t: string): string {
+  let words = normTitle((t ?? "").replace(/\s*\(.*?\)\s*/g, " ").split(":")[0]).split(" ").filter(Boolean);
+  words = words.map((w) => (/^\d+$/.test(w) && Number(w) < NUM_WORDS.length ? NUM_WORDS[Number(w)] : w));
+  if (words.length > 1 && ARTICLES.has(words[0])) words = words.slice(1);
+  return words.join(" ");
+}
+
+/** Does a search result / store listing ("The Way of Edan: The Edan Trilogy,
+ *  Book One (Unabridged)") name THIS book? Mirrors book_covers.same_title. The
+ *  loose heads must match — a shared author alone isn't enough (that's how
+ *  Deadhouse Gates got Memories of Ice's cover, and "A Succession of Bad Days"
+ *  the wrong Saunders). A listing that leads with a series name
+ *  ("Malazan Book of the Fallen: Deadhouse Gates") also matches after its colon. */
 export function sameTitle(listing: string, title: string): boolean {
-  const head = (t: string) => normTitle(t.replace(/\s*\(.*?\)\s*/g, " ").split(":")[0]);
-  const a = head(listing), b = head(title);
-  return a.length > 0 && a === b;
+  const b = titleHead(title);
+  if (!b) return false;
+  if (titleHead(listing) === b) return true;
+  const i = (listing ?? "").indexOf(":");
+  return i >= 0 && titleHead(listing.slice(i + 1)) === b;
+}
+
+type OlDoc = { cover_i?: number; title?: string; author_name?: string[] };
+
+/** The first Open Library result that is THIS book and has a cover: a positive
+ *  cover id, the same title, and (for the loose free-text search) the author's
+ *  surname. Exported for tests. */
+export function pickOpenLibraryCover(docs: OlDoc[], title: string, surname?: string): number | null {
+  const hit = docs.find(
+    (d) =>
+      Number.isInteger(d.cover_i) &&
+      d.cover_i! > 0 &&
+      sameTitle(d.title ?? "", title) &&
+      (!surname || (d.author_name ?? []).some((n) => n.toLowerCase().includes(surname))),
+  );
+  return hit ? hit.cover_i! : null;
 }
 
 /** Turn Apple's 100px artwork URL into the 400×600 bounding-box size. */
@@ -163,21 +197,16 @@ async function lookUp(title: string, author: string): Promise<string | null> {
 async function openLibraryLookUp(title: string, author: string): Promise<string | null> {
   let reached = false;
   for (const { params, surname } of searchAttempts(title, author)) {
-    const q = new URLSearchParams({ ...params, fields: "cover_i,author_name", limit: "5" });
+    const q = new URLSearchParams({ ...params, fields: "cover_i,title,author_name", limit: "5" });
     try {
       const res = await fetch(`https://openlibrary.org/search.json?${q}`, {
         signal: AbortSignal.timeout(OL_TIMEOUT_MS),
       });
       if (!res.ok) continue;
       reached = true;
-      const docs: { cover_i?: number; author_name?: string[] }[] = (await res.json()).docs ?? [];
-      const hit = docs.find(
-        (d) =>
-          Number.isInteger(d.cover_i) &&
-          d.cover_i! > 0 &&
-          (!surname || (d.author_name ?? []).some((n) => n.toLowerCase().includes(surname))),
-      );
-      if (hit) return `https://covers.openlibrary.org/b/id/${hit.cover_i}-M.jpg`;
+      const docs: OlDoc[] = (await res.json()).docs ?? [];
+      const id = pickOpenLibraryCover(docs, title, surname);
+      if (id) return `https://covers.openlibrary.org/b/id/${id}-M.jpg`;
     } catch {
       /* timeout / network — try the next form, else report unreachable */
     }

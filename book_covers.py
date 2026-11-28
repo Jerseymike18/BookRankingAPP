@@ -21,7 +21,8 @@ the browser searches Open Library itself (frontend/lib/covers.ts), and reports
 what it found through `record_reported`, which fills the shared cache for
 everyone. `fetch_cover` stays for local/offline use (seeding, scripts).
 
-A hit is kept permanently. A miss ("Open Library has no cover for this book") is
+A hit is kept permanently — for the search version that found it (see
+SEARCH_VERSION). A miss ("Open Library has no cover for this book") is
 kept for NEG_TTL_S so a book with no cover isn't re-searched on every page view,
 but a cover added upstream is eventually picked up. A NETWORK failure is not
 cached at all: the next request simply tries again.
@@ -56,17 +57,31 @@ KEY_PREFIX = "cover:"
 #   3 — + Apple Books then Apple audiobooks when Open Library has nothing
 #       (indie / newer titles, or works with no image); title AND surname
 #       must match. 19 of 555 to-read books missed on v2; Apple found 12.
-SEARCH_VERSION = 3
+#   4 — EVERY result's title must match the book (`same_title`). Up to v3 an
+#       Open Library result counted on author alone, so the free-text fallback
+#       gave Deadhouse Gates the cover of Memories of Ice (same author, first
+#       result with an image). Covers found by v1–v3 are therefore re-searched
+#       too, not only misses: hits are stored tagged with their version.
+SEARCH_VERSION = 4
 _MISS = f"none:v{SEARCH_VERSION}"   # stored value meaning "looked, no cover"
+_HIT_TAG = f"v{SEARCH_VERSION}|"    # stored value "v4|https://…" = a cover found by v4
 
 
-def _is_hit(v: Optional[str]) -> bool:
-    return bool(v) and v.startswith("https://")
+def _stored_hit(url: str) -> str:
+    return _HIT_TAG + url
+
+
+def _served(v: Optional[str]) -> Optional[str]:
+    """The cover URL in a stored value — only when the CURRENT search found it.
+    A bare "https://…" is a v1–v3 hit (pre-title-check) and is not served."""
+    if v and v.startswith(_HIT_TAG) and v[len(_HIT_TAG):].startswith("https://"):
+        return v[len(_HIT_TAG):]
+    return None
 
 
 def _is_current(v: Optional[str]) -> bool:
-    """A stored value we can serve: a cover, or a miss from the CURRENT search."""
-    return _is_hit(v) or v == _MISS
+    """A stored value we can serve: a cover or a miss, from the CURRENT search."""
+    return _served(v) is not None or v == _MISS
 
 _log = logging.getLogger(__name__)
 _lock = threading.Lock()
@@ -122,6 +137,8 @@ def fetch_cover(title: str, author: str) -> Optional[str]:
         for d in docs:
             if need and not any(need in (n or "").lower() for n in d.get("author_name") or []):
                 continue
+            if not same_title(d.get("title") or "", title):
+                continue                    # same author, different book
             if d.get("cover_i"):
                 return COVER_URL.format(id=int(d["cover_i"]))
     # Open Library had nothing: Apple Books, then Apple audiobooks (search v3).
@@ -192,7 +209,7 @@ def resolve_many(
         if not _is_current(v):          # unknown, or a miss from an older search
             misses.append(k)
         else:
-            out[k] = v if _is_hit(v) else None
+            out[k] = _served(v)
 
     todo, pending = misses[:max_fetch], misses[max_fetch:]
     if todo:
@@ -202,13 +219,15 @@ def resolve_many(
             if v is None:                       # unreachable: not cached, retry later
                 out[k] = None
                 continue
-            _remember(k, v)
+            hit = v != _MISS
+            stored = _stored_hit(v) if hit else _MISS
+            _remember(k, stored)
             if shared and store_put:
                 try:
-                    store_put(KEY_PREFIX + k, v, ttl_s=None if _is_hit(v) else NEG_TTL_S)
+                    store_put(KEY_PREFIX + k, stored, ttl_s=None if hit else NEG_TTL_S)
                 except Exception:
                     _log.warning("cover cache write failed", exc_info=True)
-            out[k] = v if _is_hit(v) else None
+            out[k] = v if hit else None
     return {"covers": out, "pending": pending}
 
 
@@ -229,12 +248,36 @@ def _norm_title(t: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
 
 
+_NUM_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve "
+              "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+_ARTICLES = {"the", "a", "an"}
+
+
+def _title_head(t: str) -> str:
+    """Loose form of the part of a title before any colon / bracket: normalized,
+    a leading article dropped, small numbers spelled out ("Station 11" ≡
+    "Station Eleven", "The Stone of Farewell" ≡ "Stone of Farewell")."""
+    words = _norm_title(re.sub(r"\s*\(.*?\)\s*", " ", t or "").split(":")[0]).split()
+    words = [_NUM_WORDS[int(w)] if w.isdigit() and int(w) < len(_NUM_WORDS) else w for w in words]
+    if len(words) > 1 and words[0] in _ARTICLES:
+        words = words[1:]
+    return " ".join(words)
+
+
 def same_title(listing: str, title: str) -> bool:
-    """Mirrors lib/covers.ts sameTitle: the part before any colon / bracket must
-    match exactly on both sides — a shared surname alone isn't enough."""
-    head = lambda t: _norm_title(re.sub(r"\s*\(.*?\)\s*", " ", t or "").split(":")[0])
-    a, b = head(listing), head(title)
-    return bool(a) and a == b
+    """Does a search result / store listing name THIS book? Mirrors lib/covers.ts
+    sameTitle. The loose head (`_title_head`) must match on both sides — a shared
+    author alone isn't enough (that's how Deadhouse Gates got Memories of Ice's
+    cover, and "A Succession of Bad Days" the wrong Saunders). A listing that
+    leads with a series name ("Malazan Book of the Fallen: Deadhouse Gates") also
+    matches on the part after its colon."""
+    b = _title_head(title)
+    if not b:
+        return False
+    if _title_head(listing) == b:
+        return True
+    _, sep, rest = (listing or "").partition(":")
+    return bool(sep) and _title_head(rest) == b
 
 
 def apple_artwork(url100: str) -> Optional[str]:
@@ -271,13 +314,16 @@ def record_reported(
     store_put: Optional[Callable[..., None]] = None,
 ) -> int:
     """Store browser-reported lookups: (title, author, url, search_version) with
-    url either an Open Library cover URL or "" (searched, no cover). Anything else
-    is dropped, and so is a "no cover" from a browser running an older search (a
-    stale bundle mid-deploy) — its miss may be one the current search would find.
+    url either an Open Library / Apple cover URL or "" (searched, no cover).
+    Anything else is dropped, and so is ANY report from a browser running an older
+    search (a stale bundle mid-deploy): its miss may be one the current search
+    would find, and its hit may be another book's cover (pre-v4 had no title check).
 
-    First writer wins for a hit — a report never overwrites a cover already known,
-    so a bad client can't swap an existing cover. A miss never overwrites anything
-    (it only fills an unknown key). Returns how many were stored."""
+    First writer wins for a hit — a report never overwrites a cover the CURRENT
+    search already found, so a bad client can't swap an existing cover. A miss
+    never overwrites a current hit; it may replace a pre-v4 hit, which is exactly
+    the case where the old search took another book's cover. Returns how many
+    were stored."""
     if shared and store_load:
         _warm_once(store_load)
     stored = 0
@@ -285,18 +331,18 @@ def record_reported(
         url = url or ""
         if url and not _REPORTED_URL.match(url):
             continue
-        if not url and version != SEARCH_VERSION:
+        if version != SEARCH_VERSION:
             continue
         k = cover_key(title, author)
         if not k.strip("|"):
             continue
         with _lock:
             cur = _local.get(k)
-        if _is_hit(cur):                # a known cover is never replaced
+        if _served(cur) is not None:    # a cover the current search found is never replaced
             continue
         if cur == _MISS and not url:    # nothing new
             continue
-        value = url or _MISS
+        value = _stored_hit(url) if url else _MISS
         _remember(k, value)
         stored += 1
         if shared and store_put:
