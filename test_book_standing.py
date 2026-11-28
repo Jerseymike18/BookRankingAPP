@@ -71,6 +71,9 @@ def main():
                       f"{p['rank']} vs {expected_rank}")
                 check("preview `of` counts the library plus this book", p["of"] == len(lib),
                       f"{p['of']} vs {len(lib)}")
+                check("preview names its neighbours, never itself",
+                      all(n is None or n["title"] != ref["title"] for n in (p.get("above"), p.get("below")))
+                      and (p.get("above") or p.get("below")), str((p.get("above"), p.get("below"))))
 
                 # Tier: the preview must land the book exactly where the Tier List
                 # (all-years cohort) has it — same label, same slot inside the tier.
@@ -111,6 +114,20 @@ def main():
                       st["rank"] == 1 + sum(1 for b in after.values() if b["wa"] > new["wa"]),
                       str(st))
                 check("standing `of` = library size", st["of"] == len(after), f"{st['of']} vs {len(after)}")
+                # Where it landed: the neighbours are the library's own adjacent books.
+                order = sorted((b for b in after.values() if b["title"] != "Standing Test Book"),
+                               key=lambda b: b["wa"], reverse=True)
+                hi = [b for b in order if b["wa"] > new["wa"]]
+                lo = [b for b in order if b["wa"] <= new["wa"]]
+                ab, be = st.get("above"), st.get("below")
+                check("above = the lowest book still ranked higher",
+                      (ab is None and not hi) or (ab and hi and ab["title"] == hi[-1]["title"]
+                                                  and ab["rank"] == st["rank"] - 1
+                                                  and abs(ab["wa"] - hi[-1]["wa"]) < 1e-3), str(ab))
+                check("below = the highest book ranked at or under it",
+                      (be is None and not lo) or (be and lo and be["title"] == lo[0]["title"]
+                                                  and be["rank"] == st["rank"] + 1), str(be))
+                check("neighbours carry the author", bool(ab and ab["author"]) or not hi, str(ab))
                 ttiers = c.get("/api/tiers").json()["books"]
                 tnew = next(b for b in ttiers if b["title"] == "Standing Test Book")
                 peers = sorted([b for b in ttiers if b["tier"] == tnew["tier"]], key=lambda b: b["wa"], reverse=True)

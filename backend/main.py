@@ -1775,7 +1775,29 @@ def _rank_against(wa: float, books, exclude_title: Optional[str] = None) -> dict
         pool = pool[pool["Book"].str.strip().str.lower() != exclude_title.strip().lower()]
     was = pool["WA"].dropna() if len(pool) else []
     higher = int((was > wa).sum()) if len(pool) else 0
-    return {"wa": round(float(wa), 4), "rank": higher + 1, "of": int(len(was)) + 1}
+    rank = higher + 1
+    out = {"wa": round(float(wa), 4), "rank": rank, "of": int(len(was)) + 1}
+    out.update(_neighbours(pool, wa, rank))
+    return out
+
+
+def _neighbours(pool, wa: float, rank: int) -> dict:
+    """The books directly above and below a WA in the library's WA order — "where
+    it landed". Presentation only: their WAs are copied off the engine frame, and
+    the ordering is the same strict-higher rule `rank` uses (a tie sits below)."""
+    if not len(pool):
+        return {"above": None, "below": None}
+    df = pool[pool["WA"].notna()]
+
+    def pick(row, r):
+        return {"title": str(row["Book"]), "author": str(row.get("Author") or ""),
+                "wa": round(float(row["WA"]), 4), "rank": r}
+
+    higher = df[df["WA"] > wa]
+    rest = df[df["WA"] <= wa]
+    above = pick(higher.loc[higher["WA"].idxmin()], rank - 1) if len(higher) else None
+    below = pick(rest.loc[rest["WA"].idxmax()], rank + 1) if len(rest) else None
+    return {"above": above, "below": below}
 
 
 def _saved_standing(kind: str, title: str, user_id: str) -> Optional[dict]:

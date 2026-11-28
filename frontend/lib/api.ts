@@ -326,6 +326,17 @@ export interface BookStanding {
   tier?: string;
   tier_index?: number;
   tier_count?: number;
+  /** The books directly above and below it in WA order ("where it landed");
+   *  null at the top / bottom of the library. */
+  above?: StandingNeighbour | null;
+  below?: StandingNeighbour | null;
+}
+
+export interface StandingNeighbour {
+  title: string;
+  author: string;
+  wa: number;
+  rank: number;
 }
 
 export interface AddBookResult {

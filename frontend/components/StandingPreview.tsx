@@ -61,6 +61,15 @@ export function StandingPreview({
           {partial ? "WA so far" : "WA"} · would rank #{preview.rank} of {preview.of}
           {preview.tier ? ` · ${preview.tier} tier` : ""}
         </p>
+        {!partial && (preview.above || preview.below) && (
+          <p className="text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+            {preview.above && preview.below
+              ? <>Between <em>{preview.above.title}</em> and <em>{preview.below.title}</em></>
+              : preview.above
+                ? <>Just below <em>{preview.above.title}</em></>
+                : <>Above <em>{preview.below!.title}</em> — a new #1</>}
+          </p>
+        )}
         {partial && (
           <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
             {requiredScored} of {required.length} scored — blank components count as 0 until you fill them in

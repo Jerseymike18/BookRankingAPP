@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
+import { LandingLadder } from "@/components/LandingLadder";
 import type { LookupResult, BookKind, RepredictReport, RepredictHandle } from "@/lib/types";
 import { componentLabel, standingText } from "@/lib/format";
 import { tierNoticeStyle, tierButtonStyle } from "@/lib/tier-tint";
@@ -392,6 +393,8 @@ export default function AddBookClient({
   const [liveStanding, setLiveStanding] = useState<BookStanding | null>(null);
   // The saved book's standing, so the "added" notice can wear its tier colour.
   const [savedStanding, setSavedStanding] = useState<BookStanding | null>(null);
+  // The saved book itself, for the "where it landed" card (the form resets).
+  const [savedBook, setSavedBook] = useState<{ title: string; author: string } | null>(null);
 
   // Background cohort re-prediction (fiction only): the add returns instantly and
   // we poll for the report. pollIdRef supersedes an in-flight poll if the user
@@ -490,6 +493,7 @@ export default function AddBookClient({
     setSaveError(null);
     setSaveSuccess(null);
     setSavedStanding(null);
+    setSavedBook(null);
     try {
       const common = {
         title,
@@ -502,6 +506,7 @@ export default function AddBookClient({
         read_month: monthRead,
       };
       const submittedTitle = title;
+      setSavedBook({ title, author });
       let handle: RepredictHandle | null = null;
       if (kind === "nonfiction") {
         const result = await addNonfictionBook(common);
@@ -790,6 +795,9 @@ export default function AddBookClient({
           style={tierNoticeStyle(savedStanding)}>
           {saveSuccess}
         </div>
+      )}
+      {saveSuccess && savedStanding && savedBook && (
+        <LandingLadder title={savedBook.title} author={savedBook.author} standing={savedStanding} />
       )}
       {repredictStatus === "running" && (
         <div className="rounded-lg px-4 py-3 mb-4"
