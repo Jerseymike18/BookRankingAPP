@@ -5,6 +5,7 @@ import type { CombinedStatsResponse, CombinedRankRow, BookKind } from "@/lib/typ
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
+import BookCover from "@/components/BookCover";
 
 // Tier spine colours (the existing design tokens, shared with TierLadder).
 const TIER_COLORS: Record<string, string> = {
@@ -39,6 +40,85 @@ function StatTile({ label, value, foot, children }: {
       </span>
       {foot && <span className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{foot}</span>}
       {children}
+    </div>
+  );
+}
+
+/* ── Highlights: Wrapped-style hero cards ───────────────────────────────────
+   One huge number (or the #1 book) per card on a flat fill. Each fill keeps a
+   single meaning: sage = the app's accent, the S+ fill = an actual tier count,
+   inverted ink = neutral. Every figure is read or counted off /api/stats —
+   nothing is re-derived from scores. */
+
+const ON_FILL = "var(--color-on-accent)";
+const FILL_SHADOW = "0 1px 2px rgba(0, 0, 0, 0.3)";
+
+function HeroCard({ background, color = ON_FILL, className = "", children }: {
+  background: string;
+  color?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`hero-card ${className}`}
+      style={{ background, color, textShadow: color === ON_FILL ? FILL_SHADOW : undefined }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Highlights({ data }: { data: CombinedStatsResponse }) {
+  const { combined_ranking, tier_distribution, totals } = data;
+  const top = useMemo(
+    () => [...combined_ranking].filter((r) => r.wa != null).sort((a, b) => (b.wa ?? 0) - (a.wa ?? 0))[0],
+    [combined_ranking],
+  );
+  const topGenre = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of combined_ranking) if (r.genre) n.set(r.genre, (n.get(r.genre) ?? 0) + 1);
+    // Most books first; a tie goes to the alphabetically first genre (stable).
+    return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  }, [combined_ranking]);
+  const sCount = (["S+", "S"] as const).reduce(
+    (sum, t) => sum + (tier_distribution.fiction[t] ?? 0) + (tier_distribution.nonfiction[t] ?? 0),
+    0,
+  );
+  const total = totals.total_books || combined_ranking.length;
+  const pct = (k: number) => (total ? Math.round((k / total) * 100) : 0);
+  if (!top && !topGenre && sCount === 0) return null;
+
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+      {top && (
+        <HeroCard background="var(--color-sage)" className="col-span-2 lg:col-span-1 flex-row! items-center gap-4!">
+          <BookCover title={top.title} author={top.author} className="w-16 sm:w-20" />
+          <div className="min-w-0">
+            <p className="hero-label">Your #1</p>
+            <p className="font-display text-xl sm:text-2xl font-bold leading-tight line-clamp-2">{top.title}</p>
+            <p className="text-xs mt-1 truncate opacity-85">{top.author}</p>
+            <p className="font-display text-3xl font-bold leading-none tabular-nums mt-2">
+              {top.wa!.toFixed(2)} <span className="text-xs font-semibold opacity-85">WA</span>
+            </p>
+          </div>
+        </HeroCard>
+      )}
+      {sCount > 0 && (
+        <HeroCard background="var(--circle-hi-spine-sp)">
+          <p className="hero-label">S tier &amp; above</p>
+          <p className="hero-number">{sCount}</p>
+          <p className="text-xs opacity-85">{pct(sCount)}% of your {total} books</p>
+        </HeroCard>
+      )}
+      {topGenre && (
+        <HeroCard background="var(--color-ink)" color="var(--color-surface)">
+          <p className="hero-label">Most-read genre</p>
+          <p className="hero-number">{topGenre[1]}</p>
+          <p className="text-sm font-semibold truncate">{topGenre[0]}</p>
+          <p className="text-xs opacity-75">{pct(topGenre[1])}% of your books</p>
+        </HeroCard>
+      )}
     </div>
   );
 }
@@ -203,6 +283,8 @@ export default function StatsClient({
 
       {summary && (
       <>
+      <Highlights data={data} />
+
       {/* Headline tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatTile

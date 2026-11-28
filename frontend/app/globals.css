@@ -417,6 +417,38 @@ select:not([multiple]):not([size]) {
   .tier-wall-item:hover { transform: none; }
 }
 
+/* Highlights hero card (app/stats/StatsClient.tsx): one huge number on a
+   flat fill. Fills and text colours come from the caller (existing tokens). */
+.hero-card {
+  border-radius: 1rem;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 9rem;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.hero-card .hero-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.hero-card .hero-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 3.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-top: auto;
+}
+@media (min-width: 640px) {
+  .hero-card .hero-number { font-size: 3.75rem; }
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;
