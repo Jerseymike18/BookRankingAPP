@@ -84,14 +84,19 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
         </button>
       </div>
 
-      <ul className="rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
+      {/* Each book is its own card, 6px apart — separated, not boxed in. */}
+      <ul className="flex flex-col gap-1.5">
         {visible.map((item, i) => {
           const { rec } = item;
           const open = expandedTitle === rec.title;
           const v = showSortVal ? sortValue(item, sortField) : null;
           const tierCls = rec.tier ? tierSpineClass(rec.tier) : undefined;
           return (
-            <li key={rec.title} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
+            <li
+              key={rec.title}
+              className="rounded-xl overflow-hidden"
+              style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+            >
               <button
                 type="button"
                 onClick={() => onToggle(rec.title)}

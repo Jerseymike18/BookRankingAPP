@@ -906,10 +906,8 @@ function BookMobileList<T>({
           No books match your filters.
         </p>
       ) : (
-        <ul
-          className="rounded-xl overflow-hidden"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-        >
+        // Each book is its own card, 6px apart — separated, not boxed in.
+        <ul className="flex flex-col gap-1.5">
           {visible.map((item, i) => {
             const { book, kind, categoryOrder, key } = item;
             const isExpanded = expandedKey === key;
@@ -923,7 +921,8 @@ function BookMobileList<T>({
             return (
               <li
                 key={key}
-                style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}
+                className="rounded-xl overflow-hidden"
+                style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
               >
                 <button
                   type="button"
