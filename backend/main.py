@@ -2606,7 +2606,10 @@ class CoversRequest(BaseModel):
     books: list[CoverBook] = Field(default_factory=list, max_length=60)
 
 
-_RL_COVERS = dict(max_calls=int(os.environ.get("COVERS_RL_MAX", "120")), window_s=60.0)
+# Generous: /api/covers is a cache read now (no upstream call), and a reader
+# scrolling a long list fires a batch every few rows — 120/min was hit by one
+# reader browsing (429 measured 2026-11-27).
+_RL_COVERS = dict(max_calls=int(os.environ.get("COVERS_RL_MAX", "600")), window_s=60.0)
 
 
 @app.post("/api/covers")

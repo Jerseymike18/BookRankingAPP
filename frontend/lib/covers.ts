@@ -17,6 +17,7 @@ import { reportCovers } from "@/lib/api";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const STATIC = process.env.NEXT_PUBLIC_STATIC_DATA === "1";
 const BATCH = 60;          // the endpoint's max per call
+const FLUSH_MS = 150;      // gather a scroll's worth of covers into one call
 const OL_CONCURRENCY = 4;  // Open Library slows sharply past a few at once
 const OL_TIMEOUT_MS = 8000;
 
@@ -70,7 +71,7 @@ export function requestCover(title: string, author: string): Promise<string | nu
     const w = waiting.get(key);
     if (w) w.waiters.push(resolve);
     else waiting.set(key, { title, author, waiters: [resolve] });
-    if (!timer) timer = setTimeout(flush, 30);
+    if (!timer) timer = setTimeout(flush, FLUSH_MS);
   });
 }
 
@@ -140,7 +141,7 @@ function pumpOpenLibrary() {
 async function flush() {
   timer = null;
   const batch = [...waiting.entries()].slice(0, BATCH);
-  if (waiting.size > BATCH) timer = setTimeout(flush, 30);
+  if (waiting.size > BATCH) timer = setTimeout(flush, FLUSH_MS);
   const books: Book[] = batch.map(([key, { title, author }]) => ({ key, title, author }));
   let pending: Set<string>;
   try {
