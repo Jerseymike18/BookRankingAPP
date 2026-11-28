@@ -178,6 +178,14 @@ export function MobileSortBar({ cols, sortState, onSort, className = "mb-3" }: {
   );
 }
 
+/** The title + author columns of a book table (keys "title" and "author"),
+ *  or null — a table that has both shows each book's cover. */
+function bookCoverCols<T extends object>(columns: ColDef<T>[]) {
+  const title = columns.find((c) => c.key === "title");
+  const author = columns.find((c) => c.key === "author");
+  return title && author ? { title, author } : null;
+}
+
 /** Phone rendering of a generic table row: the first text column is the title,
  *  the next text columns a subtitle, and the active sort column (or the first
  *  number) the trailing value. */
@@ -319,7 +327,9 @@ export function SortableTable<T extends object>({
                 </td>
               </tr>
             ) : (
-              visible.map((row, i) => (
+              visible.map((row, i) => {
+                const coverCols = bookCoverCols(columns);
+                return (
                 <tr
                   key={getRowKey(row, i)}
                   className="app-row"
@@ -339,12 +349,23 @@ export function SortableTable<T extends object>({
                           fontVariantNumeric: col.type === "numeric" ? "tabular-nums" : undefined,
                         }}
                       >
-                        {col.autoRank ? i + 1 : col.formatter ? col.formatter(val, row) : (val ?? "—")}
+                        {coverCols && col === coverCols.title ? (
+                          // A book table: the title cell leads with the cover.
+                          <span className="inline-flex items-center gap-3">
+                            <BookCover
+                              title={String(coverCols.title.getValue(row) ?? "")}
+                              author={String(coverCols.author.getValue(row) ?? "")}
+                              className="w-7"
+                            />
+                            <span>{col.formatter ? col.formatter(val, row) : (val ?? "—")}</span>
+                          </span>
+                        ) : col.autoRank ? i + 1 : col.formatter ? col.formatter(val, row) : (val ?? "—")}
                       </td>
                     );
                   })}
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

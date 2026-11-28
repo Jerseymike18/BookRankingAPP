@@ -322,19 +322,16 @@ function PredictFlow({
 
       {/* Request input */}
       <Card>
-        <h2
-          className="font-display font-semibold text-base mb-1"
-          style={{ color: "var(--color-ink)" }}
-        >
+        <h2 className="section-title mb-1">
           {config.requestTitle}
         </h2>
-        <p className="text-xs mb-4" style={{ color: "var(--color-muted)" }}>
+        <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
           {config.requestHelp}
         </p>
         <textarea
           ref={requestBoxRef}
-          className="w-full px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2 resize-none"
-          style={{ ...inputStyle, minHeight: "4rem" }}
+          className="w-full px-4 py-3 rounded-xl text-base border focus:outline-none focus:ring-2 resize-none"
+          style={{ ...inputStyle, minHeight: "5.5rem" }}
           value={request}
           onChange={(e) => jobs.setRequest(kind, e.target.value)}
           onKeyDown={(e) => {
@@ -346,7 +343,26 @@ function PredictFlow({
           }}
           placeholder={config.placeholder}
         />
-        <p className="text-xs mt-2 mb-3" style={{ color: "var(--color-faint)" }}>
+        {/* Tap to fill — one of each kind of request the flow understands. */}
+        <div className="flex flex-wrap gap-2 mt-3" aria-label="Example requests">
+          {config.examples.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => {
+                jobs.setRequest(kind, ex);
+                requestBoxRef?.current?.focus();
+              }}
+              disabled={busy}
+              // Same example-chip look as the /try page's suggestions.
+              className="px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 transition-colors"
+              style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs mt-3 mb-3" style={{ color: "var(--color-faint)" }}>
           {config.countHint}
         </p>
         <div className="flex items-center gap-4 mt-3">
@@ -453,10 +469,7 @@ function PredictFlow({
       {(okScored.length > 0 || scoring) && (
         <div className="space-y-4">
           <div className="flex items-baseline gap-x-4 gap-y-1 flex-wrap">
-            <h2
-              className="font-display font-semibold text-lg"
-              style={{ color: "var(--color-ink)" }}
-            >
+            <h2 className="section-title">
               Ranked by your predicted {config.primaryLabel}
             </h2>
             {unrefined.length > 0 && (
@@ -949,6 +962,8 @@ interface PredictFlowConfig {
   requestHelp: string;
   placeholder: string;
   countHint: string;
+  /** Tap-to-fill example requests under the box (a series, a mood, one book). */
+  examples: string[];
   /** Per-new-candidate cost phrase in the candidate-table footer. */
   newCostHint: string;
   savedNoun: string;       // "…will be saved to your {savedNoun}"
@@ -980,6 +995,12 @@ function makeFictionConfig(categoryOrder: string[]): PredictFlowConfig {
     countHint:
       "State how many you want in your request (e.g. “the 5 main books of …”, “a few " +
       "cozy mysteries”) — or name a single book to predict it directly.",
+    examples: [
+      "The main books of the Stormlight Archive",
+      "5 epic fantasies with great endings",
+      "Underrated sci-fi from the 2010s",
+      "Hyperion",
+    ],
     newCostHint: "~1¢ and a few seconds each",
     savedNoun: "recommendations (TBR)",
     saveButtonNoun: "recommendations",
@@ -1006,6 +1027,12 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
     countHint:
       "State how many you want in your request (e.g. “5 books on stoicism”, “a few " +
       "history books”) — or name a single book to predict it directly.",
+    examples: [
+      "5 books on behavioral economics",
+      "Something like Sapiens but about economics",
+      "The best military history of WWII",
+      "Thinking, Fast and Slow",
+    ],
     newCostHint: "one Opus call each",
     savedNoun: "nonfiction TBR",
     saveButtonNoun: "nonfiction TBR",
