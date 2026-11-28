@@ -3557,6 +3557,47 @@ class DiscoverRequest(BaseModel):
     max_candidates: Optional[int] = None
 
 
+# Discover's LLM calls had NO time bound: the SDK default is 10 min per call and
+# research_predict's client retries 4x, so one slow Goodreads web_search could hold
+# a request open for many minutes until the connection was cut — the reader saw
+# only "Couldn't reach the server" (2026-11-28, "Legend of the Galactic Heroes";
+# the same call was measured running 10+ min). Bound it here, at the call site, so
+# research_predict.py (a backtest-hash input) is untouched: each call gets a
+# timeout and one retry, and the whole request a deadline after which the reader
+# gets a readable 504. A call still in flight at the deadline finishes in the
+# background, but no longer than its own per-call timeout allows.
+_DISCOVER_CALL_TIMEOUT_S = float(os.environ.get("DISCOVER_CALL_TIMEOUT_S", "90"))
+_DISCOVER_DEADLINE_S = float(os.environ.get("DISCOVER_DEADLINE_S", "170"))
+_discover_executor = _ThreadPoolExecutor(max_workers=4, thread_name_prefix="discover")
+_DISCOVER_SLOW_MSG = (
+    "Finding those books took too long (the Goodreads lookup was slow). "
+    "Try again — or name a specific volume or the author.")
+
+
+def _discover_client(client):
+    """The shared client, bounded for an interactive request."""
+    return client.with_options(timeout=_DISCOVER_CALL_TIMEOUT_S, max_retries=1)
+
+
+def _with_discover_deadline(fn, *args, **kwargs):
+    """Run a candidate generator under the request deadline. A timeout — the
+    overall deadline or one call's own — becomes a readable 504."""
+    import anthropic as _anthropic
+    from concurrent.futures import TimeoutError as _FutTimeout
+
+    def _call():
+        try:
+            return fn(*args, **kwargs)
+        except _anthropic.APITimeoutError:
+            raise HTTPException(status_code=504, detail=_DISCOVER_SLOW_MSG)
+
+    fut = _discover_executor.submit(_call)
+    try:
+        return fut.result(timeout=_DISCOVER_DEADLINE_S)
+    except _FutTimeout:
+        raise HTTPException(status_code=504, detail=_DISCOVER_SLOW_MSG)
+
+
 @app.post("/api/discover/candidates")
 def discover_candidates(req: DiscoverRequest, request: Request,
                         user_id: str = Depends(auth.get_current_user_id)):
@@ -3586,11 +3627,14 @@ def discover_candidates(req: DiscoverRequest, request: Request,
                        books["Genre"].tolist()))
 
     try:
-        result = _rp.generate_candidates(
+        result = _with_discover_deadline(
+            _rp.generate_candidates,
             req.request.strip(), allowed_genres, read_books,
-            tbr_books=tbr_books, n=req.max_candidates, client=client,
+            tbr_books=tbr_books, n=req.max_candidates, client=_discover_client(client),
             library=library,
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise _server_error(e, "Candidate generation failed")
 
@@ -4723,8 +4767,11 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
     try:
         # Avoidance moved INTO the generator so an explicit single-book request
         # can be guaranteed as a candidate even when it's already in library/TBR.
-        cands = _nr.discover_nonfiction_candidates(
-            request, n=req.n or 8, client=client, avoid_titles=have)
+        cands = _with_discover_deadline(
+            _nr.discover_nonfiction_candidates,
+            request, n=req.n or 8, client=_discover_client(client), avoid_titles=have)
+    except HTTPException:
+        raise
     except Exception as e:
         raise _server_error(e, "Candidate generation failed")
     # Flag which candidates are already researched (free to score), so the table
