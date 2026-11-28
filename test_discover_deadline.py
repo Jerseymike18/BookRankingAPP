@@ -74,5 +74,67 @@ c = bm._discover_client(anthropic.Anthropic(api_key="test"))
 check("per-call timeout set", c.timeout == bm._DISCOVER_CALL_TIMEOUT_S, str(c.timeout))
 check("at most one retry", c.max_retries == 1, str(c.max_retries))
 
+# 6. the memory-only fallback (discover_fallback.generate_from_memory)
+import json as _json
+import discover_fallback as dfb
+
+
+class _Msg:
+    def __init__(self, text):
+        self.content = [type("B", (), {"text": text})()]
+
+
+class FakeClient:
+    """Stands in for anthropic.Anthropic: records calls, returns canned JSON."""
+    def __init__(self, payload):
+        self.payload, self.calls = payload, []
+        self.messages = self
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        return _Msg(self.payload)
+
+    def with_options(self, **kw):
+        return self
+
+
+payload = _json.dumps({"candidates": [
+    {"title": "Ambition", "author": "Yoshiki Tanaka", "series": "Legend of the Galactic Heroes",
+     "series_number": 2, "genre": "Science Fiction (Soft)"},
+    {"title": "Dawn", "author": "Yoshiki Tanaka", "series": "Legend of the Galactic Heroes",
+     "series_number": 1, "genre": "Not A Real Genre"},
+    {"title": "Already Read", "author": "X", "series": None, "series_number": None, "genre": "Fantasy"},
+]})
+fc = FakeClient(payload)
+r = dfb.generate_from_memory("Legend of the Galactic Heroes", ["Science Fiction (Soft)", "Fantasy"],
+                             ["already read"], fc, "model-x")
+titles = [c["title"] for c in r["candidates"]]
+check("fallback orders a series by number", titles == ["Dawn", "Ambition"], str(titles))
+check("fallback drops read/saved titles", "Already Read" not in titles)
+check("fallback nulls a genre outside the reader's list", r["candidates"][0]["genre"] is None)
+check("fallback carries the memory note", r["note"] == dfb.FALLBACK_NOTE and r["sources"] == [])
+check("fallback makes one tool-free call", len(fc.calls) == 1 and "tools" not in fc.calls[0])
+check("unreadable reply -> empty list, still noted",
+      dfb.generate_from_memory("x", ["Fantasy"], [], FakeClient("not json"), "m")["candidates"] == [])
+
+# 7. end to end: a hung Goodreads search falls back instead of failing
+from fastapi.testclient import TestClient
+orig = (bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S, bm._rp.generate_candidates, bm._rp.get_client)
+bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S = 1.5, 1.0
+bm._rp.generate_candidates = lambda *a, **k: time.sleep(5)
+bm._rp.get_client = lambda *a, **k: FakeClient(payload)
+try:
+    with TestClient(bm.app) as tc:
+        t = time.time()
+        resp = tc.post("/api/discover/candidates", json={"request": "Legend of the Galactic Heroes"})
+        body = resp.json()
+        check("slow search -> 200 with the fallback list",
+              resp.status_code == 200 and [c["title"] for c in body.get("candidates", [])][:1] == ["Dawn"],
+              f"{resp.status_code} {str(body)[:160]}")
+        check("the fallback note reaches the client", body.get("note") == dfb.FALLBACK_NOTE)
+        check("answered within the deadline", time.time() - t < 4)
+finally:
+    bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S, bm._rp.generate_candidates, bm._rp.get_client = orig
+
 print(f"\n{passed}/{passed + failed} passed")
 raise SystemExit(1 if failed else 0)

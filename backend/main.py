@@ -3568,6 +3568,10 @@ class DiscoverRequest(BaseModel):
 # background, but no longer than its own per-call timeout allows.
 _DISCOVER_CALL_TIMEOUT_S = float(os.environ.get("DISCOVER_CALL_TIMEOUT_S", "90"))
 _DISCOVER_DEADLINE_S = float(os.environ.get("DISCOVER_DEADLINE_S", "170"))
+# Of that deadline, the last stretch is kept for the memory-only fallback
+# (discover_fallback.py): when the Goodreads-grounded search is too slow, fiction
+# Discover asks the model once, with no tools, so the reader still gets a list.
+_DISCOVER_FALLBACK_S = float(os.environ.get("DISCOVER_FALLBACK_S", "50"))
 _discover_executor = _ThreadPoolExecutor(max_workers=4, thread_name_prefix="discover")
 _DISCOVER_SLOW_MSG = (
     "Finding those books took too long (the Goodreads lookup was slow). "
@@ -3579,9 +3583,9 @@ def _discover_client(client):
     return client.with_options(timeout=_DISCOVER_CALL_TIMEOUT_S, max_retries=1)
 
 
-def _with_discover_deadline(fn, *args, **kwargs):
-    """Run a candidate generator under the request deadline. A timeout — the
-    overall deadline or one call's own — becomes a readable 504."""
+def _with_discover_deadline(fn, *args, deadline_s: Optional[float] = None, **kwargs):
+    """Run a candidate generator under the request deadline (or `deadline_s`). A
+    timeout — the deadline or one call's own — becomes a readable 504."""
     import anthropic as _anthropic
     from concurrent.futures import TimeoutError as _FutTimeout
 
@@ -3593,7 +3597,7 @@ def _with_discover_deadline(fn, *args, **kwargs):
 
     fut = _discover_executor.submit(_call)
     try:
-        return fut.result(timeout=_DISCOVER_DEADLINE_S)
+        return fut.result(timeout=deadline_s if deadline_s is not None else _DISCOVER_DEADLINE_S)
     except _FutTimeout:
         raise HTTPException(status_code=504, detail=_DISCOVER_SLOW_MSG)
 
@@ -3632,9 +3636,23 @@ def discover_candidates(req: DiscoverRequest, request: Request,
             req.request.strip(), allowed_genres, read_books,
             tbr_books=tbr_books, n=req.max_candidates, client=_discover_client(client),
             library=library,
+            deadline_s=max(1.0, _DISCOVER_DEADLINE_S - _DISCOVER_FALLBACK_S),
         )
-    except HTTPException:
-        raise
+    except HTTPException as e:
+        if e.status_code != 504:
+            raise
+        # Too slow (almost always the Goodreads search for a named series): fall
+        # back to the model's own list, labelled as such. If that is slow too,
+        # the reader gets the same readable 504.
+        import discover_fallback
+        result = _with_discover_deadline(
+            discover_fallback.generate_from_memory,
+            req.request.strip(), allowed_genres,
+            [t for t, _ in read_books] + [t for t, _ in tbr_books],
+            client=client.with_options(timeout=max(5.0, _DISCOVER_FALLBACK_S - 5), max_retries=0),
+            model=_rp.DISCOVER_MODEL,
+            deadline_s=_DISCOVER_FALLBACK_S,
+        )
     except Exception as e:
         raise _server_error(e, "Candidate generation failed")
 
