@@ -230,7 +230,7 @@ the engine) [→ *Genre recommendation*]:
 
 ## Pages (frontend/app/)
 
-Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` ·
+Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series`, `reading` and

@@ -9,7 +9,6 @@ import { PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import { seriesLabel, componentLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
 
@@ -816,14 +815,17 @@ function QueueTab({ initialQueue, recommendations }: { initialQueue: string[]; r
 export default function NonfictionReadQueueClient({
   data,
   initialQueue,
+  view = "list",
 }: {
   data: NonfictionReadQueueResponse;
   initialQueue: string[];
+  /** Which page this is: "list" = To-Read, "queue" = Up Next. */
+  view?: "list" | "queue";
 }) {
   const ro = useReadOnly();
   const { recommendations } = data;
   const [deletedTitles, setDeletedTitles] = useState<Set<string>>(new Set());
-  const [tab, setTab] = useState<"list" | "queue">("list");
+  const tab: "list" | "queue" = view;
   const [sortField, setSortField] = useState<NfSortField>("mood");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
@@ -909,16 +911,14 @@ export default function NonfictionReadQueueClient({
       {/* Header */}
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Nonfiction Read Queue
+          {tab === "queue" ? "Up Next" : "To-Read"}
         </h1>
+        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
+          {tab === "queue"
+            ? "The order you'll read in — drag to reorder."
+            : "Every nonfiction book you've predicted."}
+        </p>
       </div>
-
-      {/* Tab bar — the Queue tab is an editor, hidden on a read-only deploy. */}
-      <SegmentedTabs
-        tabs={ro ? [{ id: "list", label: "To-Read" }] : [{ id: "list", label: "To-Read" }, { id: "queue", label: "Queue" }]}
-        value={tab}
-        onChange={setTab}
-      />
 
       {!ro && tab === "queue" && <QueueTab initialQueue={initialQueue} recommendations={recommendations} />}
 

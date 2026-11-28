@@ -10,7 +10,6 @@ import type { RecommendationMetadataPayload } from "@/lib/api";
 import { seriesLabel, componentLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -1293,9 +1292,12 @@ function QueueTab({
 export default function ReadQueueClient({
   data,
   initialQueue,
+  view = "list",
 }: {
   data: ReadQueueResponse;
   initialQueue: string[];
+  /** Which page this is: "list" = To-Read (mood scores), "queue" = Up Next. */
+  view?: "list" | "queue";
 }) {
   const ro = useReadOnly();
   const { recommendations, genres } = data;
@@ -1390,7 +1392,7 @@ export default function ReadQueueClient({
     setMoodWeights(Object.fromEntries(MOOD_NAMES.map((m) => [m, 0])));
   }, []);
 
-  const [tab, setTab] = useState<"mood" | "queue">("mood");
+  const tab: "mood" | "queue" = view === "queue" ? "queue" : "mood";
   const [sortField, setSortField] = useState<RecSortField>("mood");
   const [sortDir, setSortDir] = useState<RecSortDir>("desc");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
@@ -1419,17 +1421,14 @@ export default function ReadQueueClient({
       {/* Page header */}
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Read Queue
+          {tab === "queue" ? "Up Next" : "To-Read"}
         </h1>
+        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
+          {tab === "queue"
+            ? "The order you'll read in — drag to reorder."
+            : "Everything you've predicted, scored for your mood."}
+        </p>
       </div>
-
-      {/* Tab bar — the Queue tab is an editor (reorder/remove/add), so it's
-          hidden on a read-only deploy; Mood Scores stays as a view. */}
-      <SegmentedTabs
-        tabs={ro ? [{ id: "mood", label: "Mood Scores" }] : [{ id: "mood", label: "Mood Scores" }, { id: "queue", label: "Queue" }]}
-        value={tab}
-        onChange={setTab}
-      />
 
       {!ro && tab === "queue" && <QueueTab initialQueue={initialQueue} recommendations={recommendations} />}
 

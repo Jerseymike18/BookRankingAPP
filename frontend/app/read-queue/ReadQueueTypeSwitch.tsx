@@ -14,10 +14,13 @@ export default function ReadQueueTypeSwitch({
   fiction,
   nonfiction,
   initialType = "fiction",
+  view = "list",
 }: {
   fiction: { data: ReadQueueResponse; initialQueue: string[] };
   nonfiction: { data: NonfictionReadQueueResponse; initialQueue: string[] };
   initialType?: TypeScope;
+  /** "list" = the To-Read page (/read-queue), "queue" = Up Next (/queue). */
+  view?: "list" | "queue";
 }) {
   const [type, setType] = useState<TypeScope>(
     initialType === "nonfiction" ? "nonfiction" : "fiction",
@@ -27,9 +30,9 @@ export default function ReadQueueTypeSwitch({
     <div>
       <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} />
       {isNon ? (
-        <NonfictionReadQueueClient data={nonfiction.data} initialQueue={nonfiction.initialQueue} />
+        <NonfictionReadQueueClient data={nonfiction.data} initialQueue={nonfiction.initialQueue} view={view} />
       ) : (
-        <ReadQueueClient data={fiction.data} initialQueue={fiction.initialQueue} />
+        <ReadQueueClient data={fiction.data} initialQueue={fiction.initialQueue} view={view} />
       )}
     </div>
   );

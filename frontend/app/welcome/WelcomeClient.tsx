@@ -914,7 +914,7 @@ export default function WelcomeClient({
                 <p style={{ color: "var(--color-muted)" }}>
                   Your predicted books rank alongside the ones you&rsquo;ve read, so the
                   queue is ordered by expected enjoyment.{" "}
-                  <LocationTag>Predictions ▸ Read Queue</LocationTag>{" "}·{" "}
+                  <LocationTag>Reading ▸ To-Read</LocationTag>{" "}·{" "}
                   <LocationTag>Fiction ▸ Rankings</LocationTag>
                 </p>
               </li>
