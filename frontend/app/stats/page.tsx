@@ -1,8 +1,9 @@
-import { fetchBooks, fetchStats, fetchTiers } from "@/lib/api";
+import { fetchBooks, fetchReadingStatus, fetchStats, fetchTiers } from "@/lib/api";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
+import CurrentlyReadingHero from "@/components/CurrentlyReadingHero";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +21,22 @@ export default async function StatsPage({
   const token = await getServerAccessToken();
   const { type } = await searchParams;
   // Tiers ride along so the rankings band each book exactly as the Tier List does.
-  const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers] = await Promise.all([
+  // The reading status feeds the Currently Reading hero only; it is optional,
+  // so a failure there never takes the page down.
+  const status = (kind: "fiction" | "nonfiction") => fetchReadingStatus(kind, token).catch(() => null);
+  const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers, fStatus, nStatus] = await Promise.all([
     fetchBooks("fiction", token),
     fetchBooks("nonfiction", token),
     fetchStats(token),
     loadFictionTiers(token),
     fetchTiers(undefined, "nonfiction", token),
+    status("fiction"),
+    status("nonfiction"),
   ]);
+  const reading = [
+    fStatus?.currently_reading ? { kind: "fiction" as const, slot: fStatus.currently_reading } : null,
+    nStatus?.currently_reading ? { kind: "nonfiction" as const, slot: nStatus.currently_reading } : null,
+  ].filter((r) => r != null);
   return (
     <div>
       <div className="mb-6">
@@ -34,6 +44,7 @@ export default async function StatsPage({
           Stats
         </h1>
       </div>
+      <CurrentlyReadingHero slots={reading} />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
       <StatsBrowser

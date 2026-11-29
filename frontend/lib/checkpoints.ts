@@ -93,3 +93,17 @@ export function summarizeGutVsFinal(books: FinishedCheckpointBook[]): GutVsFinal
     pairedPredMae: mean(pairedPred),
   };
 }
+
+/** "today" / "yesterday" / "3 days ago" / "5 weeks ago" for a check-in's
+ *  timestamp, by calendar day in the viewer's time zone. */
+export function daysAgoLabel(iso: string, now: Date = new Date()): string {
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return "";
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.max(0, Math.round((day(now) - day(then)) / 86_400_000));
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 14) return `${days} days ago`;
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
+  return `${Math.round(days / 30)} months ago`;
+}
