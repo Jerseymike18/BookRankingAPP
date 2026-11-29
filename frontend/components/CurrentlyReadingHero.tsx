@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoverTint } from "@/lib/cover-tint";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -61,6 +62,7 @@ function HeroBook({ kind, slot, showKind }: { kind: BookKind; slot: StatusSlot; 
   }, [ro, kind, slot.title]);
 
   const last = cps ? latestCheckpoint(cps) : null;
+  const tint = useCoverTint(slot.title, slot.author);
   const hasBand = slot.wa_low != null && slot.wa_high != null;
 
   async function logCheckIn() {
@@ -94,6 +96,11 @@ function HeroBook({ kind, slot, showKind }: { kind: BookKind; slot: StatusSlot; 
   return (
     <section
       className="reading-hero row-enter"
+      style={{
+        background: tint
+          ? `linear-gradient(135deg, color-mix(in srgb, ${tint} var(--tint-hero), var(--color-surface)), var(--color-surface) 75%)`
+          : undefined,
+      }}
       aria-label={`Currently reading: ${slot.title}`}
     >
       <div className="flex gap-4 sm:gap-5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import type { BookKind } from "@/lib/types";
@@ -125,9 +126,10 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
           return (
             <li
               key={rec.title}
-              className="rounded-xl overflow-hidden row-enter"
+              className="rounded-xl overflow-hidden row-enter relative"
               style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", "--i": Math.min(i, 12) } as React.CSSProperties}
             >
+              <CoverTintWash title={rec.title} author={rec.author} />
               <button
                 type="button"
                 onClick={() => onToggle(rec.title)}

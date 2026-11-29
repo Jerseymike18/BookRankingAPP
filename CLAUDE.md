@@ -52,6 +52,10 @@ Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwin
    `SegmentedTabs`, the app shell in `components/Nav.tsx`, `--shadow-card`, tier spine
    colors). No new colors, fonts or component patterns where one exists. The palette is
    "Fable, turned up" (owner-chosen 2026-11-05); change it only on explicit request.
+   The one sanctioned colour from outside the palette is the **cover tint**
+   (owner-approved 2026-11-29): `lib/cover-tint.tsx` samples each book's own cover
+   and washes its card, detail sheet and reading hero with it, at the `--tint-*`
+   strengths in `globals.css`. Don't spread it to new surfaces without asking.
 
 Rule of thumb: if it changes a number, it's math (read-only); if it changes how an existing
 number is shown or sorted, it's presentation (fair game).

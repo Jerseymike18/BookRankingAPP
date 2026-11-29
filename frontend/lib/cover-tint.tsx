@@ -1,0 +1,86 @@
+"use client";
+
+/* Cover-colour tinting (owner-approved 2026-11-29). Samples a cover's dominant
+ * colour in the browser (Open Library / archive.org / Apple covers are served
+ * with Access-Control-Allow-Origin: *) and hands it back as an rgb() string
+ * for a gentle wash behind the book, mixed into the theme's own surface so it
+ * works in light and dark. Strength comes from the --tint-* tokens in
+ * globals.css. Presentation only; a cover that can't be read gets no tint. */
+
+import { useEffect, useState } from "react";
+import { knownCover, requestCover } from "@/lib/covers";
+
+const cache = new Map<string, Promise<string | null>>();
+
+/** A saturation-weighted average of the cover, ignoring near-white and
+ *  near-black pixels (page edges, text), so a mostly-dark jacket with a red
+ *  title reads red rather than mud. */
+function sample(url: string): Promise<string | null> {
+  let p = cache.get(url);
+  if (p) return p;
+  p = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => {
+      try {
+        const w = 24, h = 36;
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return resolve(null);
+        ctx.drawImage(img, 0, 0, w, h);
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let r = 0, g = 0, b = 0, wt = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const R = d[i], G = d[i + 1], B = d[i + 2];
+          const max = Math.max(R, G, B), min = Math.min(R, G, B);
+          if (max < 28 || min > 232) continue;
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const weight = 0.15 + sat * sat * 2;
+          r += R * weight; g += G * weight; b += B * weight; wt += weight;
+        }
+        if (!wt) return resolve(null);
+        resolve(`rgb(${Math.round(r / wt)}, ${Math.round(g / wt)}, ${Math.round(b / wt)})`);
+      } catch {
+        resolve(null); // tainted canvas (no CORS) → no tint
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  cache.set(url, p);
+  return p;
+}
+
+/** The cover's colour, or null until (or unless) it can be read. */
+export function useCoverTint(title: string, author: string): string | null {
+  const [tint, setTint] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const known = knownCover(title, author);
+    const urlP = known !== undefined ? Promise.resolve(known) : requestCover(title, author);
+    urlP.then((u) => (u ? sample(u) : null)).then((t) => live && setTint(t));
+    return () => { live = false; };
+  }, [title, author]);
+  return tint;
+}
+
+/** An absolutely-positioned wash for a card (put it first inside a
+ *  `relative overflow-hidden` parent): the cover's colour fading out
+ *  left-to-right, mixed into the card surface so it works in both themes. */
+export function CoverTintWash({ title, author }: { title: string; author: string }) {
+  const tint = useCoverTint(title, author);
+  return (
+    <span
+      aria-hidden="true"
+      className="cover-tint-wash"
+      style={{
+        background: tint
+          ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), transparent), transparent 70%)`
+          : undefined,
+        opacity: tint ? 1 : 0,
+      }}
+    />
+  );
+}

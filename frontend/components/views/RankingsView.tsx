@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverTintWash } from "@/lib/cover-tint";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet from "@/components/BookDetailSheet";
@@ -1024,9 +1025,10 @@ function BookMobileList<T>({
             return (
               <li
                 key={key}
-                className="rounded-xl overflow-hidden row-enter"
+                className="rounded-xl overflow-hidden row-enter relative"
                 style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", "--i": Math.min(i, 12) } as React.CSSProperties}
               >
+                <CoverTintWash title={book.title} author={book.author} />
                 <button
                   type="button"
                   onClick={() => setExpandedKey(isExpanded ? null : key)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoverTint } from "@/lib/cover-tint";
 import { useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { TierTag } from "@/components/BookCover";
@@ -53,9 +54,17 @@ export default function BookDetailSheet({
   onClose: () => void;
   children?: React.ReactNode;
 }) {
+  const tint = useCoverTint(title, author);
   return (
     <BottomSheet label={title} onClose={onClose}>
-      <div className="detail-hero">
+      <div
+        className="detail-hero detail-hero-tinted"
+        style={{
+          background: tint
+            ? `linear-gradient(180deg, color-mix(in srgb, ${tint} var(--tint-sheet), var(--color-ground)), var(--color-ground))`
+            : undefined,
+        }}
+      >
         <BookCover title={title} author={author} className="detail-hero-cover" />
         <div className="min-w-0 flex-1 detail-hero-text">
           {kicker && <p className="detail-kicker">{kicker}</p>}

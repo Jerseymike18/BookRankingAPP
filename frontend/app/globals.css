@@ -38,6 +38,13 @@
   --radius-chip:  9999px;
   --radius-cover: 0.25rem;   /* book covers: a printed jacket, barely rounded */
 
+  /* Cover tint (lib/cover-tint.tsx): how much of a cover's own colour washes
+     the card behind it. Owner-approved 2026-11-29. Stronger in dark mode,
+     where the same mix reads far fainter. */
+  --tint-row:   22%;
+  --tint-sheet: 30%;
+  --tint-hero:  24%;
+
   /* Elevation — app-style cards: a soft lift instead of a hard outline. */
   --shadow-card:  0 0 0 1px rgba(26, 23, 20, 0.04), 0 1px 2px rgba(26, 23, 20, 0.05), 0 4px 14px rgba(26, 23, 20, 0.05);
   --shadow-card-hover: 0 0 0 1px rgba(26, 23, 20, 0.05), 0 2px 4px rgba(26, 23, 20, 0.06), 0 8px 24px rgba(26, 23, 20, 0.08);
@@ -86,6 +93,10 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
+
+    --tint-row:   34%;
+    --tint-sheet: 42%;
+    --tint-hero:  38%;
 
     --color-ground:      #12100E;
     --color-surface:     #1C1916;
@@ -357,6 +368,16 @@ select:not([multiple]):not([size]) {
   border-top: 1px solid var(--color-rule);
   animation: row-enter 220ms ease-out backwards;
 }
+
+/* Cover-colour tint (lib/cover-tint.tsx) — strengths are the --tint-* tokens. */
+.cover-tint-wash { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease; }
+.cover-tint-wash + * { position: relative; }
+/* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
+.detail-hero-tinted {
+  margin: -0.5rem -1rem 0.75rem; padding: 1rem 1rem 1.25rem;
+  transition: background 400ms ease;
+}
+@media (min-width: 640px) { .detail-hero-tinted { margin: -0.5rem -1.5rem 0.75rem; padding: 1.25rem 1.5rem 1.5rem; } }
 
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
