@@ -1,6 +1,8 @@
 "use client";
 
 import { CoverScore, TierTag } from "@/components/BookCover";
+import BookDetailSheet from "@/components/BookDetailSheet";
+import type { BookKind } from "@/lib/types";
 import { seriesLabel } from "@/lib/format";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
@@ -17,6 +19,7 @@ import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint"
 
 type QueueRec = {
   title: string;
+  words?: number | null;
   author: string;
   series?: string | null;
   series_number?: number | string | null;
@@ -41,7 +44,10 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   interval,
   sortCategories = [],
   onSetSort,
+  kind = "fiction",
 }: {
+  /** Which library (the detail sheet's mid-book check-ins). */
+  kind?: BookKind;
   items: I[];
   sortOptions: { id: F; label: string }[];
   sortField: F;
@@ -69,6 +75,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   const showSortVal = sortField !== ("wa" as F);
   // The podium size is for the real top three: best-first by predicted WA.
   const podium = !showSortVal && sortDir === "desc";
+  const openItem = expandedTitle == null ? undefined : items.find((it) => it.rec.title === expandedTitle);
   return (
     <div>
       <SortPicker
@@ -81,23 +88,50 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
         }}
       />
 
-      {/* Each book is its own card, 6px apart — separated, not boxed in. */}
-      <ul className="flex flex-col gap-1.5">
+      {openItem && (() => {
+        const r = openItem.rec;
+        const cls = r.tier ? tierSpineClass(r.tier) : undefined;
+        const range = interval?.(openItem);
+        return (
+          <BookDetailSheet
+            kind={kind}
+            title={r.title}
+            author={r.author}
+            score={r.wa != null ? r.wa.toFixed(2) : "—"}
+            scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
+            badgeStyle={tierCircleStyle(r)}
+            kicker="To read"
+            tier={cls ? r.tier : undefined}
+            tierFill={cls ? tierBadgeFill(cls, r.tier_index ?? 0, r.tier_count ?? 1) : undefined}
+            facts={[
+              r.genre,
+              r.series ? seriesLabel(r.series, r.series_number as never) : null,
+              r.words ? `${Math.round(r.words / 1000)}k words` : null,
+            ]}
+            onClose={() => onToggle(r.title)}
+          >
+            {renderPanel(openItem)}
+          </BookDetailSheet>
+        );
+      })()}
+
+      {/* Each book is its own card, 6px apart — separated, not boxed in.
+          Keyed on the sort so a re-sort replays the staggered entrance. */}
+      <ul key={`${sortField}:${sortDir}`} className="flex flex-col gap-1.5">
         {visible.map((item, i) => {
           const { rec } = item;
-          const open = expandedTitle === rec.title;
           const v = showSortVal ? sortValue(item, sortField) : null;
           const tierCls = rec.tier ? tierSpineClass(rec.tier) : undefined;
           return (
             <li
               key={rec.title}
-              className="rounded-xl overflow-hidden"
-              style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+              className="rounded-xl overflow-hidden row-enter"
+              style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", "--i": Math.min(i, 12) } as React.CSSProperties}
             >
               <button
                 type="button"
                 onClick={() => onToggle(rec.title)}
-                aria-expanded={open}
+                aria-haspopup="dialog"
                 className="app-row w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 text-left"
               >
                 <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
@@ -144,12 +178,11 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                 )}
                 <svg
                   width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 hidden sm:block"
-                  style={{ color: "var(--color-faint)", transform: open ? "rotate(90deg)" : "none", transition: "transform 150ms" }}
+                  style={{ color: "var(--color-faint)" }}
                 >
                   <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              {open && <div style={{ borderTop: "1px solid var(--color-rule)" }}>{renderPanel(item)}</div>}
             </li>
           );
         })}

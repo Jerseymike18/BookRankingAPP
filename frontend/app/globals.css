@@ -302,6 +302,49 @@ select:not([multiple]):not([size]) {
   .page-enter { animation-duration: 1ms; }
 }
 
+/* ── Book detail sheet (components/BookDetailSheet.tsx) ─────────────────
+   A large cover leading the book's facts, then the page's own panel. */
+.detail-hero { display: flex; gap: 1rem; align-items: flex-start; padding-bottom: 1rem; }
+.detail-hero-cover {
+  width: 6.5rem;
+  box-shadow: var(--shadow-card);
+  animation: detail-cover-in 360ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+@media (min-width: 640px) { .detail-hero-cover { width: 8rem; } }
+.detail-hero-text { animation: row-enter 320ms 60ms ease-out backwards; }
+.detail-kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-sage);
+  margin-bottom: 0.25rem;
+}
+.wa-badge.detail-score { width: 3.25rem; height: 3.25rem; font-size: 0.95rem; font-weight: 800; }
+.detail-body {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  animation: row-enter 320ms 120ms ease-out backwards;
+}
+@keyframes detail-cover-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
+   `backwards` fill, never `both`: once the animation ends the row's transform
+   is `none` again, so it doesn't become a containing block for anything fixed. */
+.row-enter { animation: row-enter 300ms ease-out backwards; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes row-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter { animation: none; }
+}
+
 /* ── Table row ── app-style hover/press for data-table rows ───────────── */
 .app-row { transition: background-color 120ms ease; }
 .app-row:hover { background: var(--color-surface-2); }

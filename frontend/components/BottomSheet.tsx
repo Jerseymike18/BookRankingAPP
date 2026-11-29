@@ -15,16 +15,21 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const EXIT_MS = 220;
 
 export default function BottomSheet({
   children,
   label,
+  onClose,
 }: {
   children: React.ReactNode;
   /** Accessible name for the dialog. */
   label: string;
+  /** For a sheet opened from page state rather than a route (the book detail
+   *  sheet): called after the slide-down instead of `router.back()`. */
+  onClose?: () => void;
 }) {
   const router = useRouter();
   const [closing, setClosing] = useState(false);
@@ -38,11 +43,15 @@ export default function BottomSheet({
     closingRef.current = true;
     setClosing(true);
     window.setTimeout(() => {
+      if (onClose) {
+        onClose();
+        return;
+      }
       router.back();
       // The page underneath may have changed (a book was just added).
       window.setTimeout(() => router.refresh(), 0);
     }, EXIT_MS);
-  }, [router]);
+  }, [router, onClose]);
 
   // The sheet must open fully below the app's top bar, never with its top
   // edge tucked behind it. Measure the visible sticky header(s) once on open
@@ -88,7 +97,10 @@ export default function BottomSheet({
     else setDragY(0);
   };
 
-  return (
+  // Portalled to <body>: a page-state sheet is rendered from inside a list row,
+  // and an ancestor with a transform (row entrance animation) or overflow
+  // would otherwise trap a position:fixed overlay.
+  const sheet = (
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={label}>
       <button
         type="button"
@@ -146,4 +158,7 @@ export default function BottomSheet({
       </div>
     </div>
   );
+  // (Only ever rendered client-side — the intercepted Add-a-Book route opens on
+  // soft navigation, the detail sheet on a tap — but stay SSR-safe.)
+  return typeof document === "undefined" ? sheet : createPortal(sheet, document.body);
 }

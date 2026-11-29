@@ -1,5 +1,6 @@
 "use client";
 
+import CountUp from "@/components/CountUp";
 import { useRef, useState } from "react";
 import type {
   TrackRecord,
@@ -37,7 +38,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="comp-tile flex flex-col gap-1" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>{value}</span>
+      <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}><CountUp text={value} /></span>
       {note && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{note}</span>}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
+import BookDetailSheet from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -925,7 +926,11 @@ function BookMobileList<T>({
   const listItems = useMemo(() => items.slice(skip), [items, skip]);
   // Open short; the reader expands into the full library on request.
   const { visible, ...limit } = useRowLimit(listItems);
-  const podiumOpen = skip ? items.slice(0, 3).find((it) => it.key === expandedKey) : undefined;
+  const openItem = expandedKey ? items.find((it) => it.key === expandedKey) : undefined;
+  const openTier = (() => {
+    const tp = openItem ? tierPosOf?.(openItem) : undefined;
+    return tp && tierSpineClass(tp.tier) ? tp : null;
+  })();
   const bandPos = useMemo(
     () =>
       positionsInGroups(
@@ -961,25 +966,36 @@ function BookMobileList<T>({
           }))}
         />
       )}
-      {/* A podium book's details open here, since it has no row of its own. */}
-      {podiumOpen && (
-        <div
-          className="rounded-xl overflow-hidden mb-4 page-enter"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+      {/* The open book — a podium entry or a list row — in the detail sheet. */}
+      {openItem && (
+        <BookDetailSheet
+          kind={openItem.kind}
+          title={openItem.book.title}
+          author={openItem.book.author}
+          score={primaryScore(openItem.book).toFixed(2)}
+          scoreLabel="WA"
+          badgeStyle={{ background: fillOf(openItem), color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" }}
+          kicker={`Ranked #${openItem.book.rank}${typeLabel ? ` · ${openItem.kind === "nonfiction" ? "Nonfiction" : "Fiction"}` : ""}`}
+          tier={openTier?.tier}
+          tierFill={openTier ? fillOf(openItem) : undefined}
+          facts={[
+            openItem.book.genre,
+            openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
+            openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
+            openItem.book.year_read ? `Read ${openItem.book.year_read}` : null,
+          ]}
+          onClose={() => setExpandedKey(null)}
         >
           <BookExpandedPanel
-            book={podiumOpen.book}
-            categoryOrder={podiumOpen.categoryOrder}
-            kind={podiumOpen.kind}
+            book={openItem.book}
+            categoryOrder={openItem.categoryOrder}
+            kind={openItem.kind}
             onRefresh={onRefresh}
             refreshing={refreshing}
             onClose={() => setExpandedKey(null)}
-            currentTier={(() => {
-              const tp = tierPosOf?.(podiumOpen);
-              return tp && tierSpineClass(tp.tier) ? tp : null;
-            })()}
+            currentTier={openTier}
           />
-        </div>
+        </BookDetailSheet>
       )}
       <SortPicker
         overall={pickerOverall}
@@ -993,9 +1009,10 @@ function BookMobileList<T>({
         </p>
       ) : (
         // Each book is its own card, 6px apart — separated, not boxed in.
-        <ul className="flex flex-col gap-1.5">
+        // Keyed on the sort so a re-sort replays the staggered entrance.
+        <ul key={`${sortState.key}:${sortState.dir}`} className="flex flex-col gap-1.5">
           {visible.map((item, i) => {
-            const { book, kind, categoryOrder, key } = item;
+            const { book, kind, key } = item;
             const isExpanded = expandedKey === key;
             const tierPos = tierPosOf?.(item);
             const tierCls = tierPos ? tierSpineClass(tierPos.tier) : undefined;
@@ -1007,13 +1024,13 @@ function BookMobileList<T>({
             return (
               <li
                 key={key}
-                className="rounded-xl overflow-hidden"
-                style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+                className="rounded-xl overflow-hidden row-enter"
+                style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", "--i": Math.min(i, 12) } as React.CSSProperties}
               >
                 <button
                   type="button"
                   onClick={() => setExpandedKey(isExpanded ? null : key)}
-                  aria-expanded={isExpanded}
+                  aria-haspopup="dialog"
                   className="app-row w-full flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5 text-left"
                 >
                   <span className={`rank-num${podium && i + skip < 3 ? " is-podium" : ""}`}>{i + skip + 1}</span>
@@ -1068,26 +1085,11 @@ function BookMobileList<T>({
                     className="shrink-0 hidden sm:block"
                     style={{
                       color: "var(--color-faint)",
-                      transform: isExpanded ? "rotate(90deg)" : "none",
-                      transition: "transform 150ms",
                     }}
                   >
                     <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                {isExpanded && (
-                  <div style={{ borderTop: "1px solid var(--color-rule)" }}>
-                    <BookExpandedPanel
-                      book={book}
-                      categoryOrder={categoryOrder}
-                      kind={kind}
-                      onRefresh={onRefresh}
-                      refreshing={refreshing}
-                      onClose={() => setExpandedKey(null)}
-                      currentTier={tierCls ? tierPos : null}
-                    />
-                  </div>
-                )}
               </li>
             );
           })}

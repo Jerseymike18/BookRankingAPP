@@ -1012,6 +1012,7 @@ export default function NonfictionReadQueueClient({
             ) : (
               <>
               <QueueMobileList
+                kind="nonfiction"
                 items={sortedResults}
                 sortOptions={[
                   ...(hasMoods ? [{ id: "mood" as NfSortField, label: "Mood" }] : []),

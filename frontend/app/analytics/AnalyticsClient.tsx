@@ -1,5 +1,6 @@
 "use client";
 
+import CountUp from "@/components/CountUp";
 import { useMemo, useRef, useState } from "react";
 import type { Book } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
@@ -48,7 +49,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
         {label}
       </span>
       <span className="font-display text-3xl font-bold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
-        {value}
+        <CountUp text={value} />
       </span>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import CountUp from "@/components/CountUp";
 import { useState, useMemo } from "react";
 import type { CombinedStatsResponse, CombinedRankRow, BookKind } from "@/lib/types";
 import { SortableTable } from "@/components/SortableTable";
@@ -36,7 +37,7 @@ function StatTile({ label, value, foot, children }: {
     <div className="rounded-2xl p-4 flex flex-col gap-1 min-w-0" style={tileStyle}>
       <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
       <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>
-        {value}
+        <CountUp text={value} />
       </span>
       {foot && <span className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{foot}</span>}
       {children}
@@ -99,7 +100,7 @@ function Highlights({ data }: { data: CombinedStatsResponse }) {
             <p className="font-display text-xl sm:text-2xl font-bold leading-tight line-clamp-2">{top.title}</p>
             <p className="text-xs mt-1 truncate opacity-85">{top.author}</p>
             <p className="font-display text-3xl font-bold leading-none tabular-nums mt-2">
-              {top.wa!.toFixed(2)} <span className="text-xs font-semibold opacity-85">WA</span>
+              <CountUp text={top.wa!.toFixed(2)} /> <span className="text-xs font-semibold opacity-85">WA</span>
             </p>
           </div>
         </HeroCard>
@@ -244,7 +245,7 @@ export function YearChart({
           <div className="min-w-0">
             <p className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>Read in {latest.year}</p>
             <p className="font-display text-5xl font-extrabold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
-              {latest.books}
+              <CountUp text={String(latest.books)} />
             </p>
             {delta != null && (
               <p className="text-xs mt-1.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
