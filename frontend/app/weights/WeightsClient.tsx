@@ -371,8 +371,8 @@ export default function WeightsClient({
           <button
             onClick={resetAll}
             disabled={busyKey === "all"}
-            className="px-3 py-2 rounded-lg text-sm font-medium disabled:opacity-40 transition-colors"
-            style={{ border: "1px solid var(--color-rule)", color: "var(--color-ink)" }}
+            className="btn-quiet px-3 py-2 rounded-lg text-sm font-medium disabled:opacity-40 transition-colors"
+            style={{ color: "var(--color-ink)" }}
           >
             {busyKey === "all" ? "Resetting…" : "Reset all to defaults"}
           </button>

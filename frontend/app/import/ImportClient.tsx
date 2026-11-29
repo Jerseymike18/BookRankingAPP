@@ -776,8 +776,8 @@ export default function ImportClient({
               Rows missing a kind or genre are skipped and kept for you to fix.
             </span>
             <button onClick={startOver}
-              className="ml-auto px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-              style={{ color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}>
+              className="btn-quiet ml-auto px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+              style={{ color: "var(--color-muted)" }}>
               Discard import
             </button>
           </div>
@@ -839,8 +839,8 @@ export default function ImportClient({
           )}
 
           <button onClick={resetToUpload}
-            className="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-            style={{ color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}>
+            className="btn-quiet px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+            style={{ color: "var(--color-muted)" }}>
             Import another file
           </button>
         </div>

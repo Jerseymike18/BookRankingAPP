@@ -216,7 +216,6 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
           style={{
             background: running ? "var(--color-rule)" : "var(--color-sage-light)",
             color: running ? "var(--color-muted)" : "var(--color-sage)",
-            border: "1px solid var(--color-rule)",
             cursor: running ? "not-allowed" : "pointer",
           }}
         >
@@ -395,11 +394,9 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
           <button
             onClick={handleRunLoo}
             disabled={running}
-            className="mt-4 px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+            className="btn-quiet mt-4 px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
             style={{
-              background: "transparent",
               color: "var(--color-muted)",
-              border: "1px solid var(--color-rule)",
               cursor: "pointer",
             }}
           >

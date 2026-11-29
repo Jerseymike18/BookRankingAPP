@@ -565,6 +565,16 @@ select:not([multiple]):not([size]) {
 .search-row.is-active { background: var(--color-surface-2); }
 .search-row .book-cover { display: block; }
 
+/* The one secondary-button look: a faint ink tint, no outline. Tinting with
+   the ink (rather than filling with --color-surface-2) keeps it visible on any
+   ground — a card, a surface-2 panel, the sheet — in both themes. */
+.btn-quiet {
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+.btn-quiet:active:not(:disabled) { transform: scale(0.97); }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */

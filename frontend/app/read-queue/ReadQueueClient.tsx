@@ -406,11 +406,10 @@ function RecExpandedPanel({
           <button
             onClick={handleGenerate}
             disabled={isPending}
-            className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+            className="btn-quiet text-sm px-3 py-1.5 rounded-lg transition-colors"
             style={{
-              background: isPending ? "var(--color-sage-light)" : "var(--color-surface-2)",
+              background: isPending ? "var(--color-sage-light)" : undefined,
               color: isPending ? "var(--color-sage)" : "var(--color-muted)",
-              border: "1px solid var(--color-rule)",
             }}
           >
             {isPending ? "Generating…" : "Generate blurb & keywords"}
@@ -475,8 +474,8 @@ function RecExpandedPanel({
           {!editing && !deleteConfirm && (
             <button
               onClick={startEdit}
-              className="text-xs px-3 py-1.5 rounded-lg transition-colors"
-              style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}
+              className="btn-quiet text-xs px-3 py-1.5 rounded-lg transition-colors"
+              style={{ color: "var(--color-muted)" }}
             >
               Edit details
             </button>
@@ -489,11 +488,10 @@ function RecExpandedPanel({
               onClick={handleRepredict}
               disabled={repredicting}
               title="Re-run this book's prediction against your library as it stands now"
-              className="text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
+              className="btn-quiet text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
               style={{
-                background: repredicting ? "var(--color-sage-light)" : "var(--color-surface-2)",
+                background: repredicting ? "var(--color-sage-light)" : undefined,
                 color: repredicting ? "var(--color-sage)" : "var(--color-muted)",
-                border: "1px solid var(--color-rule)",
               }}
             >
               {repredicting ? "Re-predicting…" : "Re-predict"}
@@ -1112,8 +1110,8 @@ function QueueTab({
           </p>
           <button
             onClick={toggleTextMode}
-            className="text-xs px-3 py-1.5 rounded-lg"
-            style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}
+            className="btn-quiet text-xs px-3 py-1.5 rounded-lg"
+            style={{ color: "var(--color-muted)" }}
           >
             Card view
           </button>
@@ -1162,8 +1160,8 @@ function QueueTab({
         </p>
         <button
           onClick={toggleTextMode}
-          className="text-xs px-3 py-1.5 rounded-lg flex-shrink-0"
-          style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}
+          className="btn-quiet text-xs px-3 py-1.5 rounded-lg flex-shrink-0"
+          style={{ color: "var(--color-muted)" }}
         >
           Edit as text
         </button>
@@ -1212,8 +1210,8 @@ function QueueTab({
         <button
           onClick={handleAdd}
           disabled={!addInput.trim()}
-          className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity"
-          style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
+          className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity"
+          style={{ color: "var(--color-ink)" }}
         >
           Add
         </button>
@@ -1270,8 +1268,8 @@ function QueueTab({
           <button
             onClick={handleAddSeries}
             disabled={!seriesInput.trim() || seriesLoading}
-            className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity whitespace-nowrap"
-            style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
+            className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity whitespace-nowrap"
+            style={{ color: "var(--color-ink)" }}
           >
             {seriesLoading ? "Adding…" : "Add series"}
           </button>
@@ -1459,8 +1457,8 @@ export default function ReadQueueClient({
               {hasMoods && (
                 <button
                   onClick={resetMoods}
-                  className="text-xs px-2 py-1 rounded-lg"
-                  style={{ color: "var(--color-muted)", background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
+                  className="btn-quiet text-xs px-2 py-1 rounded-lg"
+                  style={{ color: "var(--color-muted)" }}
                 >
                   Reset all
                 </button>

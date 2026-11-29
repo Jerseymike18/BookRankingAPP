@@ -715,11 +715,9 @@ export default function AddBookClient({
               </button>
               <button
                 onClick={clearLookup}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
                 style={{
-                  background: "var(--color-surface)",
                   color: "var(--color-muted)",
-                  border: "1px solid var(--color-rule)",
                 }}
               >
                 ✗ Wrong book — clear

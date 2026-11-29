@@ -875,8 +875,8 @@ function ScoredCard({
               {canRefine && (
                 <button
                   onClick={onRefine}
-                  className="text-xs px-2 py-1 rounded-md"
-                  style={{ border: "1px solid var(--color-rule)", color: "var(--color-sage)" }}
+                  className="btn-quiet text-xs px-2 py-1 rounded-md"
+                  style={{ color: "var(--color-sage)" }}
                   title="Ground this book's scores with reader reviews"
                 >
                   Ground with reviews
@@ -886,11 +886,10 @@ function ScoredCard({
                 <button
                   onClick={onRepredict}
                   disabled={repredicting}
-                  className="text-xs px-2 py-1 rounded-md disabled:opacity-60"
+                  className="btn-quiet text-xs px-2 py-1 rounded-md disabled:opacity-60"
                   style={{
-                    border: "1px solid var(--color-rule)",
                     color: repredicting ? "var(--color-sage)" : "var(--color-muted)",
-                    background: repredicting ? "var(--color-sage-light)" : "transparent",
+                    background: repredicting ? "var(--color-sage-light)" : undefined,
                   }}
                   title="Ignore the cached research and predict this book again from scratch"
                 >

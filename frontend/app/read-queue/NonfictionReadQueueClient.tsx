@@ -729,7 +729,7 @@ function QueueTab({ initialQueue, recommendations }: { initialQueue: string[]; r
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <p className="text-sm" style={{ color: "var(--color-muted)" }}>One title per line — top is next up.</p>
-          <button onClick={toggleTextMode} className="text-xs px-3 py-1.5 rounded-lg" style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}>
+          <button onClick={toggleTextMode} className="btn-quiet text-xs px-3 py-1.5 rounded-lg" style={{ color: "var(--color-muted)" }}>
             Card view
           </button>
         </div>
@@ -763,7 +763,7 @@ function QueueTab({ initialQueue, recommendations }: { initialQueue: string[]; r
         <p className="text-sm" style={{ color: "var(--color-muted)" }}>
           Drag to reorder — top is next up. Changes are saved with the button below.
         </p>
-        <button onClick={toggleTextMode} className="text-xs px-3 py-1.5 rounded-lg flex-shrink-0" style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}>
+        <button onClick={toggleTextMode} className="btn-quiet text-xs px-3 py-1.5 rounded-lg flex-shrink-0" style={{ color: "var(--color-muted)" }}>
           Edit as text
         </button>
       </div>
@@ -802,7 +802,7 @@ function QueueTab({ initialQueue, recommendations }: { initialQueue: string[]; r
           className="flex-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2 min-w-0"
           style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)", fontFamily: "var(--font-body)" }}
         />
-        <button onClick={handleAdd} disabled={!addInput.trim()} className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity" style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}>
+        <button onClick={handleAdd} disabled={!addInput.trim()} className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity" style={{ color: "var(--color-ink)" }}>
           Add
         </button>
       </div>
@@ -949,7 +949,7 @@ export default function NonfictionReadQueueClient({
             <div className="flex items-center justify-between mb-1">
               <h2 className="section-title" style={{ color: "var(--color-ink)" }}>Mood</h2>
               {hasMoods && (
-                <button onClick={resetMoods} className="text-xs px-2 py-1 rounded-lg" style={{ color: "var(--color-muted)", background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
+                <button onClick={resetMoods} className="btn-quiet text-xs px-2 py-1 rounded-lg" style={{ color: "var(--color-muted)" }}>
                   Reset all
                 </button>
               )}

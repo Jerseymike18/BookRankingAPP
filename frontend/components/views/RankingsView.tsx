@@ -672,11 +672,9 @@ function BookExpandedPanel({
             <button
               onClick={cancelEdit}
               disabled={saving}
-              className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
               style={{
-                background: "transparent",
                 color: "var(--color-muted)",
-                border: "1px solid var(--color-rule)",
               }}
             >
               Cancel
@@ -724,11 +722,9 @@ function BookExpandedPanel({
             <button
               onClick={cancelEdit}
               disabled={saving}
-              className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
               style={{
-                background: "transparent",
                 color: "var(--color-muted)",
-                border: "1px solid var(--color-rule)",
               }}
             >
               Cancel

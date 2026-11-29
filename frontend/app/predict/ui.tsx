@@ -49,11 +49,9 @@ export function StopButton({
   return (
     <button
       onClick={onClick}
-      className={`text-xs px-2.5 py-1 rounded-md transition-colors ${className}`}
+      className={`btn-quiet text-xs px-2.5 py-1 rounded-md transition-colors ${className}`}
       style={{
-        background: "var(--color-surface-2)",
         color: "var(--color-muted)",
-        border: "1px solid var(--color-rule)",
       }}
       title="Stop making further calls. Anything already done is kept; a call already in flight may still finish on the server."
     >
@@ -78,15 +76,11 @@ export function SageButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
+      className={`${variant === "primary" ? "" : "btn-quiet "}px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors`}
       style={
         variant === "primary"
           ? { background: "var(--color-sage)", color: "var(--color-on-accent)" }
-          : {
-              background: "var(--color-surface)",
-              color: "var(--color-muted)",
-              border: "1px solid var(--color-rule)",
-            }
+          : { color: "var(--color-muted)" }
       }
     >
       {children}
