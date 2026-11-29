@@ -171,5 +171,17 @@ try:
 finally:
     bc._search, bc._apple_cover = _real_search, _real_apple
 
+# 9. hand-checked overrides beat the cache and reports
+bc._reset_for_tests()
+dg = bc.cover_key("Deadhouse Gates", "Steven Erikson")
+wrong = "https://covers.openlibrary.org/b/id/525197-M.jpg"
+r = bc.resolve_many([("Deadhouse Gates", "Steven Erikson")], shared=True, max_fetch=0,
+                    store_load=lambda p: {"cover:" + dg: wrong})
+check("an override beats a wrong cached cover", r["covers"][dg] == bc.COVER_OVERRIDES[dg] and not r["pending"])
+check("a report can't replace an override",
+      bc.record_reported([("Deadhouse Gates", "Steven Erikson", wrong, bc.SEARCH_VERSION)]) == 0)
+check("every override is a URL shape reports would accept",
+      all(bc._REPORTED_URL.match(u) for u in bc.COVER_OVERRIDES.values()))
+
 print(f"\n{passed}/{passed + failed} passed")
 raise SystemExit(1 if failed else 0)

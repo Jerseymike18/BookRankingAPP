@@ -83,6 +83,21 @@ def _is_current(v: Optional[str]) -> bool:
     """A stored value we can serve: a cover or a miss, from the CURRENT search."""
     return _served(v) is not None or v == _MISS
 
+# Hand-checked corrections for covers the sources get WRONG — e.g. Open Library's
+# "Deadhouse Gates" work (OL5734770W) carries the "Memories of Ice" jacket as its
+# cover (id 525197), so every search lands on the wrong image. Keyed by
+# cover_key(title, author). Served ahead of the cache and never overwritten by a
+# browser report. Add an entry only after looking at the replacement image.
+COVER_OVERRIDES: dict[str, str] = {
+    "deadhouse gates|steven erikson": (
+        "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/a2/1b/93/"
+        "a21b93f3-908d-7a04-c478-eda82fc919c7/9781429926492.jpg/400x600bb.jpg"),
+    # Open Library resolves it to "The Dark Forest" jacket (id 10526598).
+    "the three body problem|liu cixin": (
+        "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/25/2f/92/"
+        "252f926a-1db7-c938-3477-8e78d29e8704/9781466853447.jpg/400x600bb.jpg"),
+}
+
 _log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _local: dict[str, str] = {}
@@ -204,6 +219,9 @@ def resolve_many(
     out: dict[str, Optional[str]] = {}
     misses: list[str] = []
     for k in want:
+        if k in COVER_OVERRIDES:          # a hand-checked correction always wins
+            out[k] = COVER_OVERRIDES[k]
+            continue
         with _lock:
             v = _local.get(k)
         if not _is_current(v):          # unknown, or a miss from an older search
@@ -334,8 +352,8 @@ def record_reported(
         if version != SEARCH_VERSION:
             continue
         k = cover_key(title, author)
-        if not k.strip("|"):
-            continue
+        if not k.strip("|") or k in COVER_OVERRIDES:
+            continue                      # nothing to store, or a correction owns it
         with _lock:
             cur = _local.get(k)
         if _served(cur) is not None:    # a cover the current search found is never replaced
