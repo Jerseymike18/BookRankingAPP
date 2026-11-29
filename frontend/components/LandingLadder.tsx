@@ -13,10 +13,13 @@ export function LandingLadder({
   title,
   author,
   standing,
+  predicted = false,
 }: {
   title: string;
   author: string;
   standing: BookStanding;
+  /** A prediction, not a save: "Would land around #N". */
+  predicted?: boolean;
 }) {
   const { above, below, rank, of, tier } = standing;
   if (!above && !below) return null;
@@ -28,7 +31,10 @@ export function LandingLadder({
       style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
     >
       <p className="px-4 pt-3 pb-2 text-xs font-semibold" style={{ color: "var(--color-muted)" }}>
-        {rank === 1 ? "New #1" : `Landed at #${rank}`} of {of}
+        {predicted
+          ? rank === 1 ? "Would be your new #1" : `Would land around #${rank}`
+          : rank === 1 ? "New #1" : `Landed at #${rank}`}{" "}
+        of {of}
         {tier ? ` · ${tier} tier` : ""}
       </p>
       <ul>

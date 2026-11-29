@@ -21,6 +21,8 @@ export default async function PredictPage() {
     <PredictClient
       categoryOrder={data.category_order}
       nonfictionCategoryOrder={nfData.category_order}
+      // Title / author / WA only — for "where it would land" on a result card.
+      library={data.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}
     />
   );
 }

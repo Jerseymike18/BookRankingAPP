@@ -9,11 +9,17 @@
 const LO = 5;
 const HI = 10;
 
-export default function IntervalBar({ point, low, high }: { point: number; low: number; high: number }) {
+export default function IntervalBar({ point, low, high, reveal = false }: {
+  point: number;
+  low: number;
+  high: number;
+  /** Draw the band out from the point on mount (the Predict result reveal). */
+  reveal?: boolean;
+}) {
   const pct = (v: number) => `${((Math.min(HI, Math.max(LO, v)) - LO) / (HI - LO)) * 100}%`;
   return (
     <div aria-hidden="true" className="pt-1">
-      <div className="interval-track">
+      <div className={`interval-track${reveal ? " is-reveal" : ""}`}>
         <span className="interval-band" style={{ left: pct(low), width: `calc(${pct(high)} - ${pct(low)})` }} />
         <span className="interval-point" style={{ left: pct(point) }} />
       </div>

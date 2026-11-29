@@ -451,6 +451,22 @@ select:not([multiple]):not([size]) {
 .empty-btn.is-primary { background: var(--color-sage); color: var(--color-on-accent); }
 .empty-btn:active { transform: scale(0.97); }
 
+/* ── Predict result reveal (app/predict/PredictClient.tsx) ───────────────
+   The score counts up (CountUp); the 80% band draws out from the point. */
+.predict-reveal { display: flex; flex-direction: column; gap: 0.6rem; }
+.predict-reveal-score {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.interval-track.is-reveal .interval-band { animation: band-draw 700ms 250ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+.interval-track.is-reveal .interval-point { animation: point-pop 320ms 120ms ease-out backwards; }
+@keyframes band-draw { from { clip-path: inset(0 50% 0 50% round 9999px); opacity: 0.4; } to { clip-path: inset(0 0 0 0 round 9999px); opacity: 1; } }
+@keyframes point-pop { from { transform: translate(-50%, -50%) scale(0); } to { transform: translate(-50%, -50%) scale(1); } }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */
@@ -461,7 +477,8 @@ select:not([multiple]):not([size]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state { animation: none; }
+  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state,
+  .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
   .empty-btn:active { transform: none; }
   .book-tap, .book-tap:active { transition: none; transform: none; }
 }

@@ -1,11 +1,14 @@
 "use client";
 
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import CountUp from "@/components/CountUp";
+import { LandingLadder } from "@/components/LandingLadder";
 import Link from "next/link";
 import { usePredictJobs, isRunBusy, EAGER_REFINE_K } from "@/lib/predict-jobs";
 import { PREDICT_RUNNERS } from "@/lib/predict-runners";
 import type { ResearchResult, ScoredCandidate, Candidate, BookKind } from "@/lib/types";
+import type { BookStanding } from "@/lib/api";
 import { Card, StopButton, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import { SortableTable } from "@/components/SortableTable";
@@ -654,6 +657,37 @@ function RunStrip({
 }
 
 /* ── Scored candidate card ───────────────────────────────────────────────── */
+/* ── Where a prediction would land ─────────────────────────────────────────
+   The reader's rated fiction, best first, so a result card can show the two
+   books its served rank sits between. Presentation only: the rank is the
+   server's (result.rank, computed against this same library) and is used as an
+   index; nothing is re-ranked here. */
+type LibraryBook = { title: string; author: string; wa: number };
+const LibraryContext = createContext<LibraryBook[]>([]);
+
+function useLanding(result: ResearchResult, kind: BookKind): BookStanding | null {
+  const library = useContext(LibraryContext);
+  return useMemo(() => {
+    // Fiction ranks by WA, which is what the library is ordered by; nonfiction
+    // predictions rank by Total Average, so there's no matching list here.
+    if (kind !== "fiction" || !library.length || !(result.rank >= 1)) return null;
+    const key = result.title.trim().toLowerCase();
+    if (library.some((b) => b.title.trim().toLowerCase() === key)) return null; // already read
+    const sorted = [...library].sort((a, b) => b.wa - a.wa);
+    const at = result.rank - 1; // books ahead of it
+    const above = sorted[at - 1];
+    const below = sorted[at];
+    if (!above && !below) return null;
+    return {
+      wa: result.wa,
+      rank: result.rank,
+      of: result.total,
+      above: above ? { ...above, rank: result.rank - 1 } : null,
+      below: below ? { ...below, rank: result.rank + 1 } : null,
+    };
+  }, [library, kind, result.rank, result.title, result.wa, result.total]);
+}
+
 function ScoredCard({
   result,
   rank,
@@ -697,6 +731,8 @@ function ScoredCard({
   repredictError?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const landing = useLanding(result, kind);
+  const hasBand = result.wa_low != null && result.wa_high != null;
   const canRefine = !!onRefine && result.hybrid_available && result.sourcing !== "hybrid" && !refining;
 
   // One quiet status word in the header instead of buttons: the score in the
@@ -712,7 +748,10 @@ function ScoredCard({
         : null;
 
   return (
-    <div className={`queue-card${lead ? " is-next" : ""}`}>
+    <div
+      className={`queue-card row-enter${lead ? " is-next" : ""}`}
+      style={{ "--i": Math.min(rank - 1, 10) } as React.CSSProperties}
+    >
       {/* Header row */}
       <div
         className="app-row flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 cursor-pointer"
@@ -798,6 +837,28 @@ function ScoredCard({
             background: "var(--color-ground)",
           }}
         >
+          {/* The reveal: the score counts up, the served 80% band draws out
+              from it, and (fiction) the two books it would sit between. */}
+          <div className="predict-reveal">
+            <div className="flex items-end gap-3">
+              <span className="predict-reveal-score">
+                <CountUp text={primaryScore.toFixed(2)} />
+              </span>
+              <span className="text-xs leading-snug pb-1" style={{ color: "var(--color-muted)" }}>
+                {kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
+                {hasBand && kind === "fiction" && (
+                  <>
+                    <br />
+                    <span className="tabular-nums">80% range {result.wa_low!.toFixed(2)}–{result.wa_high!.toFixed(2)}</span>
+                  </>
+                )}
+              </span>
+            </div>
+            {/* Empirical 80% interval from LOO residuals at this data density. */}
+            {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
+          </div>
+          {landing && <LandingLadder predicted title={result.title} author={result.author} standing={landing} />}
+
           <div className="flex items-center gap-3 text-sm flex-wrap">
             {result.words && (
               <span style={{ color: "var(--color-muted)" }}>
@@ -850,11 +911,6 @@ function ScoredCard({
             />
           )}
 
-          {/* Empirical 80% interval from LOO residuals at this data density.
-              Secondary to grounding, per the display decision. */}
-          {result.wa_low != null && result.wa_high != null && (
-            <IntervalBar point={result.wa} low={result.wa_low} high={result.wa_high} />
-          )}
           {result.wa_low != null && result.wa_high != null && (
             <p className="text-sm" style={{ color: "var(--color-ink)" }}>
               <strong>{result.wa.toFixed(2)}</strong>{" "}
@@ -1045,9 +1101,12 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
 export default function PredictClient({
   categoryOrder,
   nonfictionCategoryOrder,
+  library = [],
 }: {
   categoryOrder: string[];
   nonfictionCategoryOrder: string[];
+  /** The reader's rated fiction (title / author / WA) for "where it would land". */
+  library?: LibraryBook[];
 }) {
   // The toggle's position lives in the job provider, not in local state: the
   // finish banner opens this page on whichever kind actually finished, and the
@@ -1090,11 +1149,13 @@ export default function PredictClient({
           can no longer leak into each other regardless (the provider keys them
           separately), but this still resets the view-local card open/closed
           state, which should not carry across the toggle. */}
-      <PredictFlow
-        key={kind}
-        config={kind === "fiction" ? fictionConfig : nonfictionConfig}
-        requestBoxRef={requestBoxRef}
-      />
+      <LibraryContext.Provider value={library}>
+        <PredictFlow
+          key={kind}
+          config={kind === "fiction" ? fictionConfig : nonfictionConfig}
+          requestBoxRef={requestBoxRef}
+        />
+      </LibraryContext.Provider>
     </div>
   );
 }
