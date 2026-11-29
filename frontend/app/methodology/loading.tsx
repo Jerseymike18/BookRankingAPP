@@ -5,7 +5,6 @@ export default function Loading() {
     <div className="max-w-3xl mx-auto">
       <PageSkeleton
         title="How the Engine Works"
-        titleClassName="font-display text-3xl font-semibold"
       >
         {/* Plain English / Technical pill toggle */}
         <SkeletonToggle tabs={2} />

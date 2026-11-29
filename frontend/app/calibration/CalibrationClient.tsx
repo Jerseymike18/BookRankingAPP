@@ -1,31 +1,12 @@
 "use client";
 
+import Stat from "@/components/StatTile";
 import { useState, useEffect } from "react";
 import { runWalkforwardValidation, fetchResearcherComparison } from "@/lib/api";
 import { READONLY } from "@/lib/readonly";
 import type { CalibrationHealth, WalkforwardResult, ResearcherComparison } from "@/lib/types";
 import { ProgressBar } from "@/components/ProgressBar";
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div
-      className="comp-tile flex flex-col gap-1"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-    >
-      <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
-        {label}
-      </span>
-      <span className="text-xl font-semibold tabular-nums" style={{ color: "var(--color-ink)" }}>
-        {value}
-      </span>
-      {note && (
-        <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-          {note}
-        </span>
-      )}
-    </div>
-  );
-}
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
@@ -87,7 +68,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
   );
 
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8">
+    <div>
       <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
         Model Calibration
       </h1>
@@ -540,6 +521,6 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

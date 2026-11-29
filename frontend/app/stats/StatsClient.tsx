@@ -1,5 +1,6 @@
 "use client";
 
+import StatTile from "@/components/StatTile";
 import CountUp from "@/components/CountUp";
 import { useState, useMemo } from "react";
 import type { CombinedStatsResponse, CombinedRankRow, BookKind } from "@/lib/types";
@@ -26,24 +27,6 @@ const NONFICTION_COLOR = "var(--color-spine-d)";
 
 const tileStyle = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
 
-/** A dashboard tile: small label, big number, optional footnote/visual. */
-function StatTile({ label, value, foot, children }: {
-  label: string;
-  value: string;
-  foot?: React.ReactNode;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl p-4 flex flex-col gap-1 min-w-0" style={tileStyle}>
-      <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}>
-        <CountUp text={value} />
-      </span>
-      {foot && <span className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{foot}</span>}
-      {children}
-    </div>
-  );
-}
 
 /* ── Highlights: Wrapped-style hero cards ───────────────────────────────────
    One huge number (or the #1 book) per card on a flat fill. Each fill keeps a
@@ -415,19 +398,19 @@ export default function StatsClient({
         <StatTile
           label="Books read"
           value={`${totals.total_books}`}
-          foot={`${totals.fiction_books} fiction · ${totals.nonfiction_books} nonfiction`}
+          note={`${totals.fiction_books} fiction · ${totals.nonfiction_books} nonfiction`}
         >
           <SplitBar fiction={totals.fiction_books} nonfiction={totals.nonfiction_books} />
         </StatTile>
         <StatTile
           label="Words read"
           value={fmtWords(totals.total_words)}
-          foot={`${fmtWords(by_type.fiction.total_words)} fiction · ${fmtWords(by_type.nonfiction.total_words)} nonfiction`}
+          note={`${fmtWords(by_type.fiction.total_words)} fiction · ${fmtWords(by_type.nonfiction.total_words)} nonfiction`}
         />
         <StatTile
           label={thisYear ? `Read in ${thisYear.year}` : "This year"}
           value={thisYear ? `${thisYear.books}` : "—"}
-          foot={lastYear ? `${lastYear.books} in ${lastYear.year}` : undefined}
+          note={lastYear ? `${lastYear.books} in ${lastYear.year}` : undefined}
         />
         <StatTile
           label="Avg Total Avg"

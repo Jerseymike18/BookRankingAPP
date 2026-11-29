@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <PageSkeleton
       title="Book Prediction"
-      subtitle="Ask the LLM to discover candidates — or name a single book — then let your engine score and rank them."
+      subtitle={false}
     >
       <SkeletonToggle tabs={2} />
       {/* The request card */}

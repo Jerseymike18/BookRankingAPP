@@ -210,11 +210,11 @@ export function SkeletonStatCards({
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="rounded-xl p-4 flex flex-col gap-2"
+          className="rounded-2xl p-4 flex flex-col gap-2"
           style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
         >
           <Skeleton h="0.6rem" w="55%" />
-          <Skeleton h="1.4rem" w="40%" />
+          <Skeleton h="1.9rem" w="45%" />
         </div>
       ))}
     </div>

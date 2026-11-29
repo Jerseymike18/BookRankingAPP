@@ -1,6 +1,7 @@
 "use client";
 
-import CountUp from "@/components/CountUp";
+import EmptyState from "@/components/EmptyState";
+import Stat from "@/components/StatTile";
 import { useRef, useState } from "react";
 import type {
   TrackRecord,
@@ -34,15 +35,6 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="comp-tile flex flex-col gap-1" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-      <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span className="font-display text-3xl font-bold leading-none tabular-nums" style={{ color: "var(--color-ink)" }}><CountUp text={value} /></span>
-      {note && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{note}</span>}
-    </div>
-  );
-}
 
 interface Tip { x: number; y: number; lines: string[]; flip: boolean }
 function useChartTip() {
@@ -219,13 +211,16 @@ function CoverageBar({ row, tone, verdict }: { row: TrackRecordIntervalRow; tone
 /* ── graceful empty state ───────────────────────────────────────────────── */
 function NotAvailable() {
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8">
+    <div>
       <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
-      <div className="rounded-xl px-4 py-8 text-center text-sm mt-6" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)", color: "var(--color-muted)" }}>
-        Your Track Record shows up once you&apos;ve predicted and then read a handful of books.
-        Come back after you&apos;ve rated a few more — every finished prediction adds a row here.
+      <div className="mt-6">
+        <EmptyState
+          title="No track record yet"
+          body="It fills in once you've predicted books and then read them — every finished prediction adds a row here."
+          action={{ label: "Predict a book", href: "/predict" }}
+        />
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -243,7 +238,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
   const hasRaw = headline.raw_wa_mae != null;
 
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8">
+    <div>
       <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
       <p className="text-sm mb-6" style={{ color: "var(--color-muted)" }}>
         How well the engine predicted <em>your</em> books <em>before</em> you read them — the score it served, next to the score you actually gave.
@@ -359,6 +354,6 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       <p className="text-xs mt-8" style={{ color: "var(--color-faint)" }}>
         Computed live from your prediction log ({headline.n_books} finished books). No walk-forward harness runs to serve this page.
       </p>
-    </main>
+    </div>
   );
 }

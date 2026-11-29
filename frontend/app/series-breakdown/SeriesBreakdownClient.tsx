@@ -182,7 +182,7 @@ export default function SeriesBreakdownClient({
 
   if (data.series.length === 0) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div>
         <EmptyState
           title="No series yet"
           body="Rate two books from the same series and its score breakdown fills in here."
@@ -193,7 +193,7 @@ export default function SeriesBreakdownClient({
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div>
       <header className="mb-8">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           Series Breakdown

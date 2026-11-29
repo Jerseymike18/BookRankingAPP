@@ -1,6 +1,6 @@
 "use client";
 
-import CountUp from "@/components/CountUp";
+import StatCard from "@/components/StatTile";
 import { useMemo, useRef, useState } from "react";
 import type { Book } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
@@ -39,21 +39,6 @@ function fmtWords(w: number | null | undefined) {
 
 /* ── Shared primitives (StatCard / SectionHeading from StatsClient) ─────────── */
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div
-      className="rounded-xl p-4 flex flex-col gap-1"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-    >
-      <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-        {label}
-      </span>
-      <span className="font-display text-3xl font-bold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
-        <CountUp text={value} />
-      </span>
-    </div>
-  );
-}
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (

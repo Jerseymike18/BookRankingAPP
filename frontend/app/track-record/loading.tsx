@@ -2,10 +2,9 @@ import { PageSkeleton, SkeletonStatCards, SkeletonTable } from "@/components/Ske
 
 export default function Loading() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div>
       <PageSkeleton
         title="Track Record"
-        titleClassName="font-display text-2xl font-semibold"
       >
         <SkeletonStatCards count={4} />
         <div className="mt-6">

@@ -1,5 +1,6 @@
 "use client";
 
+import Stat from "@/components/StatTile";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import katex from "katex";
@@ -75,18 +76,6 @@ function Body({ children }: { children: React.ReactNode }) {
     <p className="text-sm mb-3 leading-relaxed" style={{ color: "var(--color-ink)" }}>
       {children}
     </p>
-  );
-}
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div
-      className="comp-tile flex flex-col gap-1"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-    >
-      <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span className="text-xl font-semibold tabular-nums" style={{ color: "var(--color-ink)" }}>{value}</span>
-      {note && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{note}</span>}
-    </div>
   );
 }
 function Callout({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "sage" }) {
