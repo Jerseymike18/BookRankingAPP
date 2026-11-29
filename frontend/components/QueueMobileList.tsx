@@ -3,7 +3,7 @@
 import { CoverScore, TierTag } from "@/components/BookCover";
 import { seriesLabel } from "@/lib/format";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
-import Glyph from "./Glyph";
+import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint";
 
 /**
@@ -39,6 +39,8 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   onToggle,
   renderPanel,
   interval,
+  sortCategories = [],
+  onSetSort,
 }: {
   items: I[];
   sortOptions: { id: F; label: string }[];
@@ -52,8 +54,16 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   renderPanel: (item: I) => React.ReactNode;
   /** The served conformal 80% range for a row, e.g. "7.9–9.6" (null → omitted). */
   interval?: (item: I) => string | null;
+  /** Categories (each with its components) offered in the sort picker, after
+   *  the overall `sortOptions`. */
+  sortCategories?: SortCategory[];
+  /** Set field + direction at once (the picker); without it the arrow toggles via onSort. */
+  onSetSort?: (next: { key: F; dir: "asc" | "desc" }) => void;
 }) {
-  const sortLabel = sortOptions.find((o) => o.id === sortField)?.label ?? "";
+  const sortLabel =
+    sortOptions.find((o) => o.id === sortField)?.label ??
+    sortCategories.flatMap((c) => [c, ...c.components]).find((o) => o.key === sortField)?.label ??
+    "";
   // Open short; the reader expands into the whole to-read list on request.
   const { visible, ...limit } = useRowLimit(items);
   const showSortVal = sortField !== ("wa" as F);
@@ -61,28 +71,15 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   const podium = !showSortVal && sortDir === "desc";
   return (
     <div>
-      <div className="flex items-center gap-2 text-sm mb-3">
-        <span style={{ color: "var(--color-muted)" }}>Sort by</span>
-        <select
-          value={sortField}
-          onChange={(e) => onSort(e.target.value as F)}
-          className="px-3 py-1.5 rounded-lg text-sm font-medium"
-          style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)" }}
-        >
-          {sortOptions.map((o) => (
-            <option key={o.id} value={o.id}>{o.label}</option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => onSort(sortField)}
-          aria-label={sortDir === "desc" ? "Sorted high to low — tap to flip" : "Sorted low to high — tap to flip"}
-          className="inline-flex items-center justify-center w-9 self-stretch rounded-lg"
-          style={{ background: "var(--color-surface-2)", color: "var(--color-sage)" }}
-        >
-          <Glyph name={sortDir === "desc" ? "arrow-down" : "arrow-up"} size={16} strokeWidth={2.25} />
-        </button>
-      </div>
+      <SortPicker
+        overall={sortOptions.map((o) => ({ key: o.id, label: o.label }))}
+        categories={sortCategories}
+        value={{ key: sortField, dir: sortDir }}
+        onChange={(next) => {
+          if (onSetSort) onSetSort(next as { key: F; dir: "asc" | "desc" });
+          else onSort(next.key as F);
+        }}
+      />
 
       {/* Each book is its own card, 6px apart — separated, not boxed in. */}
       <ul className="flex flex-col gap-1.5">

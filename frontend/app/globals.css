@@ -910,6 +910,77 @@ select:not([multiple]):not([size]) {
   background: var(--color-sage);
 }
 
+/* Sort picker (components/SortPicker.tsx). */
+.sort-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  max-width: 100%;
+}
+.sort-dir {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-2);
+}
+.sort-dir > button {
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.sort-dir > button.is-on {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+.sort-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+.sort-category {
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-2);
+}
+.sort-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+}
+.sort-category .sort-chip { background: var(--color-surface); }
+.sort-chip.is-category { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+.sort-chip.is-small { font-size: 0.78rem; padding: 0.25rem 0.65rem; }
+.sort-chip.is-on {
+  background: var(--color-sage);
+  color: var(--color-on-accent);
+  box-shadow: none;
+}
+
+.podium-caption {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-sage);
+  margin-bottom: 0.5rem;
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;

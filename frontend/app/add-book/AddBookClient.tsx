@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
 import { LandingLadder } from "@/components/LandingLadder";
+import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
 import type { LookupResult, BookKind, RepredictReport, RepredictHandle } from "@/lib/types";
 import { componentLabel, standingText } from "@/lib/format";
@@ -152,22 +153,7 @@ function NumberInput({
 
 /* ── Component score grid ── same visual as Rankings detail view ─────────── */
 
-const COMPONENT_CATEGORIES_BY_KIND: Record<BookKind, Record<string, string[]>> = {
-  fiction: {
-    Story: ["Plot", "Entertainment", "Action", "Ending"],
-    Character: ["Depth", "Emotional Impact", "Motivations"],
-    Aesthetics: ["Prose", "Narration"],
-    Theme: ["Insights", "Thought-Provokingness"],
-    Worldbuilding: ["Depth2", "Integration", "Originality"],
-  },
-  nonfiction: {
-    Substance: ["Informativeness", "Accuracy", "Originality"],
-    Reasoning: ["Argumentation", "Evidence"],
-    Exposition: ["Clarity", "Structure"],
-    Aesthetics: ["Prose", "Voice"],
-    Impact: ["Insights", "Thought-Provokingness", "Entertainment"],
-  },
-};
+// The component schema lives in lib/component-schema (shared with To-Read sort).
 
 // Components a new book may leave blank — mirrors db_write._validate_scores /
 // _validate_nonfiction_scores: worldbuilding is optional for realist fiction

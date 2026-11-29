@@ -13,6 +13,8 @@ import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
+import type { SortCategory } from "@/components/SortPicker";
+import { COMPONENT_CATEGORIES_BY_KIND, compSortKey } from "@/lib/component-schema";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
 
@@ -120,10 +122,10 @@ function MoodInput({
 
 /* ── Sort types ───────────────────────────────────────────────────────── */
 
-type RecSortField = "mood" | "wa" | "upside" | "Story" | "Character" | "Aesthetics" | "Theme" | "Worldbuilding";
+/** "mood" | "wa" | "upside", a category name, or "comp:<Component>". */
+type RecSortField = string;
 type RecSortDir = "desc" | "asc";
 
-const CAT_COLS = ["Story", "Character", "Aesthetics", "Theme", "Worldbuilding"] as const;
 
 function getRecSortValue(rec: Recommendation, moodScore: number | null, field: RecSortField): number {
   if (field === "mood") return moodScore ?? -Infinity;
@@ -133,8 +135,18 @@ function getRecSortValue(rec: Recommendation, moodScore: number | null, field: R
   // upside surfaces under-predicted candidates — at a result you'd beat ~1 in 4,
   // not the ~1-in-10 best case. Falls back to the point.
   if (field === "upside") return rec.upside ?? rec.wa;
+  if (field.startsWith("comp:")) return rec.components?.[field.slice(5)] ?? 0;
   return (rec.category_avgs ?? {})[field] ?? 0;
 }
+
+/** The sort picker's categories, each with its components (fiction schema). */
+const FICTION_SORT_CATEGORIES: SortCategory[] = Object.entries(COMPONENT_CATEGORIES_BY_KIND.fiction).map(
+  ([cat, comps]) => ({
+    key: cat,
+    label: cat,
+    components: comps.map((c) => ({ key: compSortKey(c), label: componentLabel(c) })),
+  }),
+);
 
 /* ── Expandable row panel ─────────────────────────────────────────────── */
 
@@ -1555,13 +1567,16 @@ export default function ReadQueueClient({
                   ...(hasMoods ? [{ id: "mood" as RecSortField, label: "Mood" }] : []),
                   { id: "wa" as RecSortField, label: "Pred WA" },
                   { id: "upside" as RecSortField, label: "Upside" },
-                  ...CAT_COLS.map((c) => ({ id: c as RecSortField, label: c })),
                 ]}
+                sortCategories={FICTION_SORT_CATEGORIES}
+                onSetSort={({ key, dir }) => { setSortField(key); setSortDir(dir); }}
                 sortField={sortField}
                 sortDir={sortDir}
                 onSort={handleSortClick}
                 sortValue={({ rec, moodScore }, f) =>
-                  f === "mood" ? moodScore : f === "wa" ? rec.wa : f === "upside" ? rec.upside ?? null : (rec.category_avgs ?? {})[f] ?? null
+                  f === "mood" ? moodScore : f === "wa" ? rec.wa : f === "upside" ? rec.upside ?? null
+                    : f.startsWith("comp:") ? rec.components?.[f.slice(5)] ?? null
+                    : (rec.category_avgs ?? {})[f] ?? null
                 }
                 expandedTitle={expandedTitle}
                 onToggle={(t) => setExpandedTitle(expandedTitle === t ? null : t)}

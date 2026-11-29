@@ -10,7 +10,8 @@ import type { BookMetadataPayload } from "@/lib/api";
 import type { BooksResponse, Book, CategoryComponents, BookKind, CombinedRankRow, TiersResponse } from "@/lib/types";
 import { seriesLabel, componentLabel, standingText } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
-import { useSortable, MobileSortBar } from "@/components/SortableTable";
+import { useSortable } from "@/components/SortableTable";
+import SortPicker, { type SortCategory, type SortOption } from "@/components/SortPicker";
 import type { ColDef } from "@/components/SortableTable";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -855,7 +856,7 @@ function BookMobileList<T>({
   items,
   cols,
   sortState,
-  onSort,
+  onSetSort,
   primaryKey,
   expandedKey,
   setExpandedKey,
@@ -869,6 +870,8 @@ function BookMobileList<T>({
   cols: ColDef<T>[];
   sortState: { key: string; dir: "asc" | "desc" };
   onSort: (key: string) => void;
+  /** Set column + direction at once (the SortPicker). */
+  onSetSort: (next: { key: string; dir: "asc" | "desc" }) => void;
   primaryKey: string;
   expandedKey: string | null;
   setExpandedKey: (k: string | null) => void;
@@ -884,8 +887,34 @@ function BookMobileList<T>({
 }) {
   const sortCol = cols.find((c) => c.key === sortState.key);
   const showSortVal = !!sortCol && sortCol.type === "numeric" && sortCol.key !== primaryKey;
-  // The podium size is for the real top three: best-first by the primary score.
-  const podium = sortState.key === primaryKey && sortState.dir === "desc";
+  // The podium follows the sort: any score, best first — "Top 3 by Prose" as
+  // readily as by WA. (A text sort, or lowest-first, has no podium.)
+  const podiumCol = sortCol && sortCol.type === "numeric" && sortState.dir === "desc" ? sortCol : null;
+  const podium = !!podiumCol;
+  // What the picker offers, grouped: overall scores, then each category with
+  // its components ("comp:<Category>:<Component>" columns) beneath it.
+  const listKind: BookKind = items[0]?.kind ?? "fiction";
+  const { pickerOverall, pickerCategories } = useMemo(() => {
+    const keys = new Set(cols.map((c) => c.key));
+    const compCols = cols.filter((c) => c.key.startsWith("comp:"));
+    const cats: string[] = [];
+    for (const c of compCols) {
+      const cat = c.key.split(":")[1];
+      if (!cats.includes(cat)) cats.push(cat);
+    }
+    const categories: SortCategory[] = cats.filter((cat) => keys.has(cat)).map((cat) => ({
+      key: cat,
+      label: cat,
+      components: compCols
+        .filter((c) => c.key.split(":")[1] === cat)
+        .map((c) => ({ key: c.key, label: componentLabel(c.key.split(":").slice(2).join(":"), listKind) })),
+    }));
+    const catSet = new Set(cats);
+    const overall: SortOption[] = cols
+      .filter((c) => c.sortable !== false && !c.autoRank && !c.key.startsWith("comp:") && !catSet.has(c.key))
+      .map((c) => ({ key: c.key, label: c.key === "title" ? "Title" : c.label }));
+    return { pickerOverall: overall, pickerCategories: categories };
+  }, [cols, listKind]);
   // When the podium shows the top three, the list picks up at #4 rather than
   // repeating them; `skip` keeps ranks and sort-row alignment right.
   const skip = podium && items.length >= 3 ? 3 : 0;
@@ -912,11 +941,17 @@ function BookMobileList<T>({
     <div>
       {podium && items.length >= 3 && (
         <Podium
-          entries={items.slice(0, 3).map((item) => ({
+          caption={podiumCol!.key === primaryKey ? undefined : `Top 3 by ${
+            pickerCategories.flatMap((c) => [c, ...c.components]).find((o) => o.key === podiumCol!.key)?.label ?? podiumCol!.label}`}
+          entries={items.slice(0, 3).map((item, idx) => ({
             key: item.key,
             title: item.book.title,
             author: item.book.author,
-            score: primaryScore(item.book).toFixed(2),
+            // The podium shows the number it is ranking by.
+            score: podiumCol!.key === primaryKey
+              ? primaryScore(item.book).toFixed(2)
+              : Number(podiumCol!.getValue((sortRows ? sortRows[idx] : item.book) as T) ?? 0)
+                  .toFixed(podiumCol!.key.startsWith("comp:") ? 1 : 2),
             fill: fillOf(item),
             onSelect: () => setExpandedKey(expandedKey === item.key ? null : item.key),
           }))}
@@ -942,7 +977,12 @@ function BookMobileList<T>({
           />
         </div>
       )}
-      <MobileSortBar cols={cols} sortState={sortState} onSort={onSort} />
+      <SortPicker
+        overall={pickerOverall}
+        categories={pickerCategories}
+        value={sortState}
+        onChange={onSetSort}
+      />
       {items.length === 0 ? (
         <p className="text-center py-16 text-sm" style={{ color: "var(--color-muted)" }}>
           No books match your filters.
@@ -1151,7 +1191,7 @@ function PerTypeRankings({
     return list;
   }, [scopedBooks, genreFilter, search]);
 
-  const { sorted, sortState, handleSort } = useSortable(filtered, cols, { key: primaryKey, dir: "desc" });
+  const { sorted, sortState, handleSort, setSort } = useSortable(filtered, cols, { key: primaryKey, dir: "desc" });
 
   const handleGenre = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     setGenreFilter(e.target.value);
@@ -1258,6 +1298,7 @@ function PerTypeRankings({
         cols={cols}
         sortState={sortState}
         onSort={handleSort}
+        onSetSort={setSort}
         primaryKey={primaryKey}
         expandedKey={expandedTitle}
         setExpandedKey={setExpandedTitle}
@@ -1344,7 +1385,7 @@ function CombinedRankings({
     );
   }, [items, genreFilter, search]);
 
-  const { sorted, sortState, handleSort } = useSortable(filtered, COMBINED_COLS, { key: "wa", dir: "desc" });
+  const { sorted, sortState, handleSort, setSort } = useSortable(filtered, COMBINED_COLS, { key: "wa", dir: "desc" });
 
   const fieldStyle = {
     background: "var(--color-surface-2)",
@@ -1400,6 +1441,7 @@ function CombinedRankings({
         sortRows={sorted}
         sortState={sortState}
         onSort={handleSort}
+        onSetSort={setSort}
         primaryKey="wa"
         expandedKey={expandedKey}
         setExpandedKey={setExpandedKey}

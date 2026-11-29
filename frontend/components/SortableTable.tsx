@@ -50,7 +50,13 @@ export function useSortable<T>(
       sort (in their original order among themselves). Used to pin a requested
       book to the top of the Discover candidate list. */
   pinFirst?: (row: T) => boolean
-): { sorted: T[]; sortState: SortState; handleSort: (key: string) => void } {
+): {
+  sorted: T[];
+  sortState: SortState;
+  handleSort: (key: string) => void;
+  /** Set the column AND direction at once (the SortPicker's choice). */
+  setSort: (next: SortState) => void;
+} {
   const [sortState, setSortState] = useState<SortState>(defaultSort);
 
   const sorted = useMemo(() => {
@@ -96,7 +102,7 @@ export function useSortable<T>(
     });
   }
 
-  return { sorted, sortState, handleSort };
+  return { sorted, sortState, handleSort, setSort: setSortState };
 }
 
 /* ── SortableTh ────────────────────────────────────────────────────────────── */

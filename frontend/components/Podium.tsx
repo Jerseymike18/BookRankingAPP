@@ -21,12 +21,19 @@ export type PodiumEntry = {
  * #3 right, each a large cover with its score. Presentation only — entries
  * arrive already ranked and scored by the caller.
  */
-export function Podium({ entries }: { entries: PodiumEntry[] }) {
+export function Podium({ entries, caption }: {
+  entries: PodiumEntry[];
+  /** Shown above the podium when it isn't ranking by the headline score,
+   *  e.g. "Top 3 by Prose". */
+  caption?: string;
+}) {
   if (entries.length < 3) return null;
   const order = [entries[1], entries[0], entries[2]];
   const places = [2, 1, 3];
   return (
-    <div className="podium" role="list" aria-label="Top three">
+    <>
+    {caption && <p className="podium-caption">{caption}</p>}
+    <div className="podium" role="list" aria-label={caption ?? "Top three"}>
       {order.map((e, i) => (
         <button
           key={e.key}
@@ -46,5 +53,6 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
         </button>
       ))}
     </div>
+    </>
   );
 }

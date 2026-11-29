@@ -12,6 +12,8 @@ import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
+import type { SortCategory } from "@/components/SortPicker";
+import { COMPONENT_CATEGORIES_BY_KIND, compSortKey } from "@/lib/component-schema";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
 
@@ -150,8 +152,8 @@ function ComponentScores({ components }: { components: Record<string, number | n
 }
 
 /* ── Sort types ───────────────────────────────────────────────────────── */
-type NfSortField = "mood" | "wa" | "upside" | "Substance" | "Reasoning"
-  | "Exposition" | "Aesthetics" | "Impact";
+/** "mood" | "wa" | "upside", a category name, or "comp:<Component>". */
+type NfSortField = string;
 type SortDir = "desc" | "asc";
 
 function sortValue(rec: NonfictionRecommendation, moodScore: number | null, field: NfSortField): number {
@@ -160,8 +162,18 @@ function sortValue(rec: NonfictionRecommendation, moodScore: number | null, fiel
   // Upside = a realistic good outcome (~76th pct), not the range ceiling; falls
   // back to the point WA. Mirrors the fiction read-queue upside sort.
   if (field === "upside") return rec.upside ?? rec.wa ?? -Infinity;
+  if (field.startsWith("comp:")) return rec.components?.[field.slice(5)] ?? 0;
   return (rec.category_avgs ?? {})[field] ?? 0;
 }
+
+/** The sort picker's categories, each with its components (nonfiction schema). */
+const NF_SORT_CATEGORIES: SortCategory[] = Object.entries(COMPONENT_CATEGORIES_BY_KIND.nonfiction).map(
+  ([cat, comps]) => ({
+    key: cat,
+    label: cat,
+    components: comps.map((c) => ({ key: compSortKey(c), label: componentLabel(c, "nonfiction") })),
+  }),
+);
 
 /* ── Expandable row panel ─────────────────────────────────────────────── */
 function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecommendation; moodScore?: number | null; onDelete: () => void }) {
@@ -1005,13 +1017,16 @@ export default function NonfictionReadQueueClient({
                   ...(hasMoods ? [{ id: "mood" as NfSortField, label: "Mood" }] : []),
                   { id: "wa" as NfSortField, label: "Pred WA" },
                   { id: "upside" as NfSortField, label: "Upside" },
-                  ...NF_CAT_ORDER.map((c) => ({ id: c as NfSortField, label: c })),
                 ]}
+                sortCategories={NF_SORT_CATEGORIES}
+                onSetSort={({ key, dir }) => { setSortField(key); setSortDir(dir); }}
                 sortField={sortField}
                 sortDir={sortDir}
                 onSort={handleSortClick}
                 sortValue={({ rec, moodScore }, f) =>
-                  f === "mood" ? moodScore : f === "wa" ? rec.wa ?? null : f === "upside" ? rec.upside ?? null : (rec.category_avgs ?? {})[f] ?? null
+                  f === "mood" ? moodScore : f === "wa" ? rec.wa ?? null : f === "upside" ? rec.upside ?? null
+                    : f.startsWith("comp:") ? rec.components?.[f.slice(5)] ?? null
+                    : (rec.category_avgs ?? {})[f] ?? null
                 }
                 expandedTitle={expandedTitle}
                 onToggle={(t) => setExpandedTitle(expandedTitle === t ? null : t)}

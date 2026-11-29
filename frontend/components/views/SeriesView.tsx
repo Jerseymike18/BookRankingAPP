@@ -4,7 +4,10 @@ import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
-import { useSortable, MobileSortBar } from "@/components/SortableTable";
+import { useSortable } from "@/components/SortableTable";
+import SortPicker, { type SortCategory } from "@/components/SortPicker";
+import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
+import { componentLabel } from "@/lib/format";
 import type { ColDef } from "@/components/SortableTable";
 import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
@@ -15,7 +18,15 @@ import { Podium } from "@/components/Podium";
 import { tierSpineClass } from "@/lib/tier-tint";
 
 /** series name → its read volumes in series order (title + author, for covers). */
-type Volume = { title: string; author: string; wa?: number };
+type Volume = {
+  title: string;
+  author: string;
+  wa?: number;
+  category_avgs?: Record<string, number>;
+  components?: Record<string, Record<string, number | null>>;
+};
+
+
 type Volumes = Record<string, Volume[]>;
 
 /** A series' volumes with its best book (highest WA) first, then the rest
@@ -299,23 +310,53 @@ function RankingsTab({
     [data.series, genre]
   );
 
-  const cols = useMemo(
-    () => (scored ? SERIES_COLS : SERIES_COLS.filter((c) => c.key !== "adjustment")),
-    [scored]
+  // Category / component sort columns: the average of the reader's own ratings
+  // across the series' books (see meanScored). Keys mirror the book rankings:
+  // the category name, and "comp:<Category>:<Component>".
+  const schema = COMPONENT_CATEGORIES_BY_KIND[kind];
+  const scoreCols = useMemo((): ColDef<SeriesEntry>[] => {
+    const avg = (s: SeriesEntry, pick: (v: Volume) => number | null | undefined) =>
+      meanScored((volumes[s.series] ?? []).map(pick)) ?? 0;
+    return Object.entries(schema).flatMap(([cat, comps]): ColDef<SeriesEntry>[] => [
+      { key: cat, label: cat, type: "numeric", getValue: (s) => avg(s, (v) => v.category_avgs?.[cat]) },
+      ...comps.map((comp): ColDef<SeriesEntry> => ({
+        key: `comp:${cat}:${comp}`, label: componentLabel(comp, kind), type: "numeric",
+        getValue: (s) => avg(s, (v) => v.components?.[cat]?.[comp]),
+      })),
+    ]);
+  }, [schema, volumes, kind]);
+  const pickerCategories: SortCategory[] = useMemo(
+    () => Object.entries(schema).map(([cat, comps]) => ({
+      key: cat,
+      label: cat,
+      components: comps.map((comp) => ({ key: `comp:${cat}:${comp}`, label: componentLabel(comp, kind) })),
+    })),
+    [schema, kind],
   );
 
-  const { sorted, sortState, handleSort } = useSortable(
+  const cols = useMemo(
+    () => [...(scored ? SERIES_COLS : SERIES_COLS.filter((c) => c.key !== "adjustment")), ...scoreCols],
+    [scored, scoreCols]
+  );
+
+  const { sorted, sortState, setSort } = useSortable(
     filtered,
     cols,
     { key: "adjusted_wa", dir: "desc" }
   );
-  // The podium (below) shows the top three, so the list picks up at #4.
-  const podiumOn = sortState.key === "adjusted_wa" && sortState.dir === "desc" && sorted.length >= 3;
+  // The podium follows the sort (any score, best first); the list then picks up at #4.
+  const sortCol = cols.find((c) => c.key === sortState.key);
+  const podiumOn = !!sortCol && sortCol.type === "numeric" && sortState.dir === "desc" && sorted.length >= 3;
+  // A category / component sort shows that average on each row and the podium.
+  const scoreSort = scoreCols.find((c) => c.key === sortState.key);
+  const scoreSortLabel = scoreSort
+    ? pickerCategories.flatMap((c) => [c, ...c.components]).find((o) => o.key === scoreSort.key)?.label ?? scoreSort.label
+    : null;
   const skip = podiumOn ? 3 : 0;
   const listed = useMemo(() => sorted.slice(skip), [sorted, skip]);
   const { visible, ...limit } = useRowLimit(listed);
   // The podium size is for the real top three: best-first by the series score.
-  const podium = sortState.key === "adjusted_wa" && sortState.dir === "desc";
+  const podium = podiumOn;
 
   async function toggleComplete(s: SeriesEntry) {
     const next = !(completeOverride[s.series] ?? s.complete === true);
@@ -348,6 +389,7 @@ function RankingsTab({
       <div>
         {podium && sorted.length >= 3 && (
           <Podium
+            caption={sortState.key === "adjusted_wa" ? undefined : `Top 3 by ${scoreSortLabel ?? sortCol?.label}`}
             entries={sorted.slice(0, 3).map((s) => {
               const t = tierOf[s.series];
               const c = t ? tierSpineClass(t) : undefined;
@@ -355,7 +397,10 @@ function RankingsTab({
                 key: s.series,
                 title: s.series,
                 author: s.author,
-                score: s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : "—",
+                // The podium shows the number it is ranking by.
+                score: sortState.key === "adjusted_wa" || !sortCol
+                  ? (s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : "—")
+                  : Number(sortCol.getValue(s) ?? 0).toFixed(sortState.key.startsWith("comp:") ? 1 : 2),
                 fill: c ? `var(--circle-hi-${c})` : "var(--color-sage)",
                 cover: bestFirst(volumes[s.series])[0],
                 onSelect: scored ? () => setOpen(open === s.series ? null : s.series) : undefined,
@@ -382,7 +427,15 @@ function RankingsTab({
             </div>
           );
         })()}
-        <MobileSortBar cols={cols} sortState={sortState} onSort={handleSort} />
+        <SortPicker
+          overall={cols
+            .filter((c) => !scoreCols.includes(c) && c.sortable !== false)
+            .map((c) => ({ key: c.key, label: c.key === "adjustment" ? "± vs avg" : c.label }))}
+          categories={pickerCategories}
+          categoryNote="For a series: the average of your ratings across its books."
+          value={sortState}
+          onChange={setSort}
+        />
         {/* Each series is its own card, 6px apart — like the book rankings. */}
         <ul className="flex flex-col gap-1.5">
           {visible.map((s, i) => {
@@ -431,7 +484,18 @@ function RankingsTab({
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own
                     display would beat a `hidden` utility on the same element. */}
                 <span className="hidden sm:inline-flex shrink-0"><span className="genre-chip">{s.genre}</span></span>
-                  {scored && (
+                  {scoreSort ? (
+                    // Sorting by a category / component: show that series average.
+                    <span className="shrink-0 text-right">
+                      <span className="block text-sm font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>
+                        {(() => {
+                          const v = Number(scoreSort.getValue(s) ?? 0);
+                          return v ? v.toFixed(sortState.key.startsWith("comp:") ? 1 : 2) : "—";
+                        })()}
+                      </span>
+                      <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>avg {scoreSortLabel}</span>
+                    </span>
+                  ) : scored && (
                     <span className="shrink-0 text-right">
                       <span
                         className="block text-sm font-semibold tabular-nums"
