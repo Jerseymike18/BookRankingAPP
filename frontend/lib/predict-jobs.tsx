@@ -817,9 +817,13 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       if (!request || isRunBusy(runsRef.current[kind]) || busyRef.current[kind]) return;
       busyRef.current[kind] = true;
       const signal = runSignal(kind);
-      patch(kind, (r) => ({
+      // The box empties as soon as the run starts (the owner's ask): the text
+      // lives on as the results heading (requestLabel), and comes back only if
+      // finding books fails, so Predict can simply be pressed again.
+      patch(kind, () => ({
         ...EMPTY_RUN,
-        request: r.request,
+        request: "",
+        requestLabel: request,
         genLoading: true,
       }));   // EMPTY_RUN also drops a previous run's savedNote
       void (async () => {
@@ -842,6 +846,8 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           if (isCancelled(e)) return;
           patch(kind, (r) => ({
             ...r,
+            // Put the request back to retry — unless a new one was typed meanwhile.
+            request: r.request.trim() ? r.request : request,
             genLoading: false,
             genError: e instanceof Error ? e.message : "Generation failed.",
           }));
