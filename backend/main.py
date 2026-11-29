@@ -3657,6 +3657,36 @@ def discover_candidates(req: DiscoverRequest, request: Request,
         raise _server_error(e, "Candidate generation failed")
 
     candidates = result["candidates"]
+
+    # A mood/theme request whose picks were ALL already read or saved comes back
+    # short or empty — the generator filters them and, with an inferred count,
+    # never asks again (2026-11-29: "3 soft scifi books" -> nothing). Ask once
+    # more for less obvious picks. Not for series lists (they carry sources) or a
+    # named single book, and never past the request's own count.
+    import discover_fallback
+    want = req.max_candidates or discover_fallback.requested_count(req.request)
+    is_list = not result.get("sources") and not any(c.get("requested") for c in candidates)
+    short = (len(candidates) < want) if want else not candidates
+    if is_list and short:
+        avoid = ([t for t, _ in read_books] + [t for t, _ in tbr_books]
+                 + [c.get("title", "") for c in candidates])
+        try:
+            more = _with_discover_deadline(
+                discover_fallback.top_up,
+                req.request.strip(), allowed_genres, avoid,
+                (want or discover_fallback.TOPUP_DEFAULT) - len(candidates),
+                client=_discover_client(client), model=_rp.DISCOVER_MODEL,
+                deadline_s=_DISCOVER_FALLBACK_S,
+            )
+        except HTTPException:
+            more = []          # too slow: keep what we have (the note below explains)
+        except Exception as e:
+            logging.getLogger(__name__).warning("discover top-up failed: %s", e)
+            more = []
+        if more:
+            candidates = candidates + more
+            result["note"] = discover_fallback.TOPUP_NOTE
+
     # Flag which are already in cache (free to score)
     for c in candidates:
         c["cached"] = c.get("title", "") in cache
