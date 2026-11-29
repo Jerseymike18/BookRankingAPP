@@ -688,13 +688,20 @@ select:not([multiple]):not([size]) {
 /* Add a Book score field: the input on a quiet tile, with a sage meter that
    echoes the typed value out of 10. */
 .score-field {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   padding: 0.5rem 0.6rem 0.55rem;
   border-radius: 0.6rem;
   background: var(--color-surface-2);
 }
+/* Label grows to fill, so the input and meter sit on the same line across a
+   row even when one label wraps. */
+.score-field > label { flex: 1 1 auto; }
 .score-field input { background: var(--color-surface) !important; }
 .score-meter {
   display: block;
+  flex-shrink: 0;
   height: 3px;
   margin-top: 0.4rem;
   border-radius: 9999px;
@@ -865,6 +872,7 @@ select:not([multiple]):not([size]) {
 .score-tile {
   display: flex;
   flex-direction: column;
+  height: 100%;
   gap: 0.4rem;
   padding: 0.55rem 0.65rem 0.6rem;
   border-radius: 0.6rem;
@@ -898,6 +906,9 @@ select:not([multiple]):not([size]) {
 .score-tile-value.is-empty { color: var(--color-faint); font-weight: 500; }
 .score-tile-meter {
   display: block;
+  /* Pinned to the tile's foot, so every meter in a row shares one line even
+     when a long label ("Thought-Provokingness") wraps to two. */
+  margin-top: auto;
   height: 4px;
   border-radius: 9999px;
   background: var(--color-rule);
