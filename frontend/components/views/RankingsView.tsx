@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreScale from "@/components/ScoreScale";
 import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
@@ -104,10 +105,8 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "var(--font-body)",
 };
 
-/* Raw string state so a box can go empty without snapping back to 0; empty
+/* Raw string state so a score can go empty without snapping back to 0; empty
  * means "leave this component's stored value unchanged" (see handleSave). */
-const SCORE_INPUT_RE = /^-?\d*\.?\d*$/;
-
 function clampScoreInput(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed === "") return raw;
@@ -159,32 +158,17 @@ function ScoreGrid({
               {cat}
             </p>
             <div
-              className="grid gap-3"
-              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9rem, 1fr))" }}
+              className="grid gap-x-6 gap-y-3"
+              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(15rem, 100%), 1fr))" }}
             >
+              {/* Same tap-or-drag scales as Add a Book. */}
               {Object.keys(comps).map((comp) => (
-                <div key={comp}>
-                  <label
-                    className="block text-xs mb-1"
-                    style={{ color: "var(--color-muted)" }}
-                  >
-                    {componentLabel(comp, kind)}
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={0.1}
-                    value={scores[comp] ?? ""}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      if (raw === "" || SCORE_INPUT_RE.test(raw)) onChange(comp, raw);
-                    }}
-                    onBlur={(e) => onChange(comp, clampScoreInput(e.target.value))}
-                    className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
-                    style={inputStyle}
-                  />
-                </div>
+                <ScoreScale
+                  key={comp}
+                  label={componentLabel(comp, kind)}
+                  value={scores[comp] ?? ""}
+                  onChange={(raw) => onChange(comp, clampScoreInput(raw))}
+                />
               ))}
             </div>
           </div>
@@ -651,13 +635,27 @@ function BookExpandedPanel({
               setScores((prev) => ({ ...prev, [comp]: val }))
             }
           />
+          {/* Pinned while editing, like Add a Book: where it would land now. */}
           {preview && (
-            <div className="mt-4 flex items-center gap-3" aria-live="polite">
-              <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
-              <p className="text-sm" style={{ color: "var(--color-ink)" }}>
-                With these scores: WA · would rank #{preview.rank} of {preview.of}
-                {preview.tier ? ` · ${preview.tier} tier` : ""}
-              </p>
+            <div className="score-dock">
+              <div className="flex items-center gap-3" aria-live="polite">
+                <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
+                <div className="min-w-0">
+                  <p className="text-sm" style={{ color: "var(--color-ink)" }}>
+                    WA · would rank #{preview.rank} of {preview.of}
+                    {preview.tier ? ` · ${preview.tier} tier` : ""}
+                  </p>
+                  {(preview.above || preview.below) && (
+                    <p className="text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+                      {preview.above && preview.below
+                        ? <>Between <em>{preview.above.title}</em> and <em>{preview.below.title}</em></>
+                        : preview.above
+                          ? <>Just below <em>{preview.above.title}</em></>
+                          : <>Above <em>{preview.below!.title}</em> — a new #1</>}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           )}
           <div className="flex gap-3 mt-5">
