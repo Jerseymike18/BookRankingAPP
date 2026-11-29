@@ -107,7 +107,7 @@ export default function BottomSheet({
         aria-label="Close"
         onClick={close}
         className={`sheet-backdrop absolute inset-0 w-full h-full cursor-default ${closing ? "is-closing" : ""}`}
-        style={{ background: "rgba(26, 23, 20, 0.4)" }}
+        style={{ background: "var(--backdrop)" }}
       />
       <div
         className={`sheet-panel absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl rounded-t-2xl flex flex-col ${
@@ -115,7 +115,7 @@ export default function BottomSheet({
         }`}
         style={{
           background: "var(--color-ground)",
-          boxShadow: "0 -8px 30px rgba(26, 23, 20, 0.15)",
+          boxShadow: "var(--shadow-sheet)",
           // Start below the top bar (measured above); before measuring / with no
           // header, leave a strip that clears the status bar on notched phones.
           maxHeight:

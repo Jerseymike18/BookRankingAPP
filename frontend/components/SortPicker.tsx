@@ -9,6 +9,7 @@
  * caller owns the sort; this only picks a key and a direction.
  */
 
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Glyph from "@/components/Glyph";
 
@@ -83,83 +84,79 @@ export default function SortPicker({
         <Glyph name={value.dir === "desc" ? "arrow-down" : "arrow-up"} size={16} strokeWidth={2.25} />
       </button>
 
-      {open && (
+      {open && createPortal(
         // z-[70], like the Add a Book sheet: above the phone tab bar (56), the
-        // "+" button (50) and the Predict job pill (60), which overlapped it at 50.
+        // "+" button (50) and the Predict job pill (60). Portalled to <body>:
+        // the page's fade-in (app/template.tsx) is a stacking context, and a
+        // z-index inside it can't rise above the tab bar outside it.
         <div className="fixed inset-0 z-[70] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Sort by">
           <div
             className={`sheet-backdrop absolute inset-0${closing ? " is-closing" : ""}`}
-            style={{ background: "rgba(26, 23, 20, 0.4)" }}
+            style={{ background: "var(--backdrop)" }}
             onClick={close}
           />
           <div
-            className={`sheet-panel relative w-full max-w-xl max-h-[80vh] overflow-y-auto rounded-t-2xl px-5 pt-4 pb-8${closing ? " is-closing" : ""}`}
-            style={{ background: "var(--color-surface)", boxShadow: "0 -4px 24px rgba(26, 23, 20, 0.15)" }}
+            className={`sheet-panel relative w-full max-w-xl max-h-[80vh] overflow-y-auto rounded-t-2xl px-4 sm:px-5 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]${closing ? " is-closing" : ""}`}
+            style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-sheet)" }}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="section-title">Sort by</h2>
-              <button type="button" onClick={close} aria-label="Close" className="w-8 h-8 inline-flex items-center justify-center rounded-lg"
+            {/* Header: title, direction and close on one line. */}
+            <div className="flex items-center gap-2 mb-3">
+              <h2 className="section-title mr-auto">Sort by</h2>
+              <div className="sort-dir is-compact" role="radiogroup" aria-label="Direction">
+                {(["desc", "asc"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    role="radio"
+                    aria-checked={value.dir === d}
+                    onClick={() => onChange({ key: value.key, dir: d })}
+                    className={value.dir === d ? "is-on" : ""}
+                  >
+                    {d === "desc" ? "Highest" : "Lowest"}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={close} aria-label="Close" className="w-8 h-8 inline-flex items-center justify-center rounded-lg shrink-0"
                 style={{ background: "var(--color-surface-2)", color: "var(--color-muted)" }}>
                 <Glyph name="close" size={14} />
               </button>
             </div>
 
-            {/* Direction */}
-            <div className="sort-dir mb-5" role="radiogroup" aria-label="Direction">
-              {(["desc", "asc"] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  role="radio"
-                  aria-checked={value.dir === d}
-                  onClick={() => onChange({ key: value.key, dir: d })}
-                  className={value.dir === d ? "is-on" : ""}
-                >
-                  {d === "desc" ? "Highest first" : "Lowest first"}
-                </button>
-              ))}
-            </div>
-
             {/* Overall */}
-            <p className="sort-group-label">Overall</p>
-            <div className="flex flex-wrap gap-2 mb-5">
+            <div className="flex flex-wrap gap-1.5 pb-3">
               {overall.map((o) => (
                 <button key={o.key} type="button" onClick={() => pick(o.key)}
-                  className={`sort-chip${o.key === value.key ? " is-on" : ""}`}>
+                  className={`sort-chip is-small${o.key === value.key ? " is-on" : ""}`}>
                   {o.label}
                 </button>
               ))}
             </div>
 
-            {/* Categories, each with its components */}
+            {/* Categories: one line each — the category, then its components. */}
             {categories.length > 0 && (
-              <>
-                <p className="sort-group-label">Categories &amp; components</p>
+              <div className="sort-categories">
                 {categoryNote && (
-                  <p className="text-xs -mt-1 mb-3" style={{ color: "var(--color-faint)" }}>{categoryNote}</p>
+                  <p className="text-xs pt-2.5" style={{ color: "var(--color-faint)" }}>{categoryNote}</p>
                 )}
-                <div className="flex flex-col gap-3">
-                  {categories.map((c) => (
-                    <div key={c.key} className="sort-category">
-                      <button type="button" onClick={() => pick(c.key)}
-                        className={`sort-chip is-category${c.key === value.key ? " is-on" : ""}`}>
-                        {c.label}
+                {categories.map((c) => (
+                  <div key={c.key} className="sort-category">
+                    <button type="button" onClick={() => pick(c.key)}
+                      className={`sort-chip is-category${c.key === value.key ? " is-on" : ""}`}>
+                      {c.label}
+                    </button>
+                    {c.components.map((o) => (
+                      <button key={o.key} type="button" onClick={() => pick(o.key)}
+                        className={`sort-chip is-small${o.key === value.key ? " is-on" : ""}`}>
+                        {o.label}
                       </button>
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {c.components.map((o) => (
-                          <button key={o.key} type="button" onClick={() => pick(o.key)}
-                            className={`sort-chip is-small${o.key === value.key ? " is-on" : ""}`}>
-                            {o.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
+                    ))}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

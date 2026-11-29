@@ -464,7 +464,7 @@ export function TabBar() {
           <button
             aria-label="Close"
             className="absolute inset-0 w-full h-full cursor-default"
-            style={{ background: "rgba(28,25,23,0.35)" }}
+            style={{ background: "var(--backdrop)" }}
             onClick={() => setMoreOpen(false)}
           />
           <div

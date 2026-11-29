@@ -1353,6 +1353,19 @@ const COMBINED_COLS: ColDef<CombinedItem>[] = [
  *  and nonfiction schemas. A book scores only its own track's components, so
  *  for any one column the other track's books have nothing and sort to the
  *  bottom (the list's zero/null rule). A category in only one track says so. */
+/** A shared category's components grouped by display label, in order. */
+function mergeByLabel(cat: string, comps: string[], only: BookKind | null): { label: string; comps: string[] }[] {
+  const out: { label: string; comps: string[] }[] = [];
+  for (const comp of comps) {
+    const ownKind = only ?? (COMPONENT_CATEGORIES_BY_KIND.fiction[cat]?.includes(comp) ? "fiction" : "nonfiction");
+    const label = componentLabel(comp, ownKind);
+    const hit = out.find((g) => g.label === label);
+    if (hit) hit.comps.push(comp);
+    else out.push({ label, comps: [comp] });
+  }
+  return out;
+}
+
 function buildCombinedScoreCols(): ColDef<CombinedItem>[] {
   const order: string[] = [];
   const compsByCat: Record<string, string[]> = {};
@@ -1373,10 +1386,17 @@ function buildCombinedScoreCols(): ColDef<CombinedItem>[] {
         pickerLabel: only === "nonfiction" ? `${cat} (nonfiction)` : cat,
         getValue: (r) => (r.book.category_avgs ?? {})[cat] ?? 0,
       },
-      ...compsByCat[cat].map((comp): ColDef<CombinedItem> => ({
-        key: compColKey(cat, comp), label: comp, type: "numeric",
-        pickerLabel: componentLabel(comp, only ?? "fiction"),
-        getValue: (r) => r.book.components?.[cat]?.[comp] ?? 0,
+      // Components that show under the same name merge into one sort — fiction's
+      // "Narration" displays as "Voice", which is nonfiction's Voice, so the All
+      // view offers a single "Voice" that reads whichever one a book has.
+      ...mergeByLabel(cat, compsByCat[cat], only).map(({ label, comps }): ColDef<CombinedItem> => ({
+        key: compColKey(cat, comps[0]), label, type: "numeric",
+        pickerLabel: label,
+        getValue: (r) => {
+          const row = r.book.components?.[cat];
+          for (const c of comps) if (row?.[c] != null) return row[c] ?? 0;
+          return 0;
+        },
       })),
     ];
   });
