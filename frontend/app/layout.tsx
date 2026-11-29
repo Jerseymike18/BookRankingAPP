@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Lora, Inter } from "next/font/google";
 import "./globals.css";
+import { SPLASH_SCREENS } from "@/lib/splash-screens";
 import { DesktopTopBar, MobileTopBar, TabBar, AddBookFab } from "@/components/Nav";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import { PredictJobsProvider } from "@/lib/predict-jobs";
@@ -41,6 +42,8 @@ export const metadata: Metadata = {
     title: "Ledger",
     // Parchment ground behind the status bar, matching background_color.
     statusBarStyle: "default",
+    // Shown while the installed app launches, instead of a blank white flash.
+    startupImage: SPLASH_SCREENS,
   },
 };
 
