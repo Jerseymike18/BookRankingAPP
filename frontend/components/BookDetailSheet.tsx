@@ -1,9 +1,9 @@
 "use client";
 
 import { useCoverTint } from "@/lib/cover-tint";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
-import BookCover, { TierTag } from "@/components/BookCover";
+import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
@@ -36,6 +36,8 @@ export default function BookDetailSheet({
   facts,
   onClose,
   children,
+  related,
+  onOpenRelated,
 }: {
   kind: BookKind;
   title: string;
@@ -53,11 +55,21 @@ export default function BookDetailSheet({
   facts: (string | null | undefined)[];
   onClose: () => void;
   children?: React.ReactNode;
+  /** The reader's library (same track) — for the series and author shelves. */
+  related?: RelatedBook[];
+  /** Open another book from a shelf in this same sheet. */
+  onOpenRelated?: (b: RelatedBook) => void;
 }) {
   const tint = useCoverTint(title, author);
+  // Switching to a book from a shelf keeps the sheet open; bring its top back.
+  const heroRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    heroRef.current?.closest(".overflow-y-auto")?.scrollTo({ top: 0 });
+  }, [title]);
   return (
     <BottomSheet label={title} onClose={onClose}>
       <div
+        ref={heroRef}
         className="detail-hero detail-hero-tinted"
         style={{
           background: tint
@@ -94,8 +106,117 @@ export default function BookDetailSheet({
 
       {children && <div className="detail-body">{children}</div>}
 
+      {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
+
       <CheckIns kind={kind} title={title} />
     </BottomSheet>
+  );
+}
+
+/* ── Series & author shelves ───────────────────────────────────────────── */
+
+export type RelatedBook = {
+  title: string;
+  author: string;
+  wa: number | null;
+  series?: string | null;
+  series_number?: number | null;
+};
+
+const SHELF_MAX = 12;
+const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
+
+/** The rest of this book's series (in series order, this one marked) and the
+ *  author's other books (best WA first). Grouping and ordering only — each
+ *  score shown is the library's own WA. */
+function RelatedShelves({
+  title,
+  author,
+  related,
+  onOpen,
+}: {
+  title: string;
+  author: string;
+  related: RelatedBook[];
+  onOpen?: (b: RelatedBook) => void;
+}) {
+  const self = related.find((b) => norm(b.title) === norm(title));
+  const series = self?.series?.trim() || "";
+  const inSeries = series
+    ? related
+        .filter((b) => norm(b.series) === norm(series))
+        .sort((a, b) => (a.series_number ?? 1e9) - (b.series_number ?? 1e9))
+    : [];
+  const seriesTitles = new Set(inSeries.map((b) => norm(b.title)));
+  const byAuthor = related
+    .filter((b) => norm(b.author) === norm(author) && norm(b.title) !== norm(title) && !seriesTitles.has(norm(b.title)))
+    .sort((a, b) => (b.wa ?? 0) - (a.wa ?? 0));
+  return (
+    <>
+      {inSeries.length > 1 && (
+        <Shelf label={series} books={inSeries} current={title} onOpen={onOpen} numbered />
+      )}
+      {byAuthor.length > 0 && (
+        <Shelf label={`More by ${author}`} books={byAuthor} current={title} onOpen={onOpen} />
+      )}
+    </>
+  );
+}
+
+function Shelf({
+  label,
+  books,
+  current,
+  onOpen,
+  numbered = false,
+}: {
+  label: string;
+  books: RelatedBook[];
+  current: string;
+  onOpen?: (b: RelatedBook) => void;
+  numbered?: boolean;
+}) {
+  const shown = books.slice(0, SHELF_MAX);
+  return (
+    <section className="mt-5">
+      <h3 className="text-xs font-semibold mb-2" style={{ color: "var(--color-muted)" }}>
+        {label}
+        {books.length > SHELF_MAX && <span style={{ color: "var(--color-faint)" }}> · {books.length}</span>}
+      </h3>
+      <div className="detail-shelf">
+        {shown.map((b) => {
+          const here = norm(b.title) === norm(current);
+          const inner = (
+            <>
+              {b.wa != null ? (
+                <CoverScore title={b.title} author={b.author} score={b.wa.toFixed(2)} className="w-full" />
+              ) : (
+                <BookCover title={b.title} author={b.author} className="w-full" />
+              )}
+              <span className="detail-shelf-title">
+                {numbered && b.series_number != null ? `${b.series_number}. ` : ""}
+                {b.title}
+              </span>
+            </>
+          );
+          return here || !onOpen ? (
+            <div key={b.title} className={`detail-shelf-item${here ? " is-current" : ""}`} aria-current={here || undefined}>
+              {inner}
+            </div>
+          ) : (
+            <button
+              key={b.title}
+              type="button"
+              className="detail-shelf-item book-tap text-left"
+              aria-label={`${b.title}, details`}
+              onClick={() => onOpen(b)}
+            >
+              {inner}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -180,8 +301,24 @@ function libraryBooks(kind: BookKind): Promise<Book[]> {
  * scores by category, view only. Scores and rank are the server's, copied —
  * from the caller when it has them, else from the library list.
  */
-export function LibraryBookSheet({ book, onClose }: { book: SheetBook; onClose: () => void }) {
-  const [found, setFound] = useState<Book | null | undefined>(book.components ? null : undefined);
+export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; onClose: () => void }) {
+  // The book shown — a shelf tap swaps it in place, without closing the sheet.
+  const [book, setBook] = useState<SheetBook>(initial);
+  const [found, setFound] = useState<Book | null | undefined>(initial.components ? null : undefined);
+  // The library for the shelves. Not on read-only views: a public profile shows
+  // someone else's books, and this endpoint returns the VIEWER's.
+  const ro = useReadOnly();
+  const [library, setLibrary] = useState<Book[] | null>(null);
+  useEffect(() => {
+    if (ro) return;
+    let live = true;
+    libraryBooks(initial.kind).then((bs) => live && setLibrary(bs)).catch(() => {});
+    return () => { live = false; };
+  }, [ro, initial.kind]);
+  const openRelated = (r: RelatedBook) => {
+    setFound(undefined);
+    setBook({ kind: book.kind, title: r.title, author: r.author, wa: r.wa, series: r.series, series_number: r.series_number });
+  };
   useEffect(() => {
     if (book.components) return;
     let live = true;
@@ -213,6 +350,8 @@ export function LibraryBookSheet({ book, onClose }: { book: SheetBook; onClose: 
         b.year_read ? `Read ${b.year_read}` : null,
       ]}
       onClose={onClose}
+      related={library ?? undefined}
+      onOpenRelated={openRelated}
     >
       <div className="px-4 py-4" style={{ background: "var(--color-surface)" }}>
         {components ? (

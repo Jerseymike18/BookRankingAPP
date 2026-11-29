@@ -4,7 +4,7 @@ import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
-import BookDetailSheet from "@/components/BookDetailSheet";
+import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -869,7 +869,10 @@ function BookMobileList<T>({
   sortRows,
   typeLabel = false,
   tierPosOf,
+  library,
 }: {
+  /** Every rated book per track — the detail sheet's series / author shelves. */
+  library?: Partial<Record<BookKind, Book[]>>;
   items: BookListItem[];
   cols: ColDef<T>[];
   sortState: { key: string; dir: "asc" | "desc" };
@@ -929,6 +932,19 @@ function BookMobileList<T>({
   // Open short; the reader expands into the full library on request.
   const { visible, ...limit } = useRowLimit(listItems);
   const openItem = expandedKey ? items.find((it) => it.key === expandedKey) : undefined;
+  // A shelf book that isn't in the current (filtered) list opens view-only.
+  const [shelfBook, setShelfBook] = useState<SheetBook | null>(null);
+  const openRelated = (kind: BookKind) => (b: RelatedBook) => {
+    const it = items.find((x) => x.kind === kind && x.book.title === b.title);
+    if (it) { setExpandedKey(it.key); return; }
+    const full = library?.[kind]?.find((x) => x.title === b.title);
+    setExpandedKey(null);
+    setShelfBook({
+      kind, title: b.title, author: b.author, wa: b.wa, rank: full?.rank, genre: full?.genre,
+      series: full?.series, series_number: full?.series_number, words: full?.words,
+      year_read: full?.year_read, components: full?.components,
+    });
+  };
   const openTier = (() => {
     const tp = openItem ? tierPosOf?.(openItem) : undefined;
     return tp && tierSpineClass(tp.tier) ? tp : null;
@@ -968,6 +984,7 @@ function BookMobileList<T>({
           }))}
         />
       )}
+      {shelfBook && <LibraryBookSheet book={shelfBook} onClose={() => setShelfBook(null)} />}
       {/* The open book — a podium entry or a list row — in the detail sheet. */}
       {openItem && (
         <BookDetailSheet
@@ -987,6 +1004,8 @@ function BookMobileList<T>({
             openItem.book.year_read ? `Read ${openItem.book.year_read}` : null,
           ]}
           onClose={() => setExpandedKey(null)}
+          related={library?.[openItem.kind]}
+          onOpenRelated={openRelated(openItem.kind)}
         >
           <BookExpandedPanel
             book={openItem.book}
@@ -1308,6 +1327,7 @@ function PerTypeRankings({
           desktop table expands into. */}
       <BookMobileList
         items={sorted.map((book) => ({ book, kind, categoryOrder: category_order, key: book.title }))}
+        library={{ [kind]: data.books }}
         tierPosOf={tierPosOf}
         cols={cols}
         sortState={sortState}
@@ -1509,6 +1529,7 @@ function CombinedRankings({
 
       <BookMobileList
         items={sorted}
+        library={{ fiction: fiction.books, nonfiction: nonfiction.books }}
         tierPosOf={(item) => tierIndex?.[item.kind][item.book.title]}
         cols={COMBINED_SORT_COLS}
         sortRows={sorted}
