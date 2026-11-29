@@ -1,6 +1,6 @@
 "use client";
 
-import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
+import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
@@ -8,7 +8,7 @@ import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
-import { componentLabel } from "@/lib/format";
+import { componentLabel, seriesLabel } from "@/lib/format";
 import type { ColDef } from "@/components/SortableTable";
 import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
@@ -23,12 +23,33 @@ type Volume = {
   title: string;
   author: string;
   wa?: number;
+  series_number?: number | null;
   category_avgs?: Record<string, number>;
   components?: Record<string, Record<string, number | null>>;
 };
 
 
 type Volumes = Record<string, Volume[]>;
+
+/** series name → its volumes still on the To-Read list (predicted WA as served). */
+export type ToReadVolumes = Record<string, { title: string; author: string; series_number: number | null; wa: number | null }[]>;
+
+/** One slot on a series shelf: a volume read, or one still to read. */
+type ShelfBook = { title: string; author: string; read: boolean; num: number | null; wa: number | null; vol?: Volume };
+
+/** A series' whole shelf in reading order — the volumes read and the ones on
+ *  the To-Read list, by series number (unnumbered ones after, read first).
+ *  Ordering only: every score shown is the server's. */
+function shelfOf(read: Volume[] | undefined, toRead: ToReadVolumes[string] | undefined): ShelfBook[] {
+  const books: ShelfBook[] = [
+    ...(read ?? []).map((v) => ({ title: v.title, author: v.author, read: true, num: v.series_number ?? null, wa: v.wa ?? null, vol: v })),
+    ...(toRead ?? []).map((v) => ({ title: v.title, author: v.author, read: false, num: v.series_number, wa: v.wa })),
+  ];
+  return books
+    .map((b, i) => ({ b, i }))
+    .sort((x, y) => (x.b.num ?? 1e9) - (y.b.num ?? 1e9) || Number(y.b.read) - Number(x.b.read) || x.i - y.i)
+    .map(({ b }) => b);
+}
 
 /** A series' volumes with its best book (highest WA) first, then the rest
  *  best-first — what the cover stack, podium and tier wall lead with. Sorting
@@ -157,6 +178,7 @@ function Term({
 function ScoreBreakdown({
   s,
   volumes,
+  toRead,
   kind,
   onToggleComplete,
   pending,
@@ -164,6 +186,7 @@ function ScoreBreakdown({
 }: {
   s: SeriesEntry;
   volumes: Volume[];
+  toRead?: ToReadVolumes[string];
   kind: BookKind;
   onToggleComplete: () => void;
   pending: boolean;
@@ -172,6 +195,8 @@ function ScoreBreakdown({
   const readOnly = useReadOnly();
   const complete = s.complete === true;
   const [sheet, setSheet] = useState<SheetBook | null>(null);
+  const [unreadSheet, setUnreadSheet] = useState<ShelfBook | null>(null);
+  const shelf = shelfOf(volumes, toRead);
   const solo = s.books < 2;
 
   // Bars share one scale within a series: its largest term (at least 0.25, so a
@@ -183,31 +208,45 @@ function ScoreBreakdown({
 
   return (
     <div className="px-3 py-4" style={{ background: "var(--color-surface-2)" }}>
-      {volumes.length > 0 && (
-        <div className="series-shelf mb-4" aria-label="Volumes read, in order">
-          {volumes.map((v, i) => (
+      {shelf.length > 0 && (
+        <div className="series-shelf mb-4" aria-label="The series in order — read, then still to read">
+          {shelf.map((v, i) => (
             <button
               type="button"
               key={v.title}
-              className="series-shelf-item book-tap"
-              title={v.title}
-              aria-label={`${v.title}, details`}
+              className={`series-shelf-item book-tap${v.read ? "" : " is-unread"}`}
+              title={v.read ? v.title : `${v.title} — to read`}
+              aria-label={`${v.title}, ${v.read ? "read" : "to read"}, details`}
               onClick={() =>
-                setSheet({
-                  kind, title: v.title, author: v.author, wa: v.wa,
-                  series: s.series,
-                  // The series payload carries the scores — no lookup needed.
-                  components: v.components,
-                })
+                v.read
+                  ? setSheet({
+                      kind, title: v.title, author: v.author, wa: v.wa,
+                      series: s.series,
+                      // The series payload carries the scores — no lookup needed.
+                      components: v.vol?.components,
+                    })
+                  : setUnreadSheet(v)
               }
             >
               <BookCover title={v.title} author={v.author} className="w-full" />
-              <span className="series-shelf-num">{i + 1}</span>
+              <span className="series-shelf-num">{v.num ?? i + 1}</span>
             </button>
           ))}
         </div>
       )}
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
+      {unreadSheet && (
+        <BookDetailSheet
+          kind={kind}
+          title={unreadSheet.title}
+          author={unreadSheet.author}
+          score={unreadSheet.wa != null ? unreadSheet.wa.toFixed(2) : "—"}
+          scoreLabel="Predicted WA"
+          kicker="To read"
+          facts={[seriesLabel(s.series, unreadSheet.num), s.genre]}
+          onClose={() => setUnreadSheet(null)}
+        />
+      )}
       <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
         <Term
           scale={scale}
@@ -293,6 +332,24 @@ function ScoreBreakdown({
   );
 }
 
+/** The row's at-a-glance shelf: every volume in reading order as a small
+ *  cover — read ones solid, the ones still to read dimmed. */
+const MINI_MAX = 12;
+function MiniShelf({ books }: { books: ShelfBook[] }) {
+  if (books.length < 2) return null;
+  const extra = books.length - MINI_MAX;
+  return (
+    <span className="series-mini-shelf" aria-hidden="true">
+      {books.slice(0, MINI_MAX).map((b) => (
+        <span key={b.title} className={`series-mini-cover${b.read ? "" : " is-unread"}`}>
+          <BookCover title={b.title} author={b.author} className="w-full" placeholder={<span />} />
+        </span>
+      ))}
+      {extra > 0 && <span className="series-mini-more">+{extra}</span>}
+    </span>
+  );
+}
+
 /* ── Rankings tab ─────────────────────────────────────────────────────────── */
 
 function RankingsTab({
@@ -300,12 +357,14 @@ function RankingsTab({
   emptyMsg,
   kind,
   volumes,
+  toRead,
   tierOf,
 }: {
   data: SeriesResponse;
   emptyMsg: string;
   kind: BookKind;
   volumes: Volumes;
+  toRead: ToReadVolumes;
   /** series → its tier on the Series Tier List (server-banded). */
   tierOf: Record<string, string>;
 }) {
@@ -439,6 +498,7 @@ function RankingsTab({
               <ScoreBreakdown
                 s={{ ...p, complete: completeOverride[p.series] ?? p.complete }}
                 volumes={volumes[p.series] ?? []}
+                toRead={toRead[p.series]}
                 kind={kind}
                 onToggleComplete={() => toggleComplete(p)}
                 pending={pending === p.series}
@@ -497,9 +557,11 @@ function RankingsTab({
                           <TierTag tier={tier} fill={fill} />{" "}
                         </>
                       )}
-                      {s.author} · {s.books} book{s.books !== 1 ? "s" : ""}
+                      {s.author} · {s.books} read
+                      {toRead[s.series]?.length ? ` · ${toRead[s.series].length} to read` : ""}
                       {scored && row.complete === true ? " · finished" : ""}
                     </span>
+                    <MiniShelf books={shelfOf(volumes[s.series], toRead[s.series])} />
                   </span>
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own
                     display would beat a `hidden` utility on the same element. */}
@@ -532,6 +594,7 @@ function RankingsTab({
                     <ScoreBreakdown
                       s={row}
                       volumes={volumes[s.series] ?? []}
+                      toRead={toRead[s.series]}
                       kind={kind}
                       onToggleComplete={() => toggleComplete(s)}
                       pending={pending === s.series}
@@ -601,11 +664,13 @@ function SeriesSingle({
   seriesData,
   tiersData,
   volumes,
+  toRead,
   kind = "fiction",
 }: {
   seriesData: SeriesResponse;
   tiersData: SeriesTiersResponse;
   volumes: Volumes;
+  toRead: ToReadVolumes;
   kind?: BookKind;
 }) {
   const tierOf = useMemo(
@@ -632,7 +697,7 @@ function SeriesSingle({
       <SubTabs active={tab} onChange={setTab} />
 
       {tab === "rankings" ? (
-        <RankingsTab data={seriesData} emptyMsg={emptyMsg} kind={kind} volumes={volumes} tierOf={tierOf} />
+        <RankingsTab data={seriesData} emptyMsg={emptyMsg} kind={kind} volumes={volumes} toRead={toRead} tierOf={tierOf} />
       ) : (
         <TiersTab data={tiersData} emptyMsg={emptyMsg} volumes={volumes} />
       )}
@@ -655,8 +720,8 @@ export default function SeriesView({
   nonfiction,
   initialType = "fiction",
 }: {
-  fiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes };
-  nonfiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes };
+  fiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes; toRead?: ToReadVolumes };
+  nonfiction: { seriesData: SeriesResponse; tiersData: SeriesTiersResponse; volumes?: Volumes; toRead?: ToReadVolumes };
   initialType?: TypeScope;
 }) {
   const [type, setType] = useState<TypeScope>(initialType === "nonfiction" ? "nonfiction" : "fiction");
@@ -669,6 +734,7 @@ export default function SeriesView({
         seriesData={active.seriesData}
         tiersData={active.tiersData}
         volumes={active.volumes ?? {}}
+        toRead={active.toRead ?? {}}
         kind={isNon ? "nonfiction" : "fiction"}
       />
     </div>

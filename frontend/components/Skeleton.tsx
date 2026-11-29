@@ -331,6 +331,13 @@ export function SkeletonBookList({
             <span className="min-w-0 flex-1 space-y-2">
               <Skeleton h="0.85rem" w={`${78 - (i % 4) * 12}%`} />
               <Skeleton h="0.65rem" w={`${46 - (i % 3) * 8}%`} />
+              {stack && (
+                <span className="series-mini-shelf">
+                  {Array.from({ length: 4 + (i % 4) }, (_, j) => (
+                    <span key={j} className="series-mini-cover"><SkeletonCover className="w-full" /></span>
+                  ))}
+                </span>
+              )}
             </span>
             <Skeleton w="4.5rem" h="1.1rem" radius="9999px" className="hidden sm:block shrink-0" />
           </li>

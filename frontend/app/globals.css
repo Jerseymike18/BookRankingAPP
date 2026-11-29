@@ -787,6 +787,17 @@ select:not([multiple]):not([size]) {
 }
 @media (prefers-reduced-motion: reduce) { .score-meter > span { transition: none; } }
 
+/* Series row: the whole series in reading order as tiny covers — read
+   volumes solid, ones still on the To-Read list dimmed with a dashed edge. */
+.series-mini-shelf { display: flex; align-items: center; gap: 3px; margin-top: 0.45rem; }
+.series-mini-cover { flex-shrink: 0; width: 1.15rem; }
+.series-mini-cover .book-cover { display: block; border-radius: 2px; }
+.series-mini-cover.is-unread, .series-shelf-item.is-unread { opacity: 0.38; filter: grayscale(0.6); }
+.series-mini-cover.is-unread .book-cover,
+.series-shelf-item.is-unread .book-cover { outline: 1px dashed var(--color-faint); outline-offset: 1px; }
+.series-mini-more { font-size: 0.65rem; font-weight: 700; color: var(--color-faint); padding-left: 0.15rem; }
+@media (min-width: 640px) { .series-mini-cover { width: 1.35rem; } }
+
 /* Series breakdown: the volumes read, in order, as a small shelf. */
 .series-shelf {
   display: flex;
