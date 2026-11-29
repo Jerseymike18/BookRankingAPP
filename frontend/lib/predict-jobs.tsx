@@ -87,6 +87,17 @@ async function mapPool<T>(
   );
 }
 
+/** mapPool, collecting each item's result in input order. */
+async function mapPoolResults<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  await mapPool(items, limit, async (item, i) => { out[i] = await fn(item); });
+  return out;
+}
+
 /* Max grounded refines in flight at once. MEASURED, not assumed (2026-07-21):
    grounding 15 cold books took 333s at concurrency 8 but 386s at 15 — the wider
    fan-out is 16% SLOWER, not faster. Each grounded call is one Opus web_search
@@ -161,6 +172,11 @@ export interface PredictRunState {
    *  on the read-queue now, so the cards have done their job — this one line is
    *  what is left to say they landed. Not persisted: it reports a moment. */
   savedNote: string | null;
+  /** Titles this run has saved to the to-read list (auto-saved as each book was
+   *  scored). Their cards stay on screen; Undo / ✕ take them back off. */
+  saved: string[];
+  /** The last few requests, newest first — the "Recent" chips under the box. */
+  recent: string[];
 }
 
 const EMPTY_RUN: PredictRunState = {
@@ -184,6 +200,8 @@ const EMPTY_RUN: PredictRunState = {
   interrupted: null,
   cancelled: null,
   savedNote: null,
+  saved: [],
+  recent: [],
 };
 
 type AllRuns = Record<BookKind, PredictRunState>;
@@ -216,6 +234,8 @@ export type PredictNotice =
       failed: number;
       grounded: number;
       groundable: number;
+      /** Books this run saved to the to-read list (auto-save). */
+      saved?: number;
     }
   | {
       type: "repredict";
@@ -226,7 +246,7 @@ export type PredictNotice =
     };
 
 type NoticeInput =
-  | { type: "run"; kind: BookKind; scored: number; failed: number; grounded: number; groundable: number }
+  | { type: "run"; kind: BookKind; scored: number; failed: number; grounded: number; groundable: number; saved?: number }
   | { type: "repredict"; kind: BookKind; title: string; report: RepredictOneReport };
 
 /** One saved book being re-predicted from the read-queue. Keyed by kind+title so
@@ -326,6 +346,8 @@ interface PredictJobsValue {
   refineRemaining: (kind: BookKind, targets: ScoredCandidate[]) => void;
   repredictOne: (kind: BookKind, title: string) => void;
   save: (kind: BookKind, targets: ScoredCandidate[]) => void;
+  /** Take every book this run saved back off the to-read list. */
+  undoSaved: (kind: BookKind) => void;
   removeBook: (kind: BookKind, title: string) => void;
   restoreAll: (kind: BookKind) => void;
 }
@@ -372,6 +394,8 @@ export function toSnapshot(runs: AllRuns, genreTab: GenreTabState) {
     removed: r.removed,
     saveResults: r.saveResults,
     repredictErrors: r.repredictErrors,
+    saved: r.saved,
+    recent: r.recent,
     busy: isRunBusy(r),
   });
   return {
@@ -388,6 +412,9 @@ export function toSnapshot(runs: AllRuns, genreTab: GenreTabState) {
     },
   };
 }
+
+/** How many past requests the "Recent" chips keep. */
+export const RECENT_MAX = 6;
 
 const INTERRUPTED_MSG =
   "This run was interrupted when the page reloaded — the books already scored are " +
@@ -429,6 +456,8 @@ export function fromSnapshot(raw: string): { runs: AllRuns; genreTab: GenreTabSt
       removed: Array.isArray(s.removed) ? (s.removed as string[]) : [],
       saveResults: (s.saveResults as Record<string, string>) ?? {},
       repredictErrors: (s.repredictErrors as Record<string, string>) ?? {},
+      saved: Array.isArray(s.saved) ? (s.saved as unknown[]).filter((t): t is string => typeof t === "string") : [],
+      recent: Array.isArray(s.recent) ? (s.recent as unknown[]).filter((t): t is string => typeof t === "string").slice(0, RECENT_MAX) : [],
       interrupted: s.busy === true ? INTERRUPTED_MSG : null,
       cancelled: null,
     };
@@ -638,10 +667,18 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
   );
 
   const removeBook = useCallback(
-    (kind: BookKind, title: string) =>
-      patch(kind, (r) =>
-        r.removed.includes(title) ? r : { ...r, removed: [...r.removed, title] },
-      ),
+    (kind: BookKind, title: string) => {
+      // A card that already auto-saved is on the to-read list: ✕ takes it off.
+      if (runsRef.current[kind].saved.includes(title)) {
+        void PREDICT_RUNNERS[kind].unsave(title).catch(() => { /* already gone */ });
+      }
+      patch(kind, (r) => ({
+        ...r,
+        removed: r.removed.includes(title) ? r.removed : [...r.removed, title],
+        saved: r.saved.filter((t) => t !== title),
+        saveResults: Object.fromEntries(Object.entries(r.saveResults).filter(([t]) => t !== title)),
+      }));
+    },
     [patch],
   );
 
@@ -704,7 +741,43 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     [patch, runSignal],
   );
 
-  /** Score a candidate list, then eagerly ground the top K. This is the body of a
+  /** Save ONE scored book to the to-read list as soon as it has its quick
+   *  (memory) estimate. The server then grounds it with reader reviews in the
+   *  background (after-save grounding) and upgrades the stored prediction there —
+   *  so nobody waits on the slow web_search step. The card stays on the page,
+   *  marked saved. Skips a book removed meanwhile, already saved, or errored. */
+  const saveOne = useCallback(
+    async (kind: BookKind, res: ScoredCandidate, signal: AbortSignal): Promise<boolean> => {
+      const cur = runsRef.current[kind];
+      if (res.error || cur.removed.includes(res.title) || cur.saved.includes(res.title)) return false;
+      try {
+        const out = await PREDICT_RUNNERS[kind].save(res, signal);
+        if (runsRef.current[kind].removed.includes(res.title)) {
+          // ✕'d while its save was in flight: take it straight back off.
+          void PREDICT_RUNNERS[kind].unsave(res.title).catch(() => {});
+          return false;
+        }
+        patch(kind, (r) => ({
+          ...r,
+          saved: r.saved.includes(res.title) ? r.saved : [...r.saved, res.title],
+          saveResults: { ...r.saveResults, [res.title]: out.message || "Saved." },
+          saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
+        }));
+        return true;
+      } catch (e: unknown) {
+        if (isCancelled(e)) return false;
+        patch(kind, (r) => ({
+          ...r,
+          saveResults: { ...r.saveResults, [res.title]: `Error: ${e instanceof Error ? e.message : "Failed"}` },
+          saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
+        }));
+        return false;
+      }
+    },
+    [patch],
+  );
+
+  /** Score a candidate list, saving each book as it lands. This is the body of a
    *  "run": it is what the nav pill tracks and what the finish banner announces,
    *  so the announcement fires exactly once, here, after the eager grounding
    *  settles — never from the gap between the two phases.
@@ -730,6 +803,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         interrupted: null,
       }));
       const results: ScoredCandidate[] = [];
+      const saves: Promise<boolean>[] = [];
       await mapPool(candidates, SCORE_CONCURRENCY, async (c) => {
         // Checked per item: mapPool queues the rest behind the pool, so a Stop
         // (or a ✕ on a still-queued candidate) must keep them from going out.
@@ -762,30 +836,32 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           ...r,
           scored: [...r.scored, res],
           scoringCount: (r.scoringCount ?? 0) + 1,
+          saveProgress: res.error ? r.saveProgress : { ...r.saveProgress, total: r.saveProgress.total + 1 },
         }));
+        // Logged to the to-read list straight away, as the quick estimate.
+        if (!res.error) saves.push(saveOne(kind, res, signal));
       });
       if (signal.aborted) return;   // cancelRun already wrote the note + state
-      patch(kind, (r) => ({ ...r, scoringCount: null, scoringDone: true }));
+      // Scoring is done; the run stays busy (saving) until the last save lands,
+      // so a new request can't start underneath it.
+      patch(kind, (r) => ({ ...r, scoringCount: null, scoringDone: true, saving: saves.length > 0 }));
 
       const ok = results.filter((r) => !r.error);
-      // Eager pass (fiction only — nonfiction has no grounded upgrade):
-      // grounded-refine only the top few by predicted score; the rest refine
-      // on demand (per card, or "Refine all") so a large run doesn't fire N
-      // slow calls.
-      const alreadyGrounded = ok.filter((r) => r.sourcing === "hybrid").length;
-      const groundable = ok.filter(
-        (r) => r.hybrid_available || r.sourcing === "hybrid",
-      ).length;
-      let grounded = alreadyGrounded;
-      if (PREDICT_RUNNERS[kind].refine) {
-        const removedNow = new Set(runsRef.current[kind].removed);
-        const eager = ok
-          .filter((r) => !removedNow.has(r.title))
-          .sort((a, b) => PREDICT_RUNNERS[kind].primaryScore(b) - PREDICT_RUNNERS[kind].primaryScore(a))
-          .slice(0, EAGER_REFINE_K);
-        grounded += await refineSet(kind, eager);
-      }
+      // No eager grounding pass any more: every book was saved with its quick
+      // estimate as it landed, and the server grounds saved books in the
+      // background. Waiting here only for the saves to finish.
+      const savedFlags = await Promise.all(saves);
       if (signal.aborted) return;
+      const nSaved = savedFlags.filter(Boolean).length;
+      patch(kind, (r) => ({
+        ...r,
+        saving: false,
+        savedNote: nSaved > 0
+          ? `Added ${nSaved} book${nSaved === 1 ? "" : "s"} to your to-read list.`
+          : r.savedNote,
+      }));
+      const grounded = 0;
+      const groundable = 0;
       announce({
         type: "run",
         kind,
@@ -793,9 +869,10 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         failed: results.length - ok.length,
         grounded,
         groundable,
+        saved: nSaved,
       });
     },
-    [patch, refineSet, announce],
+    [patch, saveOne, announce],
   );
 
   /** Ask the model for candidates, then score them straight away. Clears the
@@ -820,11 +897,12 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       // The box empties as soon as the run starts (the owner's ask): the text
       // lives on as the results heading (requestLabel), and comes back only if
       // finding books fails, so Predict can simply be pressed again.
-      patch(kind, () => ({
+      patch(kind, (prev) => ({
         ...EMPTY_RUN,
         request: "",
         requestLabel: request,
         genLoading: true,
+        recent: [request, ...prev.recent.filter((q) => q.toLowerCase() !== request.toLowerCase())].slice(0, RECENT_MAX),
       }));   // EMPTY_RUN also drops a previous run's savedNote
       void (async () => {
         try {
@@ -998,10 +1076,9 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     [patch, runSignal],
   );
 
-  /** Step 3 — save the kept, not-yet-saved books with bounded concurrency instead
-   *  of one-at-a-time; each save costs ~2 server-side LLM calls, so a sequential
-   *  loop stacked that cost linearly. `targets` comes from the view, which already
-   *  computes the opt-out kept set. */
+  /** Save the kept books that aren't saved yet — the path after an Undo, a
+   *  failed auto-save, or a run a reload cut off. Same per-book save as the
+   *  auto-save, so the cards stay on the page, marked saved. */
   const save = useCallback(
     (kind: BookKind, targets: ScoredCandidate[]) => {
       if (targets.length === 0 || runsRef.current[kind].saving) return;
@@ -1013,92 +1090,38 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         saveProgress: { done: 0, total: targets.length },
       }));
       void (async () => {
-        // Distinct titles write distinct keys of `newResults`, so the concurrent
-        // writes don't race (single-threaded event loop, one key each).
-        const newResults: Record<string, string> = {};
-        await mapPool(targets, SAVE_CONCURRENCY, async (r) => {
-          if (signal.aborted) return;   // never start a queued save after Stop
-          try {
-            const res = await PREDICT_RUNNERS[kind].save(r, signal);
-            newResults[r.title] = res.message || "Saved.";
-          } catch (e: unknown) {
-            // Leave a cancelled book with NO result rather than an error one, so
-            // it stays in `savable` and the reader can simply press Save again.
-            if (isCancelled(e)) return;
-            newResults[r.title] = `Error: ${e instanceof Error ? e.message : "Failed"}`;
-          }
-          // Count every finished save, successful or not — the bar tracks work
-          // completed, and the per-card message carries the outcome.
-          patch(kind, (prev) => ({
-            ...prev,
-            saveProgress: { ...prev.saveProgress, done: prev.saveProgress.done + 1 },
-          }));
-        });
-        if (signal.aborted) {
-          // Stopped mid-save: keep everything on screen, merged (not replaced)
-          // so an earlier batch's ✓ results survive, and let the reader see
-          // which books made it before pressing Save again.
-          patch(kind, (prev) => ({
-            ...prev,
-            saving: false,
-            saveResults: { ...prev.saveResults, ...newResults },
-          }));
-          return;
-        }
-        // A saved book is on the read-queue now, so its card has done its job —
-        // clear it off. A book whose save FAILED stays, with its error, so the
-        // reader can retry it. When nothing is left to act on, the whole run is
-        // cleared (candidates, removed, failed-to-score) and the page is back to
-        // a fresh request box; the typed request is kept for a follow-up.
-        const savedTitles = new Set(
-          Object.entries(newResults)
-            .filter(([, msg]) => !msg.startsWith("Error"))
-            .map(([t]) => t),
-        );
-        const n = savedTitles.size;
-        const after = runsRef.current[kind];
-        const removedNow = new Set(after.removed);
-        const clearsAll = !after.scored.some(
-          (r) => !savedTitles.has(r.title) && !r.error && !removedNow.has(r.title),
-        );
-        if (clearsAll) {
-          // Nothing is left on the page, so grounding still queued for the
-          // cleared cards would be paid for and thrown away (the saved rows keep
-          // the scores they were saved with). Stop it quietly — this is not the
-          // reader's Stop, so no "Stopped" note.
-          runAbort.current[kind]?.abort();
-          runAbort.current[kind] = null;
-          refiningRef.current[kind].clear();
-        }
-        patch(kind, (prev) => {
-          const remaining = prev.scored.filter((r) => !savedTitles.has(r.title));
-          const removedSet = new Set(prev.removed);
-          const stillActionable = remaining.some(
-            (r) => !r.error && !removedSet.has(r.title),
-          );
-          const savedNote = n > 0
-            ? `Added ${n} book${n === 1 ? "" : "s"} to your read queue.`
-            : null;
-          if (!stillActionable) {
-            return {
-              ...EMPTY_RUN,
-              request: prev.request,
-              savedNote,
-            };
-          }
-          const saveResults = { ...prev.saveResults, ...newResults };
-          for (const t of savedTitles) delete saveResults[t];
-          return {
-            ...prev,
-            saving: false,
-            scored: remaining,
-            saveResults,
-            savedNote,
-          };
-        });
+        const flags = await mapPoolResults(targets, SAVE_CONCURRENCY, (t) => saveOne(kind, t, signal));
+        if (signal.aborted) return;
+        const n = flags.filter(Boolean).length;
+        patch(kind, (r) => ({
+          ...r,
+          saving: false,
+          savedNote: n > 0 ? `Added ${n} book${n === 1 ? "" : "s"} to your to-read list.` : r.savedNote,
+        }));
       })();
     },
-    [patch, runSignal],
+    [patch, runSignal, saveOne],
+  );
+
+  /** Undo the run's saves: take every book it put on the to-read list back off.
+   *  The cards stay (unsaved), so Save can put them back. */
+  const undoSaved = useCallback(
+    (kind: BookKind) => {
+      const titles = runsRef.current[kind].saved;
+      if (titles.length === 0) return;
+      patch(kind, (r) => ({
+        ...r,
+        saved: [],
+        saveResults: Object.fromEntries(Object.entries(r.saveResults).filter(([t]) => !titles.includes(t))),
+        savedNote: `Removed ${titles.length} book${titles.length === 1 ? "" : "s"} from your to-read list.`,
+      }));
+      // One at a time: each removal also rewrites the Up Next list, and
+      // overlapping rewrites could put a removed title back.
+      void (async () => {
+        for (const t of titles) await PREDICT_RUNNERS[kind].unsave(t).catch(() => {});
+      })();
+    },
+    [patch],
   );
 
   /** Re-predict ONE saved book from the read-queue, in the background.
@@ -1219,6 +1242,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       refineRemaining,
       repredictOne,
       save,
+      undoSaved,
       removeBook,
       restoreAll,
     }),
@@ -1227,7 +1251,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       cancelQueueRepredict, cancelRun, dismissCancelled, dismissSavedNote, activeKind, notice,
       dismissNotice, setRequest, genreTab, patchGenreTab, requestFocusOnArrival,
       consumeArrivalFocus, dismissInterrupted, dismissGenError, generate, score, refineOne,
-      refineRemaining, repredictOne, save, removeBook, restoreAll,
+      refineRemaining, repredictOne, save, undoSaved, removeBook, restoreAll,
     ],
   );
 

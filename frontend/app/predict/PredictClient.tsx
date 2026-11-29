@@ -5,40 +5,21 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import CountUp from "@/components/CountUp";
 import { LandingLadder } from "@/components/LandingLadder";
 import Link from "next/link";
-import { usePredictJobs, isRunBusy, EAGER_REFINE_K } from "@/lib/predict-jobs";
+import { usePredictJobs, isRunBusy } from "@/lib/predict-jobs";
 import { PREDICT_RUNNERS } from "@/lib/predict-runners";
-import type { ResearchResult, ScoredCandidate, Candidate, BookKind } from "@/lib/types";
+import type { ResearchResult, ScoredCandidate, BookKind } from "@/lib/types";
 import type { BookStanding } from "@/lib/api";
 import { Card, StopButton, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJobStatus";
-import { SortableTable } from "@/components/SortableTable";
-import type { ColDef } from "@/components/SortableTable";
 import { ProgressBar } from "@/components/ProgressBar";
-import { SkeletonCardList } from "@/components/Skeleton";
 import { SegmentedTabs, KIND_TABS } from "@/components/SegmentedTabs";
 import Glyph from "@/components/Glyph";
 import { CoverScore } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
-import { componentLabel } from "@/lib/format";
-
-/* ── Candidate table columns ─────────────────────────────────────────────── */
-
-const CANDIDATE_COLS: ColDef<Candidate>[] = [
-  { key: "title",  label: "Title",  type: "string", getValue: (c) => c.title,
-    formatter: (v, c) => c.requested
-      ? <span>{v}{" "}<span
-          className="ml-1 px-1.5 py-0.5 rounded text-[0.65rem] font-semibold uppercase tracking-wide align-middle"
-          style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}
-        >your pick</span></span>
-      : <>{v}</> },
-  { key: "author", label: "Author", type: "string", getValue: (c) => c.author },
-  { key: "genre",  label: "Genre",  type: "string", getValue: (c) => c.genre ?? "",
-    formatter: (v) => v ? <span className="genre-chip">{v}</span> : <span style={{ color: "var(--color-faint)", fontSize: "0.75rem" }}>auto-detect</span> },
-  { key: "series", label: "Series", type: "string", getValue: (c) => c.series ?? "",
-    formatter: (v) => v ? <>{v}</> : <span style={{ color: "var(--color-faint)" }}>—</span> },
-  { key: "series_number", label: "#", type: "numeric", getValue: (c) => c.series_number ?? null,
-    formatter: (v) => (v === null || v === undefined) ? <span style={{ color: "var(--color-faint)" }}>—</span> : <>{v}</> },
-];
+import { componentLabel, seriesLabel } from "@/lib/format";
+import BookDetailSheet from "@/components/BookDetailSheet";
+import BookCover from "@/components/BookCover";
+import { useFlip } from "@/lib/use-flip";
 
 /* ── Shared input styles ─────────────────────────────────────────────────── */
 
@@ -171,8 +152,9 @@ function PredictFlow({
   const {
     request, requestLabel, candidates, genNote, genSources, genLoading, genError,
     scored, scoringCount, scoringDone, saveResults, saving, saveProgress,
-    repredictErrors, interrupted, cancelled, savedNote,
+    repredictErrors, interrupted, cancelled, savedNote, saved, recent,
   } = run;
+  const savedSet = useMemo(() => new Set(saved), [saved]);
   // Clear a stale generation error on arrival.
   //
   // Errors and results now have the same lifetime — the provider — but they want
@@ -198,58 +180,38 @@ function PredictFlow({
 
   const nCached = candidates?.filter((c) => c.cached).length ?? 0;
   const nNew = (candidates?.length ?? 0) - nCached;
-  const okScored = scored
-    .filter((r) => !r.error)
-    .sort((a, b) => config.primaryScore(b) - config.primaryScore(a));
+  // While books are still arriving they keep their arrival order, so nothing
+  // jumps under the reader; once scoring is done the list sorts by score once,
+  // and the cards slide into place (useFlip below).
+  const okScored = scored.filter((r) => !r.error);
+  if (scoringDone) okScored.sort((a, b) => config.primaryScore(b) - config.primaryScore(a));
   const failedScored = scored.filter((r) => !!r.error);
   // Opt-out save model: every scored book is queued to save UNLESS the reader
   // removed it with the ✕. `kept` is what's shown + saved; `savable` also excludes
   // ones already saved so re-clicking Save doesn't re-POST (and hit a dup refusal).
   const kept = okScored.filter((r) => !removed.has(r.title));
-  const savable = kept.filter((r) => !saveResults[r.title]);
+  const savable = kept.filter((r) => !savedSet.has(r.title) && !(saveResults[r.title] && !saveResults[r.title].startsWith("Error")));
+  // Candidates still waiting for their score — shown as cards straight away.
+  const pending = (candidates ?? []).filter(
+    (c) => !scoredTitles.has(c.title) && !removed.has(c.title),
+  );
+  const listRef = useRef<HTMLDivElement>(null);
+  useFlip(listRef);
   const nRemoved = removed.size;
   const refiningCount = refiningTitles.size;
-  // Candidates that could still be grounded but haven't been (and aren't in flight).
-  // Excludes removed books — no point grounding something the reader discarded.
-  const unrefined = kept.filter(
-    (r) => r.hybrid_available && r.sourcing !== "hybrid" && !refiningTitles.has(r.title),
-  );
-  // Grounding progress across the whole kept set. A book already grounded when
-  // it was scored counts as done.
-  const groundable = kept.filter((r) => r.hybrid_available || r.sourcing === "hybrid").length;
-  const grounded = kept.filter((r) => r.sourcing === "hybrid").length;
+  const groundable = 0;
+  const grounded = 0;
 
   // The candidate list only earns its space while there is something to do with
   // it: trimming books before their call goes out. Once scoring has finished the
   // ranked cards below say everything it did, so it folds to one line. A single
   // named book never shows it at all — the card is the answer.
   const multi = (candidates?.length ?? 0) > 1;
-  const showCandidateTable = !!candidates && multi && !scoringDone;
   // A run a reload or Stop cut off before every candidate was scored.
   const canRescore =
     !busy && !!candidates && candidates.length > 0 &&
     (scored.length === 0 || !!interrupted);
 
-  const candidateCols = useMemo<ColDef<Candidate>[]>(() => [
-    ...CANDIDATE_COLS,
-    { key: "status", label: "Status", type: "string", sortable: false,
-      getValue: (c) => scoredTitles.has(c.title) ? "scored" : c.cached ? "cached" : "new",
-      formatter: (v) => v === "scored"
-        ? <span style={{ color: "var(--color-sage)" }}>✓ scored</span>
-        : <span style={{ color: "var(--color-faint)" }}>{v}</span> },
-    { key: "remove", label: "", type: "string", sortable: false, getValue: () => "",
-      formatter: (_v, c) => (
-        <button
-          onClick={() => jobs.removeBook(kind, c.title)}
-          className="inline-flex items-center justify-center w-6 h-6 rounded-md"
-          style={{ color: "var(--color-faint)" }}
-          title={scoredTitles.has(c.title) ? "Remove — don't save this book" : "Skip — don't score this book"}
-          aria-label={`Remove ${c.title}`}
-        >
-          <Glyph name="close" size={12} />
-        </button>
-      ) },
-  ], [jobs, kind, scoredTitles]);
 
   return (
     <div className="space-y-6">
@@ -308,6 +270,14 @@ function PredictFlow({
           <span className="flex-1">
             {savedNote}{" "}
             <Link href={config.queueHref} className="underline">Open it</Link>
+            {saved.length > 0 && !saving && (
+              <>
+                {" · "}
+                <button type="button" onClick={() => jobs.undoSaved(kind)} className="underline font-semibold">
+                  Undo
+                </button>
+              </>
+            )}
           </span>
           <button
             onClick={() => jobs.dismissSavedNote(kind)}
@@ -342,6 +312,27 @@ function PredictFlow({
           }}
           placeholder={config.placeholder}
         />
+        {/* Your last few requests, one tap to run again or tweak. */}
+        {recent.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Recent requests">
+            <span className="text-xs font-medium" style={{ color: "var(--color-faint)" }}>Recent</span>
+            {recent.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => {
+                  jobs.setRequest(kind, q);
+                  requestBoxRef?.current?.focus();
+                }}
+                disabled={busy}
+                className="btn-quiet px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 max-w-full truncate"
+                style={{ color: "var(--color-ink)" }}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Tap to fill — one of each kind of request the flow understands. */}
         <div className="flex flex-wrap gap-2 mt-3" aria-label="Example requests">
           {config.examples.map((ex) => (
@@ -423,37 +414,11 @@ function PredictFlow({
         <InfoBox message={genNote} />
       )}
 
-      {showCandidateTable && (
-        <Card>
-          <p
-            className="font-semibold text-sm mb-1"
-            style={{ color: "var(--color-ink)" }}
-          >
-            Candidates for: <em>{requestLabel}</em>
-          </p>
-          <p className="text-xs mb-3" style={{ color: "var(--color-muted)" }}>
-            {nCached} already researched (free) · {nNew} new ({config.newCostHint})
-            {scoring && " · ✕ one to skip it before its call goes out"}
-          </p>
-          <SortableTable<Candidate>
-            columns={candidateCols}
-            data={candidates.filter((c) => !removed.has(c.title))}
-            defaultSort={{
-              key: candidates.some((c) => c.series_number != null) ? "series_number" : "title",
-              dir: "asc",
-            }}
-            getRowKey={(c) => c.title}
-            pinFirst={(c) => !!c.requested}
-          />
-          <SeriesSources sources={genSources} />
-        </Card>
-      )}
-
-      {/* Folded candidate summary once the cards below have taken over. */}
-      {candidates && candidates.length > 0 && !showCandidateTable && (
+      {/* What this run is for, once books have been found. */}
+      {candidates && candidates.length > 0 && (
         <div className="text-xs -mt-2" style={{ color: "var(--color-muted)" }}>
           {multi ? <>{candidates.length} candidates for <em>{requestLabel}</em></> : <em>{requestLabel}</em>}
-          {" · "}{nCached} already researched
+          {" · "}{nCached} already researched{nNew > 0 ? ` · ${nNew} new (${config.newCostHint})` : ""}
           <SeriesSources sources={genSources} />
         </div>
       )}
@@ -464,53 +429,56 @@ function PredictFlow({
         </SageButton>
       )}
 
-      {/* Scored results */}
-      {(okScored.length > 0 || scoring) && (
+      {/* Results: every book as a card from the moment it's found. Scored ones
+          lead (arrival order while scoring, then sorted once); the rest wait
+          below as "scoring…" cards that can be ✕'d before their call goes out. */}
+      {(okScored.length > 0 || pending.length > 0) && (
         <div className="space-y-4">
-          <div className="flex items-baseline gap-x-4 gap-y-1 flex-wrap">
+          <div>
             <h2 className="section-title">
-              Ranked by your predicted {config.primaryLabel}
+              {scoringDone ? `Ranked by your predicted ${config.primaryLabel}` : "Predicting…"}
             </h2>
-            {unrefined.length > 0 && (
-              <button
-                onClick={() => jobs.refineRemaining(kind, kept)}
-                className="text-xs underline"
-                style={{ color: "var(--color-sage)" }}
-                title={`The top ${EAGER_REFINE_K} are grounded automatically`}
-              >
-                Ground {refiningCount > 0 ? `${unrefined.length} more` : `all ${unrefined.length}`} with reviews
-              </button>
-            )}
+            <p className="text-xs mt-1" style={{ color: "var(--color-muted)" }}>
+              {config.showGroundingBadge
+                ? "Each book is saved to your To-Read as soon as it's scored, as a quick estimate. Reader-review grounding then refines it there in the background — no waiting here."
+                : "Each book is saved to your To-Read as soon as it's scored. Low-confidence estimates — the rated nonfiction library is still small."}
+            </p>
           </div>
-          <p className="text-xs -mt-2" style={{ color: "var(--color-muted)" }}>
-            {config.showGroundingBadge
-              ? "Scores update live as reviews come in. Open a card for its grounding, interval and components."
-              : "Low-confidence estimates — the rated nonfiction library is still small. Treat these as rough until it grows."}
-          </p>
 
-          {kept.map((r, i) => (
-            <ScoredCard
-              key={r.title}
-              result={r}
-              rank={i + 1}
-              lead={multi && i === 0 && kept.length > 1}
-              defaultOpen={!multi}
-              primaryScore={config.primaryScore(r)}
-              showGroundingBadge={config.showGroundingBadge}
-              categoryOrder={r.category_order?.length ? r.category_order : categoryOrder}
-              kind={kind}
-              onRemove={() => jobs.removeBook(kind, r.title)}
-              saveMsg={saveResults[r.title]}
-              refining={refiningTitles.has(r.title)}
-              onRefine={config.hasRefine ? () => jobs.refineOne(kind, r.title) : undefined}
-              repredicting={repredictingTitles.has(r.title)}
-              onRepredict={config.hasRepredict ? () => jobs.repredictOne(kind, r.title) : undefined}
-              repredictError={repredictErrors[r.title]}
-            />
-          ))}
-
-          {/* Where the next card lands while scoring is still running. */}
-          {scoring && <SkeletonCardList cards={1} />}
+          <div ref={listRef} className="relative space-y-3">
+            {kept.map((r, i) => (
+              <div key={r.title} data-flip={r.title}>
+                <ScoredCard
+                  result={r}
+                  rank={i + 1}
+                  lead={scoringDone && multi && i === 0 && kept.length > 1}
+                  defaultOpen={!multi}
+                  asSheet={multi}
+                  saved={savedSet.has(r.title)}
+                  queueHref={config.queueHref}
+                  primaryScore={config.primaryScore(r)}
+                  showGroundingBadge={config.showGroundingBadge}
+                  categoryOrder={r.category_order?.length ? r.category_order : categoryOrder}
+                  kind={kind}
+                  onRemove={() => jobs.removeBook(kind, r.title)}
+                  saveMsg={saveResults[r.title]}
+                  refining={refiningTitles.has(r.title)}
+                  repredicting={repredictingTitles.has(r.title)}
+                  onRepredict={config.hasRepredict ? () => jobs.repredictOne(kind, r.title) : undefined}
+                  repredictError={repredictErrors[r.title]}
+                />
+              </div>
+            ))}
+            {scoring && pending.map((c) => (
+              <div key={c.title} data-flip={c.title}>
+                <PendingCard
+                  title={c.title}
+                  author={c.author}
+                  onRemove={() => jobs.removeBook(kind, c.title)}
+                />
+              </div>
+            ))}
+          </div>
 
           {failedScored.length > 0 && (
             <div
@@ -522,18 +490,16 @@ function PredictFlow({
             </div>
           )}
 
-          {/* Save is offered as soon as a card exists — waiting on the grounding
-              pass is optional, since a grounded score that lands after the save
-              would only matter to the card, and the reader can Re-predict. */}
-          {okScored.length > 0 && !scoring && (
-            <div className="flex items-center gap-3 pt-2 flex-wrap">
+          {/* Books not on the list: removed with ✕, after an Undo, or a save
+              that failed. Saving them is one press. */}
+          {!scoring && !saving && (savable.length > 0 || nRemoved > 0) && (
+            <div className="flex items-center gap-3 pt-1 flex-wrap">
               <p className="text-sm" style={{ color: "var(--color-muted)" }}>
                 {savable.length > 0
-                  ? `${savable.length} book${savable.length > 1 ? "s" : ""} will be saved to your ${config.savedNoun} — remove any you don't want with ✕`
-                  : kept.length > 0
-                    ? "All saved."
-                    : "Every book removed — nothing to save."}
-                {nRemoved > 0 && ` · ${nRemoved} removed`}
+                  ? `${savable.length} book${savable.length > 1 ? "s" : ""} not on your ${config.savedNoun}`
+                  : ""}
+                {savable.length > 0 && nRemoved > 0 ? " · " : ""}
+                {nRemoved > 0 ? `${nRemoved} removed` : ""}
               </p>
               {nRemoved > 0 && (
                 <button
@@ -546,13 +512,41 @@ function PredictFlow({
               )}
               {savable.length > 0 && (
                 <SageButton onClick={() => jobs.save(kind, savable)} disabled={saving}>
-                  {saving ? "Saving…" : `Save ${savable.length} to ${config.saveButtonNoun}`}
+                  {`Save ${savable.length} to ${config.saveButtonNoun}`}
                 </SageButton>
               )}
             </div>
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ── A found book still waiting for its score ─────────────────────────────── */
+
+function PendingCard({ title, author, onRemove }: { title: string; author: string; onRemove: () => void }) {
+  return (
+    <div className="queue-card row-enter flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3" aria-busy="true">
+      <span className="rank-num" aria-hidden="true">·</span>
+      <BookCover title={title} author={author} className="w-10 sm:w-11 animate-pulse" />
+      <div className="flex-1 min-w-0">
+        <p className="font-display font-semibold leading-tight text-base truncate" style={{ color: "var(--color-ink)" }}>{title}</p>
+        <p className="text-sm truncate" style={{ color: "var(--color-muted)" }}>
+          {author}
+          <span className="ml-2 text-xs animate-pulse" style={{ color: "var(--color-faint)" }}>scoring…</span>
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-md"
+        style={{ color: "var(--color-faint)" }}
+        title="Skip — don't score this book"
+        aria-label={`Skip ${title}`}
+      >
+        <Glyph name="close" size={14} />
+      </button>
     </div>
   );
 }
@@ -704,7 +698,15 @@ function ScoredCard({
   onRepredict,
   repredictError,
   lead = false,
+  asSheet = false,
+  saved = false,
+  queueHref = "/read-queue",
 }: {
+  /** Open the detail in the book sheet (a multi-book run) rather than inline. */
+  asSheet?: boolean;
+  /** Already on the to-read list (auto-saved). */
+  saved?: boolean;
+  queueHref?: string;
   result: ScoredCandidate;
   rank: number;
   /** The top card of a multi-book run — drawn larger, labelled "Best match". */
@@ -733,7 +735,14 @@ function ScoredCard({
   const [open, setOpen] = useState(defaultOpen);
   const landing = useLanding(result, kind);
   const hasBand = result.wa_low != null && result.wa_high != null;
-  const canRefine = !!onRefine && result.hybrid_available && result.sourcing !== "hybrid" && !refining;
+  void onRefine;   // grounding now happens after save, server-side
+  const [upNext, setUpNext] = useState<"idle" | "adding" | "added" | "error">("idle");
+  const addToUpNext = () => {
+    setUpNext("adding");
+    PREDICT_RUNNERS[kind].addToUpNext(result.title)
+      .then(() => setUpNext("added"))
+      .catch(() => setUpNext("error"));
+  };
 
   // One quiet status word in the header instead of buttons: the score in the
   // badge is what the reader scans for, and the actions live one tap away in
@@ -746,6 +755,134 @@ function ScoredCard({
       : result.sourcing === "hybrid"
         ? { text: "✓ reviews", color: "var(--color-sage)", pulse: false }
         : null;
+
+  const body = (
+    <div
+      className="px-5 py-4 space-y-4"
+      style={{
+        borderTop: "1px solid var(--color-rule)",
+        background: "var(--color-ground)",
+      }}
+    >
+
+      {/* Saved: where it went, and the next step. */}
+      {saved && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={addToUpNext}
+            disabled={upNext === "adding" || upNext === "added"}
+            className="px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-70"
+            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          >
+            {upNext === "added" ? "✓ In Up Next" : upNext === "adding" ? "Adding…" : "Add to Up Next"}
+          </button>
+          <Link href={queueHref} className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ color: "var(--color-sage)" }}>
+            Open To-Read
+          </Link>
+          {upNext === "error" && <span className="text-xs" style={{ color: "var(--color-danger)" }}>Couldn&rsquo;t add it — try again.</span>}
+        </div>
+      )}
+      {/* The reveal: the score counts up, the served 80% band draws out
+          from it, and (fiction) the two books it would sit between. */}
+      <div className="predict-reveal">
+        <div className="flex items-end gap-3">
+          <span className="predict-reveal-score">
+            <CountUp text={primaryScore.toFixed(2)} />
+          </span>
+          <span className="text-xs leading-snug pb-1" style={{ color: "var(--color-muted)" }}>
+            {kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
+            {hasBand && kind === "fiction" && (
+              <>
+                <br />
+                <span className="tabular-nums">80% range {result.wa_low!.toFixed(2)}–{result.wa_high!.toFixed(2)}</span>
+              </>
+            )}
+          </span>
+        </div>
+        {/* Empirical 80% interval from LOO residuals at this data density. */}
+        {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
+      </div>
+      {landing && <LandingLadder predicted title={result.title} author={result.author} standing={landing} />}
+
+      <div className="flex items-center gap-3 text-sm flex-wrap">
+        {result.words && (
+          <span style={{ color: "var(--color-muted)" }}>
+            ~{result.words.toLocaleString()} words
+          </span>
+        )}
+        {/* Re-predict is the no-cache fresh look; for a saved book it also
+            updates the stored prediction. Reader-review grounding is no
+            longer a step here: it runs server-side after the save. */}
+        <span className="ml-auto flex gap-2">
+
+          {onRepredict && (
+            <button
+              onClick={onRepredict}
+              disabled={repredicting}
+              className="btn-quiet text-xs px-2 py-1 rounded-md disabled:opacity-60"
+              style={{
+                color: repredicting ? "var(--color-sage)" : "var(--color-muted)",
+                background: repredicting ? "var(--color-sage-light)" : undefined,
+              }}
+              title="Ignore the cached research and predict this book again from scratch"
+            >
+              {repredicting ? "Re-predicting…" : "Re-predict"}
+            </button>
+          )}
+        </span>
+      </div>
+
+      {/* PRIMARY reliability: the grounding badge (fiction) or the honest
+          low-confidence note (nonfiction — no grounding/interval available). */}
+      {showGroundingBadge ? (
+        <GroundingBadge nGenre={result.n_genre} nAuthor={result.n_author} />
+      ) : (
+        <InfoBox
+          message={
+            `Low confidence — only ${result.total} nonfiction book` +
+            `${result.total === 1 ? "" : "s"} rated, so this leans on priors. ` +
+            `Treat as a rough estimate until the library grows.`
+          }
+        />
+      )}
+
+      {result.wa_low != null && result.wa_high != null && (
+        <p className="text-sm" style={{ color: "var(--color-ink)" }}>
+          <strong>{result.wa.toFixed(2)}</strong>{" "}
+          <span style={{ color: "var(--color-muted)" }}>
+            ({result.wa_low.toFixed(2)}–{result.wa_high.toFixed(2)}, 80% interval)
+          </span>
+          {result.bucket_label && (
+            <span style={{ color: "var(--color-faint)" }}>
+              {" · "}{result.bucket_label}
+              {result.pooled && " (pooled)"}
+              {result.stale && " · stale"}
+            </span>
+          )}
+        </p>
+      )}
+
+      <p className="text-xs" style={{ color: "var(--color-faint)" }}>
+        Model self-confidence: {result.conf}
+        {showGroundingBadge && " — less reliable than the grounding signal above."}
+      </p>
+
+      <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} />
+
+      {result.blurb && (
+        <p className="text-sm italic" style={{ color: "var(--color-muted)" }}>
+          {result.blurb}
+        </p>
+      )}
+      {result.keywords && (
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>
+          {result.keywords}
+        </p>
+      )}
+
+    </div>
+  );
 
   return (
     <div
@@ -814,140 +951,41 @@ function ScoredCard({
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 8.5l7 7 7-7" />
         </svg>
-        {/* Remove from the save set (opt-out): everything saves unless dropped here */}
-        {!saveMsg && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove();
-            }}
-            className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-md"
-            style={{ color: "var(--color-faint)" }}
-            title="Remove — don't save this book"
-            aria-label={`Remove ${result.title}`}
-          >
-            <Glyph name="close" size={14} />
-          </button>
-        )}
+        {/* ✕: before its save, drops the book; after, takes it off the to-read list. */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-md"
+          style={{ color: "var(--color-faint)" }}
+          title={saved ? "Remove from your to-read list" : "Remove — don't save this book"}
+          aria-label={saved ? `Remove ${result.title} from your to-read list` : `Remove ${result.title}`}
+        >
+          <Glyph name="close" size={14} />
+        </button>
       </div>
 
-      {/* Expanded detail */}
-      {open && (
-        <div
-          className="px-5 py-4 space-y-4"
-          style={{
-            borderTop: "1px solid var(--color-rule)",
-            background: "var(--color-ground)",
-          }}
+      {/* Expanded detail: inline for a single named book (the detail IS the
+          answer), the book sheet for a run of several. */}
+      {open && !asSheet && body}
+      {open && asSheet && (
+        <BookDetailSheet
+          kind={kind}
+          title={result.title}
+          author={result.author}
+          score={primaryScore.toFixed(2)}
+          scoreLabel={kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
+          kicker={saved ? "Saved to To-Read" : "Prediction"}
+          facts={[
+            result.genre,
+            result.series ? seriesLabel(result.series, result.series_number) : null,
+            result.words ? `${Math.round(result.words / 1000)}k words` : null,
+          ]}
+          onClose={() => setOpen(false)}
         >
-          {/* The reveal: the score counts up, the served 80% band draws out
-              from it, and (fiction) the two books it would sit between. */}
-          <div className="predict-reveal">
-            <div className="flex items-end gap-3">
-              <span className="predict-reveal-score">
-                <CountUp text={primaryScore.toFixed(2)} />
-              </span>
-              <span className="text-xs leading-snug pb-1" style={{ color: "var(--color-muted)" }}>
-                {kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
-                {hasBand && kind === "fiction" && (
-                  <>
-                    <br />
-                    <span className="tabular-nums">80% range {result.wa_low!.toFixed(2)}–{result.wa_high!.toFixed(2)}</span>
-                  </>
-                )}
-              </span>
-            </div>
-            {/* Empirical 80% interval from LOO residuals at this data density. */}
-            {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
-          </div>
-          {landing && <LandingLadder predicted title={result.title} author={result.author} standing={landing} />}
-
-          <div className="flex items-center gap-3 text-sm flex-wrap">
-            {result.words && (
-              <span style={{ color: "var(--color-muted)" }}>
-                ~{result.words.toLocaleString()} words
-              </span>
-            )}
-            {/* Per-card actions. Refine is the one-time memory→grounded upgrade
-                (most cards get it automatically — top K); Re-predict is the
-                no-cache fresh look and works on any card, at any time. */}
-            <span className="ml-auto flex gap-2">
-              {canRefine && (
-                <button
-                  onClick={onRefine}
-                  className="btn-quiet text-xs px-2 py-1 rounded-md"
-                  style={{ color: "var(--color-sage)" }}
-                  title="Ground this book's scores with reader reviews"
-                >
-                  Ground with reviews
-                </button>
-              )}
-              {onRepredict && (
-                <button
-                  onClick={onRepredict}
-                  disabled={repredicting}
-                  className="btn-quiet text-xs px-2 py-1 rounded-md disabled:opacity-60"
-                  style={{
-                    color: repredicting ? "var(--color-sage)" : "var(--color-muted)",
-                    background: repredicting ? "var(--color-sage-light)" : undefined,
-                  }}
-                  title="Ignore the cached research and predict this book again from scratch"
-                >
-                  {repredicting ? "Re-predicting…" : "Re-predict"}
-                </button>
-              )}
-            </span>
-          </div>
-
-          {/* PRIMARY reliability: the grounding badge (fiction) or the honest
-              low-confidence note (nonfiction — no grounding/interval available). */}
-          {showGroundingBadge ? (
-            <GroundingBadge nGenre={result.n_genre} nAuthor={result.n_author} />
-          ) : (
-            <InfoBox
-              message={
-                `Low confidence — only ${result.total} nonfiction book` +
-                `${result.total === 1 ? "" : "s"} rated, so this leans on priors. ` +
-                `Treat as a rough estimate until the library grows.`
-              }
-            />
-          )}
-
-          {result.wa_low != null && result.wa_high != null && (
-            <p className="text-sm" style={{ color: "var(--color-ink)" }}>
-              <strong>{result.wa.toFixed(2)}</strong>{" "}
-              <span style={{ color: "var(--color-muted)" }}>
-                ({result.wa_low.toFixed(2)}–{result.wa_high.toFixed(2)}, 80% interval)
-              </span>
-              {result.bucket_label && (
-                <span style={{ color: "var(--color-faint)" }}>
-                  {" · "}{result.bucket_label}
-                  {result.pooled && " (pooled)"}
-                  {result.stale && " · stale"}
-                </span>
-              )}
-            </p>
-          )}
-
-          <p className="text-xs" style={{ color: "var(--color-faint)" }}>
-            Model self-confidence: {result.conf}
-            {showGroundingBadge && " — less reliable than the grounding signal above."}
-          </p>
-
-          <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} />
-
-          {result.blurb && (
-            <p className="text-sm italic" style={{ color: "var(--color-muted)" }}>
-              {result.blurb}
-            </p>
-          )}
-          {result.keywords && (
-            <p className="text-xs" style={{ color: "var(--color-faint)" }}>
-              {result.keywords}
-            </p>
-          )}
-
-        </div>
+          {body}
+        </BookDetailSheet>
       )}
 
       {/* Re-predict failure — in the always-visible strip, not the collapsed
@@ -977,7 +1015,11 @@ function ScoredCard({
             className="text-xs"
             style={{ color: saveMsg.startsWith("Error") ? "var(--color-warning)" : "var(--color-sage)" }}
           >
-            {saveMsg.startsWith("Error") ? saveMsg : `✓ ${saveMsg}`}
+            {saveMsg.startsWith("Error")
+              ? saveMsg
+              : kind === "fiction"
+                ? "✓ Saved to To-Read · reader reviews are refining it there in the background"
+                : "✓ Saved to To-Read"}
           </p>
         </div>
       )}
@@ -1056,8 +1098,8 @@ function makeFictionConfig(categoryOrder: string[]): PredictFlowConfig {
       "Hyperion",
     ],
     newCostHint: "~1¢ and a few seconds each",
-    savedNoun: "recommendations (TBR)",
-    saveButtonNoun: "recommendations",
+    savedNoun: "To-Read list",
+    saveButtonNoun: "To-Read",
     queueHref: "/read-queue",
     hasRefine: !!PREDICT_RUNNERS.fiction.refine,
     hasRepredict: !!PREDICT_RUNNERS.fiction.repredict,
@@ -1088,8 +1130,8 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
       "Thinking, Fast and Slow",
     ],
     newCostHint: "one Opus call each",
-    savedNoun: "nonfiction TBR",
-    saveButtonNoun: "nonfiction TBR",
+    savedNoun: "nonfiction To-Read list",
+    saveButtonNoun: "To-Read",
     queueHref: "/read-queue?type=nonfiction",
     hasRefine: !!PREDICT_RUNNERS.nonfiction.refine,
     hasRepredict: !!PREDICT_RUNNERS.nonfiction.repredict,

@@ -117,3 +117,26 @@ describe("a corrupt payload must never reach the render", () => {
     expect(fromSnapshot("[1,2,3]")!.genreTab).toEqual(EMPTY_GENRE_TAB);
   });
 });
+
+describe("auto-save state", () => {
+  it("keeps the run's saved titles and recent requests across a reload", () => {
+    const run = {
+      request: "", candidates: null, scored: [], removed: [], saveResults: {},
+      repredictErrors: {}, saved: ["Piranesi"], recent: ["3 soft scifi books", "Hyperion"],
+      genLoading: false, scoringCount: null, refining: [], repredicting: [], saving: false,
+    };
+    const runs = { fiction: run, nonfiction: { ...run, saved: [], recent: [] } } as never;
+    const back = fromSnapshot(JSON.stringify(toSnapshot(runs, EMPTY_GENRE_TAB)))!;
+    expect(back.runs.fiction.saved).toEqual(["Piranesi"]);
+    expect(back.runs.fiction.recent).toEqual(["3 soft scifi books", "Hyperion"]);
+    expect(back.runs.nonfiction.recent).toEqual([]);
+  });
+  it("tolerates an older snapshot without them, and junk in them", () => {
+    const back = fromSnapshot(JSON.stringify({
+      fiction: { request: "x", saved: [1, "A"], recent: "nope" },
+    }))!;
+    expect(back.runs.fiction.saved).toEqual(["A"]);
+    expect(back.runs.fiction.recent).toEqual([]);
+    expect(back.runs.nonfiction.saved).toEqual([]);
+  });
+});

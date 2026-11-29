@@ -21,6 +21,12 @@ import {
   predictNonfiction,
   saveNonfictionRecommendation,
   discoverNonfictionCandidates,
+  deleteRecommendation,
+  deleteNonfictionRecommendation,
+  fetchQueue,
+  saveQueue,
+  fetchNonfictionQueue,
+  saveNonfictionQueue,
 } from "@/lib/api";
 import type {
   Candidate,
@@ -76,6 +82,11 @@ export interface PredictRunner {
   }>;
   score: (c: Candidate, signal?: AbortSignal) => Promise<ScoredCandidate>;
   save: (r: ScoredCandidate, signal?: AbortSignal) => Promise<{ message?: string }>;
+  /** Take a saved book back off the to-read list (the run's Undo, or ✕ on a
+   *  card that already auto-saved). */
+  unsave: (title: string) => Promise<unknown>;
+  /** Put a saved book at the end of the ordered Up Next queue (no-op if there). */
+  addToUpNext: (title: string) => Promise<void>;
   /** Grounded (hybrid) re-score. Fiction only — when omitted the eager pass, the
    *  per-card Refine button, and the refine banner all disable themselves. */
   refine?: (r: ScoredCandidate, signal?: AbortSignal) => Promise<ScoredCandidate>;
@@ -105,6 +116,16 @@ const FICTION_RUNNER: PredictRunner = {
       blurb: r.blurb || undefined,
       keywords: r.keywords || undefined,
     }, signal),
+  unsave: async (title) => {
+    await deleteRecommendation(title);
+    // Off Up Next too, so the queue never points at a book that's gone.
+    const q = await fetchQueue().catch(() => [] as string[]);
+    if (q.includes(title)) await saveQueue(q.filter((t) => t !== title));
+  },
+  addToUpNext: async (title) => {
+    const q = await fetchQueue();
+    if (!q.includes(title)) await saveQueue([...q, title]);
+  },
 };
 
 const NONFICTION_RUNNER: PredictRunner = {
@@ -139,6 +160,15 @@ const NONFICTION_RUNNER: PredictRunner = {
       blurb: r.blurb || undefined,
       keywords: r.keywords || undefined,
     }, signal),
+  unsave: async (title) => {
+    await deleteNonfictionRecommendation(title);
+    const q = await fetchNonfictionQueue().catch(() => [] as string[]);
+    if (q.includes(title)) await saveNonfictionQueue(q.filter((t) => t !== title));
+  },
+  addToUpNext: async (title) => {
+    const q = await fetchNonfictionQueue();
+    if (!q.includes(title)) await saveNonfictionQueue([...q, title]);
+  },
 };
 
 export const PREDICT_RUNNERS: Record<BookKind, PredictRunner> = {

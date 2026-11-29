@@ -190,6 +190,9 @@ function noticeSummary(notice: PredictNotice): {
   const parts: string[] = [
     `${notice.scored} book${notice.scored === 1 ? "" : "s"} scored`,
   ];
+  if (notice.saved) {
+    parts.push(`${notice.saved} saved to your to-read list`);
+  }
   if (notice.groundable > 0) {
     parts.push(`${notice.grounded} of ${notice.groundable} grounded with reviews`);
   }
