@@ -10,7 +10,7 @@
 
 export type GlyphName =
   | "close" | "plus" | "minus" | "arrow-up" | "arrow-down"
-  | "chevron-down" | "chevron-up" | "chevron-right";
+  | "chevron-down" | "chevron-up" | "chevron-right" | "search";
 
 const PATHS: Record<GlyphName, string> = {
   close: "M6 6l12 12M18 6L6 18",
@@ -22,6 +22,7 @@ const PATHS: Record<GlyphName, string> = {
   "chevron-down": "M5 8.5l7 7 7-7",
   "chevron-up": "M5 15.5l7-7 7 7",
   "chevron-right": "M8.5 5l7 7-7 7",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20",
 };
 
 export default function Glyph({

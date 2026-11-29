@@ -533,6 +533,38 @@ select:not([multiple]):not([size]) {
   box-shadow: var(--shadow-card);
 }
 
+/* Search (components/SearchOverlay.tsx): a Spotlight-style panel near the top. */
+.search-panel {
+  position: relative;
+  width: min(36rem, calc(100% - 1.5rem));
+  margin-top: max(4.5rem, calc(env(safe-area-inset-top) + 1rem));
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sheet), var(--shadow-card-hover);
+  animation: row-enter 180ms ease-out backwards;
+}
+.search-group {
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.45rem 1rem;
+  text-align: left;
+}
+/* The panel itself is the field — no second focus ring around the input. */
+.search-panel input:focus { box-shadow: none; }
+.search-row.is-active { background: var(--color-surface-2); }
+.search-row .book-cover { display: block; }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */
@@ -543,7 +575,7 @@ select:not([multiple]):not([size]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state,
+  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state, .search-panel,
   .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
   .empty-btn:active { transform: none; }
   .book-tap, .book-tap:active { transition: none; transform: none; }

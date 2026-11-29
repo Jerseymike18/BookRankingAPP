@@ -4,6 +4,7 @@ import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
+import { SearchButton } from "@/components/SearchOverlay";
 import CurrentlyReadingHero from "@/components/CurrentlyReadingHero";
 
 export const dynamic = "force-dynamic";
@@ -40,10 +41,12 @@ export default async function StatsPage({
   ].filter((r) => r != null);
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-6 flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           Stats
         </h1>
+        {/* Phones have no top-bar search; desktop does (⌘K too). */}
+        <SearchButton className="md:hidden" />
       </div>
       <CurrentlyReadingHero slots={reading} />
       {/* The year chart leads; tapping a bar, year or track filters the

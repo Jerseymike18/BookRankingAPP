@@ -4,6 +4,7 @@ import "./globals.css";
 import { SPLASH_SCREENS } from "@/lib/splash-screens";
 import { DesktopTopBar, MobileTopBar, TabBar, AddBookFab } from "@/components/Nav";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
+import SearchOverlay from "@/components/SearchOverlay";
 import { PredictJobsProvider } from "@/lib/predict-jobs";
 import { PredictJobBanner } from "@/components/PredictJobStatus";
 
@@ -98,6 +99,7 @@ export default function RootLayout({
           </main>
           <TabBar />
           <AddBookFab />
+          <SearchOverlay />
           {modal}
           <PredictJobBanner />
         </PredictJobsProvider>

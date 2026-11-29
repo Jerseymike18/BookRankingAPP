@@ -16,6 +16,8 @@
  * Every piece renders nothing on chromeless routes (/login, /try).
  */
 
+import { SearchButton, openSearch } from "@/components/SearchOverlay";
+import Glyph from "@/components/Glyph";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -476,6 +478,15 @@ export function TabBar() {
             }}
           >
             <div className="mx-auto mb-1 mt-1 h-1 w-10 rounded-full" style={{ background: "var(--color-rule)" }} />
+            <button
+              type="button"
+              onClick={() => { setMoreOpen(false); openSearch(); }}
+              className="w-full flex items-center gap-2.5 mx-1 my-2 px-3 h-11 rounded-xl text-sm text-left"
+              style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", width: "calc(100% - 0.5rem)" }}
+            >
+              <Glyph name="search" size={17} strokeWidth={2} />
+              Search your books
+            </button>
             {MORE_GROUPS.map((g) => (
               <GroupList key={g.id} group={g} path={path} onNavigate={() => setMoreOpen(false)} />
             ))}
@@ -575,6 +586,7 @@ export function DesktopTopBar() {
       <div className="max-w-5xl mx-auto px-8 h-14 flex items-center gap-4">
         <Wordmark />
         <nav aria-label="Main" className="ml-auto flex items-center gap-1">
+          <SearchButton label className="mr-1" />
           {TAB_GROUPS.map((g) => {
             const active = group?.id === g.id;
             const t = tabLink(g, active, path);
