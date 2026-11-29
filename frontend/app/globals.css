@@ -1302,7 +1302,7 @@ select:not([multiple]):not([size]) {
 /* Rank numeral: the hero of a ranking row; the top three get the podium size. */
 .rank-num {
   flex-shrink: 0;
-  width: 1.75rem;
+  min-width: 1.75rem;   /* grows for #100+ instead of running into the cover */
   text-align: right;
   font-family: var(--font-display);
   font-weight: 700;
@@ -1314,6 +1314,18 @@ select:not([multiple]):not([size]) {
 .rank-num.is-podium {
   font-size: 1.5rem;
   color: var(--color-ink);
+}
+/* "Where it landed": ranks run into the hundreds, so the column is wider
+   than a list's and every row's rank is the same size. */
+.ladder-rank {
+  flex-shrink: 0;
+  min-width: 2.25rem;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.95rem;
+  color: var(--color-muted);
 }
 
 .comp-tile {

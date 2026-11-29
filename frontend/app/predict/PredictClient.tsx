@@ -789,9 +789,12 @@ function ScoredCard({
         </div>
         <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
           <span className="genre-chip">{result.genre}</span>
-          <span className="text-xs" style={{ color: "var(--color-faint)" }}>
-            rank ~{result.rank} of {result.total}
-          </span>
+          {/* Open, the card shows where it would land in full — don't say it twice. */}
+          {!(open && landing) && (
+            <span className="text-xs" style={{ color: "var(--color-faint)" }}>
+              rank ~{result.rank} of {result.total}
+            </span>
+          )}
         </div>
         {status && (
           <span

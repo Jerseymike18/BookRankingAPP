@@ -1,7 +1,7 @@
 "use client";
 
-import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
-import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint";
+import BookCover, { TierTag } from "@/components/BookCover";
+import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 import type { BookStanding, StandingNeighbour } from "@/lib/api";
 
 /**
@@ -39,18 +39,11 @@ export function LandingLadder({
       </p>
       <ul>
         {above && <Neighbour n={above} />}
-        <li
-          className="flex items-center gap-3 px-4 py-2.5"
-          style={{ background: "var(--color-surface-2)" }}
-        >
-          <span className="rank-num is-podium">{rank}</span>
-          <CoverScore
-            title={title}
-            author={author}
-            score={standing.wa.toFixed(2)}
-            badgeStyle={tierCircleStyle(standing)}
-            className="w-10"
-          />
+        {/* This book: the same row shape as its neighbours (rank · cover · title ·
+            score), set apart by its tint, a sage rank and a bold score. */}
+        <li className="flex items-center gap-3 px-4 py-2.5" style={{ background: "var(--color-surface-2)" }}>
+          <span className="ladder-rank" style={{ color: "var(--color-sage)" }}>{rank}</span>
+          <BookCover title={title} author={author} className="w-9" />
           <span className="min-w-0 flex-1">
             <span className="block font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>
               {title}
@@ -64,6 +57,9 @@ export function LandingLadder({
               {author}
             </span>
           </span>
+          <span className="shrink-0 font-display text-base font-bold tabular-nums" style={{ color: "var(--color-sage)" }}>
+            {standing.wa.toFixed(2)}
+          </span>
         </li>
         {below && <Neighbour n={below} />}
       </ul>
@@ -74,8 +70,11 @@ export function LandingLadder({
 function Neighbour({ n }: { n: StandingNeighbour }) {
   return (
     <li className="flex items-center gap-3 px-4 py-2" style={{ borderTop: "1px solid var(--color-rule)" }}>
-      <span className="rank-num">{n.rank}</span>
-      <BookCover title={n.title} author={n.author} className="w-7 ml-1.5 mr-1.5" />
+      <span className="ladder-rank">{n.rank}</span>
+      {/* Same width as the middle row's cover, so the titles line up. */}
+      <span className="w-9 shrink-0 flex justify-center">
+        <BookCover title={n.title} author={n.author} className="w-7" />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-sm leading-snug truncate" style={{ color: "var(--color-ink)" }}>
           {n.title}
