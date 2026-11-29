@@ -15,11 +15,14 @@ export default function ScoreScale({
   value,
   onChange,
   optional = false,
+  readOnly = false,
 }: {
   label: string;
   value: string;
   onChange: (raw: string) => void;
   optional?: boolean;
+  /** Display only: the scale and number show, nothing moves. */
+  readOnly?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -36,7 +39,7 @@ export default function ScoreScale({
   };
 
   return (
-    <div className="score-scale">
+    <div className={`score-scale${readOnly ? " is-readonly" : ""}`}>
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className="text-xs font-medium truncate" style={{ color: "var(--color-muted)" }}>
           {label}
@@ -47,6 +50,8 @@ export default function ScoreScale({
           inputMode="decimal"
           value={value}
           placeholder="—"
+          readOnly={readOnly}
+          tabIndex={readOnly ? -1 : undefined}
           aria-label={`${label} score`}
           onChange={(e) => {
             const raw = e.target.value;
@@ -57,7 +62,7 @@ export default function ScoreScale({
         />
       </div>
       <div className="flex items-center gap-1.5">
-        <button
+        {!readOnly && <button
           type="button"
           className="score-scale-step"
           aria-label={`Lower ${label}`}
@@ -65,11 +70,12 @@ export default function ScoreScale({
           disabled={n === 0}
         >
           <Glyph name="minus" size={12} />
-        </button>
+        </button>}
         <div
           ref={track}
           role="slider"
-          tabIndex={0}
+          tabIndex={readOnly ? -1 : 0}
+          aria-readonly={readOnly || undefined}
           aria-label={label}
           aria-valuemin={0}
           aria-valuemax={10}
@@ -77,6 +83,7 @@ export default function ScoreScale({
           aria-valuetext={n == null ? "not scored" : fmt(n)}
           className={`score-scale-track${n == null ? " is-empty" : ""}`}
           onPointerDown={(e) => {
+            if (readOnly) return;
             dragging.current = true;
             (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
             fromPointer(e.clientX);
@@ -85,6 +92,7 @@ export default function ScoreScale({
           onPointerUp={() => { dragging.current = false; }}
           onPointerCancel={() => { dragging.current = false; }}
           onKeyDown={(e) => {
+            if (readOnly) return;
             const step = e.shiftKey ? 1 : 0.1;
             if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); set((n ?? 0) + step); }
             else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); set((n ?? 0) - step); }
@@ -96,7 +104,7 @@ export default function ScoreScale({
           <span className="score-scale-fill" style={{ width: `${(n ?? 0) * 10}%` }} aria-hidden="true" />
           {n != null && <span className="score-scale-thumb" style={{ left: `${n * 10}%` }} aria-hidden="true" />}
         </div>
-        <button
+        {!readOnly && <button
           type="button"
           className="score-scale-step"
           aria-label={`Raise ${label}`}
@@ -104,7 +112,7 @@ export default function ScoreScale({
           disabled={n === 10}
         >
           <Glyph name="plus" size={12} />
-        </button>
+        </button>}
       </div>
     </div>
   );

@@ -332,6 +332,8 @@ select:not([multiple]):not([size]) {
 }
 @media (min-width: 640px) { .detail-hero-cover { width: 8rem; } }
 .detail-hero-text { animation: row-enter 320ms 60ms ease-out backwards; }
+/* A long fact (a series name) shortens with an ellipsis instead of widening the sheet. */
+.detail-hero .genre-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .detail-kicker {
   font-size: 0.7rem;
   font-weight: 600;
@@ -655,6 +657,8 @@ select:not([multiple]):not([size]) {
   transform: translate(-50%, -50%);
   transition: left 90ms ease-out;
 }
+.score-scale.is-readonly .score-scale-track { cursor: default; }
+.score-scale.is-readonly .score-scale-input { background: transparent; }
 .score-scale-track.is-empty { background: color-mix(in srgb, var(--color-surface-2) 70%, transparent); }
 /* The live "would land" readout stays in view while scoring: above the phone
    tab bar on the page, at the bottom edge inside the Add-a-Book sheet. */

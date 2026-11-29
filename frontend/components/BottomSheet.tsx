@@ -150,7 +150,7 @@ export default function BottomSheet({
           </button>
         </div>
         <div
-          className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-2"
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 sm:px-6 pt-2"
           style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
         >
           {children}

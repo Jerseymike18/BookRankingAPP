@@ -3,7 +3,6 @@
 import ScoreScale from "@/components/ScoreScale";
 import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
-import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
@@ -60,42 +59,6 @@ function flattenComponentsToStrings(components: CategoryComponents): Record<stri
   return flat;
 }
 
-/* ── Read-only component grid ─────────────────────────────────────────── */
-
-function ComponentGrid({
-  components,
-  categoryOrder,
-  kind,
-}: {
-  components: CategoryComponents;
-  categoryOrder: string[];
-  kind: BookKind;
-}) {
-  return (
-    <div className="mt-4 space-y-3">
-      {categoryOrder.map((cat) => {
-        const comps = components[cat];
-        if (!comps || Object.keys(comps).length === 0) return null;
-        return (
-          <div key={cat}>
-            <p
-              className="text-xs font-semibold uppercase tracking-widest mb-2"
-              style={{ color: "var(--color-muted)" }}
-            >
-              {cat}
-            </p>
-            <div className="grid gap-1.5" style={SCORE_GRID_STYLE}>
-              {Object.entries(comps).map(([comp, val]) => (
-                <ScoreTile key={comp} label={componentLabel(comp, kind)} value={val} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /* ── Editable score grid ─────────────────────────────────────────────── */
 
 const inputStyle: React.CSSProperties = {
@@ -137,12 +100,15 @@ function ScoreGrid({
   scores,
   onChange,
   kind,
+  readOnly = false,
 }: {
   components: CategoryComponents;
   categoryOrder: string[];
   scores: Record<string, string>;
   onChange: (comp: string, val: string) => void;
   kind: BookKind;
+  /** Show the scales without letting them move (public profile, showcase). */
+  readOnly?: boolean;
 }) {
   return (
     <div className="space-y-5">
@@ -168,6 +134,7 @@ function ScoreGrid({
                   label={componentLabel(comp, kind)}
                   value={scores[comp] ?? ""}
                   onChange={(raw) => onChange(comp, clampScoreInput(raw))}
+                  readOnly={readOnly}
                 />
               ))}
             </div>
@@ -381,7 +348,7 @@ function MetadataForm({
 
 /* ── Expanded book panel ─────────────────────────────────────────────── */
 
-type CardMode = "view" | "edit" | "edit-meta" | "confirm-delete";
+type CardMode = "view" | "edit-meta" | "confirm-delete";
 
 function BookExpandedPanel({
   book,
@@ -404,7 +371,9 @@ function BookExpandedPanel({
 }) {
   const ro = useReadOnly();
   const [mode, setMode] = useState<CardMode>("view");
-  const [scores, setScores] = useState<Record<string, string>>({});
+  // The scales show the book's scores and ARE the editor: moving one makes the
+  // card "dirty", which brings up the live preview and Save / Reset.
+  const [scores, setScores] = useState<Record<string, string>>(() => flattenComponentsToStrings(book.components));
   const [metaForm, setMetaForm] = useState<MetaForm>(() => metaFormFromBook(book));
   const [validGenres, setValidGenres] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -424,8 +393,18 @@ function BookExpandedPanel({
     }
     return { ...current, ...buildChangedScores(scores) };
   }, [book.components, scores]);
+  // What was just saved: until the refreshed book arrives, these scores count
+  // as stored, so the Save bar doesn't flash back up.
+  const [justSaved, setJustSaved] = useState<string | null>(null);
+  // Which scores differ from what's stored (a blank one means "unchanged").
+  const dirty = useMemo(() => {
+    if (justSaved === JSON.stringify(scores)) return false;
+    const stored: Record<string, number | null> = {};
+    for (const comps of Object.values(book.components)) Object.assign(stored, comps);
+    return Object.entries(buildChangedScores(scores)).some(([c, v]) => stored[c] !== v);
+  }, [book.components, scores, justSaved]);
   useEffect(() => {
-    if (mode !== "edit") return;
+    if (!dirty) return;
     const ctl = new AbortController();
     const t = setTimeout(() => {
       previewBookStanding(kind, book.genre, editedScores, ctl.signal, book.title)
@@ -433,7 +412,7 @@ function BookExpandedPanel({
         .catch(() => { /* best-effort preview */ });
     }, 300);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [mode, kind, book.genre, book.title, editedScores]);
+  }, [dirty, kind, book.genre, book.title, editedScores]);
 
   // Load the valid-genre list once we enter metadata editing, so the genre
   // dropdown is constrained to real genres (a typo can't be submitted).
@@ -445,13 +424,6 @@ function BookExpandedPanel({
       .catch(() => { /* dropdown still shows the current genre; non-fatal */ });
     return () => { cancelled = true; };
   }, [mode, validGenres.length, kind]);
-
-  function enterEdit() {
-    setScores(flattenComponentsToStrings(book.components));
-    setMode("edit");
-    setActionError(null);
-    setSaveSuccess(false);
-  }
 
   function enterEditMeta() {
     setMetaForm(metaFormFromBook(book));
@@ -497,6 +469,7 @@ function BookExpandedPanel({
     setActionError(null);
     try {
       await editRating(book.title, payload, kind);
+      setJustSaved(JSON.stringify(scores));
       setSavedStanding(preview);
       setSaveSuccess(true);
       setMode("view");
@@ -583,101 +556,66 @@ function BookExpandedPanel({
         </div>
       )}
 
-      {/* ── View mode: read-only scores + action buttons ── */}
+      {/* ── View mode: the scales show the scores and edit them in place ── */}
       {mode === "view" && (
-        <>
-          <ComponentGrid components={book.components} categoryOrder={categoryOrder} kind={kind} />
-          {!ro && (
-          <div className="flex gap-3 mt-5">
-            <button
-              onClick={enterEdit}
-              className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={tierButtonStyle(currentTier)}
-            >
-              Edit scores
-            </button>
-            <button
-              onClick={enterEditMeta}
-              className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={{
-                background: "transparent",
-                color: "var(--color-sage)",
-                border: "1px solid var(--color-sage)",
-              }}
-            >
-              Edit metadata
-            </button>
-            <button
-              onClick={() => { setMode("confirm-delete"); setActionError(null); }}
-              className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={{
-                background: "transparent",
-                color: "var(--color-danger)",
-                border: "1px solid var(--color-danger-border)",
-              }}
-            >
-              Delete book
-            </button>
-          </div>
-          )}
-        </>
-      )}
-
-      {/* ── Edit mode: score inputs + save/cancel ── */}
-      {mode === "edit" && (
         <>
           <ScoreGrid
             components={book.components}
             categoryOrder={categoryOrder}
             scores={scores}
             kind={kind}
-            onChange={(comp, val) =>
-              setScores((prev) => ({ ...prev, [comp]: val }))
-            }
+            readOnly={ro}
+            onChange={(comp, val) => {
+              setScores((prev) => ({ ...prev, [comp]: val }));
+              setSaveSuccess(false);
+              setActionError(null);
+            }}
           />
-          {/* Pinned while editing, like Add a Book: where it would land now. */}
-          {preview && (
-            <div className="score-dock">
-              <div className="flex items-center gap-3" aria-live="polite">
-                <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
-                <div className="min-w-0">
-                  <p className="text-sm" style={{ color: "var(--color-ink)" }}>
-                    WA · would rank #{preview.rank} of {preview.of}
-                    {preview.tier ? ` · ${preview.tier} tier` : ""}
-                  </p>
-                  {(preview.above || preview.below) && (
-                    <p className="text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
-                      {preview.above && preview.below
-                        ? <>Between <em>{preview.above.title}</em> and <em>{preview.below.title}</em></>
-                        : preview.above
-                          ? <>Just below <em>{preview.above.title}</em></>
-                          : <>Above <em>{preview.below!.title}</em> — a new #1</>}
-                    </p>
-                  )}
+          {!ro && dirty && (
+            <>
+              {/* Pinned while editing, like Add a Book: where it would land now. */}
+              {preview && (
+                <div className="score-dock">
+                  <div className="flex items-center gap-3" aria-live="polite">
+                    <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
+                    <div className="min-w-0">
+                      <p className="text-sm" style={{ color: "var(--color-ink)" }}>
+                        WA · would rank #{preview.rank} of {preview.of}
+                        {preview.tier ? ` · ${preview.tier} tier` : ""}
+                      </p>
+                      {(preview.above || preview.below) && (
+                        <p className="text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+                          {preview.above && preview.below
+                            ? <>Between <em>{preview.above.title}</em> and <em>{preview.below.title}</em></>
+                            : preview.above
+                              ? <>Just below <em>{preview.above.title}</em></>
+                              : <>Above <em>{preview.below!.title}</em> — a new #1</>}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
+              )}
+              <div className="flex gap-3 mt-5">
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
+                  style={tierButtonStyle(preview ?? currentTier)}
+                >
+                  {saving ? "Saving…" : "Save changes"}
+                </button>
+                <button
+                  onClick={() => { setScores(flattenComponentsToStrings(book.components)); setActionError(null); }}
+                  disabled={saving}
+                  className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+                  style={{ color: "var(--color-muted)" }}
+                >
+                  Reset
+                </button>
               </div>
-            </div>
+            </>
           )}
-          <div className="flex gap-3 mt-5">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
-              style={tierButtonStyle(preview ?? currentTier)}
-            >
-              {saving ? "Saving…" : "Save changes"}
-            </button>
-            <button
-              onClick={cancelEdit}
-              disabled={saving}
-              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={{
-                color: "var(--color-muted)",
-              }}
-            >
-              Cancel
-            </button>
-          </div>
           {(saving || refreshing) && (
             // Saving a rating rewrites the row, then router.refresh() refetches
             // the whole ranking — the table below is stale until BOTH land, which
@@ -687,6 +625,24 @@ function BookExpandedPanel({
               className="mt-3"
               label={saving ? "Saving your scores…" : "Re-ranking your library…"}
             />
+          )}
+          {!ro && !dirty && (
+          <div className="flex gap-3 mt-5">
+            <button
+              onClick={enterEditMeta}
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              style={{ color: "var(--color-sage)" }}
+            >
+              Edit details
+            </button>
+            <button
+              onClick={() => { setMode("confirm-delete"); setActionError(null); }}
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              style={{ color: "var(--color-danger)" }}
+            >
+              Delete book
+            </button>
+          </div>
           )}
         </>
       )}
@@ -1002,6 +958,7 @@ function BookMobileList<T>({
           onOpenRelated={openRelated(openItem.kind)}
         >
           <BookExpandedPanel
+            key={openItem.key}
             book={openItem.book}
             categoryOrder={openItem.categoryOrder}
             kind={openItem.kind}
