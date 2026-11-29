@@ -8,7 +8,7 @@
  * globals.css. Presentation only; a cover that can't be read gets no tint. */
 
 import { useEffect, useState } from "react";
-import { knownCover, requestCover } from "@/lib/covers";
+import { watchCover } from "@/lib/covers";
 
 const cache = new Map<string, Promise<string | null>>();
 
@@ -58,10 +58,12 @@ export function useCoverTint(title: string, author: string): string | null {
   const [tint, setTint] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    const known = knownCover(title, author);
-    const urlP = known !== undefined ? Promise.resolve(known) : requestCover(title, author);
-    urlP.then((u) => (u ? sample(u) : null)).then((t) => live && setTint(t));
-    return () => { live = false; };
+    // Wait for the cover to be known (BookCover asks for it when it's on
+    // screen); never queue a lookup of our own — that starved visible covers.
+    const stop = watchCover(title, author, (u) => {
+      if (u) sample(u).then((t) => live && setTint(t));
+    });
+    return () => { live = false; stop(); };
   }, [title, author]);
   return tint;
 }

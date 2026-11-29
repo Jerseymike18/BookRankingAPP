@@ -92,6 +92,27 @@ function settle(key: string, url: string | null) {
   const w = waiting.get(key);
   waiting.delete(key);
   w?.waiters.forEach((fn) => fn(url));
+  watchers.get(key)?.forEach((fn) => fn(url));
+  watchers.delete(key);
+}
+
+/* Passive listeners: told when a cover becomes known, without asking for it.
+   The cover tint uses this, so only a cover actually on screen (BookCover's
+   lazy request) costs a lookup — the tint never queues one of its own. */
+const watchers = new Map<string, Set<Waiter>>();
+
+/** Call `fn` once this book's cover is known (immediately if it already is).
+ *  Never starts a lookup. Returns an unsubscribe. */
+export function watchCover(title: string, author: string, fn: Waiter): () => void {
+  const key = coverKey(title, author);
+  if (known.has(key)) {
+    fn(known.get(key) ?? null);
+    return () => {};
+  }
+  let set = watchers.get(key);
+  if (!set) watchers.set(key, (set = new Set()));
+  set.add(fn);
+  return () => { set!.delete(fn); };
 }
 
 /** Lowercased, accent-free, punctuation-free — for comparing titles. */
@@ -235,7 +256,9 @@ function sendReports() {
 
 function pumpOpenLibrary() {
   while (olActive < OL_CONCURRENCY && olQueue.length) {
-    const b = olQueue.shift()!;
+    // Newest first: the latest requests are the covers the reader has just
+    // scrolled to, so they jump ahead of ones queued for rows long gone by.
+    const b = olQueue.pop()!;
     olActive++;
     lookUp(b.title, b.author)
       .then((url) => {
