@@ -84,7 +84,9 @@ export default function SortPicker({
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Sort by">
+        // z-[70], like the Add a Book sheet: above the phone tab bar (56), the
+        // "+" button (50) and the Predict job pill (60), which overlapped it at 50.
+        <div className="fixed inset-0 z-[70] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Sort by">
           <div
             className={`sheet-backdrop absolute inset-0${closing ? " is-closing" : ""}`}
             style={{ background: "rgba(26, 23, 20, 0.4)" }}

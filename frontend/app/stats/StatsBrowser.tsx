@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import type { BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
+import type { TypeScope } from "@/components/TypeToggle";
+import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
+import { YearChart, NO_SELECTION, type ChartSelection } from "./StatsClient";
+import Glyph from "@/components/Glyph";
+
+/**
+ * The /stats page body: the books-per-year chart on top, and the Rankings list
+ * under it filtered by whatever part of the chart is selected — a bar segment
+ * ("Fiction · 2025"), a year, or a track. The chart replaces the old Fiction /
+ * Nonfiction / All toggle and year tabs on this page. Selection is view state
+ * only (not persisted); ?type= still seeds the starting track.
+ */
+export default function StatsBrowser({
+  stats,
+  fiction,
+  nonfiction,
+  combined,
+  tiers,
+  initialType = "all",
+}: {
+  stats: CombinedStatsResponse;
+  fiction: BooksResponse;
+  nonfiction: BooksResponse;
+  combined: CombinedRankRow[];
+  tiers: RankingsTiers;
+  initialType?: TypeScope;
+}) {
+  const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null });
+  const active = sel.kind !== "all" || sel.year != null;
+  const label = [
+    sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
+    sel.year != null ? String(sel.year) : null,
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <div>
+      {stats.per_year.length > 0 && (
+        <div className="mb-8">
+          <YearChart rows={stats.per_year} selection={sel} onSelect={setSel} />
+        </div>
+      )}
+
+      <section id="rankings" className="scroll-mt-24">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2 className="section-title">Rankings</h2>
+          {active && (
+            <button
+              type="button"
+              onClick={() => setSel(NO_SELECTION)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold"
+              style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}
+              aria-label={`Showing ${label} — clear`}
+            >
+              {label}
+              <Glyph name="close" size={12} strokeWidth={2.5} />
+            </button>
+          )}
+        </div>
+        <RankingsView
+          embedded
+          fiction={fiction}
+          nonfiction={nonfiction}
+          combined={combined}
+          tiers={tiers}
+          selection={sel}
+        />
+      </section>
+    </div>
+  );
+}

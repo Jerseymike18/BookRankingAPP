@@ -32,6 +32,9 @@ export interface ColDef<T> {
       getValue — for a rank/# column that should always read 1..N top-to-bottom
       whatever the active sort/direction. */
   autoRank?: boolean;
+  /** Full name for the sort picker when `label` is an abbreviation or needs a
+   *  qualifier (e.g. "Substance (nonfiction)"). */
+  pickerLabel?: string;
 }
 
 /* ── Zero/null rule ────────────────────────────────────────────────────────

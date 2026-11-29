@@ -12,6 +12,7 @@ import { seriesLabel, componentLabel, standingText } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory, type SortOption } from "@/components/SortPicker";
+import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import type { ColDef } from "@/components/SortableTable";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -904,10 +905,13 @@ function BookMobileList<T>({
     }
     const categories: SortCategory[] = cats.filter((cat) => keys.has(cat)).map((cat) => ({
       key: cat,
-      label: cat,
+      label: cols.find((c) => c.key === cat)?.pickerLabel ?? cat,
       components: compCols
         .filter((c) => c.key.split(":")[1] === cat)
-        .map((c) => ({ key: c.key, label: componentLabel(c.key.split(":").slice(2).join(":"), listKind) })),
+        .map((c) => ({
+          key: c.key,
+          label: c.pickerLabel ?? componentLabel(c.key.split(":").slice(2).join(":"), listKind),
+        })),
     }));
     const catSet = new Set(cats);
     const overall: SortOption[] = cols
@@ -1104,16 +1108,23 @@ function PerTypeRankings({
   data,
   kind = "fiction",
   tierIndex,
+  year,
 }: {
   data: BooksResponse;
   kind?: BookKind;
   tierIndex?: TrackTierIndex;
+  /** Set by the host (the /stats year chart): show only books read that year
+   *  (null = every year) and hide the in-list year tabs. Undefined = the
+   *  list's own year tabs. */
+  year?: number | null;
 }) {
   const { books, genres, category_order } = data;
   const router = useRouter();
   const primaryKey = "wa";  // both tracks rank by WA (nonfiction 2026 redesign)
 
-  const [yearTab, setYearTab] = useState<YearTab>("all");
+  const [ownYearTab, setYearTab] = useState<YearTab>("all");
+  const controlledYear = year !== undefined;
+  const yearTab: YearTab = controlledYear ? (year == null ? "all" : String(year)) : ownYearTab;
   const [genreFilter, setGenreFilter] = useState<string>("All genres");
   const [search, setSearch] = useState("");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
@@ -1223,7 +1234,7 @@ function PerTypeRankings({
       {/* Filters summary — the page title + type toggle live in the wrapper. */}
 
       {/* Year sub-tabs (fiction only — nonfiction books have no year tabs) */}
-      {kind === "fiction" && yearTabs.length > 0 && (
+      {!controlledYear && kind === "fiction" && yearTabs.length > 0 && (
         <SubTabs tabs={yearTabs} active={yearTab} onChange={handleYearTab} />
       )}
 
@@ -1335,6 +1346,41 @@ const COMBINED_COLS: ColDef<CombinedItem>[] = [
   { key: "genre", label: "Genre", type: "string", getValue: (r) => r.book.genre, align: "left" },
 ];
 
+/** The All view's category / component sort columns: the union of the fiction
+ *  and nonfiction schemas. A book scores only its own track's components, so
+ *  for any one column the other track's books have nothing and sort to the
+ *  bottom (the list's zero/null rule). A category in only one track says so. */
+function buildCombinedScoreCols(): ColDef<CombinedItem>[] {
+  const order: string[] = [];
+  const compsByCat: Record<string, string[]> = {};
+  const tracks: Record<string, Set<BookKind>> = {};
+  for (const kind of ["fiction", "nonfiction"] as const) {
+    for (const [cat, comps] of Object.entries(COMPONENT_CATEGORIES_BY_KIND[kind])) {
+      if (!order.includes(cat)) order.push(cat);
+      (tracks[cat] ??= new Set()).add(kind);
+      const list = (compsByCat[cat] ??= []);
+      for (const c of comps) if (!list.includes(c)) list.push(c);
+    }
+  }
+  return order.flatMap((cat): ColDef<CombinedItem>[] => {
+    const only = tracks[cat].size === 1 ? [...tracks[cat]][0] : null;
+    return [
+      {
+        key: cat, label: cat, type: "numeric",
+        pickerLabel: only === "nonfiction" ? `${cat} (nonfiction)` : cat,
+        getValue: (r) => (r.book.category_avgs ?? {})[cat] ?? 0,
+      },
+      ...compsByCat[cat].map((comp): ColDef<CombinedItem> => ({
+        key: compColKey(cat, comp), label: comp, type: "numeric",
+        pickerLabel: componentLabel(comp, only ?? "fiction"),
+        getValue: (r) => r.book.components?.[cat]?.[comp] ?? 0,
+      })),
+    ];
+  });
+}
+
+const COMBINED_SORT_COLS: ColDef<CombinedItem>[] = [...COMBINED_COLS, ...buildCombinedScoreCols()];
+
 /** The All view: both tracks in one WA leaderboard, drawn exactly like the
  *  per-type table — spine, title + author, the same phone list, and the same
  *  expand-to-edit panel (each row keeps its own track's categories). */
@@ -1343,7 +1389,10 @@ function CombinedRankings({
   fiction,
   nonfiction,
   tierIndex,
+  year = null,
 }: {
+  /** Only books read that year (null = every year) — the /stats year chart. */
+  year?: number | null;
   tierIndex?: { fiction: TierIndex; nonfiction: TierIndex };
   rows: CombinedRankRow[];
   fiction: BooksResponse;
@@ -1380,12 +1429,13 @@ function CombinedRankings({
     const q = search.trim().toLowerCase();
     return items.filter(
       (i) =>
+        (year == null || i.book.year_read === year) &&
         (genreFilter === "All genres" || i.book.genre === genreFilter) &&
         (!q || i.book.title.toLowerCase().includes(q) || i.book.author.toLowerCase().includes(q)),
     );
-  }, [items, genreFilter, search]);
+  }, [items, genreFilter, search, year]);
 
-  const { sorted, sortState, handleSort, setSort } = useSortable(filtered, COMBINED_COLS, { key: "wa", dir: "desc" });
+  const { sorted, sortState, handleSort, setSort } = useSortable(filtered, COMBINED_SORT_COLS, { key: "wa", dir: "desc" });
 
   const fieldStyle = {
     background: "var(--color-surface-2)",
@@ -1437,7 +1487,7 @@ function CombinedRankings({
       <BookMobileList
         items={sorted}
         tierPosOf={(item) => tierIndex?.[item.kind][item.book.title]}
-        cols={COMBINED_COLS}
+        cols={COMBINED_SORT_COLS}
         sortRows={sorted}
         sortState={sortState}
         onSort={handleSort}
@@ -1465,7 +1515,11 @@ export default function RankingsView({
   initialType = "all",
   embedded = false,
   tiers,
+  selection,
 }: {
+  /** Driven from outside (the /stats year chart): which track and year to show.
+   *  Replaces the Fiction / Nonfiction / All toggle and the year tabs. */
+  selection?: { kind: TypeScope; year: number | null };
   fiction: BooksResponse;
   nonfiction: BooksResponse;
   combined: CombinedRankRow[];
@@ -1476,7 +1530,8 @@ export default function RankingsView({
   // /stats page) supplies its own section heading above this view.
   embedded?: boolean;
 }) {
-  const [type, setType] = useState<TypeScope>(initialType);
+  const [ownType, setType] = useState<TypeScope>(initialType);
+  const type: TypeScope = selection ? selection.kind : ownType;
   const isNon = type === "nonfiction";
   const tierIndex = useMemo(() => {
     if (!tiers) return undefined;
@@ -1500,19 +1555,23 @@ export default function RankingsView({
           Rankings
         </h1>
       )}
-      <TypeToggle value={type} onChange={setType} includeAll />
+      {!selection && <TypeToggle value={type} onChange={setType} includeAll />}
       {type === "all" ? (
         <CombinedRankings
           rows={combined}
           fiction={fiction}
           nonfiction={nonfiction}
           tierIndex={tierIndex && { fiction: tierIndex.fiction.all, nonfiction: tierIndex.nonfiction.all }}
+          year={selection?.year ?? null}
         />
       ) : (
         <PerTypeRankings
+          // A new list per track (different data); a year change keeps your sort.
+          key={type}
           data={isNon ? nonfiction : fiction}
           kind={isNon ? "nonfiction" : "fiction"}
           tierIndex={tierIndex?.[isNon ? "nonfiction" : "fiction"]}
+          year={selection ? selection.year : undefined}
         />
       )}
     </div>

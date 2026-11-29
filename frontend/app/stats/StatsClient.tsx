@@ -186,15 +186,57 @@ function TierBar({ label, counts, order, avgWA }: { label: string; counts: Recor
   );
 }
 
+/** What the year chart has selected: a track ("all" = both) and a year (null =
+ *  every year). Drives the Rankings list under it on /stats. */
+export type ChartSelection = { kind: "all" | BookKind; year: number | null };
+export const NO_SELECTION: ChartSelection = { kind: "all", year: null };
+
 /** Books per year as stacked columns (fiction under nonfiction), headed by the
- *  latest year's count as one big number. The latest column is full strength;
- *  earlier years sit back a little so the eye lands on "now". */
-function YearChart({ rows }: { rows: { year: number; fiction: number; nonfiction: number; books: number }[] }) {
+ *  latest year's count as one big number. With `onSelect`, every part is a
+ *  filter: a bar SEGMENT picks that track in that year ("Fiction 2025"), a YEAR
+ *  label picks the whole year, a LEGEND swatch picks the track across all years;
+ *  tapping the current selection clears it. Unselected parts fade back. */
+export function YearChart({
+  rows,
+  selection = NO_SELECTION,
+  onSelect,
+}: {
+  rows: { year: number; fiction: number; nonfiction: number; books: number }[];
+  selection?: ChartSelection;
+  onSelect?: (next: ChartSelection) => void;
+}) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
   const latest = data[data.length - 1];
   const prev = data[data.length - 2];
   const delta = latest && prev ? latest.books - prev.books : null;
+  const active = selection.kind !== "all" || selection.year != null;
+  const pick = (next: ChartSelection) => {
+    if (!onSelect) return;
+    const same = next.kind === selection.kind && next.year === selection.year;
+    onSelect(same ? NO_SELECTION : next);
+  };
+  // Is this part of the chart inside the current selection?
+  const lit = (kind: BookKind, year: number) =>
+    !active ||
+    ((selection.kind === "all" || selection.kind === kind) && (selection.year == null || selection.year === year));
+  const segment = (r: (typeof data)[number], kind: BookKind) => {
+    const n = kind === "fiction" ? r.fiction : r.nonfiction;
+    if (n === 0) return null;
+    const label = `${kind === "fiction" ? "Fiction" : "Nonfiction"} ${r.year}: ${n} book${n === 1 ? "" : "s"}`;
+    const style = {
+      flex: n,
+      background: kind === "fiction" ? FICTION_COLOR : NONFICTION_COLOR,
+      opacity: lit(kind, r.year) ? 1 : 0.28,
+    };
+    return onSelect ? (
+      <button key={kind} type="button" className="year-seg" style={style} title={label} aria-label={label}
+        aria-pressed={active && lit(kind, r.year) && selection.kind === kind && selection.year === r.year}
+        onClick={() => pick({ kind, year: r.year })} />
+    ) : (
+      <div key={kind} style={style} title={label} />
+    );
+  };
   return (
     <div className="rounded-2xl p-4 sm:p-5" style={tileStyle}>
       <div className="flex items-end justify-between gap-3 mb-4">
@@ -211,7 +253,28 @@ function YearChart({ rows }: { rows: { year: number; fiction: number; nonfiction
             )}
           </div>
         )}
-        <Legend />
+        {onSelect ? (
+          <div className="flex gap-1.5 text-xs">
+            {(["fiction", "nonfiction"] as const).map((k) => {
+              const on = selection.kind === k && selection.year == null;
+              return (
+                <button key={k} type="button" onClick={() => pick({ kind: k, year: null })} aria-pressed={on}
+                  className="flex items-center gap-1.5 px-2 py-1 rounded-full"
+                  style={{
+                    color: on ? "var(--color-ink)" : "var(--color-muted)",
+                    background: on ? "var(--color-surface-2)" : "transparent",
+                    fontWeight: on ? 600 : 400,
+                  }}>
+                  <span className="inline-block w-2.5 h-2.5 rounded-sm"
+                    style={{ background: k === "fiction" ? FICTION_COLOR : NONFICTION_COLOR }} />
+                  {k === "fiction" ? "Fiction" : "Nonfiction"}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <Legend />
+        )}
       </div>
       <div
         className="flex items-end gap-2 h-48 overflow-x-auto pt-1"
@@ -219,11 +282,13 @@ function YearChart({ rows }: { rows: { year: number; fiction: number; nonfiction
       >
         {data.map((r) => {
           const isLatest = r === latest;
+          const yearOn = active && selection.year === r.year && selection.kind === "all";
+          const emphasis = active ? yearOn || (selection.year === r.year) : isLatest;
           return (
             <div key={r.year} className="year-col flex flex-col items-center gap-1 flex-1 min-w-9 h-full justify-end">
               <span
                 className="text-xs font-semibold tabular-nums"
-                style={{ color: isLatest ? "var(--color-ink)" : "var(--color-muted)" }}
+                style={{ color: emphasis ? "var(--color-ink)" : "var(--color-muted)" }}
               >
                 {r.books}
               </span>
@@ -232,27 +297,48 @@ function YearChart({ rows }: { rows: { year: number; fiction: number; nonfiction
               <div className="flex-1 w-full flex items-end justify-center min-h-0">
                 <div
                   className="year-bar w-full max-w-12 rounded-t-lg overflow-hidden flex flex-col"
-                  style={{ height: `${(r.books / max) * 100}%`, minHeight: 4, opacity: isLatest ? 1 : 0.72 }}
-                  title={`${r.year}: ${r.fiction} fiction, ${r.nonfiction} nonfiction`}
+                  style={{ height: `${(r.books / max) * 100}%`, minHeight: 4, opacity: onSelect || isLatest ? 1 : 0.72 }}
                 >
-                  <div style={{ flex: r.nonfiction, background: NONFICTION_COLOR }} />
-                  <div style={{ flex: r.fiction, background: FICTION_COLOR }} />
+                  {segment(r, "nonfiction")}
+                  {segment(r, "fiction")}
                 </div>
               </div>
-              <span
-                className="w-full text-center text-[11px] tabular-nums pt-1.5"
-                style={{
-                  color: isLatest ? "var(--color-ink)" : "var(--color-faint)",
-                  fontWeight: isLatest ? 700 : 400,
-                  borderTop: "1px solid var(--color-rule)",
-                }}
-              >
-                {r.year}
-              </span>
+              {onSelect ? (
+                <button
+                  type="button"
+                  onClick={() => pick({ kind: "all", year: r.year })}
+                  aria-pressed={yearOn}
+                  aria-label={`${r.year}: all ${r.books} books`}
+                  className="w-full text-center text-[11px] tabular-nums pt-1.5"
+                  style={{
+                    color: emphasis ? "var(--color-ink)" : "var(--color-faint)",
+                    fontWeight: emphasis ? 700 : 400,
+                    borderTop: `1px solid ${yearOn ? "var(--color-sage)" : "var(--color-rule)"}`,
+                  }}
+                >
+                  {r.year}
+                </button>
+              ) : (
+                <span
+                  className="w-full text-center text-[11px] tabular-nums pt-1.5"
+                  style={{
+                    color: isLatest ? "var(--color-ink)" : "var(--color-faint)",
+                    fontWeight: isLatest ? 700 : 400,
+                    borderTop: "1px solid var(--color-rule)",
+                  }}
+                >
+                  {r.year}
+                </span>
+              )}
             </div>
           );
         })}
       </div>
+      {onSelect && !active && (
+        <p className="text-xs mt-3" style={{ color: "var(--color-faint)" }}>
+          Tap a bar, a year or a legend swatch to show just those books below.
+        </p>
+      )}
     </div>
   );
 }

@@ -2,13 +2,12 @@ import { fetchBooks, fetchStats, fetchTiers } from "@/lib/api";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
-import StatsClient from "./StatsClient";
-import RankingsView from "@/components/views/RankingsView";
+import StatsBrowser from "./StatsBrowser";
 
 export const dynamic = "force-dynamic";
 
-// The merged Stats + Rankings page: the Fiction / Nonfiction / All rankings,
-// then the books-per-year chart. The headline tiles and tier summary live on
+// The merged Stats + Rankings page: the books-per-year chart on top, which
+// filters the Fiction / Nonfiction / All rankings beneath it. The headline tiles and tier summary live on
 // /profile (StatsClient section="summary"); this page renders only the chart
 // (section="years"), so the leaderboard isn't rendered twice. The former
 // /rankings route redirects here (see next.config.ts), seeding the ranking
@@ -35,23 +34,16 @@ export default async function StatsPage({
           Stats
         </h1>
       </div>
-      <section id="rankings" className="scroll-mt-24">
-        <h2
-          className="font-display text-lg font-semibold mb-3"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Rankings
-        </h2>
-        <RankingsView
-          embedded
-          fiction={fiction}
-          nonfiction={nonfiction}
-          combined={stats.combined_ranking}
-          tiers={{ fiction: fictionTiers, nonfiction: { allData: nonfictionTiers } }}
-          initialType={parseTypeScope(type, "all", true)}
-        />
-      </section>
-      <StatsClient data={stats} section="years" />
+      {/* The year chart leads; tapping a bar, year or track filters the
+          Rankings below it (StatsBrowser). */}
+      <StatsBrowser
+        stats={stats}
+        fiction={fiction}
+        nonfiction={nonfiction}
+        combined={stats.combined_ranking}
+        tiers={{ fiction: fictionTiers, nonfiction: { allData: nonfictionTiers } }}
+        initialType={parseTypeScope(type, "all", true)}
+      />
     </div>
   );
 }
