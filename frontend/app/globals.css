@@ -596,6 +596,86 @@ select:not([multiple]):not([size]) {
   60%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent), var(--shadow-card); }
 }
 
+/* Score entry (components/ScoreScale.tsx): a 0–10 track per component. */
+.score-scale-input {
+  width: 3.25rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.5rem;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+}
+.score-scale-step {
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+.score-scale-step:disabled { opacity: 0.35; }
+.score-scale-track {
+  position: relative;
+  flex: 1;
+  height: 1.9rem;
+  border-radius: 9999px;
+  background: var(--color-surface-2);
+  cursor: pointer;
+  touch-action: none;          /* dragging the track never scrolls the page */
+  overflow: hidden;
+}
+.score-scale-track:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
+/* A faint mark at every whole number. */
+.score-scale-ticks {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--color-rule) calc(10% - 1px) 10%);
+}
+.score-scale-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--color-sage) 38%, transparent);
+  transition: width 90ms ease-out;
+}
+.score-scale-thumb {
+  position: absolute;
+  top: 50%;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 3px var(--color-surface), 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+  transition: left 90ms ease-out;
+}
+.score-scale-track.is-empty { background: color-mix(in srgb, var(--color-surface-2) 70%, transparent); }
+/* The live "would land" readout stays in view while scoring: above the phone
+   tab bar on the page, at the bottom edge inside the Add-a-Book sheet. */
+.score-dock {
+  position: sticky;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  z-index: 5;
+  margin-top: 1.25rem;
+}
+.score-dock:empty { display: none; }
+.score-dock > div {
+  margin-top: 0 !important;
+  padding: 0.65rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card-hover), 0 0 0 1px var(--color-rule);
+}
+[role="dialog"] .score-dock { bottom: 0.75rem; }
+@media (min-width: 768px) { .score-dock { bottom: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .score-scale-fill, .score-scale-thumb { transition: none; } }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */

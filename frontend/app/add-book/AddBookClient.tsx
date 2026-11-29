@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
+import ScoreScale from "@/components/ScoreScale";
 import { LandingLadder } from "@/components/LandingLadder";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
@@ -175,7 +176,6 @@ const MONTHS = ["January", "February", "March", "April", "May", "June",
 /* ── Score input helpers ── raw string state so a box can go empty without
    snapping back to 0; empty is validated (required-vs-optional) at submit. ── */
 
-const SCORE_INPUT_RE = /^-?\d*\.?\d*$/;
 
 function clampScoreInput(raw: string): string {
   const trimmed = raw.trim();
@@ -240,38 +240,18 @@ function ScoreGrid({
             </span>
           </div>
           <div
-            className="grid gap-2.5"
-            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9rem, 1fr))" }}
+            className="grid gap-x-6 gap-y-3"
+            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(15rem, 100%), 1fr))" }}
           >
-            {comps.map((comp) => {
-              const v = parseFloat(scores[comp] ?? "");
-              const pct = Number.isFinite(v) ? Math.min(10, Math.max(0, v)) * 10 : 0;
-              return (
-              <div key={comp} className="score-field">
-                <label className="block text-xs mb-1" style={{ color: "var(--color-muted)" }}>
-                  {componentLabel(comp, kind)}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={10}
-                  step={0.1}
-                  value={scores[comp] ?? ""}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    if (raw === "" || SCORE_INPUT_RE.test(raw)) onChange(comp, raw);
-                  }}
-                  onBlur={(e) => onChange(comp, clampScoreInput(e.target.value))}
-                  className="w-full px-2 py-1.5 rounded-lg text-sm font-display font-semibold tabular-nums border focus:outline-none focus:ring-2"
-                  style={inputStyle}
-                />
-                {/* What's typed, as a fill out of 10 — just the input echoed back. */}
-                <span className="score-meter" aria-hidden="true">
-                  <span style={{ width: `${pct}%` }} />
-                </span>
-              </div>
-              );
-            })}
+            {comps.map((comp) => (
+              <ScoreScale
+                key={comp}
+                label={componentLabel(comp, kind)}
+                value={scores[comp] ?? ""}
+                onChange={(raw) => onChange(comp, clampScoreInput(raw))}
+                optional={OPTIONAL_COMPONENTS_BY_KIND[kind].has(comp)}
+              />
+            ))}
           </div>
         </div>
         );
@@ -808,7 +788,10 @@ export default function AddBookClient({
             Component scores
           </h3>
           <ScoreGrid categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} />
-          <StandingPreview kind={kind} genre={genre} scores={previewScores} required={requiredComps} onStanding={setLiveStanding} />
+          {/* Pinned while scoring: where the book would land, live. */}
+          <div className="score-dock">
+            <StandingPreview kind={kind} genre={genre} scores={previewScores} required={requiredComps} onStanding={setLiveStanding} />
+          </div>
         </div>
       </section>
 
