@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { useState } from "react";
 import Link from "next/link";
 import { demoPredict } from "@/lib/api";
@@ -99,12 +100,9 @@ function ComponentGrid({
             <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-muted)" }}>
               {cat}
             </p>
-            <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(5rem, 1fr))" }}>
+            <div className="grid gap-1.5" style={SCORE_GRID_STYLE}>
               {Object.entries(comps).map(([comp, val]) => (
-                <div key={comp} className="comp-tile">
-                  <span className="comp-label">{componentLabel(comp)}</span>
-                  <span className="comp-value">{isUnscored(val) ? "—" : val.toFixed(2)}</span>
-                </div>
+                <ScoreTile key={comp} label={componentLabel(comp)} value={isUnscored(val) ? null : val} digits={2} />
               ))}
             </div>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { useState } from "react";
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind } from "@/lib/types";
@@ -122,14 +123,9 @@ function SlotCard({
         <>
           {/* Category averages */}
           {Object.keys(slot.category_avgs).length > 0 && (
-            <div className="grid grid-cols-3 gap-1.5 mt-1">
+            <div className="grid gap-1.5 mt-1" style={SCORE_GRID_STYLE}>
               {CATEGORY_ORDER_BY_KIND[kind].filter((cat) => cat in slot.category_avgs).map((cat) => (
-                <div key={cat} className="comp-tile">
-                  <span className="comp-label">{cat}</span>
-                  <span className="comp-value">
-                    {slot.category_avgs[cat].toFixed(2)}
-                  </span>
-                </div>
+                <ScoreTile key={cat} label={cat} value={slot.category_avgs[cat]} digits={2} />
               ))}
             </div>
           )}

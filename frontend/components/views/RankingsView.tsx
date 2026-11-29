@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
@@ -77,14 +78,9 @@ function ComponentGrid({
             >
               {cat}
             </p>
-            <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(5rem, 1fr))" }}>
+            <div className="grid gap-1.5" style={SCORE_GRID_STYLE}>
               {Object.entries(comps).map(([comp, val]) => (
-                <div key={comp} className="comp-tile">
-                  <span className="comp-label">{componentLabel(comp, kind)}</span>
-                  <span className="comp-value">
-                    {val !== null ? val.toFixed(1) : "—"}
-                  </span>
-                </div>
+                <ScoreTile key={comp} label={componentLabel(comp, kind)} value={val} />
               ))}
             </div>
           </div>

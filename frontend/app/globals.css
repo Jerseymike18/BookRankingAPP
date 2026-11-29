@@ -860,6 +860,56 @@ select:not([multiple]):not([size]) {
 }
 .checkpoint-pred.is-key { height: 0.75rem; }
 
+/* Component / category score tile (components/ScoreTile.tsx): label and value
+   on one line, a thin sage meter filled to the score out of 10 beneath. */
+.score-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--color-surface-2);
+  min-width: 0;
+}
+.score-tile-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.score-tile-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.score-tile-value {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-ink);
+  line-height: 1;
+}
+.score-tile-value.is-empty { color: var(--color-faint); font-weight: 500; }
+.score-tile-meter {
+  display: block;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-rule);
+  overflow: hidden;
+}
+.score-tile-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-sage);
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;

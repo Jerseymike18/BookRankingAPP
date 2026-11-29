@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { NonfictionReadQueueResponse, NonfictionRecommendation } from "@/lib/types";
@@ -136,16 +137,10 @@ function ComponentScores({ components }: { components: Record<string, number | n
             <p className="text-xs uppercase tracking-wider mb-1.5" style={{ color: "var(--color-faint)" }}>
               {cat}
             </p>
-            <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(5rem, 1fr))" }}>
-              {comps.map((comp) => {
-                const v = components[comp];
-                return (
-                  <div key={comp} className="comp-tile">
-                    <span className="comp-label">{componentLabel(comp, "nonfiction")}</span>
-                    <span className="comp-value">{v !== null && v !== undefined ? v.toFixed(1) : "—"}</span>
-                  </div>
-                );
-              })}
+            <div className="grid gap-1.5" style={SCORE_GRID_STYLE}>
+              {comps.map((comp) => (
+                <ScoreTile key={comp} label={componentLabel(comp, "nonfiction")} value={components[comp]} />
+              ))}
             </div>
           </div>
         );

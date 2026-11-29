@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useCallback, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ReadQueueResponse, Recommendation } from "@/lib/types";
@@ -682,17 +683,12 @@ function ComponentScores({ components }: { components: Record<string, number | n
             </p>
             <div
               className="grid gap-1.5"
-              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(5rem, 1fr))" }}
+              style={SCORE_GRID_STYLE}
             >
               {comps.map((comp) => {
                 const v = components[comp];
                 return (
-                  <div key={comp} className="comp-tile">
-                    <span className="comp-label">{componentLabel(comp)}</span>
-                    <span className="comp-value">
-                      {isUnscored(v) ? "—" : v.toFixed(1)}
-                    </span>
-                  </div>
+                  <ScoreTile key={comp} label={componentLabel(comp)} value={isUnscored(v) ? null : v} />
                 );
               })}
             </div>
