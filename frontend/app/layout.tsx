@@ -45,6 +45,10 @@ export const metadata: Metadata = {
     // Shown while the installed app launches, instead of a blank white flash.
     startupImage: SPLASH_SCREENS,
   },
+  // Next 16 emits only the standard `mobile-web-app-capable`; iOS still needs
+  // Apple's own tag before it will show the apple-touch-startup-image launch
+  // screens above (without it, a home-screen launch is a blank flash).
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 // `themeColor` is a viewport export, not metadata, since Next 14 (it is
