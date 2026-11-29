@@ -25,23 +25,30 @@ export function LandingLadder({
   if (!above && !below) return null;
   const cls = tier ? tierSpineClass(tier) : undefined;
   const fill = cls ? tierBadgeFill(cls, standing.tier_index ?? 0, standing.tier_count ?? 1) : null;
+  // A saved book that lands at #1 or in S+ gets a small moment: the card is
+  // ringed in its tier's colour and a light sweeps across its row once.
+  const celebrate = !predicted && (rank === 1 || tier === "S+");
   return (
     <div
-      className="rounded-xl overflow-hidden mb-4 page-enter"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+      className={`rounded-xl overflow-hidden mb-4 page-enter${celebrate ? " ladder-celebrate" : ""}`}
+      style={{
+        background: "var(--color-surface)",
+        boxShadow: "var(--shadow-card)",
+        ...(celebrate ? ({ "--accent": fill ?? "var(--color-sage)" } as React.CSSProperties) : {}),
+      }}
     >
-      <p className="px-4 pt-3 pb-2 text-xs font-semibold" style={{ color: "var(--color-muted)" }}>
+      <p className="ladder-head px-4 pt-3 pb-2 text-xs font-semibold" style={{ color: "var(--color-muted)" }}>
         {predicted
           ? rank === 1 ? "Would be your new #1" : `Would land around #${rank}`
-          : rank === 1 ? "New #1" : `Landed at #${rank}`}{" "}
+          : rank === 1 ? "Your new #1" : tier === "S+" ? `Into S+ · landed at #${rank}` : `Landed at #${rank}`}{" "}
         of {of}
-        {tier ? ` · ${tier} tier` : ""}
+        {tier && !(celebrate && tier === "S+") ? ` · ${tier} tier` : ""}
       </p>
       <ul>
         {above && <Neighbour n={above} />}
         {/* This book: the same row shape as its neighbours (rank · cover · title ·
             score), set apart by its tint, a sage rank and a bold score. */}
-        <li className="flex items-center gap-3 px-4 py-2.5" style={{ background: "var(--color-surface-2)" }}>
+        <li className="ladder-self flex items-center gap-3 px-4 py-2.5" style={{ background: "var(--color-surface-2)" }}>
           <span className="ladder-rank" style={{ color: "var(--color-sage)" }}>{rank}</span>
           <BookCover title={title} author={author} className="w-9" />
           <span className="min-w-0 flex-1">
