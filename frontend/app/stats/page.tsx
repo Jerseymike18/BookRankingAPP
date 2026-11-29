@@ -3,6 +3,7 @@ import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
+import ChartReveal from "@/components/ChartReveal";
 import CurrentlyReadingHero from "@/components/CurrentlyReadingHero";
 
 export const dynamic = "force-dynamic";
@@ -47,14 +48,16 @@ export default async function StatsPage({
       <CurrentlyReadingHero slots={reading} />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
-      <StatsBrowser
-        stats={stats}
-        fiction={fiction}
-        nonfiction={nonfiction}
-        combined={stats.combined_ranking}
-        tiers={{ fiction: fictionTiers, nonfiction: { allData: nonfictionTiers } }}
-        initialType={parseTypeScope(type, "all", true)}
-      />
+      <ChartReveal>
+        <StatsBrowser
+          stats={stats}
+          fiction={fiction}
+          nonfiction={nonfiction}
+          combined={stats.combined_ranking}
+          tiers={{ fiction: fictionTiers, nonfiction: { allData: nonfictionTiers } }}
+          initialType={parseTypeScope(type, "all", true)}
+        />
+      </ChartReveal>
     </div>
   );
 }

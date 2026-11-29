@@ -160,7 +160,7 @@ function LineChart({
         ))}
       </div>
       <div style={{ overflowX: "auto" }}>
-        <svg width={w} height={h} style={{ display: "block" }}>
+        <svg className="chart" width={w} height={h} style={{ display: "block" }}>
           {/* Y grid lines */}
           {[...Array(5)].map((_, i) => {
             const v = minV + ((maxV - minV) * i) / 4;

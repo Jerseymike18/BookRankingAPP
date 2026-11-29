@@ -1,4 +1,5 @@
 import { fetchBooks, fetchTimeline } from "@/lib/api";
+import ChartReveal from "@/components/ChartReveal";
 import type { Book } from "@/lib/types";
 import type { YearBook } from "@/components/views/TimelineView";
 import { getServerAccessToken } from "@/lib/supabase/server";
@@ -25,12 +26,14 @@ export default async function TimelinePage({
     fetchBooks("nonfiction", token).catch(() => ({ books: [] as Book[] })),
   ]);
   return (
-    <TimelineView
-      fiction={fiction}
-      nonfiction={nonfiction}
-      booksByYear={{ fiction: byYear(fBooks.books), nonfiction: byYear(nBooks.books) }}
-      initialType={parseTypeScope(type, "fiction", false)}
-    />
+    <ChartReveal>
+      <TimelineView
+        fiction={fiction}
+        nonfiction={nonfiction}
+        booksByYear={{ fiction: byYear(fBooks.books), nonfiction: byYear(nBooks.books) }}
+        initialType={parseTypeScope(type, "fiction", false)}
+      />
+    </ChartReveal>
   );
 }
 

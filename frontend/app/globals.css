@@ -485,6 +485,39 @@ select:not([multiple]):not([size]) {
 }
 .detail-shelf-item.is-current .detail-shelf-title { color: var(--color-sage); }
 
+/* ── Chart entrance (components/ChartReveal.tsx) ───────────────────────────
+   `.chart-pending` holds a chart's marks at their start; `.chart-in` plays
+   them in: lines draw on, dots pop, bars and cells grow from the baseline,
+   the radar's data shape opens out. --d is each mark's stagger (ms). */
+.chart-pending polyline { stroke-dasharray: 4000; stroke-dashoffset: 4000; }
+.chart-in polyline { stroke-dasharray: 4000; animation: chart-line 1100ms cubic-bezier(0.3, 0.7, 0, 1) forwards; }
+.chart-pending circle, .chart-pending rect, .chart-pending polygon[fill-opacity] { opacity: 0; }
+.chart-in circle {
+  transform-box: fill-box; transform-origin: center;
+  animation: chart-dot 360ms ease-out backwards;
+  animation-delay: calc(var(--d, 0) * 1ms + 250ms);
+}
+.chart-in rect {
+  transform-box: fill-box; transform-origin: bottom;
+  animation: chart-grow 520ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+.chart-in polygon[fill-opacity] {
+  transform-box: fill-box; transform-origin: center;
+  animation: chart-open 700ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+/* (Keyframes end without an opacity so each mark settles on its own.)
+   The Stats year chart's HTML bars. */
+.chart-pending .year-bar { transform: scaleY(0); }
+.chart-in .year-bar {
+  animation: chart-grow 620ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  animation-delay: calc(var(--d, 0) * 4ms);
+}
+@keyframes chart-line { from { stroke-dashoffset: 4000; } to { stroke-dashoffset: 0; } }
+@keyframes chart-dot  { from { opacity: 0; transform: scale(0); } to { transform: none; } }
+@keyframes chart-grow { from { opacity: 0.3; transform: scaleY(0); } to { transform: none; } }
+@keyframes chart-open { from { opacity: 0; transform: scale(0.2); } to { transform: none; } }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */

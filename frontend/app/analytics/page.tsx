@@ -1,3 +1,4 @@
+import ChartReveal from "@/components/ChartReveal";
 import { fetchBooks } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import AnalyticsClient from "./AnalyticsClient";
@@ -9,5 +10,9 @@ export const dynamic = "force-dynamic";
 export default async function AnalyticsPage() {
   const token = await getServerAccessToken();
   const data = await fetchBooks("fiction", token);
-  return <AnalyticsClient books={data.books} />;
+  return (
+    <ChartReveal>
+      <AnalyticsClient books={data.books} />
+    </ChartReveal>
+  );
 }

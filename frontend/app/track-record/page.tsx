@@ -1,3 +1,4 @@
+import ChartReveal from "@/components/ChartReveal";
 import { fetchTrackRecord } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import TrackRecordClient from "./TrackRecordClient";
@@ -13,5 +14,9 @@ export const metadata = {
 export default async function TrackRecordPage() {
   const token = await getServerAccessToken();
   const data = await fetchTrackRecord(token);
-  return <TrackRecordClient data={data} />;
+  return (
+    <ChartReveal>
+      <TrackRecordClient data={data} />
+    </ChartReveal>
+  );
 }

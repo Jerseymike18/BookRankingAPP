@@ -261,7 +261,7 @@ export function YearChart({
         )}
       </div>
       <div
-        className="flex items-end gap-2 h-48 overflow-x-auto pt-1"
+        className="chart-anim flex items-end gap-2 h-48 overflow-x-auto pt-1"
         style={{ scrollbarWidth: "none" }}
       >
         {data.map((r) => {
