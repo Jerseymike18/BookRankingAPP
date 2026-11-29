@@ -55,6 +55,7 @@ const EXPLORE_ITEMS: NavItem[] = [
   { href: "/tier-list", label: "Tier List" },
   { href: "/series", label: "Series" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/year-in-review", label: "Year in Review", short: "Year" },
 ];
 
 // Community — public profiles; needs the live backend + auth.

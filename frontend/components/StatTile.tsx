@@ -26,7 +26,7 @@ export default function StatTile({
     >
       <span className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>{label}</span>
       <span
-        className="font-display text-2xl sm:text-3xl font-bold leading-none tabular-nums mt-0.5 break-words"
+        className="font-display text-2xl sm:text-3xl font-bold leading-none tabular-nums mt-0.5 whitespace-nowrap truncate"
         style={{ color: "var(--color-ink)" }}
       >
         <CountUp text={value} />

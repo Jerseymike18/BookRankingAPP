@@ -518,6 +518,21 @@ select:not([multiple]):not([size]) {
 @keyframes chart-grow { from { opacity: 0.3; transform: scaleY(0); } to { transform: none; } }
 @keyframes chart-open { from { opacity: 0; transform: scale(0.2); } to { transform: none; } }
 
+/* Year in Review (app/year-in-review): the cover mosaic and its cards. */
+.review-mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) { .review-mosaic { grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 0.6rem; } }
+.review-mosaic .book-cover { display: block; }
+.review-card {
+  border-radius: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */

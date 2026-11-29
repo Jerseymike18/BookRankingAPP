@@ -236,7 +236,7 @@ the engine) [→ *Genre recommendation*]:
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
-`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` ·
+`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series`, `reading` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`).
