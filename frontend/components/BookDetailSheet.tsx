@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { TierTag } from "@/components/BookCover";
-import { fetchCheckpoints } from "@/lib/api";
+import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
+import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
-import type { BookKind, ReadingCheckpoint } from "@/lib/types";
+import { componentLabel, seriesLabel } from "@/lib/format";
+import { useReadOnly } from "@/lib/readonly-context";
+import type { Book, BookKind, CategoryComponents, ReadingCheckpoint } from "@/lib/types";
 
 /**
  * BOOK DETAIL SHEET — one place for everything about a book, opened by tapping
@@ -86,17 +89,21 @@ export default function BookDetailSheet({
   );
 }
 
-/** The mid-book check-ins for this book, furthest in first. Hidden when there are none. */
+/** The mid-book check-ins for this book, furthest in first. Hidden when there
+ *  are none, and on read-only views: a public profile shows someone else's
+ *  library, and the check-ins endpoint would return the VIEWER's own. */
 function CheckIns({ kind, title }: { kind: BookKind; title: string }) {
+  const ro = useReadOnly();
   const [cps, setCps] = useState<ReadingCheckpoint[]>([]);
   useEffect(() => {
+    if (ro) return;
     let live = true;
     fetchCheckpoints(kind, title)
       .then((r) => live && setCps(sortCheckpoints(r)))
       .catch(() => { /* optional section — absent on failure */ });
     return () => { live = false; };
-  }, [kind, title]);
-  if (cps.length === 0) return null;
+  }, [kind, title, ro]);
+  if (ro || cps.length === 0) return null;
   return (
     <section className="mt-5">
       <h3 className="text-xs font-semibold mb-2" style={{ color: "var(--color-muted)" }}>Mid-book check-ins</h3>
@@ -121,4 +128,106 @@ function CheckIns({ kind, title }: { kind: BookKind; title: string }) {
       </ol>
     </section>
   );
+}
+
+/* ── Library book sheet ─────────────────────────────────────────────────── */
+
+/** What a view already knows about the tapped book. Anything missing (scores,
+ *  rank, facts) is looked up in the reader's library — so pass `components`
+ *  whenever the view has them (the Tier List does, and it is also rendered on
+ *  public profiles, where the lookup would find the VIEWER's library). */
+export type SheetBook = {
+  kind: BookKind;
+  title: string;
+  author: string;
+  wa?: number | null;
+  rank?: number | null;
+  genre?: string;
+  series?: string | null;
+  series_number?: number | null;
+  words?: number | null;
+  year_read?: number | null;
+  components?: CategoryComponents;
+  tier?: string;
+  tierFill?: string;
+};
+
+// One library fetch per kind per page visit, shared by every sheet opened.
+const libraryCache = new Map<BookKind, Promise<Book[]>>();
+function libraryBooks(kind: BookKind): Promise<Book[]> {
+  let p = libraryCache.get(kind);
+  if (!p) {
+    p = fetchBooks(kind).then((r) => r.books);
+    p.catch(() => libraryCache.delete(kind));
+    libraryCache.set(kind, p);
+  }
+  return p;
+}
+
+/**
+ * A read book's detail sheet for views that show covers but not the full
+ * record (Tier List, Timeline, Series): the hero plus the 14 (or 12) component
+ * scores by category, view only. Scores and rank are the server's, copied —
+ * from the caller when it has them, else from the library list.
+ */
+export function LibraryBookSheet({ book, onClose }: { book: SheetBook; onClose: () => void }) {
+  const [found, setFound] = useState<Book | null | undefined>(book.components ? null : undefined);
+  useEffect(() => {
+    if (book.components) return;
+    let live = true;
+    const key = book.title.trim().toLowerCase();
+    libraryBooks(book.kind)
+      .then((bs) => live && setFound(bs.find((b) => b.title.trim().toLowerCase() === key) ?? null))
+      .catch(() => live && setFound(null));
+    return () => { live = false; };
+  }, [book.kind, book.title, book.components]);
+
+  const b = { ...(found ?? {}), ...stripUndefined(book) } as SheetBook;
+  const components = book.components ?? found?.components;
+  const wa = b.wa ?? null;
+  return (
+    <BookDetailSheet
+      kind={b.kind}
+      title={b.title}
+      author={b.author || found?.author || ""}
+      score={wa != null ? wa.toFixed(2) : "—"}
+      scoreLabel="WA"
+      badgeStyle={b.tierFill ? { background: b.tierFill, color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" } : undefined}
+      kicker={b.rank != null ? `Ranked #${b.rank}` : undefined}
+      tier={b.tier}
+      tierFill={b.tierFill}
+      facts={[
+        b.genre,
+        b.series ? seriesLabel(b.series, b.series_number ?? null) : null,
+        b.words ? `${Math.round(b.words / 1000)}k words` : null,
+        b.year_read ? `Read ${b.year_read}` : null,
+      ]}
+      onClose={onClose}
+    >
+      <div className="px-4 py-4" style={{ background: "var(--color-surface)" }}>
+        {components ? (
+          <div className="flex flex-col gap-4">
+            {Object.entries(components).map(([cat, comps]) => (
+              <section key={cat}>
+                <h3 className="text-xs font-semibold mb-1.5" style={{ color: "var(--color-muted)" }}>{cat}</h3>
+                <div className="grid gap-2" style={SCORE_GRID_STYLE}>
+                  {Object.entries(comps).map(([c, v]) => (
+                    <ScoreTile key={c} label={componentLabel(c, b.kind)} value={v} />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+            {found === undefined ? "Loading scores…" : "Scores aren't available for this book."}
+          </p>
+        )}
+      </div>
+    </BookDetailSheet>
+  );
+}
+
+function stripUndefined<T extends object>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 }

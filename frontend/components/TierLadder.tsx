@@ -124,6 +124,7 @@ function TierRow({
   onLeave,
   covers = false,
   last = false,
+  onOpen,
 }: {
   tier: string;
   items: TierItem[];
@@ -131,6 +132,7 @@ function TierRow({
   onLeave: () => void;
   covers?: boolean;
   last?: boolean;
+  onOpen?: (item: TierItem, fill: string) => void;
 }) {
   const color = TIER_COLORS[tier] ?? "var(--color-faint)";
   const spine = tierSpineClass(tier);
@@ -197,7 +199,14 @@ function TierRow({
               onMouseEnter={(e) => onHover(item, e)}
               onMouseLeave={onLeave}
               // Touch has no hover: a tap shows the same card, a second tap hides it.
+              // With `onOpen` (a book wall) any tap or click opens the detail
+              // sheet; the hover card stays a mouse-only preview.
               onClick={(e) => {
+                if (onOpen) {
+                  onLeave();
+                  onOpen(item, fill);
+                  return;
+                }
                 // A mouse already opened it on enter; toggling here would shut it.
                 if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
                 onHover(item, e, true);
@@ -205,7 +214,8 @@ function TierRow({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onHover(item, e as unknown as React.MouseEvent<HTMLDivElement>, true);
+                  if (onOpen) onOpen(item, fill);
+                  else onHover(item, e as unknown as React.MouseEvent<HTMLDivElement>, true);
                 }
               }}
               onBlur={onLeave}
@@ -330,9 +340,13 @@ export function TierLadder({
   tierOrder,
   itemsByTier,
   covers = false,
+  onOpen,
 }: {
   tierOrder: string[];
   itemsByTier: Record<string, TierItem[]>;
+  /** Tap/click on a cover opens this (the book detail sheet) instead of
+   *  pinning the hover card. `fill` is the item's own tier fill. */
+  onOpen?: (item: TierItem, fill: string) => void;
   /** Show each item as a cover (a Tiermaker-style wall). Series pass their
    *  first volume as `cover`. */
   covers?: boolean;
@@ -383,6 +397,7 @@ export function TierLadder({
             onHover={onHover}
             onLeave={onLeave}
             covers={covers}
+            onOpen={onOpen}
             last={i === tierOrder.length - 1}
           />
         ))}

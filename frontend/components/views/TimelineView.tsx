@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -8,13 +9,16 @@ import BookCover, { CoverScore } from "@/components/BookCover";
 /** One book in a year card's strip (title + author for the cover, its WA). */
 export type YearBook = { title: string; author: string; wa: number };
 
+/** Open a book's detail sheet (TimelineSingle owns the sheet). */
+type OpenBook = (b: { title: string; author: string; wa?: number | null }) => void;
+
 /* ── Year chapter cards ───────────────────────────────────────────────────
    Newest year first: the year as the headline, how many books and their
    average WA (both straight off the timeline row), the year's best book, and
    every cover read that year, best first. */
 const STRIP_MAX = 14;
 
-function YearCards({ rows, booksByYear }: { rows: TimelineRow[]; booksByYear: Record<number, YearBook[]> }) {
+function YearCards({ rows, booksByYear, onOpen }: { rows: TimelineRow[]; booksByYear: Record<number, YearBook[]>; onOpen: OpenBook }) {
   const years = [...rows].sort((a, b) => b.year - a.year);
   return (
     <div className="flex flex-col gap-3 mb-10">
@@ -45,16 +49,25 @@ function YearCards({ rows, booksByYear }: { rows: TimelineRow[]; booksByYear: Re
                       {best.title}
                     </p>
                   </div>
-                  <CoverScore title={best.title} author={best.author} score={best.wa.toFixed(2)} className="w-12 sm:w-14" />
+                  <button type="button" className="book-tap" aria-label={`${best.title}, details`} onClick={() => onOpen(best)}>
+                    <CoverScore title={best.title} author={best.author} score={best.wa.toFixed(2)} className="w-12 sm:w-14" />
+                  </button>
                 </div>
               )}
             </div>
             {books.length > 1 && (
               <div className="year-strip" aria-label={`Books read in ${r.year}, best first`}>
                 {books.slice(0, STRIP_MAX).map((b) => (
-                  <span key={b.title} className="year-strip-item" title={`${b.title} · ${b.wa.toFixed(2)}`}>
+                  <button
+                    type="button"
+                    key={b.title}
+                    className="year-strip-item book-tap"
+                    title={`${b.title} · ${b.wa.toFixed(2)}`}
+                    aria-label={`${b.title}, details`}
+                    onClick={() => onOpen(b)}
+                  >
                     <BookCover title={b.title} author={b.author} className="w-full" />
-                  </span>
+                  </button>
                 ))}
                 {extra > 0 && <span className="year-strip-more">+{extra}</span>}
               </div>
@@ -289,10 +302,12 @@ function MonthlyTable({
   months,
   categories,
   monthBooks = {},
+  onOpen,
 }: {
   months: TimelineMonthRow[];
   categories: string[];
   monthBooks?: Record<string, TimelineMonthBook[]>;
+  onOpen: OpenBook;
 }) {
   const headers = [
     "Month", "Books", "Total Words", "Avg Words", "Avg WA", "Total Avg",
@@ -377,14 +392,20 @@ function MonthlyTable({
                         when the wide table is scrolled sideways. */}
                     <div className="month-shelf sticky left-3" aria-label={`Books read in ${monthLabel(r)}`}>
                       {books.map((b) => (
-                        <div key={b.title} className="month-shelf-item">
+                        <button
+                          type="button"
+                          key={b.title}
+                          className="month-shelf-item book-tap text-left"
+                          aria-label={`${b.title}, details`}
+                          onClick={() => onOpen(b)}
+                        >
                           {b.wa != null ? (
                             <CoverScore title={b.title} author={b.author} score={b.wa.toFixed(2)} className="w-full" />
                           ) : (
                             <BookCover title={b.title} author={b.author} className="w-full" />
                           )}
                           <span className="month-shelf-title">{b.title}</span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </td>
@@ -411,6 +432,8 @@ function TimelineSingle({
   kind?: BookKind;
   booksByYear?: Record<number, YearBook[]>;
 }) {
+  const [sheet, setSheet] = useState<SheetBook | null>(null);
+  const openBook: OpenBook = (b) => setSheet({ kind, title: b.title, author: b.author, wa: b.wa ?? undefined });
   if (data.rows.length === 0) {
     return (
       <div>
@@ -438,7 +461,8 @@ function TimelineSingle({
         </h1>
       </div>
 
-      <YearCards rows={data.rows} booksByYear={booksByYear} />
+      <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
+      {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
 
       {/* By year */}
       <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
@@ -460,7 +484,7 @@ function TimelineSingle({
       </h2>
       {hasMonths ? (
         <>
-          <MonthlyTable months={months} categories={data.categories} monthBooks={data.month_books} />
+          <MonthlyTable months={months} categories={data.categories} monthBooks={data.month_books} onOpen={openBook} />
           <LineChart
             points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
             categories={data.categories}

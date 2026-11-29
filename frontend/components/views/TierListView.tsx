@@ -5,6 +5,7 @@ import type { TiersResponse, TierBook, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 
 /* ── Sub-tab bar ──────────────────────────────────────────────────────────── */
 
@@ -53,6 +54,22 @@ function TierListSingle({
   }, [yearTab, allData, byYear]);
 
   const { books, tier_order } = activeData;
+  const [open, setOpen] = useState<SheetBook | null>(null);
+  const bookByTitle = useMemo(() => new Map(books.map((b) => [b.title, b])), [books]);
+  const openItem = useCallback(
+    (item: TierItem, fill: string) => {
+      const b = bookByTitle.get(item.label);
+      if (!b) return;
+      // Everything from the tier payload itself (components included), so the
+      // sheet never looks the book up — this view also renders public profiles.
+      setOpen({
+        kind, title: b.title, author: b.author, wa: b.wa, rank: b.rank, genre: b.genre,
+        series: b.series, series_number: b.series_number, words: b.words, year_read: b.year_read,
+        components: b.components, tier: b.tier, tierFill: fill,
+      });
+    },
+    [bookByTitle, kind],
+  );
 
   const itemsByTier = useMemo(() => {
     // Defined inside the memo, not in the render body: out there it was a new
@@ -100,7 +117,8 @@ function TierListSingle({
         <SubTabs tabs={yearTabs} active={yearTab} onChange={handleYearTab} />
       )}
 
-      <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers />
+      <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers onOpen={openItem} />
+      {open && <LibraryBookSheet book={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }

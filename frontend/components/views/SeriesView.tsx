@@ -1,5 +1,6 @@
 "use client";
 
+import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
@@ -156,18 +157,21 @@ function Term({
 function ScoreBreakdown({
   s,
   volumes,
+  kind,
   onToggleComplete,
   pending,
   error,
 }: {
   s: SeriesEntry;
-  volumes: { title: string; author: string }[];
+  volumes: Volume[];
+  kind: BookKind;
   onToggleComplete: () => void;
   pending: boolean;
   error: string | null;
 }) {
   const readOnly = useReadOnly();
   const complete = s.complete === true;
+  const [sheet, setSheet] = useState<SheetBook | null>(null);
   const solo = s.books < 2;
 
   // Bars share one scale within a series: its largest term (at least 0.25, so a
@@ -182,13 +186,28 @@ function ScoreBreakdown({
       {volumes.length > 0 && (
         <div className="series-shelf mb-4" aria-label="Volumes read, in order">
           {volumes.map((v, i) => (
-            <span key={v.title} className="series-shelf-item" title={v.title}>
+            <button
+              type="button"
+              key={v.title}
+              className="series-shelf-item book-tap"
+              title={v.title}
+              aria-label={`${v.title}, details`}
+              onClick={() =>
+                setSheet({
+                  kind, title: v.title, author: v.author, wa: v.wa,
+                  series: s.series,
+                  // The series payload carries the scores — no lookup needed.
+                  components: v.components,
+                })
+              }
+            >
               <BookCover title={v.title} author={v.author} className="w-full" />
               <span className="series-shelf-num">{i + 1}</span>
-            </span>
+            </button>
           ))}
         </div>
       )}
+      {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
       <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
         <Term
           scale={scale}
@@ -420,6 +439,7 @@ function RankingsTab({
               <ScoreBreakdown
                 s={{ ...p, complete: completeOverride[p.series] ?? p.complete }}
                 volumes={volumes[p.series] ?? []}
+                kind={kind}
                 onToggleComplete={() => toggleComplete(p)}
                 pending={pending === p.series}
                 error={error?.series === p.series ? error.message : null}
@@ -512,6 +532,7 @@ function RankingsTab({
                     <ScoreBreakdown
                       s={row}
                       volumes={volumes[s.series] ?? []}
+                      kind={kind}
                       onToggleComplete={() => toggleComplete(s)}
                       pending={pending === s.series}
                       error={error?.series === s.series ? error.message : null}
