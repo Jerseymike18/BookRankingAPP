@@ -733,10 +733,21 @@ export interface SaveNonfictionRecPayload {
   keywords?: string;
 }
 
+/** A save's answer: the full blurb written at save time (and, for fiction, the
+ *  series it resolved), so the Predict page can show it straight away. */
+export interface SavedRecommendation {
+  ok: boolean;
+  message: string;
+  blurb?: string;
+  keywords?: string;
+  series?: string;
+  series_number?: number | null;
+}
+
 export async function saveNonfictionRecommendation(
   payload: SaveNonfictionRecPayload,
   signal?: AbortSignal
-): Promise<{ ok: boolean; message: string }> {
+): Promise<SavedRecommendation> {
   assertWritable();
   const res = await apiFetch(`${base("nonfiction")}/recommendations`, {
     method: "POST",
@@ -1316,7 +1327,7 @@ export async function saveRecommendation(payload: {
   keywords?: string;
   series?: string;
   series_number?: number;
-}, signal?: AbortSignal): Promise<{ ok: boolean; message: string }> {
+}, signal?: AbortSignal): Promise<SavedRecommendation> {
   assertWritable();
   const res = await apiFetch(`${API}/api/recommendations`, {
     method: "POST",

@@ -870,10 +870,26 @@ function ScoredCard({
 
       <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} />
 
-      {result.blurb && (
-        <p className="text-sm italic" style={{ color: "var(--color-muted)" }}>
-          {result.blurb}
-        </p>
+      {/* The full blurb is written as the book is saved (moments after it's
+          scored); until it lands, the research draft shows under a note. */}
+      {(result.blurb || !result.blurbFull) && (
+        <div>
+          <p className="text-xs font-semibold mb-1" style={{ color: "var(--color-muted)" }}>
+            {result.blurbFull
+              ? "About this book"
+              : saveMsg?.startsWith("Error")
+                ? "Draft blurb"
+                : <span className="animate-pulse">Writing the full blurb…</span>}
+          </p>
+          {result.blurb && (
+            <p
+              className="text-sm leading-relaxed whitespace-pre-line"
+              style={{ color: result.blurbFull ? "var(--color-ink)" : "var(--color-muted)" }}
+            >
+              {result.blurb}
+            </p>
+          )}
+        </div>
       )}
       {result.keywords && (
         <p className="text-xs" style={{ color: "var(--color-faint)" }}>

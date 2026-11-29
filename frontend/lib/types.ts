@@ -297,7 +297,11 @@ export interface GenreRecommendResponse {
   provenance: Record<string, unknown>;
 }
 
-export type ScoredCandidate = ResearchResult & { error?: string };
+export type ScoredCandidate = ResearchResult & {
+  error?: string;
+  /** The blurb is the full one written at save time (not the research draft). */
+  blurbFull?: boolean;
+};
 
 export interface Recommendation {
   title: string;

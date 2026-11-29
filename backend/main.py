@@ -5012,7 +5012,8 @@ def add_nf_recommendation(req: NonfictionRecRequest,
     out = buf.getvalue().strip()
     if not ok or "✗" in out:
         raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not save.")
-    return {"ok": True, "message": out.replace("✓", "").strip()}
+    return {"ok": True, "message": out.replace("✓", "").strip(),
+            "blurb": blurb or "", "keywords": keywords or ""}
 
 
 @app.delete("/api/nonfiction/recommendations/{title}")
@@ -5266,7 +5267,10 @@ def save_recommendation(req: SaveRecommendationRequest,
     # already grounded) for a book the client already refined. Bounded width keeps
     # it polite to the rate limiter (see _ground_executor).
     _submit_background_ground(req.title, req.author, req.genre, user_id)
-    return {"ok": True, "message": out.replace("✓", "").strip()}
+    # The full blurb (and the resolved series) go back to the caller, so the
+    # Predict page can show what was written while the run is still on screen.
+    return {"ok": True, "message": out.replace("✓", "").strip(),
+            "blurb": blurb or "", "series": series or "", "series_number": series_number}
 
 
 # ─────────────────────────────────────────────────────────────────────────────

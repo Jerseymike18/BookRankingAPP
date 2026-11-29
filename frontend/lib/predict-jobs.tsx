@@ -759,6 +759,16 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         }
         patch(kind, (r) => ({
           ...r,
+          // The full blurb (and resolved series) written by the save replace the
+          // research blurb on the card, so it can be read right here.
+          scored: r.scored.map((x) => x.title !== res.title ? x : {
+            ...x,
+            blurb: out.blurb?.trim() ? out.blurb : x.blurb,
+            keywords: out.keywords?.trim() ? out.keywords : x.keywords,
+            series: out.series?.trim() ? out.series : x.series,
+            series_number: out.series?.trim() ? (out.series_number ?? x.series_number) : x.series_number,
+            blurbFull: true,
+          }),
           saved: r.saved.includes(res.title) ? r.saved : [...r.saved, res.title],
           saveResults: { ...r.saveResults, [res.title]: out.message || "Saved." },
           saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
