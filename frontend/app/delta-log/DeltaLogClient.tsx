@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { useState, useEffect } from "react";
 import { fetchDeltaLog } from "@/lib/api";
 import type { DeltaLogResponse, DeltaLogEntry } from "@/lib/types";
@@ -242,15 +243,11 @@ export default function DeltaLogClient() {
       )}
 
       {data.entries.length === 0 ? (
-        <div
-          className="rounded-xl p-8 text-center"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-        >
-          <p style={{ color: "var(--color-muted)" }}>
-            No deltas recorded yet. Add a rated book that previously had a prediction to start
-            tracking accuracy.
-          </p>
-        </div>
+        <EmptyState
+          title="No deltas yet"
+          body="When you finish and rate a book that had a prediction, how far off it was shows up here."
+          action={{ label: "Go to To-Read", href: "/read-queue" }}
+        />
       ) : (
         <>
           <p className="text-xs mb-4" style={{ color: "var(--color-faint)" }}>

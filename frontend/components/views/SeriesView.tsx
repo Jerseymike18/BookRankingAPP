@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
@@ -350,6 +351,16 @@ function MiniShelf({ books }: { books: ShelfBook[] }) {
   );
 }
 
+function SeriesEmpty({ msg }: { msg: string }) {
+  return (
+    <EmptyState
+      title={msg}
+      body="Rate two books from the same series and it shows up here, scored as a whole."
+      action={{ label: "Add a book", href: "/add-book" }}
+    />
+  );
+}
+
 /* ── Rankings tab ─────────────────────────────────────────────────────────── */
 
 function RankingsTab({
@@ -454,7 +465,7 @@ function RankingsTab({
   }
 
   if (data.series.length === 0) {
-    return <p className="text-sm" style={{ color: "var(--color-muted)" }}>{emptyMsg}</p>;
+    return <SeriesEmpty msg={emptyMsg} />;
   }
 
   return (
@@ -645,7 +656,7 @@ function TiersTab({ data, emptyMsg, volumes }: { data: SeriesTiersResponse; empt
   }, [data, genre, volumes]);
 
   if (data.series.length === 0) {
-    return <p className="text-sm" style={{ color: "var(--color-muted)" }}>{emptyMsg}</p>;
+    return <SeriesEmpty msg={emptyMsg} />;
   }
 
   return (
@@ -680,8 +691,8 @@ function SeriesSingle({
   const [tab, setTab] = useState<Tab>("rankings");
   const emptyMsg =
     kind === "nonfiction"
-      ? "No nonfiction series yet."
-      : "No multi-book series found.";
+      ? "No nonfiction series yet"
+      : "No series yet";
 
   return (
     <div>

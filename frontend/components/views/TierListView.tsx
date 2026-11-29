@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
+import { useReadOnly } from "@/lib/readonly-context";
 import { useState, useMemo, useCallback } from "react";
 import type { TiersResponse, TierBook, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
@@ -55,6 +57,8 @@ function TierListSingle({
 
   const { books, tier_order } = activeData;
   const [open, setOpen] = useState<SheetBook | null>(null);
+  // On a public profile the actions would act on the VIEWER's account.
+  const ro = useReadOnly();
   const bookByTitle = useMemo(() => new Map(books.map((b) => [b.title, b])), [books]);
   const openItem = useCallback(
     (item: TierItem, fill: string) => {
@@ -117,7 +121,16 @@ function TierListSingle({
         <SubTabs tabs={yearTabs} active={yearTab} onChange={handleYearTab} />
       )}
 
-      <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers onOpen={openItem} />
+      {books.length === 0 ? (
+        <EmptyState
+          title={ro ? "No books here yet" : "Your tier list is empty"}
+          body="Every rated book lands in a tier, from S+ down to F, as soon as it's saved."
+          action={ro ? undefined : { label: "Add a book", href: "/add-book" }}
+          secondary={ro ? undefined : { label: "Import from Goodreads", href: "/import" }}
+        />
+      ) : (
+        <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers onOpen={openItem} />
+      )}
       {open && <LibraryBookSheet book={open} onClose={() => setOpen(null)} />}
     </div>
   );

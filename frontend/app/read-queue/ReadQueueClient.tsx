@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useCallback, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -1171,9 +1172,7 @@ function QueueTab({
       {/* Card list */}
       <div className="space-y-2">
         {items.length === 0 && (
-          <p className="text-sm text-center py-8" style={{ color: "var(--color-faint)" }}>
-            Queue is empty — add a book below.
-          </p>
+          <EmptyState compact title="Your queue is empty" body="Add a book or a whole series below to line up what you'll read next." />
         )}
         {items.map((title, i) => (
           <QueueCard
@@ -1441,14 +1440,11 @@ export default function ReadQueueClient({
       {!ro && tab === "queue" && <QueueTab initialQueue={initialQueue} recommendations={recommendations} />}
 
       {tab === "mood" && recommendations.length === 0 ? (
-        <div
-          className="text-center py-16 rounded-xl"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-        >
-          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            No recommendations yet — research books on the Predict page to add them here.
-          </p>
-        </div>
+        <EmptyState
+          title="Nothing on your to-read list yet"
+          body="Predict a book and it's saved here, ranked by how much you'll likely enjoy it."
+          action={ro ? undefined : { label: "Predict a book", href: "/predict" }}
+        />
       ) : tab === "mood" ? (
         <>
           {/* ── Mood section ─────────────────────────────────────────────── */}
@@ -1554,11 +1550,16 @@ export default function ReadQueueClient({
             </div>
 
             {results.length === 0 ? (
-              <p className="text-center py-10 text-sm" style={{ color: "var(--color-muted)" }}>
-                {fTitle.trim() && !otherFiltersActive
-                  ? `Nothing matching “${fTitle.trim()}” is on your to-read list.`
-                  : "No books match your filters."}
-              </p>
+              <EmptyState
+                compact
+                title={fTitle.trim() && !otherFiltersActive ? `No “${fTitle.trim()}” on your list` : "No books match"}
+                body={fTitle.trim() && !otherFiltersActive
+                  ? "Predict it and it's saved here, scored for your mood."
+                  : "Loosen a filter to see more of your to-read list."}
+                action={fTitle.trim() && !otherFiltersActive
+                  ? { label: "Predict it", href: `/predict?title=${encodeURIComponent(fTitle.trim())}` }
+                  : undefined}
+              />
             ) : (
               <>
               <QueueMobileList

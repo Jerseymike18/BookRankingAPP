@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EmptyState from "@/components/EmptyState";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { fetchProfileDirectory } from "@/lib/api";
 import RefreshOnFocus from "./RefreshOnFocus";
@@ -30,18 +31,11 @@ export default async function DirectoryPage() {
       </div>
 
       {profiles.length === 0 ? (
-        <div
-          className="text-center py-16 rounded-xl"
-          style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-        >
-          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            No public profiles yet. Make yours public from{" "}
-            <Link href="/profile" className="underline" style={{ color: "var(--color-sage)" }}>
-              My Profile
-            </Link>
-            .
-          </p>
-        </div>
+        <EmptyState
+          title="No public profiles yet"
+          body="Readers who make their library public show up here to browse."
+          action={{ label: "Make yours public", href: "/profile" }}
+        />
       ) : (
         <div
           className="grid gap-3"

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { useState } from "react";
 import type { BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
 import type { TypeScope } from "@/components/TypeToggle";
@@ -35,6 +36,17 @@ export default function StatsBrowser({
     sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
     sel.year != null ? String(sel.year) : null,
   ].filter(Boolean).join(" · ");
+
+  if (fiction.books.length === 0 && nonfiction.books.length === 0) {
+    return (
+      <EmptyState
+        title="Your library is empty"
+        body="Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."
+        action={{ label: "Add a book", href: "/add-book" }}
+        secondary={{ label: "Import from Goodreads", href: "/import" }}
+      />
+    );
+  }
 
   return (
     <div>

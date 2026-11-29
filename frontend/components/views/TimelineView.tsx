@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { Fragment, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
@@ -440,9 +441,13 @@ function TimelineSingle({
         <h1 className="font-display text-3xl font-bold mb-2" style={{ color: "var(--color-ink)" }}>
           Timeline
         </h1>
-        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-          No {kind === "nonfiction" ? "nonfiction " : ""}books have a year_read set yet.
-        </p>
+        <div className="mt-4">
+          <EmptyState
+            title="No reading dates yet"
+            body={`${kind === "nonfiction" ? "Nonfiction books" : "Books"} get a place on the timeline once they have a year read.`}
+            action={{ label: "Add a book", href: "/add-book" }}
+          />
+        </div>
       </div>
     );
   }

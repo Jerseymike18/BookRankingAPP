@@ -379,6 +379,69 @@ select:not([multiple]):not([size]) {
 }
 @media (min-width: 640px) { .detail-hero-tinted { margin: -0.5rem -1.5rem 0.75rem; padding: 1.25rem 1.5rem 1.5rem; } }
 
+/* ── Empty state (components/EmptyState.tsx) ─────────────────────────────
+   A fan of three blank jackets in the tier spine colours, then the words and
+   the next step. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem 2.25rem;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  animation: row-enter 320ms ease-out backwards;
+}
+.empty-state.is-compact { padding: 1.5rem 1.25rem; }
+.empty-fan { position: relative; display: block; width: 6.5rem; height: 5.25rem; margin-bottom: 1.1rem; }
+.empty-state.is-compact .empty-fan { transform: scale(0.72); margin: -0.75rem 0 0.25rem; }
+.empty-jacket {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 3.4rem;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-cover);
+  box-shadow: var(--shadow-card);
+  transform-origin: 50% 100%;
+}
+.empty-jacket::after {          /* a title band, so it reads as a jacket */
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; top: 22%;
+  height: 0.3rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-on-accent) 70%, transparent);
+}
+.empty-jacket:nth-child(1) { transform: translateX(-95%) rotate(-12deg); opacity: 0.55; }
+.empty-jacket:nth-child(2) { transform: translateX(-5%) rotate(10deg); opacity: 0.75; }
+.empty-jacket:nth-child(3) { transform: translateX(-50%); }
+.spine-fill-s { background: var(--color-spine-s); }
+.spine-fill-a { background: var(--color-spine-a); }
+.spine-fill-b { background: var(--color-spine-b); }
+.empty-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.empty-state.is-compact .empty-title { font-size: 1rem; }
+.empty-body { margin-top: 0.35rem; max-width: 26rem; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.1rem; }
+.empty-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--color-surface-2);
+  color: var(--color-sage);
+  transition: transform 120ms ease;
+}
+.empty-btn.is-primary { background: var(--color-sage); color: var(--color-on-accent); }
+.empty-btn:active { transform: scale(0.97); }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */
@@ -389,7 +452,8 @@ select:not([multiple]):not([size]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form { animation: none; }
+  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state { animation: none; }
+  .empty-btn:active { transform: none; }
   .book-tap, .book-tap:active { transition: none; transform: none; }
 }
 

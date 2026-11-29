@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { CoverScore, TierTag } from "@/components/BookCover";
@@ -1005,9 +1006,7 @@ function BookMobileList<T>({
         onChange={onSetSort}
       />
       {items.length === 0 ? (
-        <p className="text-center py-16 text-sm" style={{ color: "var(--color-muted)" }}>
-          No books match your filters.
-        </p>
+        <EmptyState compact title="No books here" body="Nothing you've rated matches this selection — try another year or type." />
       ) : (
         // Each book is its own card, 6px apart — separated, not boxed in.
         // Keyed on the sort so a re-sort replays the staggered entrance.

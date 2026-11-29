@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { SeriesResponse, SeriesEntry, EngineParameters } from "@/lib/types";
@@ -182,9 +183,11 @@ export default function SeriesBreakdownClient({
   if (data.series.length === 0) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-          No multi-book series yet — rate two books in the same series and this fills in.
-        </p>
+        <EmptyState
+          title="No series yet"
+          body="Rate two books from the same series and its score breakdown fills in here."
+          action={{ label: "Add a book", href: "/add-book" }}
+        />
       </div>
     );
   }
