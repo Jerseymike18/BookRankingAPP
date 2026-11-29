@@ -1,14 +1,12 @@
-import { PageSkeleton, Skeleton, SkeletonTable, SkeletonChart } from "@/components/Skeleton";
+import { PageSkeleton, Skeleton, SkeletonTable, SkeletonYearCards } from "@/components/Skeleton";
 
+// Year cards (best book + that year's covers) lead, then the By-year table.
 export default function Loading() {
   return (
-    <PageSkeleton title="Timeline" toggle="above">
+    <PageSkeleton title="Timeline" subtitle={false} toggle="above">
+      <SkeletonYearCards years={2} />
       <Skeleton h="1.2rem" w="6rem" className="mb-4" />
-      <SkeletonTable rows={6} cols={6} />
-      <div className="mt-6 space-y-4">
-        <SkeletonChart h="9rem" />
-        <SkeletonChart h="9rem" />
-      </div>
+      <SkeletonTable rows={4} cols={6} />
     </PageSkeleton>
   );
 }

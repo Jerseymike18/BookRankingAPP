@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
+import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
 import { componentLabel, seriesLabel } from "@/lib/format";
@@ -218,10 +219,10 @@ export function LibraryBookSheet({ book, onClose }: { book: SheetBook; onClose: 
               </section>
             ))}
           </div>
+        ) : found === undefined ? (
+          <SkeletonScoreGrid categories={b.kind === "nonfiction" ? [3, 2, 2, 2, 3] : [4, 3, 2, 2, 3]} />
         ) : (
-          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            {found === undefined ? "Loading scores…" : "Scores aren't available for this book."}
-          </p>
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>Scores aren&rsquo;t available for this book.</p>
         )}
       </div>
     </BookDetailSheet>

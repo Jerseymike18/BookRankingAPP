@@ -81,8 +81,9 @@ export function PageSkeleton({
    * instead.
    */
   title?: string;
-  /** Static subtitle copy, when the page's subtitle doesn't depend on the data. */
-  subtitle?: string;
+  /** Static subtitle copy, when the page's subtitle doesn't depend on the data;
+   *  `false` when the real page has no subtitle (so nothing shifts on arrival). */
+  subtitle?: string | false;
   /** Match pages that use a smaller heading (Calibration, Track Record, …). */
   titleClassName?: string;
   /**
@@ -110,7 +111,7 @@ export function PageSkeleton({
           <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
             {subtitle}
           </p>
-        ) : (
+        ) : subtitle === false ? null : (
           <Skeleton w="18rem" h="0.8rem" className="mt-2" />
         )}
       </div>
@@ -196,40 +197,6 @@ export function SkeletonCardList({ cards = 5 }: { cards?: number }) {
   );
 }
 
-/** Placeholder for the list-row format (Rankings, Series, Read Queue): a sort
- *  picker, then one card of rows — rank, WA badge, title + author, value. */
-export function SkeletonList({ rows = 8, badge = true }: { rows?: number; badge?: boolean }) {
-  return (
-    <div aria-hidden>
-      <div className="flex items-center gap-2 mb-3">
-        <Skeleton h="0.75rem" w="3.5rem" />
-        <Skeleton h="2rem" w="7rem" radius="0.5rem" />
-        <Skeleton h="2rem" w="2.25rem" radius="0.5rem" />
-      </div>
-      <div
-        className="rounded-xl overflow-hidden"
-        style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-      >
-        {Array.from({ length: rows }, (_, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2 sm:gap-3 px-3 py-3"
-            style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}
-          >
-            <Skeleton w="1.25rem" h="0.75rem" />
-            {badge && <Skeleton w="2.25rem" h="2.25rem" radius="9999px" />}
-            <div className="flex-1 min-w-0 space-y-2">
-              <Skeleton h="0.85rem" w={`${78 - (i % 4) * 12}%`} />
-              <Skeleton h="0.65rem" w="40%" />
-            </div>
-            <Skeleton w="2.25rem" h="0.85rem" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Placeholder for a row of `StatCard`s. */
 export function SkeletonStatCards({
   count = 4,
@@ -282,24 +249,192 @@ export function SkeletonPanel({ lines = 4 }: { lines?: number }) {
   );
 }
 
-/** Placeholder for the tier ladder: one labelled band per tier. */
-export function SkeletonTierLadder() {
-  const spines = ["sp", "s", "a", "b", "c", "d", "f"] as const;
+/* ── Cover-era composites ────────────────────────────────────────────────────
+   These reuse the real layout classes (.book-cover, .cover-score, .podium,
+   .tier-wall-item, .year-card …) so each placeholder occupies exactly the
+   space its content will — nothing jumps when the data lands. */
+
+/** A 2:3 jacket-shaped placeholder; size it with a width utility. */
+export function SkeletonCover({ className = "w-11", style }: { className?: string; style?: CSSProperties }) {
+  return <span aria-hidden className={`book-cover skeleton ${className}`} style={{ borderRadius: "var(--radius-cover)", ...style }} />;
+}
+
+/** The sort picker row above every ranked list. */
+export function SkeletonSortPicker() {
   return (
-    <div aria-hidden className="space-y-3">
-      {spines.map((t, i) => (
-        <div
-          key={t}
-          className={`book-card spine-${t} flex items-center gap-4 px-5 py-4`}
-          style={{ border: "1px solid var(--color-rule)", borderLeftWidth: "3px" }}
-        >
-          <Skeleton w="2rem" h="1.5rem" />
-          <div className="flex-1 flex flex-wrap gap-2">
-            {Array.from({ length: 6 - (i % 3) }, (_, j) => (
-              <Skeleton key={j} w="7rem" h="1.6rem" radius="0.5rem" />
+    <div aria-hidden className="flex items-center gap-2 mb-3">
+      <Skeleton h="2.1rem" w="9.5rem" radius="0.6rem" />
+      <Skeleton h="2.1rem" w="2.25rem" radius="0.5rem" />
+    </div>
+  );
+}
+
+/** The top-three podium: #2, #1 (raised, larger), #3. */
+export function SkeletonPodium() {
+  return (
+    <div aria-hidden className="podium">
+      {[2, 1, 3].map((place) => (
+        <div key={place} className={`podium-place${place === 1 ? " is-first" : ""}`}>
+          <span className="podium-cover">
+            <SkeletonCover className="w-full" />
+          </span>
+          <Skeleton w="1.25rem" h={place === 1 ? "1.75rem" : "1.3rem"} className="mt-3" />
+          <Skeleton w="75%" h="0.7rem" className="mt-2" />
+          <Skeleton w="50%" h="0.6rem" className="mt-1.5" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A ranked book list as the app draws it: one card per book, 6px apart —
+ *  rank, cover with its score badge, title + author, and the genre chip on
+ *  wider screens. `podium` puts the top-three podium first; `rank` off for
+ *  unranked lists; `stack` swaps the cover for a series' fanned volumes. */
+export function SkeletonBookList({
+  rows = 8,
+  podium = false,
+  picker = true,
+  rank = true,
+  stack = false,
+}: {
+  rows?: number;
+  podium?: boolean;
+  picker?: boolean;
+  rank?: boolean;
+  stack?: boolean;
+}) {
+  return (
+    <div aria-hidden>
+      {podium && <SkeletonPodium />}
+      {picker && <SkeletonSortPicker />}
+      <ul className="flex flex-col gap-1.5">
+        {Array.from({ length: rows }, (_, i) => (
+          <li
+            key={i}
+            className="rounded-xl flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5"
+            style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+          >
+            {rank && <span className="rank-num"><Skeleton w="0.9rem" h="0.75rem" /></span>}
+            {stack ? (
+              <span className="relative shrink-0" style={{ width: "3.4rem" }}>
+                <SkeletonCover className="w-10 absolute left-0 top-0 opacity-50" />
+                <SkeletonCover className="w-10 absolute left-[7px] top-0 opacity-75" />
+                <SkeletonCover className="w-10 relative left-[14px]" />
+              </span>
+            ) : (
+              <span className="cover-score w-11 sm:w-12">
+                <SkeletonCover className="w-full" />
+                <span className="wa-badge cover-score-badge skeleton" style={{ borderRadius: "9999px" }} />
+              </span>
+            )}
+            <span className="min-w-0 flex-1 space-y-2">
+              <Skeleton h="0.85rem" w={`${78 - (i % 4) * 12}%`} />
+              <Skeleton h="0.65rem" w={`${46 - (i % 3) * 8}%`} />
+            </span>
+            <Skeleton w="4.5rem" h="1.1rem" radius="9999px" className="hidden sm:block shrink-0" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The Tier List cover wall: each tier's label block in its own colour, then
+ *  a run of jacket shapes (the top tiers' covers are larger, as on the page). */
+export function SkeletonTierWall() {
+  const tiers: [string, string, number][] = [
+    ["S+", "sp", 2], ["S", "s", 4], ["A", "a", 6], ["B", "b", 8], ["C", "c", 8], ["D", "d", 5], ["F", "f", 3],
+  ];
+  return (
+    <div aria-hidden>
+      {/* The tier-share strip + legend above the wall */}
+      <div className="mb-4">
+        <Skeleton h="0.75rem" radius="9999px" />
+        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+          {tiers.map(([t]) => <Skeleton key={t} h="0.65rem" w="2.25rem" />)}
+        </div>
+      </div>
+      <div className="rounded-2xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
+        {tiers.map(([t, spine, n], i) => (
+          <div
+            key={t}
+            className="flex items-stretch"
+            style={{ borderBottom: i === tiers.length - 1 ? "none" : "1px solid var(--color-rule)" }}
+          >
+            <div
+              className="flex items-center justify-center shrink-0"
+              style={{
+                width: 72,
+                minHeight: 64,
+                background: `linear-gradient(160deg, var(--circle-lo-spine-${spine}), var(--circle-hi-spine-${spine}))`,
+                color: "var(--color-on-accent)",
+                fontFamily: "var(--font-display)",
+                fontWeight: 800,
+                fontSize: "1.6rem",
+                textShadow: "0 1px 2px rgba(0,0,0,0.25)",
+                opacity: 0.55,
+              }}
+            >
+              {t}
+            </div>
+            <div className="flex flex-wrap gap-1.5 flex-1" style={{ padding: "8px 10px" }}>
+              {Array.from({ length: n }, (_, j) => (
+                <span key={j} className={`tier-wall-item${t === "S+" ? " is-xl" : t === "S" ? " is-lg" : ""}`} style={{ cursor: "default" }}>
+                  <SkeletonCover className="w-full" />
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Timeline's year cards: year + summary, the best book's cover, and the
+ *  strip of that year's covers. */
+export function SkeletonYearCards({ years = 2 }: { years?: number }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 mb-10">
+      {Array.from({ length: years }, (_, i) => (
+        <section key={i} className={`year-card${i === 0 ? " is-current" : ""}`}>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-2">
+              <Skeleton w="5rem" h="2rem" />
+              <Skeleton w="9rem" h="0.75rem" />
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="space-y-1.5 text-right">
+                <Skeleton w="4.5rem" h="0.6rem" />
+                <Skeleton w="7rem" h="0.8rem" />
+              </div>
+              <SkeletonCover className="w-12 sm:w-14" />
+            </div>
+          </div>
+          <div className="year-strip">
+            {Array.from({ length: 9 - i * 2 }, (_, j) => (
+              <span key={j} className="year-strip-item"><SkeletonCover className="w-full" /></span>
             ))}
           </div>
-        </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** The detail sheet's component scores while they load: category heading +
+ *  a grid of tile shapes (ScoreTile's footprint). */
+export function SkeletonScoreGrid({ categories = [4, 3, 2, 2, 3] }: { categories?: number[] }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-4">
+      {categories.map((n, i) => (
+        <section key={i}>
+          <Skeleton w="5.5rem" h="0.65rem" className="mb-2" />
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(8.5rem, 1fr))" }}>
+            {Array.from({ length: n }, (_, j) => <Skeleton key={j} h="3.1rem" radius="0.75rem" />)}
+          </div>
+        </section>
       ))}
     </div>
   );

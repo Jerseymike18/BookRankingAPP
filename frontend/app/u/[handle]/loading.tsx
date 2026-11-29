@@ -1,4 +1,4 @@
-import { PageSkeleton, SkeletonToggle, SkeletonTable } from "@/components/Skeleton";
+import { PageSkeleton, SkeletonToggle, SkeletonBookList } from "@/components/Skeleton";
 
 // A public profile fans out to the target reader's books, tiers, stats and
 // read-queue (both tracks) before it can render — the widest fetch on the site.
@@ -8,7 +8,7 @@ export default function Loading() {
   return (
     <PageSkeleton>
       <SkeletonToggle tabs={4} />
-      <SkeletonTable rows={10} cols={6} />
+      <SkeletonBookList rows={6} podium />
     </PageSkeleton>
   );
 }

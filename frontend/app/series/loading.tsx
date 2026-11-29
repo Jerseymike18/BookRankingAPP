@@ -1,10 +1,11 @@
-import { PageSkeleton, SkeletonToggle, SkeletonList } from "@/components/Skeleton";
+import { PageSkeleton, SkeletonToggle, SkeletonBookList } from "@/components/Skeleton";
 
+// Rankings / Tiers sub-tabs, then the series podium and rows (fanned covers).
 export default function Loading() {
   return (
-    <PageSkeleton title="Series" toggle="above">
+    <PageSkeleton title="Series" subtitle={false} toggle="above">
       <SkeletonToggle tabs={2} />
-      <SkeletonList rows={8} badge={false} />
+      <SkeletonBookList rows={6} podium stack />
     </PageSkeleton>
   );
 }
