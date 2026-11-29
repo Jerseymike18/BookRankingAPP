@@ -26,6 +26,17 @@ export default function BookCover({
   const [url, setUrl] = useState<string | null | undefined>(() => knownCover(title, author));
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The same cover element can be handed a different book (the detail sheet
+  // switching to a book from its shelves): start over for the new one, during
+  // render, so the old jacket never shows under the new title.
+  const bookKey = `${title}\u0000${author}`;
+  const [shownFor, setShownFor] = useState(bookKey);
+  if (shownFor !== bookKey) {
+    setShownFor(bookKey);
+    setUrl(knownCover(title, author));
+    setLoaded(false);
+    setFailed(false);
+  }
 
   useEffect(() => {
     if (url !== undefined) return;

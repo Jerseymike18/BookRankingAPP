@@ -108,7 +108,8 @@ export default function BookDetailSheet({
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
 
-      <CheckIns kind={kind} title={title} />
+      {/* Keyed by book so a switch never shows the previous book's check-ins. */}
+      <CheckIns key={`${kind}:${title}`} kind={kind} title={title} />
     </BottomSheet>
   );
 }
