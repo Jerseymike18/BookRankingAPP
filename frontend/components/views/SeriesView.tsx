@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverTintWash } from "@/lib/cover-tint";
 import EmptyState from "@/components/EmptyState";
 import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { useState, useMemo } from "react";
@@ -539,9 +540,14 @@ function RankingsTab({
             return (
               <li
                 key={s.series}
-                className="rounded-xl overflow-hidden"
+                className="rounded-xl overflow-hidden relative"
                 style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
               >
+                {/* Tinted by the cover that leads its stack — the series' best book. */}
+                {(() => {
+                  const lead = bestFirst(volumes[s.series])[0];
+                  return lead ? <CoverTintWash title={lead.title} author={lead.author} /> : null;
+                })()}
                 <button
                   type="button"
                   onClick={scored ? () => setOpen(expanded ? null : s.series) : undefined}
@@ -601,7 +607,8 @@ function RankingsTab({
                   )}
                 </button>
                 {expanded && (
-                  <div style={{ borderTop: "1px solid var(--color-rule)" }}>
+                  // relative: sits above the tint wash, which covers the whole card.
+                  <div className="relative" style={{ borderTop: "1px solid var(--color-rule)" }}>
                     <ScoreBreakdown
                       s={row}
                       volumes={volumes[s.series] ?? []}
