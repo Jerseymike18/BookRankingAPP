@@ -1004,6 +1004,33 @@ select:not([multiple]):not([size]) {
 .year-seg:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .year-seg { transition: none; } }
 
+/* Timeline: an opened month's books as a shelf of covers with their scores. */
+.month-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1rem;
+  max-width: min(100%, 44rem);
+}
+.month-shelf-item {
+  display: flex;
+  flex-direction: column;
+  width: 4.25rem;
+}
+.month-shelf-item .cover-score { margin-right: 0; }
+.month-shelf-title {
+  margin-top: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* Tier label pill (S+/S/A…), filled with the tier colour like the WA badge. */
 .tier-tag {
   display: inline-flex;

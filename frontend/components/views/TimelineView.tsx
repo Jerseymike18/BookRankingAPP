@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { TimelineResponse, TimelineRow, TimelineMonthRow, BookKind } from "@/lib/types";
+import { Fragment, useState } from "react";
+import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import BookCover, { CoverScore } from "@/components/BookCover";
 
@@ -285,13 +285,29 @@ function num(v: number | string | null | undefined): string {
   return typeof v === "number" ? v.toFixed(2) : "—";
 }
 
-function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; categories: string[] }) {
+function MonthlyTable({
+  months,
+  categories,
+  monthBooks = {},
+}: {
+  months: TimelineMonthRow[];
+  categories: string[];
+  monthBooks?: Record<string, TimelineMonthBook[]>;
+}) {
   const headers = [
     "Month", "Books", "Total Words", "Avg Words", "Avg WA", "Total Avg",
     ...categories, "Standout",
   ];
   // Newest month first (data arrives oldest→newest).
   const rows = [...months].reverse();
+  // Which months are open — tap a month's row to see every book read in it.
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (key: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      return next;
+    });
   return (
     <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <div style={{ overflowX: "auto" }}>
@@ -310,9 +326,30 @@ function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; cate
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={`${r.year}-${r.month}`} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
-                <td className="px-3 py-2.5 font-semibold whitespace-nowrap" style={{ color: "var(--color-ink)" }}>{monthLabel(r)}</td>
+            {rows.map((r, i) => {
+              const key = `${r.year}-${r.month}`;
+              const books = monthBooks[key] ?? [];
+              const isOpen = open.has(key);
+              const canOpen = books.length > 0;
+              return (
+              <Fragment key={key}>
+              <tr
+                className={canOpen ? "app-row cursor-pointer" : undefined}
+                onClick={canOpen ? () => toggle(key) : undefined}
+                aria-expanded={canOpen ? isOpen : undefined}
+                style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}
+              >
+                <td className="px-3 py-2.5 font-semibold whitespace-nowrap" style={{ color: "var(--color-ink)" }}>
+                  <span className="inline-flex items-center gap-1.5">
+                    {canOpen && (
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+                        style={{ color: "var(--color-faint)", transform: isOpen ? "rotate(90deg)" : "none", transition: "transform 150ms" }}>
+                        <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                    {monthLabel(r)}
+                  </span>
+                </td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{r.books}</td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{fmtWords(r.total_words)}</td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{fmtWords(r.avg_words)}</td>
@@ -333,7 +370,29 @@ function MonthlyTable({ months, categories }: { months: TimelineMonthRow[]; cate
                   ) : "—"}
                 </td>
               </tr>
-            ))}
+              {isOpen && (
+                <tr style={{ background: "var(--color-surface-2)" }}>
+                  <td colSpan={headers.length} className="px-3 py-4">
+                    {/* Sticky to the table's left edge so the shelf stays in view
+                        when the wide table is scrolled sideways. */}
+                    <div className="month-shelf sticky left-3" aria-label={`Books read in ${monthLabel(r)}`}>
+                      {books.map((b) => (
+                        <div key={b.title} className="month-shelf-item">
+                          {b.wa != null ? (
+                            <CoverScore title={b.title} author={b.author} score={b.wa.toFixed(2)} className="w-full" />
+                          ) : (
+                            <BookCover title={b.title} author={b.author} className="w-full" />
+                          )}
+                          <span className="month-shelf-title">{b.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -401,7 +460,7 @@ function TimelineSingle({
       </h2>
       {hasMonths ? (
         <>
-          <MonthlyTable months={months} categories={data.categories} />
+          <MonthlyTable months={months} categories={data.categories} monthBooks={data.month_books} />
           <LineChart
             points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
             categories={data.categories}

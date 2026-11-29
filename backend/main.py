@@ -4261,6 +4261,16 @@ def put_series_complete(series_name: str, req: SeriesCompleteRequest,
 # TIMELINE
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _split_month_books(months: list) -> dict:
+    """Move each month row's `book_list` into {"<year>-<month>": [...]}, so the
+    month rows keep their flat stat-only shape (the frontend types them with a
+    catch-all index) and the Timeline's expandable rows look books up by key."""
+    out = {}
+    for m in months:
+        out[f'{m["year"]}-{m["month"]}'] = m.pop("book_list", [])
+    return out
+
+
 @app.get("/api/timeline")
 def get_timeline(user_id: str = Depends(auth.get_current_user_id)):
     """Reading timeline: per-year AND per-month book count, avg WA, five category
@@ -4291,7 +4301,8 @@ def get_timeline(user_id: str = Depends(auth.get_current_user_id)):
         views_mod._category_components(books),
         views_mod.CATEGORY_ORDER,
     )
-    return {"rows": rows, "months": months, "categories": views_mod.CATEGORY_ORDER}
+    return {"rows": rows, "months": months, "month_books": _split_month_books(months),
+            "categories": views_mod.CATEGORY_ORDER}
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -4459,7 +4470,8 @@ def get_nf_timeline(user_id: str = Depends(auth.get_current_user_id)):
         nfe._category_components(books),
         cats,
     )
-    return {"rows": rows, "months": months, "categories": cats}
+    return {"rows": rows, "months": months, "month_books": _split_month_books(months),
+            "categories": cats}
 
 
 @app.get("/api/nonfiction/reading/stats")

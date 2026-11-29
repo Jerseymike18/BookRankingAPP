@@ -6,6 +6,43 @@
     "Aesthetics",
     "Impact"
   ],
+  "month_books": {
+    "2025-6": [
+      {
+        "author": "Ben Mezrich",
+        "title": "Bringing Down the House",
+        "wa": 7.02
+      }
+    ],
+    "2025-8": [
+      {
+        "author": "Jonathan Haidt",
+        "title": "The Anxious Generation",
+        "wa": 8.49
+      }
+    ],
+    "2026-1": [
+      {
+        "author": "Niccolò Machiavelli",
+        "title": "The Prince",
+        "wa": 8.13
+      }
+    ],
+    "2026-3": [
+      {
+        "author": "Friedrich Nietzsche",
+        "title": "Twilight of the Idols",
+        "wa": 5.24
+      }
+    ],
+    "2026-4": [
+      {
+        "author": "Sigmund Freud",
+        "title": "Future of an Illusion",
+        "wa": 7.56
+      }
+    ]
+  },
   "months": [
     {
       "aesthetics": 7.5,

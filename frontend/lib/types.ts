@@ -543,9 +543,19 @@ export interface TimelineMonthRow {
   [key: string]: number | string | null;
 }
 
+/** One book read in a month (Timeline's expandable month rows). */
+export interface TimelineMonthBook {
+  title: string;
+  author: string;
+  wa: number | null;
+}
+
 export interface TimelineResponse {
   rows: TimelineRow[];
   months: TimelineMonthRow[];
+  /** "<year>-<month>" → every book read that month, best WA first. Optional so
+   *  an older static snapshot without it still renders. */
+  month_books?: Record<string, TimelineMonthBook[]>;
   categories: string[];
 }
 

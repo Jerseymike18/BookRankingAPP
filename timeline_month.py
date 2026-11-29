@@ -53,7 +53,8 @@ def by_month(books, month_map, category_average, total_average,
     changes the GROUPING (to year+month) and adds plain count/sum/max rollups.
     Returns JSON-safe dicts sorted ascending by (year, month):
       {year, month, books, total_words, avg_words, avg_wa, avg_total_average,
-       <cat lowercased>..., genres, authors, top_book, top_wa}
+       <cat lowercased>..., genres, authors, top_book, top_wa,
+       book_list: [{title, author, wa}] best WA first}
     Books with no month in month_map are omitted (they lack a read_month).
     """
     bt = books.dropna(subset=["Year"]).copy()
@@ -102,6 +103,18 @@ def by_month(books, month_map, category_average, total_average,
         else:
             rec["top_book"] = None
             rec["top_wa"] = None
+
+        # Every book read that month, best WA first — the Timeline's expandable
+        # month row shows them as covers. Grouping only: WA is the engine's.
+        ordered = sub.sort_values("WA", ascending=False, na_position="last")
+        rec["book_list"] = [
+            {
+                "title": r["Book"],
+                "author": (r["Author"] if has_author and r["Author"] == r["Author"] else "") or "",
+                "wa": _round(r["WA"]) if r["WA"] == r["WA"] else None,
+            }
+            for _, r in ordered.iterrows()
+        ]
 
         rows.append(rec)
 

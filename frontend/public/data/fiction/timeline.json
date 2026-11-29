@@ -6,6 +6,765 @@
     "Theme",
     "Worldbuilding"
   ],
+  "month_books": {
+    "2025-1": [
+      {
+        "author": "Miguel de Cervantes",
+        "title": "Don Quixote",
+        "wa": 8.35
+      },
+      {
+        "author": "Theodore Dreiser",
+        "title": "Sister Carrie",
+        "wa": 6.55
+      },
+      {
+        "author": "Jack London",
+        "title": "Martin Eden",
+        "wa": 5.6
+      }
+    ],
+    "2025-10": [
+      {
+        "author": "Aeschylus",
+        "title": "The Oresteia",
+        "wa": 7.48
+      }
+    ],
+    "2025-11": [
+      {
+        "author": "James Islington",
+        "title": "The Strength of the Few",
+        "wa": 8.41
+      },
+      {
+        "author": "Guy Gavriel Kay",
+        "title": "Sailing to Sarantium",
+        "wa": 7.7
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Howling Dark",
+        "wa": 7.63
+      }
+    ],
+    "2025-12": [
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Demon in White",
+        "wa": 8.37
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Disquiet Gods",
+        "wa": 8.18
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Ashes of Man",
+        "wa": 7.93
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Kingdoms of Death",
+        "wa": 7.89
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Shadows Upon Time",
+        "wa": 7.44
+      },
+      {
+        "author": "Andy Weir",
+        "title": "Project Hail Mary",
+        "wa": 7.28
+      },
+      {
+        "author": "Dante Alighieri",
+        "title": "Inferno",
+        "wa": 7.1
+      }
+    ],
+    "2025-2": [
+      {
+        "author": "Fyodor Dostoevsky",
+        "title": "The Idiot",
+        "wa": 8.52
+      },
+      {
+        "author": "William Gibson",
+        "title": "Neuromancer",
+        "wa": 7.94
+      },
+      {
+        "author": "Pierce Brown",
+        "title": "Red Rising",
+        "wa": 7.73
+      },
+      {
+        "author": "Jules Verne",
+        "title": "Twenty Thousand Leagues Under the Sea",
+        "wa": 7.0
+      },
+      {
+        "author": "William Kennedy",
+        "title": "Ironweed",
+        "wa": 4.78
+      }
+    ],
+    "2025-3": [
+      {
+        "author": "Pierce Brown",
+        "title": "Dark Age",
+        "wa": 8.89
+      },
+      {
+        "author": "Pierce Brown",
+        "title": "Lightbringer",
+        "wa": 8.63
+      },
+      {
+        "author": "Pierce Brown",
+        "title": "Golden Son",
+        "wa": 8.55
+      },
+      {
+        "author": "Pierce Brown",
+        "title": "Morning Star",
+        "wa": 8.03
+      },
+      {
+        "author": "James Islington",
+        "title": "The Will of the Many",
+        "wa": 7.81
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "The Final Empire",
+        "wa": 7.64
+      },
+      {
+        "author": "Pierce Brown",
+        "title": "Iron Gold",
+        "wa": 7.64
+      }
+    ],
+    "2025-4": [
+      {
+        "author": "Brandon Sanderson",
+        "title": "Words of Radiance",
+        "wa": 8.75
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "The Way of Kings",
+        "wa": 8.37
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "The Hero of Ages",
+        "wa": 7.63
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Warbreaker",
+        "wa": 7.21
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "The Well of Ascension",
+        "wa": 7.13
+      },
+      {
+        "author": "Christopher Ruocchio",
+        "title": "Empire of Silence",
+        "wa": 7.13
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Edgedancer",
+        "wa": 6.09
+      }
+    ],
+    "2025-5": [
+      {
+        "author": "Robert Jordan",
+        "title": "The Great Hunt",
+        "wa": 8.81
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Rhythm of War",
+        "wa": 8.57
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Oathbringer",
+        "wa": 8.57
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "The Dragon Reborn",
+        "wa": 8.42
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "The Eye of the World",
+        "wa": 7.65
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "New Spring",
+        "wa": 7.47
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Elantris",
+        "wa": 7.13
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "The Emperor's Soul",
+        "wa": 6.2
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Dawnshard",
+        "wa": 5.9
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Shadows for Silence",
+        "wa": 5.07
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Mistborn: Secret History",
+        "wa": 4.4
+      }
+    ],
+    "2025-6": [
+      {
+        "author": "Michael Ende",
+        "title": "The Neverending Story",
+        "wa": 9.29
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Speaker For The Dead",
+        "wa": 9.28
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Ender's Game",
+        "wa": 9.07
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "Lord of Chaos",
+        "wa": 8.73
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "The Shadow Rising",
+        "wa": 8.57
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "The Fires of Heaven",
+        "wa": 8.3
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "Winter's Heart",
+        "wa": 8.0
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "A Crown of Swords",
+        "wa": 7.81
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "The Path of Daggers",
+        "wa": 7.64
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "Crossroads of Twilight",
+        "wa": 7.54
+      },
+      {
+        "author": "Brandon Sanderson",
+        "title": "Wind and Truth",
+        "wa": 7.34
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Children of the Mind",
+        "wa": 7.15
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Xenocide",
+        "wa": 7.13
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Ender in Exile",
+        "wa": 6.88
+      },
+      {
+        "author": "Tad Williams",
+        "title": "The Dragonbone Chair",
+        "wa": 6.69
+      }
+    ],
+    "2025-7": [
+      {
+        "author": "Robert Jordan & Brandon Sanderson",
+        "title": "A Memory of Light",
+        "wa": 9.26
+      },
+      {
+        "author": "Robert Jordan & Brandon Sanderson",
+        "title": "The Gathering Storm",
+        "wa": 9.03
+      },
+      {
+        "author": "Robert Jordan",
+        "title": "Knife of Dreams",
+        "wa": 8.65
+      },
+      {
+        "author": "Guy Gavriel Kay",
+        "title": "The Lions of Al-Rassan",
+        "wa": 8.61
+      },
+      {
+        "author": "Robert Jordan & Brandon Sanderson",
+        "title": "Towers of Midnight",
+        "wa": 8.2
+      },
+      {
+        "author": "Timothy Zahn",
+        "title": "Dark Force Rising",
+        "wa": 6.53
+      },
+      {
+        "author": "Timothy Zahn",
+        "title": "Heir to the Empire",
+        "wa": 5.96
+      },
+      {
+        "author": "Timothy Zahn",
+        "title": "The Last Command",
+        "wa": 5.37
+      },
+      {
+        "author": "Tad Williams",
+        "title": "The Stone of Farewell",
+        "wa": 4.54
+      }
+    ],
+    "2025-8": [
+      {
+        "author": "Orson Scott Card",
+        "title": "Ender's Shadow",
+        "wa": 7.78
+      },
+      {
+        "author": "Tom Stoppard",
+        "title": "Rosencrantz and Guildenstern are Dead",
+        "wa": 7.25
+      },
+      {
+        "author": "Shusaku Endo",
+        "title": "Silence",
+        "wa": 7.06
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Shadows in Flight",
+        "wa": 6.63
+      },
+      {
+        "author": "Emily St. John Mandel",
+        "title": "Station 11",
+        "wa": 5.2
+      }
+    ],
+    "2025-9": [
+      {
+        "author": "Homer",
+        "title": "The Odyssey",
+        "wa": 8.09
+      }
+    ],
+    "2026-1": [
+      {
+        "author": "Steven Erikson",
+        "title": "Deadhouse Gates",
+        "wa": 9.25
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "Gardens of the Moon",
+        "wa": 8.41
+      },
+      {
+        "author": "Tad Williams",
+        "title": "To Green Angel Tower",
+        "wa": 6.21
+      },
+      {
+        "author": "Alan Lightman",
+        "title": "Einstein's Dreams",
+        "wa": 5.91
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "The Last Shadow",
+        "wa": 3.78
+      }
+    ],
+    "2026-2": [
+      {
+        "author": "Steven Erikson",
+        "title": "Memories of Ice",
+        "wa": 9.19
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "House of Chains",
+        "wa": 8.63
+      },
+      {
+        "author": "Arthur C. Clarke",
+        "title": "Rendezvous with Rama",
+        "wa": 6.86
+      }
+    ],
+    "2026-3": [
+      {
+        "author": "Steven Erikson",
+        "title": "Toll the Hounds",
+        "wa": 9.7
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "The Bonehunters",
+        "wa": 8.98
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "Midnight Tides",
+        "wa": 8.88
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "Reaper's Gale",
+        "wa": 8.77
+      },
+      {
+        "author": "Mary Shelley",
+        "title": "Frankenstein",
+        "wa": 8.5
+      },
+      {
+        "author": "Leo Tolstoy",
+        "title": "The Death of Ivan Ilyich",
+        "wa": 8.15
+      },
+      {
+        "author": "Joe Abercrombie",
+        "title": "The Blade Itself",
+        "wa": 7.97
+      },
+      {
+        "author": "Oscar Wilde",
+        "title": "Picture of Dorian Gray",
+        "wa": 7.87
+      },
+      {
+        "author": "Susanna Clarke",
+        "title": "Piranesi",
+        "wa": 7.81
+      },
+      {
+        "author": "Ernest Cline",
+        "title": "Ready Player One",
+        "wa": 4.51
+      }
+    ],
+    "2026-4": [
+      {
+        "author": "Joe Abercrombie",
+        "title": "The Heroes",
+        "wa": 8.78
+      },
+      {
+        "author": "Christopher Buehlman",
+        "title": "Between Two Fires",
+        "wa": 8.58
+      },
+      {
+        "author": "Michael Ende",
+        "title": "Momo",
+        "wa": 8.27
+      },
+      {
+        "author": "Joe Abercrombie",
+        "title": "The Last Argument of Kings",
+        "wa": 8.06
+      },
+      {
+        "author": "Joe Abercrombie",
+        "title": "Best Served Cold",
+        "wa": 7.83
+      },
+      {
+        "author": "Joe Abercrombie",
+        "title": "Before They Are Hanged",
+        "wa": 7.83
+      },
+      {
+        "author": "Peter Watts",
+        "title": "Blindsight",
+        "wa": 7.75
+      },
+      {
+        "author": "Joe Abercrombie",
+        "title": "Red Country",
+        "wa": 7.58
+      },
+      {
+        "author": "qntm",
+        "title": "There Is No Antimemetics Division",
+        "wa": 7.47
+      },
+      {
+        "author": "Patrick Rothfuss",
+        "title": "The Name of the Wind",
+        "wa": 7.42
+      },
+      {
+        "author": "Evan Winter",
+        "title": "The Fires of Vengeance",
+        "wa": 7.23
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "Carl's Doomsday Scenario",
+        "wa": 7.12
+      },
+      {
+        "author": "Evan Winter",
+        "title": "The Rage of Dragons",
+        "wa": 6.87
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "Dungeon Crawler Carl",
+        "wa": 6.68
+      }
+    ],
+    "2026-5": [
+      {
+        "author": "Steven Erikson",
+        "title": "The Crippled God",
+        "wa": 9.62
+      },
+      {
+        "author": "Steven Erikson",
+        "title": "Dust of Dreams",
+        "wa": 8.77
+      },
+      {
+        "author": "J.R.R. Tolkien",
+        "title": "The Two Towers",
+        "wa": 8.62
+      },
+      {
+        "author": "J.R.R. Tolkien",
+        "title": "The Fellowship of the Ring",
+        "wa": 7.91
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "This Inevitable Ruin",
+        "wa": 7.89
+      },
+      {
+        "author": "J.R.R. Tolkien",
+        "title": "The Hobbit",
+        "wa": 7.81
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "The Butcher's Masquerade",
+        "wa": 7.76
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "A Parade of Horribles",
+        "wa": 7.47
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "The Eye of the Bedlam Bride",
+        "wa": 7.44
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "The Gate of the Feral Gods",
+        "wa": 7.32
+      },
+      {
+        "author": "Matt Dinniman",
+        "title": "The Dungeon Anarchist's Cookbook",
+        "wa": 7.22
+      },
+      {
+        "author": "N.K. Jemisin",
+        "title": "The Fifth Season",
+        "wa": 6.9
+      }
+    ],
+    "2026-6": [
+      {
+        "author": "Dan Simmons",
+        "title": "Hyperion",
+        "wa": 9.15
+      },
+      {
+        "author": "Dan Simmons",
+        "title": "The Fall of Hyperion",
+        "wa": 8.87
+      },
+      {
+        "author": "J.R.R. Tolkien",
+        "title": "The Return of the King",
+        "wa": 8.68
+      },
+      {
+        "author": "Fyodor Dostoevsky",
+        "title": "Notes From a Dead House",
+        "wa": 8.02
+      },
+      {
+        "author": "Scott Lynch",
+        "title": "The Lies of Locke Lamora",
+        "wa": 7.6
+      },
+      {
+        "author": "Dan Simmons",
+        "title": "Endymion",
+        "wa": 7.57
+      },
+      {
+        "author": "Ray Bradbury",
+        "title": "The Martian Chronicles",
+        "wa": 7.1
+      },
+      {
+        "author": "Scott Lynch",
+        "title": "The Republic of Thieves",
+        "wa": 6.82
+      },
+      {
+        "author": "Scott Lynch",
+        "title": "Red Seas Under Red Skies",
+        "wa": 6.77
+      },
+      {
+        "author": "Ernest Cline",
+        "title": "Ready Player Two",
+        "wa": 4.26
+      }
+    ],
+    "2026-7": [
+      {
+        "author": "Guy Gavriel Kay",
+        "title": "Lord of Emperors",
+        "wa": 8.37
+      },
+      {
+        "author": "Patrick Rothfuss",
+        "title": "The Wise Man's Fear",
+        "wa": 8.09
+      },
+      {
+        "author": "Dan Simmons",
+        "title": "The Rise of Endymion",
+        "wa": 7.73
+      },
+      {
+        "author": "N.K. Jemisin",
+        "title": "The Stone Sky",
+        "wa": 6.89
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Shadow of the Hegemon",
+        "wa": 6.4
+      },
+      {
+        "author": "N.K. Jemisin",
+        "title": "The Obelisk Gate",
+        "wa": 5.84
+      }
+    ],
+    "2026-8": [
+      {
+        "author": "George R.R. Martin",
+        "title": "A Storm of Swords",
+        "wa": 9.21
+      },
+      {
+        "author": "George R.R. Martin",
+        "title": "A Clash of Kings",
+        "wa": 8.6
+      },
+      {
+        "author": "George R.R. Martin",
+        "title": "A Game of Thrones",
+        "wa": 8.55
+      },
+      {
+        "author": "George R.R. Martin",
+        "title": "A Dance with Dragons",
+        "wa": 8.44
+      },
+      {
+        "author": "Liu Cixin",
+        "title": "The Three-Body Problem",
+        "wa": 7.82
+      },
+      {
+        "author": "George R.R. Martin",
+        "title": "A Feast for Crows",
+        "wa": 7.62
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Shadow of the Giant",
+        "wa": 7.17
+      },
+      {
+        "author": "Orson Scott Card",
+        "title": "Shadow Puppets",
+        "wa": 6.75
+      }
+    ],
+    "2026-9": [
+      {
+        "author": "Liu Cixin",
+        "title": "The Dark Forest",
+        "wa": 8.85
+      }
+    ]
+  },
   "months": [
     {
       "aesthetics": 7.03,
