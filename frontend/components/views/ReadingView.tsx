@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BottomSheet from "@/components/BottomSheet";
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind } from "@/lib/types";
 import { seriesLabel } from "@/lib/format";
@@ -19,12 +20,15 @@ function SlotCard({
   slot,
   predicted,
   hero = false,
+  onTap,
 }: {
   label: string;
   slot: StatusSlot | null;
   predicted: boolean;
   /** The book in your hands right now — drawn with the sage ring. */
   hero?: boolean;
+  /** Makes the card tappable (the current read opens its check-in sheet). */
+  onTap?: () => void;
 }) {
   const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
@@ -54,7 +58,19 @@ function SlotCard({
   }
 
   return (
-    <div className="rounded-xl p-4 flex flex-col gap-2.5 min-w-0" style={cardStyle}>
+    <div
+      className={`rounded-xl p-4 flex flex-col gap-2.5 min-w-0${onTap ? " book-tap-card" : ""}`}
+      style={cardStyle}
+      {...(onTap && {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": `${slot.title} — check in`,
+        onClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest("a")) onTap(); },
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); }
+        },
+      })}
+    >
       {kicker}
       <div className="flex items-start gap-3">
         {slot.wa != null ? (
@@ -85,6 +101,11 @@ function SlotCard({
           ) : null}
         </div>
       </div>
+      {onTap && (
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>
+          Tap to check in · log progress and a gut score
+        </p>
+      )}
     </div>
   );
 }
@@ -93,6 +114,8 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   // Checkpoints are a private journal: hidden on read-only deploys and on
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
+  const [checkIn, setCheckIn] = useState(false);
+  const current = status.currently_reading;
   return (
     <div className="grid sm:grid-cols-3 gap-3">
       <SlotCard label="Last Read" slot={status.last_read} predicted={false} />
@@ -101,17 +124,20 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
         slot={status.currently_reading}
         predicted={true}
         hero
+        onTap={current && !readOnly ? () => setCheckIn(true) : undefined}
       />
       <SlotCard label="Reading Next" slot={status.reading_next} predicted={true} />
-      {status.currently_reading && !readOnly && (
-        <MidBookReviews slot={status.currently_reading} kind={kind} />
+      {checkIn && current && (
+        <BottomSheet label={`Check in on ${current.title}`} onClose={() => setCheckIn(false)}>
+          <MidBookReviews slot={current} kind={kind} bare />
+        </BottomSheet>
       )}
     </div>
   );
 }
 
 /* ── Reading status panel ─────────────────────────────────────────────────
-   Last read / currently reading / reading next (+ the current read's check-ins),
+   Last read / currently reading / reading next (tap the current read to check in),
    with a Fiction / Nonfiction toggle. It leads the Stats page; /reading now
    redirects there. The toggle starts on whichever track has a current read. */
 

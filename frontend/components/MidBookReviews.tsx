@@ -37,7 +37,12 @@ const fieldStyle = {
   color: "var(--color-ink)",
 };
 
-export function MidBookReviews({ slot, kind }: { slot: StatusSlot; kind: BookKind }) {
+export function MidBookReviews({ slot, kind, bare = false }: {
+  slot: StatusSlot;
+  kind: BookKind;
+  /** Inside a sheet: no card chrome of its own. */
+  bare?: boolean;
+}) {
   const [checkpoints, setCheckpoints] = useState<ReadingCheckpoint[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [progress, setProgress] = useState("");
@@ -88,12 +93,12 @@ export function MidBookReviews({ slot, kind }: { slot: StatusSlot; kind: BookKin
 
   return (
     <div
-      className="rounded-xl p-5 flex flex-col gap-4 sm:col-span-3"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+      className={bare ? "flex flex-col gap-4" : "rounded-xl p-5 flex flex-col gap-4 sm:col-span-3"}
+      style={bare ? undefined : { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
     >
       <div>
         <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-          Mid-book reviews
+          {bare ? "Check in" : "Mid-book reviews"}
         </span>
         <p className="font-display font-bold text-lg leading-tight mt-1" style={{ color: "var(--color-ink)" }}>
           {slot.title}

@@ -357,6 +357,10 @@ select:not([multiple]):not([size]) {
 /* A cover that opens the detail sheet: plain button, a small press-in. */
 .book-tap { cursor: pointer; transition: transform 120ms ease; -webkit-tap-highlight-color: transparent; }
 .book-tap:active { transform: scale(0.95); }
+/* A whole card that opens a sheet (the current read → check in). */
+.book-tap-card { cursor: pointer; transition: transform 120ms ease; -webkit-tap-highlight-color: transparent; }
+.book-tap-card:active { transform: scale(0.98); }
+.book-tap-card:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
 .book-tap:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; border-radius: var(--radius-cover); }
 
 /* Cover-colour tint (lib/cover-tint.tsx) — strengths are the --tint-* tokens. */
@@ -702,7 +706,7 @@ select:not([multiple]):not([size]) {
   .ladder-celebrate, .ladder-celebrate .ladder-self::before,
   .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
   .empty-btn:active { transform: none; }
-  .book-tap, .book-tap:active { transition: none; transform: none; }
+  .book-tap, .book-tap:active, .book-tap-card, .book-tap-card:active { transition: none; transform: none; }
 }
 
 /* ── Table row ── app-style hover/press for data-table rows ───────────── */
