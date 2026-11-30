@@ -96,6 +96,13 @@ COVER_OVERRIDES: dict[str, str] = {
     "the three body problem|liu cixin": (
         "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/25/2f/92/"
         "252f926a-1db7-c938-3477-8e78d29e8704/9781466853447.jpg/400x600bb.jpg"),
+    # Apple lists it as "Light Bringer", so the title check never matches.
+    "lightbringer|pierce brown": (
+        "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/6f/fe/ab/"
+        "6ffeabd9-7ae1-500e-248f-97dab18217ec/9780425285985.d.jpg/400x600bb.jpg"),
+    # Open Library only has the print volumes ("Lord of Mysteries, Vol. 1").
+    "lord of the mysteries|cuttlefish that loves diving": (
+        "https://covers.openlibrary.org/b/id/15123148-M.jpg"),
 }
 
 _log = logging.getLogger(__name__)
