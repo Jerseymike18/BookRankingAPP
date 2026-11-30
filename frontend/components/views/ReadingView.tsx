@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
+import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet";
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind } from "@/lib/types";
 import { seriesLabel } from "@/lib/format";
@@ -21,6 +22,7 @@ function SlotCard({
   predicted,
   hero = false,
   onTap,
+  tapNote,
 }: {
   label: string;
   slot: StatusSlot | null;
@@ -29,6 +31,8 @@ function SlotCard({
   hero?: boolean;
   /** Makes the card tappable (the current read opens its check-in sheet). */
   onTap?: () => void;
+  /** A small hint under the card saying what a tap does. */
+  tapNote?: string;
 }) {
   const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
@@ -64,7 +68,7 @@ function SlotCard({
       {...(onTap && {
         role: "button",
         tabIndex: 0,
-        "aria-label": `${slot.title} — check in`,
+        "aria-label": tapNote ? `${slot.title} — check in` : `Open ${slot.title}`,
         onClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest("a")) onTap(); },
         onKeyDown: (e: React.KeyboardEvent) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); }
@@ -101,10 +105,8 @@ function SlotCard({
           ) : null}
         </div>
       </div>
-      {onTap && (
-        <p className="text-xs" style={{ color: "var(--color-faint)" }}>
-          Tap to check in · log progress and a gut score
-        </p>
+      {onTap && tapNote && (
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>{tapNote}</p>
       )}
     </div>
   );
@@ -115,18 +117,43 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
   const [checkIn, setCheckIn] = useState(false);
+  const [open, setOpen] = useState<"last" | "next" | null>(null);
   const current = status.currently_reading;
+  const last = status.last_read;
+  const next = status.reading_next;
   return (
     <div className="grid sm:grid-cols-3 gap-3">
-      <SlotCard label="Last Read" slot={status.last_read} predicted={false} />
+      <SlotCard label="Last Read" slot={last} predicted={false} onTap={last ? () => setOpen("last") : undefined} />
       <SlotCard
         label="Currently Reading"
         slot={status.currently_reading}
         predicted={true}
         hero
         onTap={current && !readOnly ? () => setCheckIn(true) : undefined}
+        tapNote="Tap to check in · log progress and a gut score"
       />
-      <SlotCard label="Reading Next" slot={status.reading_next} predicted={true} />
+      <SlotCard label="Reading Next" slot={next} predicted={true} onTap={next ? () => setOpen("next") : undefined} />
+      {open === "last" && last && (
+        <LibraryBookSheet
+          book={{
+            kind, title: last.title, author: last.author, wa: last.wa, rank: last.rank,
+            genre: last.genre, series: last.series || null, series_number: last.series_number,
+          }}
+          onClose={() => setOpen(null)}
+        />
+      )}
+      {open === "next" && next && (
+        <BookDetailSheet
+          kind={kind}
+          title={next.title}
+          author={next.author}
+          score={next.wa != null ? next.wa.toFixed(2) : "—"}
+          scoreLabel="Predicted WA"
+          kicker="Reading next"
+          facts={[next.genre, next.series ? seriesLabel(next.series, next.series_number) : null]}
+          onClose={() => setOpen(null)}
+        />
+      )}
       {checkIn && current && (
         <BottomSheet label={`Check in on ${current.title}`} onClose={() => setCheckIn(false)}>
           <MidBookReviews slot={current} kind={kind} bare />
