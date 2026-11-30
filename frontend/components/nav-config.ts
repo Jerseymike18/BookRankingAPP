@@ -2,17 +2,19 @@
  * NAV CONFIG — the one source of truth for the app shell's destinations.
  *
  * Both layouts of the shell read from here:
- *   - desktop (md+): a persistent left sidebar listing every group, expanded;
- *   - phone (<md): a bottom tab bar (one tab per primary group + "More"), with a
- *     sub-tab strip under the top bar for the active group's sibling pages.
+ *   - desktop (md+): a top bar of primary sections + a More menu;
+ *   - phone (<md): a bottom tab bar (one tab per primary group + "More").
+ * A section with several pages opens on its HUB (/hub/<id>): a list of its
+ * pages to drill into. Its pages then show "‹ Section" back to the hub — there
+ * is no row of sibling tabs anywhere.
  *
  * Pure data + pure functions only (no React), so it is unit-testable in the
  * vitest node env.
  */
 import { READONLY } from "@/lib/readonly";
 
-/** `short` is the label in the phone section-tab strip, where width is tight. */
-export type NavItem = { href: string; label: string; short?: string };
+/** `short` is a tight-width label; `blurb` is the one-liner on the section hub. */
+export type NavItem = { href: string; label: string; short?: string; blurb?: string };
 
 /** A nav group. `tab` = it gets its own slot in the phone tab bar; groups
  *  without it live behind the "More" tab. `icon` keys into the shell's icon set. */
@@ -35,48 +37,48 @@ const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats" }];
 // as a sheet from any page (components/Nav.tsx AddBookFab). Import is dropped
 // on the read-only build (the page also self-guards).
 const READING_ITEMS: NavItem[] = [
-  { href: "/read-queue", label: "To-Read" },
+  { href: "/read-queue", label: "To-Read", blurb: "Everything you've predicted, scored for your mood" },
   // The ordered queue is an editor, so the read-only build leaves it out.
-  ...(READONLY ? [] : [{ href: "/queue", label: "Up Next" }]),
-  ...(READONLY ? [] : [{ href: "/import", label: "Import" }]),
+  ...(READONLY ? [] : [{ href: "/queue", label: "Up Next", blurb: "The order you'll read in" }]),
+  ...(READONLY ? [] : [{ href: "/import", label: "Import", blurb: "Bring in your Goodreads history" }]),
 ];
 
 // Predict — book prediction (the daily errand) and genre prediction (the
 // occasional one). Nested hrefs: see activeItemHref.
 const PREDICT_ITEMS: NavItem[] = [
-  { href: "/predict", label: "Book Prediction", short: "Books" },
-  { href: "/predict/genres", label: "Genre Prediction", short: "Genres" },
+  { href: "/predict", label: "Book Prediction", short: "Books", blurb: "How much you'd like a book, before you read it" },
+  { href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Which genres to try next, and why" },
 ];
 
 // Explore — read-only-safe analytical views, each with its own in-page
 // Fiction / Nonfiction toggle.
 const EXPLORE_ITEMS: NavItem[] = [
-  { href: "/tier-list", label: "Tier List" },
-  { href: "/series", label: "Series" },
-  { href: "/timeline", label: "Timeline" },
-  { href: "/year-in-review", label: "Year in Review", short: "Year" },
+  { href: "/tier-list", label: "Tier List", blurb: "Every book from S+ to F" },
+  { href: "/series", label: "Series", blurb: "Whole series, ranked and tiered" },
+  { href: "/timeline", label: "Timeline", blurb: "What you read when" },
+  { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "Your year in books" },
 ];
 
 // Community — public profiles; needs the live backend + auth.
 const COMMUNITY_ITEMS: NavItem[] = [
-  { href: "/directory", label: "Directory" },
-  { href: "/profile", label: "My Profile", short: "Profile" },
+  { href: "/directory", label: "Directory", blurb: "Readers who share their shelves" },
+  { href: "/profile", label: "My Profile", short: "Profile", blurb: "Your public page and handle" },
 ];
 
 // For Nerds — how-it-works + diagnostics. Genre Weights + Tutorial are per-user
 // and dropped on the read-only build. Delta Log is intentionally absent (the
 // DeltaTracker layer is retired).
 const NERD_ITEMS: NavItem[] = [
-  { href: "/methodology", label: "Methodology" },
-  { href: "/track-record", label: "Track Record" },
-  { href: "/series-breakdown", label: "Series Breakdown", short: "Series Math" },
-  { href: "/calibration", label: "Calibration" },
-  { href: "/analytics", label: "Taste Lab" },
+  { href: "/methodology", label: "Methodology", blurb: "How a prediction is made" },
+  { href: "/track-record", label: "Track Record", blurb: "Predictions against how you rated" },
+  { href: "/series-breakdown", label: "Series Breakdown", short: "Series Math", blurb: "The math behind a series score" },
+  { href: "/calibration", label: "Calibration", blurb: "How well the ranges hold up" },
+  { href: "/analytics", label: "Taste Lab", blurb: "Your taste by genre and author" },
   ...(READONLY
     ? []
     : [
-        { href: "/weights", label: "Genre Weights", short: "Weights" },
-        { href: "/welcome", label: "Tutorial" },
+        { href: "/weights", label: "Genre Weights", short: "Weights", blurb: "How much each category counts" },
+        { href: "/welcome", label: "Tutorial", blurb: "The first-run walkthrough" },
       ]),
 ];
 
@@ -108,6 +110,17 @@ export function activeItemHref(items: NavItem[], currentPath: string): string | 
   return best;
 }
 
+/** A section's own page: its hub when it has several pages, else its one page. */
+export function hubHref(g: NavGroup): string {
+  return g.items.length > 1 ? `/hub/${g.id}` : g.items[0].href;
+}
+
+/** The group whose hub this path is, or null. */
+export function hubGroup(groups: NavGroup[], currentPath: string): NavGroup | null {
+  const m = /^\/hub\/([^/]+)\/?$/.exec(currentPath);
+  return m ? groups.find((g) => g.id === m[1] && g.items.length > 1) ?? null : null;
+}
+
 /** Extra path → group claims for routes that are not nav items themselves but
  *  belong under one (so the right tab stays lit and the title is sensible). */
 const ROUTE_GROUP_HINTS: { prefix: string; group: string }[] = [
@@ -120,6 +133,8 @@ const ROUTE_GROUP_HINTS: { prefix: string; group: string }[] = [
 /** The group the current path lives in, or null (e.g. /login, /try). When two
  *  groups both match, the longer matching href wins — same rule as within one. */
 export function activeGroup(groups: NavGroup[], currentPath: string): NavGroup | null {
+  const hub = hubGroup(groups, currentPath);
+  if (hub) return hub;
   let best: { g: NavGroup; len: number } | null = null;
   for (const g of groups) {
     const href = activeItemHref(g.items, currentPath);
@@ -137,6 +152,7 @@ export function activeGroup(groups: NavGroup[], currentPath: string): NavGroup |
 /** True when the path is a detail page beneath a nav destination rather than a
  *  destination itself (e.g. /u/<handle>) — the phone top bar shows Back there. */
 export function isDetailRoute(groups: NavGroup[], currentPath: string): boolean {
+  if (hubGroup(groups, currentPath)) return false;
   for (const g of groups) for (const { href } of g.items) if (href === currentPath) return false;
   return currentPath.split("/").filter(Boolean).length > 1;
 }
@@ -147,7 +163,11 @@ export function isDetailRoute(groups: NavGroup[], currentPath: string): boolean 
  *  Edit Ratings under Stats) do not: Add a Book opens as a sheet from the "+"
  *  button, and remembering it made the Reading tab reopen the form. */
 export function isRememberablePath(groups: NavGroup[], group: NavGroup, currentPath: string): boolean {
-  return activeItemHref(group.items, currentPath) !== null || isDetailRoute(groups, currentPath);
+  return (
+    activeItemHref(group.items, currentPath) !== null ||
+    hubGroup(groups, currentPath)?.id === group.id ||
+    isDetailRoute(groups, currentPath)
+  );
 }
 
 /** Routes rendered with no shell chrome at all (a full-screen flow). /try is

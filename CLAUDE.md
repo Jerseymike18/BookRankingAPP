@@ -233,13 +233,16 @@ the engine) [→ *Genre recommendation*]:
   - The exact score goes in **private** Notes, never `My Review`.
   - Guard: `test_shelf_export.py`.
 - **Nav:** `activeItemHref` picks the longest match (Predict's hrefs nest).
+- **Section hubs, no sibling tabs:** a nav group with several pages opens on
+  `/hub/<id>` (`hubHref`); its pages show "‹ Section" back to it. Never bring
+  back a row of sibling-page tabs (owner, 2026-11-29).
 
 ## Pages (frontend/app/)
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` · `year-in-review` ·
-`u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), `hub` (`/hub/[group]` section hubs), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,
 whose top is the Reading panel (`ReadingView.tsx`).

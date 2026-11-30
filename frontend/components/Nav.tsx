@@ -4,10 +4,11 @@
  * APP SHELL CHROME — the navigation that makes the Ledger read as an app rather
  * than a website. Three pieces, all fed by `nav-config.ts`:
  *
- *   <DesktopTopBar /> desktop (md+): slim top bar — wordmark, section tabs, a
- *                    More menu — with the section's page tabs underneath.
- *   <MobileTopBar /> phone (<md): compact title bar (+ Back on detail routes) and
- *                    a sub-tab strip for the active group's sibling pages.
+ *   <DesktopTopBar /> desktop (md+): slim top bar — wordmark, sections, a More
+ *                    menu — with "‹ Section" (back to its hub) underneath.
+ *   <MobileTopBar /> phone (<md): Back on detail routes, "‹ Section" on a
+ *                    section's pages. A section with several pages opens on its
+ *                    hub (/hub/<id>, app/hub) — no row of sibling tabs.
  *   <TabBar />       phone (<md): fixed bottom tab bar, one tab per primary group
  *                    plus "More", which opens a bottom sheet with the rest.
  *
@@ -30,6 +31,8 @@ import {
   NAV_GROUPS,
   activeGroup,
   activeItemHref,
+  hubGroup,
+  hubHref,
   isChromeless,
   isDetailRoute,
   isRememberablePath,
@@ -77,7 +80,7 @@ const ICON_PATHS: Record<IconName, string> = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
@@ -207,47 +210,25 @@ function SignOutButton({ onClick }: { onClick?: () => void }) {
 
 /* ───────────────────────────── phone top bar ───────────────────────────── */
 
-/** The active group's sibling pages as a row of pill buttons (the same look
- *  as the in-page view modes, `.view-mode`) — no underline tabs. A row longer
- *  than the screen scrolls sideways and keeps the active page in view. */
-function SectionTabs({
-  group,
-  activeHref,
-  desktop = false,
-}: {
-  group: NavGroup;
-  activeHref: string | null;
-  /** Desktop top bar: full labels, no own padding. */
-  desktop?: boolean;
-}) {
-  const activeRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [activeHref]);
-
+/** "‹ Explore": from one of a section's pages back to the section's hub. */
+function HubBack({ group, desktop = false }: { group: NavGroup; desktop?: boolean }) {
   return (
-    <nav
-      aria-label={`${group.label} pages`}
-      className={`section-pills ${desktop ? "py-2" : "px-4 py-2 border-b"}`}
-      style={{ borderColor: "var(--color-rule)" }}
+    <Link
+      href={hubHref(group)}
+      className={`-ml-2 inline-flex items-center gap-0.5 rounded-md pl-1 pr-2 text-sm font-medium no-underline ${desktop ? "h-10" : "py-1.5"}`}
+      style={{ color: "var(--color-sage)" }}
     >
-      {group.items.map((item) => {
-        const active = item.href === activeHref;
-        return (
-          <Link
-            key={item.href}
-            ref={active ? activeRef : undefined}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`view-mode no-underline flex-none${active ? " is-on" : ""}`}
-          >
-            {desktop ? item.label : item.short ?? item.label}
-          </Link>
-        );
-      })}
-    </nav>
+      <svg width={desktop ? 18 : 20} height={desktop ? 18 : 20} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {group.label}
+    </Link>
   );
+}
+
+/** On one of a multi-page section's pages (not its hub, not a detail route). */
+function onSectionPage(group: NavGroup | null, path: string, detail: boolean): group is NavGroup {
+  return !!group && group.items.length > 1 && !detail && !hubGroup(NAV_GROUPS, path);
 }
 
 /** Phone top bar. No title of its own — every page already opens with its own
@@ -261,8 +242,7 @@ export function MobileTopBar() {
 
   const group = activeGroup(NAV_GROUPS, path);
   const detail = isDetailRoute(NAV_GROUPS, path);
-  const activeHref = group ? activeItemHref(group.items, path) : null;
-  const showTabs = !!group && group.items.length > 1 && !detail;
+  const showHubBack = onSectionPage(group, path, detail);
 
   return (
     <header
@@ -289,7 +269,11 @@ export function MobileTopBar() {
           </button>
         </div>
       )}
-      {showTabs && <SectionTabs group={group} activeHref={activeHref} />}
+      {showHubBack && (
+        <div className="h-11 px-4 flex items-center border-b" style={{ borderColor: "var(--color-rule)" }}>
+          <HubBack group={group} />
+        </div>
+      )}
       {/* Collapses to nothing when no run is in flight (the pill renders null). */}
       <div className="px-4 py-1.5 flex justify-end empty:hidden">
         <PredictJobPill />
@@ -361,7 +345,9 @@ let restoring = false;
  *  top (or pops to the section root); switching tabs returns to the last page
  *  and scroll position you left that section at. */
 function tabLink(g: NavGroup, active: boolean, path: string) {
-  const href = active ? g.items[0].href : lastInGroup[g.id] ?? g.items[0].href;
+  // A section opens on its hub (or where you left it); tapping the section
+  // you're in pops back to the hub, like a native tab bar's root.
+  const href = active ? hubHref(g) : lastInGroup[g.id] ?? hubHref(g);
   const onClick = (e: React.MouseEvent) => {
     if (active && path === href) {
       e.preventDefault();
@@ -558,9 +544,9 @@ export function DesktopTopBar() {
 
   const group = activeGroup(NAV_GROUPS, path);
   const detail = isDetailRoute(NAV_GROUPS, path);
-  const activeHref = group ? activeItemHref(group.items, path) : null;
   const moreActive = moreOpen || (!!group && !group.tab);
-  const showSub = detail || (!!group && group.items.length > 1);
+  const showHubBack = onSectionPage(group, path, detail);
+  const showSub = detail || showHubBack;
 
   const tabStyle = (active: boolean) => ({
     color: active ? "var(--color-sage)" : "var(--color-muted)",
@@ -647,7 +633,7 @@ export function DesktopTopBar() {
               {group?.label ?? "Back"}
             </button>
           ) : (
-            <SectionTabs group={group!} activeHref={activeHref} desktop />
+            <HubBack group={group!} desktop />
           )}
         </div>
       )}
