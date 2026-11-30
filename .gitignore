@@ -45,3 +45,7 @@ validation/book_text.db
 # .claude/worktrees/. None of it is shared; a stray worktree here was a source of
 # working-tree noise. Ignore the whole dir so it can't commingle into commits.
 .claude/
+
+# Local record of which readers' saved recs carry the folded cold-start term
+# (backend/main.py _fold_saved_recs; live keeps it in app_state).
+.cold_fold_state.json

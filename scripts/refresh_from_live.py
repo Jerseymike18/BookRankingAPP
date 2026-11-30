@@ -116,6 +116,35 @@ def _clean(v):
     return v
 
 
+def _sync_cold_fold_flag(pg, uid):
+    """Mirror live's one-time "cold-start term folded into saved recs" flag into the
+    local sidecar (backend/main.py _fold_saved_recs). The rows just copied are live's,
+    so local must agree with live on whether they already carry the term — otherwise
+    local dev would either fold them a second time or stop showing the term on rows
+    that don't yet carry it."""
+    import json
+    path = os.path.join(ROOT, ".cold_fold_state.json")
+    cur = pg.cursor()
+    try:
+        cur.execute("SELECT 1 FROM app_state WHERE key = %s", (f"coldfold:v1:{uid}",))
+        live_done = cur.fetchone() is not None
+    except Exception:
+        return                              # no app_state upstream → leave local as is
+    finally:
+        cur.close()
+    try:
+        with open(path) as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {}
+    folded = set(state.get("folded", []))
+    folded = folded | {uid} if live_done else folded - {uid}
+    state["folded"] = sorted(folded)
+    with open(path, "w") as f:
+        json.dump(state, f)
+    print(f"  cold-fold flag: {'set' if live_done else 'clear'} (matches live)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -230,6 +259,7 @@ def main():
         if n != p["n_live"]:
             ok = False
             print(f"  MISMATCH {t}: {n} local vs {p['n_live']} live")
+    _sync_cold_fold_flag(pg, uid)
     con.close(); pg.close()
     print("  all table counts match live." if ok else "  VERIFY FAILED — see above.")
     return 0 if ok else 1

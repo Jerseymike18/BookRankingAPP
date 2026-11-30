@@ -590,6 +590,58 @@ def _wa_from_components(scores, genre, gw, gcw):
     return wa
 
 
+def _weighted_components(scores, genre, gw, gcw):
+    """The components that carry weight in this genre's WA: a category weight > 0
+    AND a within-category weight > 0, with a usable value. Only these can move WA."""
+    out = []
+    for cat in db_loader.CATEGORY_OF_INTEREST:
+        if not (gw.get(genre, {}).get(cat, 0) or 0) > 0:
+            continue
+        for comp, w in (gcw.get(genre, {}).get(cat, {}) or {}).items():
+            v = scores.get(comp)
+            if (w or 0) > 0 and v is not None and not (isinstance(v, float) and np.isnan(v)):
+                out.append(comp)
+    return out
+
+
+def fold_into_components(scores, genre, gw, gcw, target_wa, tol=1e-9):
+    """Move a WA-level adjustment INTO the component scores: shift every WA-weighted
+    component by one common amount d (each clamped to the 0–10 component domain) so
+    the components roll up to `target_wa`. Returns a new dict; components that carry
+    no weight (a masked worldbuilding category) are left exactly as they were.
+
+    A common shift keeps the book's shape — its strongest and weakest components stay
+    where they were relative to each other — because the adjustment it carries (book
+    length, favourite authors / genres) is a whole-book signal, not a per-category
+    one. When a component hits 0 or 10 the others take up the rest (the roll-up is
+    monotone in d, solved by bisection). A target beyond what the clamp allows lands
+    on the nearest reachable WA."""
+    comps = _weighted_components(scores, genre, gw, gcw)
+    if not comps:
+        return dict(scores)
+
+    def shifted(d):
+        out = dict(scores)
+        for c in comps:
+            out[c] = min(10.0, max(0.0, float(scores[c]) + d))
+        return out
+
+    lo, hi = -10.0, 10.0
+    if _wa_from_components(shifted(lo), genre, gw, gcw) >= target_wa:
+        return shifted(lo)
+    if _wa_from_components(shifted(hi), genre, gw, gcw) <= target_wa:
+        return shifted(hi)
+    for _ in range(200):
+        mid = (lo + hi) / 2.0
+        if _wa_from_components(shifted(mid), genre, gw, gcw) < target_wa:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < tol:
+            break
+    return shifted((lo + hi) / 2.0)
+
+
 # ---------------------------------------------------------------------------
 # Correlation smoothing — a validated PREPROCESSING step that runs BEFORE the
 # author+genre correction. It exploits the strong intercorrelation among your
@@ -667,8 +719,10 @@ def correct_and_predict(title, author, genre, scores, conf, resid_sd,
     cold-start reader borrows the seed's calibrated books for the correction VALUE,
     but must never rank against them, or a fresh account sees "rank #2 of <seed
     corpus>". Defaults to `books`, so single-pool callers (walk-forward,
-    test_engine) are byte-identical. The cold-start GATE still keys off the
-    correction pool, so prediction VALUES are unchanged regardless of rank_pool.
+    test_engine) are byte-identical. With rank_pool given, the cold-start GATE keys
+    off it too (the reader has rated no book by this author / in this genre), the
+    same rule the read-queue display and re-predict paths use; the cold-start
+    adjustment is folded into the returned components (fold_into_components).
 
     `pairs` (optional, latency only): a precomputed rm.build_pairs(books, cache)
     frame for the SAME (books, cache). Callers that predict many books per run
@@ -724,12 +778,29 @@ def correct_and_predict(title, author, genre, scores, conf, resid_sd,
     # Cold-start terminus term (default OFF; see experiments/cold_start_wordcount_spec.md).
     # Each component applies only on its own cold slice, where the correction is blind to
     # that dimension: the word-count slope + author prior when there is no same-author
-    # analog (n_author == 0), the favorite-genre prior when there is no same-genre analog
-    # (n_genre == 0). With cold_term=None (the default for walk-forward / test_engine) this
-    # is byte-identical to prior behavior, so the 0.636 baseline and test_engine hold.
-    if cold_term is not None and (n_author == 0 or n_genre == 0):
-        wa = apply_cold_start_term(wa, words, series_number, author, genre,
-                                   n_author, n_genre, cold_term)
+    # analog, the favorite-genre prior when there is no same-genre analog. With
+    # cold_term=None (the default for walk-forward / test_engine) this is byte-identical
+    # to prior behavior, so the walk-forward baseline and test_engine hold.
+    #
+    # The adjustment is FOLDED INTO THE COMPONENTS (fold_into_components): every
+    # WA-weighted component moves by one common amount so the components roll up to the
+    # adjusted WA. A predicted WA is therefore always the roll-up of the predicted
+    # components — never a number added on top of them (owner rule, 2026-11-29).
+    #
+    # The gate counts are the reader's OWN library when rank_pool is given (the rule the
+    # read-queue and re-predict paths use), else the correction pool.
+    if cold_term is not None:
+        if rank_pool is None:
+            g_author, g_genre = n_author, n_genre
+        else:
+            g_author = int((rank_pool["Author"] == author).sum())
+            g_genre = int((rank_pool["Genre"] == genre).sum())
+        if g_author == 0 or g_genre == 0:
+            target = apply_cold_start_term(wa, words, series_number, author, genre,
+                                           g_author, g_genre, cold_term)
+            if abs(target - wa) > 1e-12:
+                corrected = fold_into_components(corrected, genre, gw, gcw, target)
+                wa = _wa_from_components(corrected, genre, gw, gcw)
     half = 1.645 * resid_sd
     ci = (wa - half, wa + half)
 
@@ -827,6 +898,14 @@ def apply_cold_start_term(wa, words, series_number, author, genre,
         if coefs.get("slopes"):                     # word-count component
             f = _cold_features(words, series_number, coefs.get("use_series", False))
             if f is not None:
+                # Never extrapolate past the books the slope was fitted on: a feature
+                # outside the fitted range (a 1.4M-word web novel against a library
+                # that tops out at 520k) is held at the nearest edge. A term without
+                # a recorded range (a new user's stated preference) is unbounded.
+                if coefs.get("x_min") is not None and coefs.get("x_max") is not None:
+                    f = list(np.clip(np.array(f, dtype=float),
+                                     np.array(coefs["x_min"], dtype=float),
+                                     np.array(coefs["x_max"], dtype=float)))
                 fc = np.array(f) - np.array(coefs["mu"])
                 adj += coefs.get("intercept", 0.0) + float(np.dot(coefs["slopes"], fc))
         ap = coefs.get("author_prior")              # author-prior component (new users)
@@ -881,7 +960,10 @@ def fit_cold_start_term(books, cache, gw, gcw, corr_models=None,
     A = np.column_stack([np.ones(len(X)), X - mu])
     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
     return {"intercept": float(coef[0]), "slopes": [float(c) for c in coef[1:]],
-            "mu": [float(m) for m in mu], "use_series": use_series, "n": len(X)}
+            "mu": [float(m) for m in mu], "use_series": use_series, "n": len(X),
+            # The fitted range, so apply_cold_start_term never extrapolates past it.
+            "x_min": [float(v) for v in X.min(axis=0)],
+            "x_max": [float(v) for v in X.max(axis=0)]}
 
 
 def find_author_analogs(favorites, client, per=3, model=DISCOVER_MODEL):

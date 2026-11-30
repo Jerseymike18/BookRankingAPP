@@ -821,6 +821,12 @@ export interface EngineParameters {
     slope_wa_per_dex?: number; // length slope (WA per 10× word count)
     center_words?: number; // pivot word count (10^μ)
     n_books_fit?: number; // present only when source === "fitted"
+    /** How the adjustment reaches the prediction: folded into the component scores,
+     *  so the predicted WA is always their roll-up. */
+    carried_by?: "components";
+    /** [shortest, longest] word count the slope was fit on; a book outside is held at
+     *  the nearest edge. Absent for a stated preference. */
+    range_words?: [number, number];
   };
   /** The reader's prose→number research scale (see ScoreAnchors). */
   score_anchors: {

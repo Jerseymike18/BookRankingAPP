@@ -171,12 +171,20 @@ def _cold_start_block(cold_term):
         "author_prior": bool((cold_term or {}).get("author_prior")),
         "genre_prior": bool((cold_term or {}).get("genre_prior")),
         "genre_prior_source": _genre_prior_source(cold_term),
+        # How the adjustment reaches the prediction: folded into the component scores
+        # (research_predict.fold_into_components) so the WA stays their roll-up.
+        "carried_by": "components",
     }
     if slopes:
         block["slope_wa_per_dex"] = round(float(slopes[0]), 4)
         block["center_words"] = int(round(10 ** float(cold_term["mu"][0])))
         if source == "fitted":
             block["n_books_fit"] = n_fit
+        # The fitted range: a book outside it is held at the nearest edge (no
+        # extrapolation). Absent for a stated preference, which has no range.
+        lo, hi = (cold_term or {}).get("x_min"), (cold_term or {}).get("x_max")
+        if lo and hi:
+            block["range_words"] = [int(round(10 ** float(lo[0]))), int(round(10 ** float(hi[0])))]
     return block
 
 

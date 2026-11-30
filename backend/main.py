@@ -857,12 +857,151 @@ def _refresh_genre_offsets(user_id, user_md):
         return 0
 
 
-def _cold_adjust_rec_wa(wa, words, series_number, author, genre, n_author, n_genre, cold_term):
-    """Apply the cold-start term to a SAVED recommendation's displayed WA so cold-slice
-    recs rank consistently with the live Predict page. No-op unless the reader has a term and
-    the rec sits on at least one cold slice — no same-author analog (n_author == 0) and/or no
-    same-genre analog (n_genre == 0) — the same per-component gates correct_and_predict uses.
-    Keeps the read-queue and reading-status slots agreeing on the same book's WA."""
+def _user_cold_term(user_id, user_md):
+    """The reader's cold-start term from their metadata (None when nothing applies)."""
+    md = user_md or {}
+    return _get_cold_term(user_id, md.get("word_count_pref"), md.get("fav_authors"),
+                          md.get("fav_genres"), md.get(STAR_GENRE_OFFSETS_KEY))
+
+
+# ── Cold-start term folded into stored components (2026-11-29) ────────────────
+# A predicted WA must be the roll-up of the predicted components. The cold-start
+# term used to be ADDED to a saved rec's WA at display time, on top of stored
+# components that never carried it; correct_and_predict now folds it into the
+# components it returns (research_predict.fold_into_components), so new and
+# re-predicted rows already carry it. Rows saved before that are converted ONCE
+# per reader: _fold_saved_recs rewrites each cold rec's components to carry the
+# adjustment it was being shown with, then sets a per-reader done flag. Until the
+# flag is set, display keeps adding the term (so nothing jumps); after, it never
+# does. The flag lives in app_state on shared (Postgres) deployments and in a
+# gitignored sidecar file on local SQLite, which never writes app_state.
+_COLD_FOLD_FLAG = "coldfold:v1:{}"
+_COLD_FOLD_SIDECAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                  ".cold_fold_state.json")
+_cold_folded: set = set()            # uids known converted (positive cache only)
+_cold_fold_started: set = set()      # uids with a conversion submitted in this process
+_cold_fold_mu = threading.Lock()
+
+
+def _cold_fold_flag_get(uid) -> bool:
+    if _shared_state():
+        return db_write.app_state_get(_COLD_FOLD_FLAG.format(uid)) is not None
+    try:
+        with open(_COLD_FOLD_SIDECAR) as f:
+            return uid in set(json.load(f).get("folded", []))
+    except (OSError, ValueError):
+        return False
+
+
+def _cold_fold_flag_set(uid) -> None:
+    if _shared_state():
+        db_write.app_state_put(_COLD_FOLD_FLAG.format(uid), "1")
+        return
+    try:
+        with open(_COLD_FOLD_SIDECAR) as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {}
+    state["folded"] = sorted(set(state.get("folded", [])) | {uid})
+    with open(_COLD_FOLD_SIDECAR, "w") as f:
+        json.dump(state, f)
+
+
+def _cold_fold_done(uid) -> bool:
+    if uid in _cold_folded:
+        return True
+    try:
+        done = _cold_fold_flag_get(uid)
+    except Exception:
+        return False
+    if done:
+        _cold_folded.add(uid)
+    return done
+
+
+def _fold_saved_recs(uid, cold_term) -> None:
+    """Convert one reader's saved recs (see the block comment above). Holds the
+    re-predict write lock for the whole pass so no background re-predict or grounding
+    can interleave a write, re-checks the flag inside it (another worker may have just
+    finished), and sets the flag BEFORE writing so display never adds the term on top
+    of a row this has already converted. Best-effort per row."""
+    if _rp is None:
+        return
+    with _repred_lock:
+        if _cold_fold_flag_get(uid):
+            _cold_folded.add(uid)
+            return
+        _cold_fold_flag_set(uid)
+        _cold_folded.add(uid)
+        if cold_term is None:
+            return
+        books, gw, gcw = _get_engine(uid)[:3]
+        author_counts = books["Author"].value_counts()
+        genre_counts = books["Genre"].value_counts()
+        COMPONENTS = db_write.FICTION_COMPONENTS
+        comp_cols = ", ".join(f'"{c}"' for c in COMPONENTS)
+        con = db_backend.connect(db_write.DB, readonly=True)
+        rows = con.execute(
+            f'SELECT title, author, genre, series_number, words, {comp_cols} '
+            f'FROM recommendations WHERE done=0 AND user_id=?', (uid,)).fetchall()
+        con.close()
+        moved = failed = 0
+        for r in rows:
+            title, author, genre, series_number, words = r[:5]
+            comps = dict(zip(COMPONENTS, r[5:]))
+            if any(v is None for v in comps.values()):
+                continue
+            genre_str = (genre or "Unknown").strip()
+            n_author = int(author_counts.get((author or "").strip(), 0))
+            n_genre = int(genre_counts.get(genre_str, 0))
+            if n_author != 0 and n_genre != 0:
+                continue
+            try:
+                base = _rp._wa_from_components(comps, genre_str, gw, gcw)
+                target = _rp.apply_cold_start_term(base, words, series_number, author,
+                                                   genre_str, n_author, n_genre, cold_term)
+                if abs(target - base) < 1e-9:
+                    continue
+                folded = _rp.fold_into_components(comps, genre_str, gw, gcw, target)
+                db_write.update_recommendation_scores(title, folded, user_id=uid)
+                moved += 1
+            except Exception:
+                failed += 1
+        print(f"  (cold-fold: {moved} saved recs converted, {failed} failed)")
+
+
+def _ensure_cold_folded(user_id, user_md) -> None:
+    """Start the one-time conversion for this reader in the background (non-blocking).
+    Only from the reader's own requests: a public-profile view carries no metadata."""
+    if (user_md or {}).get("_public"):
+        return
+    uid = _uid(user_id)
+    if _cold_fold_done(uid):
+        return
+    with _cold_fold_mu:
+        if uid in _cold_fold_started:
+            return
+        _cold_fold_started.add(uid)
+    cold_term = _user_cold_term(uid, user_md)
+
+    def run():
+        try:
+            _fold_saved_recs(uid, cold_term)
+        except Exception as exc:
+            print(f"  (cold-fold failed: {exc})")
+            with _cold_fold_mu:
+                _cold_fold_started.discard(uid)
+    threading.Thread(target=run, daemon=True, name="cold-fold").start()
+
+
+def _cold_adjust_rec_wa(wa, words, series_number, author, genre, n_author, n_genre, cold_term,
+                        user_id=None):
+    """A SAVED recommendation's displayed WA. Once the reader's saved recs carry the
+    cold-start term in their components (see _fold_saved_recs) this is the plain
+    roll-up it was given. Before that one-time conversion it still adds the term, the
+    old way, so nothing jumps while the conversion is pending."""
+    if _cold_fold_done(_uid(user_id)):
+        return wa
     if cold_term is None or _rp is None or (n_author != 0 and n_genre != 0):
         return wa
     return _rp.apply_cold_start_term(wa, words, series_number, author, genre,
@@ -1668,7 +1807,8 @@ class AddBookRequest(BaseModel):
 
 @app.post("/api/books")
 def add_book(req: AddBookRequest, background_tasks: BackgroundTasks,
-             user_id: str = Depends(auth.get_current_user_id)):
+             user_id: str = Depends(auth.get_current_user_id),
+             user_md: dict = Depends(auth.get_current_user_metadata)):
     """Add a newly-rated book via db_write.add_book, then dequeue it."""
     # Default the read month to "now" so a freshly-logged book flows straight into
     # the by-month Timeline (the client normally sends it, defaulted to this month,
@@ -1754,7 +1894,8 @@ def add_book(req: AddBookRequest, background_tasks: BackgroundTasks,
     if _repred is not None and _rp is not None:
         token = uuid.uuid4().hex
         background_tasks.add_task(
-            _run_repredict, token, req.title, req.author, req.genre, req.scores, user_id)
+            _run_repredict, token, req.title, req.author, req.genre, req.scores, user_id,
+            user_md)
         repredict = {"status": "running", "token": token, "trigger": req.title}
 
     return {"ok": True, "message": out.replace("✓", "").strip(), "repredict": repredict,
@@ -1926,7 +2067,7 @@ def preview_book_wa(req: PreviewWARequest, user_id: str = Depends(auth.get_curre
 
 
 def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict,
-                   user_id: str) -> None:
+                   user_id: str, user_md: Optional[dict] = None) -> None:
     """Background worker: run the scoped baseline re-prediction and stash the
     report under `token` for the client to poll. Serialized against other adds so
     the SQLite writer never contends. Always records a terminal report (even on
@@ -1937,7 +2078,8 @@ def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict
         with _repred_lock:
             report = _repred.on_book_added(
                 title, author, genre, scores,
-                get_engine=lambda: _get_engine(user_id), user_id=user_id)
+                get_engine=lambda: _get_engine(user_id), user_id=user_id,
+                cold_term=_user_cold_term(user_id, user_md))
     except Exception as exc:
         report = None
         print(f"  (background repredict failed for '{title}': {exc})")
@@ -1949,7 +2091,8 @@ def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict
     _record_repredict_report(token, user_id, report)
 
 
-def _submit_background_ground(title: str, author: str, genre: str, user_id: str) -> None:
+def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
+                              user_md: Optional[dict] = None) -> None:
     """Enqueue after-save grounding for one saved rec onto the dedicated grounding
     executor (bounded width = rate-limit politeness). Non-blocking best-effort: a
     disabled feature, missing deps, or a full/rejected submit just leaves the rec
@@ -1958,12 +2101,13 @@ def _submit_background_ground(title: str, author: str, genre: str, user_id: str)
     if _ground_executor is None or _repred is None or _rp is None:
         return
     try:
-        _ground_executor.submit(_run_background_ground, title, author, genre, user_id)
+        _ground_executor.submit(_run_background_ground, title, author, genre, user_id, user_md)
     except Exception:
         pass
 
 
-def _run_background_ground(title: str, author: str, genre: str, user_id: str) -> None:
+def _run_background_ground(title: str, author: str, genre: str, user_id: str,
+                           user_md: Optional[dict] = None) -> None:
     """Grounding-executor worker: upgrade one saved rec's stored scores from memory
     to the grounded prediction, using the tenant's CACHED engine + per-run statics
     (so no rebuild per book). Writes are serialized on _repred_lock against other
@@ -1981,7 +2125,8 @@ def _run_background_ground(title: str, author: str, genre: str, user_id: str) ->
             title, author, genre,
             get_engine=lambda: (corr_pool,) + tuple(engine[1:]),
             corr_models=corr_models, pairs=pairs, user_id=user_id,
-            write_lock=_repred_lock)
+            write_lock=_repred_lock, rank_pool=books_e,
+            cold_term=_user_cold_term(user_id, user_md))
         if res and res.get("changed"):
             print(f"  (background-ground '{title}': WA {res.get('old_wa')}→{res.get('new_wa')})")
     except Exception as exc:
@@ -3036,6 +3181,7 @@ def get_read_queue(blurbs: bool = True,
     `keywords` is NOT droppable: the page's keyword filter searches it client-side over
     the whole list. Default True, so every other caller — the static export, the
     public-profile delegation — keeps the response shape it already had."""
+    _ensure_cold_folded(user_id, user_md)
     books, gw, gcw = _get_engine(user_id)[:3]
     rated_wa = books["WA"].values
     # Same-author analog counts drive the conformal interval bucket (author is the
@@ -3085,7 +3231,7 @@ def get_read_queue(blurbs: bool = True,
         n_author = int(author_counts.get((author or "").strip(), 0))
         n_genre = int(genre_counts.get(genre_str, 0))
         wa = _cold_adjust_rec_wa(wa, words, series_number, author, genre_str,
-                                 n_author, n_genre, cold_term)
+                                 n_author, n_genre, cold_term, user_id=user_id)
         predicted_rank = int((rated_wa > wa).sum() + 1)
 
         rec = {
@@ -3927,6 +4073,7 @@ def get_reading_stats(user_id: str = Depends(auth.get_current_user_id)):
 def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
                        user_md: dict = Depends(auth.get_current_user_metadata)):
     """Queue-derived reading status: last read, currently reading, reading next."""
+    _ensure_cold_folded(user_id, user_md)
     books, gw, gcw = _get_engine(user_id)[:3]
     rated_wa = books["WA"].values
     total_rated = len(books)
@@ -3987,7 +4134,7 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
         n_author = int(author_counts.get((author or "").strip(), 0))
         n_genre = int(genre_counts.get(genre_str, 0))
         wa = _cold_adjust_rec_wa(wa, words, series_number, author, genre_str,
-                                 n_author, n_genre, cold_term)
+                                 n_author, n_genre, cold_term, user_id=user_id)
         predicted_rank = int((rated_wa > wa).sum() + 1)
         slot = {
             "title": title,
@@ -5235,7 +5382,8 @@ def _enrich_recommendation(req: "SaveRecommendationRequest", user_id: str):
 
 @app.post("/api/recommendations")
 def save_recommendation(req: SaveRecommendationRequest,
-                        user_id: str = Depends(auth.get_current_user_id)):
+                        user_id: str = Depends(auth.get_current_user_id),
+                        user_md: dict = Depends(auth.get_current_user_metadata)):
     """Save a researched book to recommendations (TBR list). Generates the rich
     blurb and resolves series/ordinal here (deferred from scoring) so those LLM
     calls are only spent on books the reader keeps."""
@@ -5266,7 +5414,7 @@ def save_recommendation(req: SaveRecommendationRequest,
     # now; the upgrade lands async and shows on the next fetch. A no-op (cache hit,
     # already grounded) for a book the client already refined. Bounded width keeps
     # it polite to the rate limiter (see _ground_executor).
-    _submit_background_ground(req.title, req.author, req.genre, user_id)
+    _submit_background_ground(req.title, req.author, req.genre, user_id, user_md)
     # The full blurb (and the resolved series) go back to the caller, so the
     # Predict page can show what was written while the run is still on screen.
     return {"ok": True, "message": out.replace("✓", "").strip(),
@@ -5959,7 +6107,9 @@ def get_user_read_queue(handle: str, request: Request, kind: str = "fiction",
     # user_md={}: the target's JWT preferences (word-count/fav-authors) aren't
     # reachable cross-user. Data-rich targets use their FITTED cold-start term, so
     # this is a no-op for them; a cold-start target just loses the preference nudge.
-    return get_read_queue(user_id=tuid, user_md={})
+    # "_public" also keeps a visit from starting the owner's one-time cold-fold
+    # conversion with a term missing their favourite-author / genre priors.
+    return get_read_queue(user_id=tuid, user_md={"_public": True})
 
 
 @app.get("/api/users/{handle}/stats")

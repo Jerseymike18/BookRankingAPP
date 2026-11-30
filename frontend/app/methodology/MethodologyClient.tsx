@@ -309,6 +309,7 @@ function coldStartStatus(params: EngineParameters) {
     genrePrior: cs.genre_prior,
     genrePriorFromStars: cs.genre_prior_source === "stars",
     longer: (cs.slope_wa_per_dex ?? 0) >= 0,
+    range: cs.range_words ?? null,
   };
 }
 
@@ -413,7 +414,8 @@ function SimpleView({
           <>
             Your own ratings show that {cs.longer ? "longer" : "shorter"} books land{" "}
             {cs.longer ? "higher" : "lower"} for you than a genre average would guess, so predictions for unknown
-            authors get a length adjustment fit on your {cs.nFit} rated books.
+            authors get a length adjustment fit on your {cs.nFit} rated books. It moves every component score by the
+            same amount, so the predicted WA is still built from the component scores you see.
           </>
         )}
         {cs.preference && (
@@ -728,9 +730,12 @@ function TechnicalView({
       <Body>
         On held-out residuals, long books are systematically under-predicted in that no-analog case — a genre average
         knows nothing about how a reader responds to a 900-page epic. A single linear term repairs it: a slope on
-        centered log word count, added to the prediction only on the cold slice.
+        centered log word count, applied only on the cold slice. The adjustment is carried by the component
+        scores, not added beside them: every weighted component moves by one common amount{" "}
+        <span className="font-mono">d</span> (held inside 0–10), chosen so the components roll up to the adjusted
+        WA. The predicted WA is therefore always the roll-up of the predicted components.
       </Body>
-      <TeXBlock>{`\\widehat{\\mathrm{WA}}_{\\text{cold}} \\;=\\; \\widehat{\\mathrm{WA}} \\;+\\; \\beta\\,\\big(\\log_{10}\\text{words} - \\mu\\big), \\qquad n_a = 0`}</TeXBlock>
+      <TeXBlock>{`\\mathrm{WA}\\big(c + d\\big) \\;=\\; \\widehat{\\mathrm{WA}} \\;+\\; \\beta\\,\\big(\\operatorname{clip}(\\log_{10}\\text{words}) - \\mu\\big), \\qquad n_a = 0`}</TeXBlock>
       <Body>
         {cs.fitted && cs.slope != null && (
           <>
@@ -738,6 +743,14 @@ function TechnicalView({
             <span className="font-mono">{f2(cs.slope)}</span>{" "}WA per 10× word count, pivoting around a{" "}
             <span className="font-mono">{(cs.center ?? 0).toLocaleString()}</span>-word book. It refits automatically
             as your library grows.
+            {cs.range && (
+              <>
+                {" "}It never extrapolates: a book shorter than{" "}
+                <span className="font-mono">{cs.range[0].toLocaleString()}</span> or longer than{" "}
+                <span className="font-mono">{cs.range[1].toLocaleString()}</span> words (the range it was fit on) is
+                treated as that length.
+              </>
+            )}
           </>
         )}
         {cs.preference && cs.slope != null && (

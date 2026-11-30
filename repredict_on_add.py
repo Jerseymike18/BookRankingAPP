@@ -287,7 +287,7 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
 def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=None,
                   *, get_engine, cache=None, web="auto", corr_models="auto",
                   research_trigger=True, web_cache_only=True, dry_run=False,
-                  verbose=True, user_id=None, full=False):
+                  verbose=True, user_id=None, full=False, cold_term=None):
     """Re-predict the unread cohort whose baseline the finished book just moved.
 
     Call AFTER the finished book is committed and the engine invalidated, so the
@@ -310,6 +310,9 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                   sweep, e.g. retro_repredict_recs). No gate suppression, no
                   genre-peer cap; the gate is still computed for the report.
                   Same per-book prediction path either way.
+    cold_term   : the reader's cold-start term. Passed into correct_and_predict so
+                  the rewritten components carry it (folded in — the stored WA is
+                  their roll-up); None leaves it off, as before.
 
     Returns a JSON-serializable report dict (or None if the feature is inert).
     Never raises — callers keep add-book non-fatal.
@@ -438,7 +441,9 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
 
             res = rp.correct_and_predict(
                 title, r["author"], r["genre"], raw, conf, resid_sd,
-                books, gw, gcw, cache, corr_models=corr_models, pairs=pairs)
+                books, gw, gcw, cache, corr_models=corr_models, pairs=pairs,
+                words=r.get("words"), series_number=r.get("series_number"),
+                cold_term=cold_term, rank_pool=books if cold_term is not None else None)
             new = {c: _clamp(v) for c, v in res["scores"].items()}
             new_wa = rp._wa_from_components(new, r["genre"], gw, gcw)
 
@@ -548,18 +553,10 @@ def _predict_rec(row, *, books, gw, gcw, resid_sd, cache, web, corr_models, pair
     possibly seed-borrowed correction pool) — a cold-start reader must never be
     ranked against the seed corpus.
 
-    `cold_term` makes the REPORTED WA the one the reader actually sees elsewhere.
-    It never touches the stored components (all this writes) — it shifts displayed
-    WA on the cold slices. Two rules keep it honest:
-
-      * it is applied to BOTH sides, old and new, or not at all. The adjustment
-        `apply_cold_start_term` adds is a function of the book's metadata, not of
-        WA, so shifting both sides moves the levels and leaves ΔWA untouched (the
-        one exception is a book pinned at the 0/10 clamp).
-      * its gate uses the counts from `rank_pool` — the reader's OWN library —
-        which is the rule the read-queue's `_cold_adjust_rec_wa` uses. Gating on
-        the correction pool instead (what `correct_and_predict` does internally)
-        would make this report disagree with the row it just rewrote.
+    `cold_term` is the reader's cold-start term. It goes INTO correct_and_predict,
+    which folds it into the new components (fold_into_components), so the row this
+    rewrites carries it and both WAs below are plain roll-ups of stored components.
+    Its gate uses `rank_pool` — the reader's OWN library — when given.
 
     Returns {"skipped": reason} when the book has no usable research vector."""
     title, author, genre = row["title"], row["author"], row["genre"]
@@ -589,42 +586,26 @@ def _predict_rec(row, *, books, gw, gcw, resid_sd, cache, web, corr_models, pair
 
     res = rp.correct_and_predict(
         title, author, genre, raw, conf, resid_sd, books, gw, gcw, cache,
-        corr_models=corr_models, rank_pool=rank_pool, pairs=pairs)
+        corr_models=corr_models, rank_pool=rank_pool, pairs=pairs,
+        words=row.get("words"), series_number=row.get("series_number"),
+        cold_term=cold_term)
     new = {c: _clamp(v) for c, v in res["scores"].items()}
 
-    # Display-WA lens: identical for both sides, so ΔWA is the prediction move
-    # while the LEVELS match what the read-queue and Predict page show.
+    # Both WAs are roll-ups of components: the new ones carry the cold-start term
+    # (folded in above), and the stored old ones already do.
     rank_frame = rank_pool if rank_pool is not None else books
-    try:
-        n_author_own = int((rank_frame["Author"] == author).sum())
-        n_genre_own = int((rank_frame["Genre"] == genre).sum())
-    except Exception:
-        n_author_own = n_genre_own = 1          # unknown → leave the term off
-
-    def _shown(raw_wa):
-        if cold_term is None or (n_author_own != 0 and n_genre_own != 0):
-            return raw_wa
-        try:
-            return rp.apply_cold_start_term(
-                raw_wa, row.get("words"), row.get("series_number"), author, genre,
-                n_author_own, n_genre_own, cold_term)
-        except Exception:
-            return raw_wa
-
-    new_wa = _shown(rp._wa_from_components(new, genre, gw, gcw))
+    new_wa = rp._wa_from_components(new, genre, gw, gcw)
     old_wa = old_rank = None
     if old_complete:
         try:
-            old_wa = _shown(rp._wa_from_components(old, genre, gw, gcw))
+            old_wa = rp._wa_from_components(old, genre, gw, gcw)
             old_rank = int((rank_frame["WA"] > old_wa).sum() + 1)
         except Exception:
             old_wa = old_rank = None
 
     changed = not (old_complete and all(
         abs(float(old[c]) - new[c]) < 1e-6 for c in db_write.FICTION_COMPONENTS))
-    # Rank on the SAME frame and the SAME (display) WA as old_rank — not
-    # correct_and_predict's own rank, which was measured before the cold-start
-    # lens above and would put the two ends of the move on different scales.
+    # Rank on the SAME frame as old_rank.
     try:
         new_rank = int((rank_frame["WA"] > new_wa).sum() + 1)
     except Exception:
@@ -969,7 +950,7 @@ def repredict_nonfiction_one(title, *, get_data, cache=None, anchors=None,
 # THIS upgraded (grounded) prediction as the frozen forecast.
 def ground_saved_rec(title, author, genre, *, get_engine, cache=None, web="auto",
                      corr_models="auto", pairs=None, user_id=None, dry_run=False,
-                     verbose=False, write_lock=None):
+                     verbose=False, write_lock=None, cold_term=None, rank_pool=None):
     """Ground one saved recommendation and overwrite its stored scores with the
     grounded prediction (memory → hybrid). Best-effort, tenant-scoped; never
     raises. Returns a small report dict, or None when it could not run (rec gone,
@@ -1017,6 +998,7 @@ def ground_saved_rec(title, author, genre, *, get_engine, cache=None, web="auto"
         out = _predict_rec(row, books=books, gw=gw, gcw=gcw, resid_sd=resid_sd,
                            cache=cache, web=web, corr_models=corr_models,
                            pairs=pairs, anchors=sa.load_anchors(user_id),
+                           rank_pool=rank_pool, cold_term=cold_term,
                            allow_research=True, web_cache_only=False)
         if "skipped" in out:
             return {"changed": False, "skipped": out["skipped"]}

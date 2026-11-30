@@ -143,6 +143,21 @@ with deferrals reported. It writes via `update_recommendation_scores` + `log_del
 **Cold start.** `rank_pool` is always the reader's own library, never the borrowed seed —
 the rank-leak guard. `MIN_LIBRARY_BOOKS = 15` is the one "library big enough" threshold.
 
+**A predicted WA is always the roll-up of its predicted components** (owner rule,
+2026-11-29). The cold-start term (length slope, author prior, genre prior) is the only
+WA-level adjustment, and `correct_and_predict` folds it into the components it returns
+(`research_predict.fold_into_components`: one common shift of every weighted component,
+clamped 0–10). Never add anything to a WA beside its components again.
+- Every write path passes the reader's term into the predict core: Predict, save
+  grounding, `repredict_one`, `on_book_added`. Its gate uses `rank_pool` counts.
+- Display never adds the term. The only exception is a reader whose pre-fold saved
+  recs haven't been converted yet (`_fold_saved_recs`, once per reader). The done flag
+  is `coldfold:v1:<uid>` in `app_state`, or the gitignored `.cold_fold_state.json` on
+  local SQLite; `refresh_from_live.py --write` mirrors it.
+- The length slope never extrapolates: `fit_cold_start_term` records `x_min`/`x_max`
+  and `apply_cold_start_term` clips to them.
+- Guard: `test_cold_fold.py`.
+
 **Genre Prediction** (`genre_affinity.py`, `/predict/genres`, fiction only, read-only over
 the engine) [→ *Genre recommendation*]:
 - Affinity is a **shrunk** mean with a band. That band is never presented as the served

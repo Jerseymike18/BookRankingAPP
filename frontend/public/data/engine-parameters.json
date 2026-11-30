@@ -2,6 +2,7 @@
   "cold_start": {
     "applied_when": "no same-author analog (same-author count = 0)",
     "author_prior": false,
+    "carried_by": "components",
     "center_words": 165566,
     "feature": "log10(word count), centered",
     "fit": "OLS on the reader's leave-one-out (actual − corrected) residuals",
@@ -10,6 +11,10 @@
     "genre_prior_source": "off",
     "min_books_to_fit": 25,
     "n_books_fit": 142,
+    "range_words": [
+      23000,
+      520000
+    ],
     "slope_wa_per_dex": 1.0433,
     "source": "fitted"
   },
