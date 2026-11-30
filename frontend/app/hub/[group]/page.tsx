@@ -4,7 +4,19 @@ import BookCover from "@/components/BookCover";
 import Glyph from "@/components/Glyph";
 import { Icon } from "@/components/Nav";
 import { NAV_GROUPS, type NavItem } from "@/components/nav-config";
-import { fetchBooks, fetchQueue, fetchReadQueue } from "@/lib/api";
+import {
+  fetchBooks,
+  fetchCalibrationHealth,
+  fetchEngineParameters,
+  fetchNonfictionReadQueue,
+  fetchQueue,
+  fetchReadQueue,
+  fetchSeries,
+  fetchTrackRecord,
+  fetchValidGenres,
+  fetchWeights,
+} from "@/lib/api";
+import { READONLY } from "@/lib/readonly";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import type { Book } from "@/lib/types";
 
@@ -13,8 +25,9 @@ export const dynamic = "force-dynamic";
 /**
  * SECTION HUB — /hub/<group>. A section with several pages (Reading, Predict,
  * Explore, Community, For Nerds) opens here instead of on a row of sibling
- * tabs: one row per page to drill into, each with a one-liner and, where it's
- * cheap, a live glimpse (a few covers, a count). The pages show "‹ Section"
+ * tabs: one row per page to drill into, each with a one-liner and a live
+ * glimpse — a count, and covers where the page is about books. Every figure is
+ * the server's, copied. The pages show "‹ Section"
  * back to here (components/Nav.tsx). Presentation only.
  */
 
@@ -69,6 +82,37 @@ async function glimpses(groupId: string, token: string | undefined): Promise<Rec
         out["/year-in-review"] = { covers: top(all.filter((b) => b.year_read === latest)), note: `Your ${latest}` };
       }
     }
+  } else if (groupId === "predict") {
+    const [f, n, genres] = await Promise.all([
+      fetchReadQueue(token, false).then((r) => r.recommendations).catch(() => null),
+      fetchNonfictionReadQueue(token).then((r) => r.recommendations).catch(() => null),
+      fetchValidGenres("fiction", token).catch(() => null),
+    ]);
+    if (f || n) {
+      const recs = [...(f ?? []), ...(n ?? [])];
+      const best = [...recs].sort((a, b) => (b.wa ?? -Infinity) - (a.wa ?? -Infinity));
+      out["/predict"] = {
+        covers: best.slice(0, 3).map((r) => ({ title: r.title, author: r.author })),
+        note: `${recs.length.toLocaleString()} predicted`,
+      };
+    }
+    if (genres) out["/predict/genres"] = { note: plural(genres.length, "genre") };
+  } else if (groupId === "nerds") {
+    const [params, track, series, calib, books, weights] = await Promise.all([
+      fetchEngineParameters(token).catch(() => null),
+      fetchTrackRecord(token).catch(() => null),
+      fetchSeries("fiction", token).then((r) => r.series).catch(() => null),
+      fetchCalibrationHealth(token).catch(() => null),
+      fetchBooks("fiction", token).then((r) => r.books).catch(() => null),
+      READONLY ? Promise.resolve(null) : fetchWeights("fiction", token).catch(() => null),
+    ]);
+    if (params) out["/methodology"] = { note: plural(params.schema.n_components, "component") };
+    if (track?.available) out["/track-record"] = { note: `${track.headline.n_books.toLocaleString()} tracked` };
+    if (series) out["/series-breakdown"] = { note: plural(series.length, "series", "series") };
+    if (calib) out["/calibration"] = { note: `fit on ${plural(calib.n_books, "book")}` };
+    if (books) out["/analytics"] = { note: plural(new Set(books.map((b) => b.genre)).size, "genre") };
+    if (weights) out["/weights"] = { note: plural(weights.genres.length, "genre") };
+    out["/welcome"] = { note: "4 steps" };
   }
   return out;
 }
