@@ -19,3 +19,9 @@ export function parseTypeScope(
   if (v === "all" && includeAll) return "all";
   return fallback;
 }
+
+/** The shelf a two-way view opens on when the URL doesn't name one: whichever
+ *  the reader has read more of (ties and unknowns → fiction). */
+export function moreReadKind(fiction: number | null | undefined, nonfiction: number | null | undefined): BookKind {
+  return (nonfiction ?? 0) > (fiction ?? 0) ? "nonfiction" : "fiction";
+}

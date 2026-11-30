@@ -3,9 +3,10 @@ import {
   fetchQueue,
   fetchNonfictionReadQueue,
   fetchNonfictionQueue,
+  readCount,
 } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { parseTypeScope } from "@/lib/scope";
+import { moreReadKind, parseTypeScope } from "@/lib/scope";
 import { READONLY } from "@/lib/readonly";
 import ComingSoon from "@/components/ComingSoon";
 import ReadQueueTypeSwitch from "@/app/read-queue/ReadQueueTypeSwitch";
@@ -26,17 +27,20 @@ export default async function QueuePage({
   }
   const token = await getServerAccessToken();
   const { type } = await searchParams;
-  const [fData, fQueue, nData, nQueue] = await Promise.all([
+  const [fData, fQueue, nData, nQueue, fRead, nRead] = await Promise.all([
     fetchReadQueue(token, false), // blurbs lazy-load per expanded card
     fetchQueue(token),
     fetchNonfictionReadQueue(token),
     fetchNonfictionQueue(token),
+    // Only to open on the shelf read most (when ?type= is absent).
+    readCount("fiction", token),
+    readCount("nonfiction", token),
   ]);
   return (
     <ReadQueueTypeSwitch
       fiction={{ data: fData, initialQueue: fQueue }}
       nonfiction={{ data: nData, initialQueue: nQueue }}
-      initialType={parseTypeScope(type, "fiction", false)}
+      initialType={parseTypeScope(type, moreReadKind(fRead, nRead), false)}
       view="queue"
     />
   );

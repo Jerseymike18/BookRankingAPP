@@ -6,7 +6,7 @@ import { useState, useMemo } from "react";
 import type { CombinedStatsResponse, CombinedRankRow, BookKind } from "@/lib/types";
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
-import { KindSwitch } from "@/components/Switches";
+import { KindTitle } from "@/components/Switches";
 import BookCover from "@/components/BookCover";
 
 // Tier spine colours (the existing design tokens, shared with TierLadder).
@@ -460,14 +460,17 @@ export default function StatsClient({
           leaderboard; shown standalone e.g. on the public-profile Stats tab. */}
       {showRanking && all && (
         <>
-          <SectionHeading>
-            Ranked by WA ·
-            <KindSwitch
+          <div className="mt-8 mb-3">
+            <KindTitle
+              as="h3"
+              className="section-title"
               value={typeFilter}
               onChange={(v) => setTypeFilter(v)}
               options={["all", "fiction", "nonfiction"]}
-            />
-          </SectionHeading>
+            >
+              Ranked by WA
+            </KindTitle>
+          </div>
           <SortableTable
             columns={RANK_COLS}
             data={ranking}

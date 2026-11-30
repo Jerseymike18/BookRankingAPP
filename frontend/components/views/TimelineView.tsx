@@ -5,7 +5,7 @@ import { Fragment, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
 import { type TypeScope } from "@/lib/scope";
-import { KindSwitch, KindSwitchProvider } from "@/components/Switches";
+import { KindTitle, KindSwitchProvider } from "@/components/Switches";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
 
@@ -442,10 +442,9 @@ function TimelineSingle({
   if (data.rows.length === 0) {
     return (
       <div>
-        <h1 className="font-display text-3xl font-bold mb-2" style={{ color: "var(--color-ink)" }}>
+        <KindTitle className="font-display text-3xl font-bold mb-2" style={{ color: "var(--color-ink)" }}>
           Timeline
-          <KindSwitch />
-        </h1>
+        </KindTitle>
         <div className="mt-4">
           <EmptyState
             title="No reading dates yet"
@@ -463,13 +462,12 @@ function TimelineSingle({
   return (
     <div>
       <div className="mb-6">
-        <h1
+        <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
         >
           Timeline
-          <KindSwitch />
-        </h1>
+        </KindTitle>
       </div>
 
       <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />

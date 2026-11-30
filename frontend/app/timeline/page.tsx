@@ -3,7 +3,7 @@ import ChartReveal from "@/components/ChartReveal";
 import type { Book } from "@/lib/types";
 import type { YearBook } from "@/components/views/TimelineView";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { parseTypeScope } from "@/lib/scope";
+import { moreReadKind, parseTypeScope } from "@/lib/scope";
 import TimelineView from "@/components/views/TimelineView";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function TimelinePage({
         fiction={fiction}
         nonfiction={nonfiction}
         booksByYear={{ fiction: byYear(fBooks.books), nonfiction: byYear(nBooks.books) }}
-        initialType={parseTypeScope(type, "fiction", false)}
+        initialType={parseTypeScope(type, moreReadKind(fBooks.books.length, nBooks.books.length), false)}
       />
     </ChartReveal>
   );

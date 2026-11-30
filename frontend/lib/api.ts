@@ -814,6 +814,12 @@ export async function saveNonfictionQueue(titles: string[]): Promise<{ ok: boole
   return data;
 }
 
+/** How many books the reader has read on a shelf (null if it can't be had) —
+ *  only used to pick which shelf a page opens on. */
+export async function readCount(kind: BookKind, token?: ServerToken): Promise<number | null> {
+  return fetchReadingStats(kind, token).then((r) => r.summary.total_books).catch(() => null);
+}
+
 export async function fetchReadingStats(kind: BookKind = "fiction", token?: ServerToken): Promise<ReadingStatsResponse> {
   if (STATIC) return getJSON<ReadingStatsResponse>(`${kind}/reading-stats.json`);
   const res = await apiFetch(`${base(kind)}/reading/stats`, { cache: "no-store" }, token);

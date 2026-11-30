@@ -18,7 +18,7 @@ import SortPicker, { type SortCategory, type SortOption } from "@/components/Sor
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import type { ColDef } from "@/components/SortableTable";
 import { type TypeScope } from "@/lib/scope";
-import { KindSwitch, YearBars } from "@/components/Switches";
+import { KindTitle, YearBars } from "@/components/Switches";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import { tierBadgeFill, positionsInGroups, buildTierIndex, tierSpineClass, tierCircleStyle, tierNoticeStyle, tierButtonStyle, type TierIndex, type TierPos } from "@/lib/tier-tint";
@@ -1558,19 +1558,22 @@ export default function RankingsView({
   return (
     <div>
       {!embedded && (
-        <h1
-          className="font-display text-3xl font-bold leading-tight mb-4"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Rankings
-          {!selection && <KindSwitch value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS} />}
-        </h1>
+        <div className="mb-4">
+          <KindTitle
+            className="font-display text-3xl font-bold leading-tight"
+            style={{ color: "var(--color-ink)" }}
+            {...(!selection && { value: type, onChange: setType, options: ["all", "fiction", "nonfiction"], counts: KIND_COUNTS })}
+          >
+            Rankings
+          </KindTitle>
+        </div>
       )}
       {embedded && !selection && (
-        <p className="section-title mb-4">
-          Showing
-          <KindSwitch value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS} />
-        </p>
+        <div className="mb-4">
+          <KindTitle as="h2" className="section-title" value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS}>
+            Rankings
+          </KindTitle>
+        </div>
       )}
       {type === "all" ? (
         <CombinedRankings

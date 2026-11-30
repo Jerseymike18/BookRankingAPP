@@ -1,4 +1,5 @@
-import { fetchWeights } from "@/lib/api";
+import { fetchWeights, readCount } from "@/lib/api";
+import { moreReadKind } from "@/lib/scope";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import WeightsPageClient from "./WeightsPageClient";
 import ComingSoon from "@/components/ComingSoon";
@@ -18,9 +19,11 @@ export default async function WeightsPage() {
     );
   }
   const token = await getServerAccessToken();
-  const [fiction, nonfiction] = await Promise.all([
+  const [fiction, nonfiction, fRead, nRead] = await Promise.all([
     fetchWeights("fiction", token),
     fetchWeights("nonfiction", token),
+    readCount("fiction", token),
+    readCount("nonfiction", token),
   ]);
-  return <WeightsPageClient fiction={fiction} nonfiction={nonfiction} />;
+  return <WeightsPageClient fiction={fiction} nonfiction={nonfiction} initialKind={moreReadKind(fRead, nRead)} />;
 }

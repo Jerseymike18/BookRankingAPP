@@ -7,7 +7,7 @@ import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
 import { type TypeScope } from "@/lib/scope";
-import { KindSwitch, KindSwitchProvider, ViewModeButtons } from "@/components/Switches";
+import { KindTitle, KindSwitchProvider, ViewModeButtons } from "@/components/Switches";
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
@@ -704,13 +704,12 @@ function SeriesSingle({
   return (
     <div>
       <div className="mb-6">
-        <h1
+        <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
         >
           Series
-          <KindSwitch />
-        </h1>
+        </KindTitle>
       </div>
 
       <SubTabs active={tab} onChange={setTab} />

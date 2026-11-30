@@ -569,18 +569,23 @@ select:not([multiple]):not([size]) {
 /* ── Switches (components/Switches.tsx) — the choice controls that replaced
    the underline tabs. Fable tokens only. ─────────────────────────────────── */
 
-/* KindSwitch: the shelf named in the page title, sage, with a small menu. */
-.kind-switch { position: relative; display: inline-block; white-space: nowrap; }
-.kind-switch-btn {
-  display: inline-flex; align-items: center; gap: 0.2em;
-  font: inherit; color: var(--color-sage); border-radius: 0.5rem;
-  margin-left: 0.3em; padding: 0 0.15em;
-  -webkit-tap-highlight-color: transparent; transition: color 120ms ease, background-color 120ms ease;
+/* KindTitle: the page title is the shelf dropdown; a kicker names the shelf. */
+.kind-title { position: relative; min-width: 0; }
+.kind-title-kicker {
+  display: block; margin-bottom: 0.15rem;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-sage);
 }
-.kind-switch-btn:hover { background: var(--color-sage-light); }
-.kind-switch-btn:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
-.kind-switch-chev { display: inline-flex; transition: transform 180ms ease; }
-.kind-switch-chev.is-open { transform: rotate(180deg); }
+.kind-title-btn {
+  display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%;
+  font: inherit; color: inherit; text-align: left; border-radius: 0.5rem;
+  margin: 0 -0.3rem; padding: 0 0.3rem;
+  -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease;
+}
+.kind-title-btn:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.kind-title-btn:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
+.kind-title-chev { display: inline-flex; color: var(--color-faint); transition: transform 180ms ease; }
+.kind-title-chev.is-open { transform: rotate(180deg); }
 .kind-switch-menu {
   position: absolute; z-index: 40; top: calc(100% + 0.35rem); left: 0;
   min-width: 12rem; padding: 0.3rem; border-radius: 0.85rem;
@@ -823,7 +828,7 @@ select:not([multiple]):not([size]) {
   .empty-btn:active { transform: none; }
   .book-tap, .book-tap:active, .book-tap-card, .book-tap-card:active { transition: none; transform: none; }
   .kind-switch-menu { animation: none; }
-  .toggle-switch::after, .kind-switch-chev { transition: none; }
+  .toggle-switch::after, .kind-title-chev { transition: none; }
 }
 
 /* ── Table row ── app-style hover/press for data-table rows ───────────── */

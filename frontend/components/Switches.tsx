@@ -10,8 +10,8 @@ import type { BookKind } from "@/lib/types";
  * SWITCHES — the app's choice controls, one per kind of choice, in place of
  * the old underline tabs (SegmentedTabs):
  *
- *   KindSwitch       Fiction / Nonfiction folded into the page title
- *                    ("Tier List  Fiction ⌄"), for the browsing views.
+ *   KindTitle        the page title is the Fiction / Nonfiction dropdown
+ *                    (kicker "FICTION" above "Tier List ⌄"), browsing views.
  *   ShelfSwitch      two shelf buttons with the shelf's count and covers, where
  *                    the choice matters before you act (Add a Book, Predict).
  *   YearBars         a year picker drawn as tiny bars sized by books read.
@@ -34,7 +34,7 @@ type KindCtx = {
 };
 const KindSwitchContext = createContext<KindCtx | null>(null);
 
-/** Wraps a view whose page title (somewhere inside) carries a <KindSwitch />. */
+/** Wraps a view whose page title (somewhere inside) is a <KindTitle>. */
 export function KindSwitchProvider({
   value,
   onChange,
@@ -52,17 +52,30 @@ export function KindSwitchProvider({
   return <KindSwitchContext.Provider value={{ value, onChange, options, counts }}>{children}</KindSwitchContext.Provider>;
 }
 
-/** The title's shelf switch: sage text + chevron, a small menu on tap. Reads the
- *  nearest KindSwitchProvider (renders nothing without one, so a view reused
- *  elsewhere simply has a plain title), or takes explicit props. */
-export function KindSwitch(props: Partial<KindCtx>) {
+/** A page (or section) title that IS the shelf dropdown: the whole title is
+ *  the button, a chevron beside it, and a small kicker above naming the shelf
+ *  shown. Tap → a menu of shelves with their counts. Reads the nearest
+ *  KindSwitchProvider or takes explicit props; with neither it renders a plain
+ *  title, so a view reused elsewhere keeps its heading. */
+export function KindTitle({
+  as: Tag = "h1",
+  className,
+  style,
+  children,
+  ...props
+}: Partial<KindCtx> & {
+  as?: "h1" | "h2" | "h3";
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
   const ctx = useContext(KindSwitchContext);
   const value = props.value ?? ctx?.value;
   const onChange = props.onChange ?? ctx?.onChange;
   const options = props.options ?? ctx?.options ?? ["fiction", "nonfiction"];
   const counts = props.counts ?? ctx?.counts;
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLSpanElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
   useEffect(() => {
@@ -74,23 +87,28 @@ export function KindSwitch(props: Partial<KindCtx>) {
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
 
-  if (value == null || !onChange) return null;
+  if (value == null || !onChange) return <Tag className={className} style={style}>{children}</Tag>;
   return (
-    <span ref={root} className="kind-switch">
-      <button
-        type="button"
-        className="kind-switch-btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-label={`Showing ${KIND_LABEL[value]} — change`}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {KIND_LABEL[value]}
-        <span className={`kind-switch-chev${open ? " is-open" : ""}`}><Glyph name="chevron-down" size={16} strokeWidth={2.5} /></span>
-      </button>
+    <div ref={root} className="kind-title">
+      <span className="kind-title-kicker">{KIND_LABEL[value]}</span>
+      <Tag className={className} style={style}>
+        <button
+          type="button"
+          className="kind-title-btn"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span>{children}</span>
+          <span className={`kind-title-chev${open ? " is-open" : ""}`} aria-hidden="true">
+            <Glyph name="chevron-down" size={18} strokeWidth={2.5} />
+          </span>
+          <span className="sr-only">, showing {KIND_LABEL[value]} — change</span>
+        </button>
+      </Tag>
       {open && (
-        <span id={menuId} role="menu" className="kind-switch-menu">
+        <div id={menuId} role="menu" className="kind-switch-menu">
           {options.map((o) => (
             <button
               key={o}
@@ -105,9 +123,9 @@ export function KindSwitch(props: Partial<KindCtx>) {
               <span className="kind-switch-tick">{o === value && <Glyph name="check" size={14} />}</span>
             </button>
           ))}
-        </span>
+        </div>
       )}
-    </span>
+    </div>
   );
 }
 

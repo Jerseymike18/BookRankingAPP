@@ -6,7 +6,7 @@ import { useState, useMemo, useCallback } from "react";
 import type { TiersResponse, TierBook, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
 import { type TypeScope } from "@/lib/scope";
-import { KindSwitch, KindSwitchProvider, YearBars } from "@/components/Switches";
+import { KindTitle, KindSwitchProvider, YearBars } from "@/components/Switches";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 
 /* ── Sub-tab bar ──────────────────────────────────────────────────────────── */
@@ -119,13 +119,12 @@ function TierListSingle({
   return (
     <div>
       <div className="mb-6">
-        <h1
+        <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
         >
           Tier List
-          <KindSwitch />
-        </h1>
+        </KindTitle>
       </div>
 
       {yearTabs.length > 0 && (
