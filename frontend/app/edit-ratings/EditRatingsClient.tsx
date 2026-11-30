@@ -1,5 +1,6 @@
 "use client";
 
+import { rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { CoverScore } from "@/components/BookCover";
 import { useState, useEffect, useRef } from "react";
 import { fetchBookScores, editRating } from "@/lib/api";
@@ -49,17 +50,22 @@ function ScoreGrid({
   categoryOrder,
   scores,
   onChange,
+  genre,
 }: {
   components: CategoryComponents;
   categoryOrder: string[];
   scores: Record<string, string>;
   onChange: (comp: string, val: string) => void;
+  /** A genre without worldbuilding isn't asked for it. */
+  genre: string;
 }) {
+  const wb = useWorldbuildingGenres();
   return (
     <div className="space-y-5">
       {categoryOrder.map((cat) => {
         const comps = components[cat];
         if (!comps) return null;
+        if (!rateScoreCategory(cat, genre, wb)) return null;
         return (
           <div key={cat}>
             <p className="text-xs font-semibold uppercase tracking-widest mb-2"
@@ -279,6 +285,7 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
               categoryOrder={category_order}
               scores={scores}
               onChange={handleScoreChange}
+              genre={selectedBook?.genre ?? ""}
             />
           )}
         </section>

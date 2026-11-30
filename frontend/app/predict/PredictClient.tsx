@@ -1,5 +1,6 @@
 "use client";
 
+import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import CountUp from "@/components/CountUp";
@@ -84,16 +85,21 @@ function ComponentGrid({
   components,
   categoryOrder,
   kind,
+  genre,
 }: {
   components: ResearchResult["components"];
   categoryOrder: string[];
   kind: BookKind;
+  genre: string;
 }) {
+  const wb = useWorldbuildingGenres();
   return (
     <div className="space-y-4">
       {categoryOrder.map((cat) => {
         const comps = components[cat];
         if (!comps) return null;
+        // A genre without worldbuilding never shows it (the predictor masks it too).
+        if (!showScoreCategory(cat, genre, wb, null, kind)) return null;
         // A whole category can be inapplicable: Worldbuilding is scored 0 for
         // realist genres, and the predictor now masks it to that same sentinel
         // rather than inventing a number (research_predict.mask_worldbuilding).
@@ -870,7 +876,7 @@ function ScoredCard({
         {showGroundingBadge && " — less reliable than the grounding signal above."}
       </p>
 
-      <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} />
+      <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} genre={result.genre} />
 
       {/* The full blurb is written as the book is saved (moments after it's
           scored); until it lands, the research draft shows under a note. */}

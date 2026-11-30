@@ -1562,6 +1562,20 @@ def get_valid_genres(user_id: str = Depends(auth.get_current_user_id)):
     return sorted(genres)
 
 
+@app.get("/api/worldbuilding-genres")
+def get_worldbuilding_genres(user_id: str = Depends(auth.get_current_user_id)):
+    """The fiction genres that HAVE worldbuilding for this reader: a non-zero
+    Worldbuilding category weight in their EFFECTIVE weights (overrides overlaid).
+    The same rule research_predict.mask_worldbuilding applies, so the UI hides the
+    three worldbuilding components — from detail cards and from rating forms —
+    exactly where the predictor masks them. A genre not listed (including an
+    unknown one) has none: fail-closed, like the mask."""
+    gw = _get_engine(user_id)[1]
+    applies = (_rp.worldbuilding_applies if _rp is not None
+               else lambda g, w: float((w.get(g) or {}).get("Worldbuilding") or 0) > 0)
+    return {"genres": sorted(g for g in gw if applies(g, gw))}
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # GENRE / COMPONENT WEIGHTS  (per-tenant tailoring)
 # ─────────────────────────────────────────────────────────────────────────────

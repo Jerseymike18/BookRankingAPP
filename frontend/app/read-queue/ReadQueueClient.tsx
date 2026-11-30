@@ -1,5 +1,6 @@
 "use client";
 
+import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { KindTitle } from "@/components/Switches";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
@@ -424,7 +425,7 @@ function RecExpandedPanel({
       )}
 
       {/* Component scores */}
-      <ComponentScores components={rec.components} />
+      <ComponentScores components={rec.components} genre={rec.genre} />
 
       {/* Edit metadata + remove (mutations — hidden on a read-only deploy) */}
       {!ro && (
@@ -664,7 +665,8 @@ function isUnscored(v: number | null | undefined): v is null | undefined {
   return v === null || v === undefined || v === 0;
 }
 
-function ComponentScores({ components }: { components: Record<string, number | null> }) {
+function ComponentScores({ components, genre }: { components: Record<string, number | null>; genre: string }) {
+  const wb = useWorldbuildingGenres();
   // Group by category order matching the Python engine
   const CATEGORIES: Record<string, string[]> = {
     Story:         ["Plot", "Entertainment", "Action", "Ending"],
@@ -689,6 +691,8 @@ function ComponentScores({ components }: { components: Record<string, number | n
         // 0.0 tiles, which read as "terrible worldbuilding" instead of "none".
         const hasAny = comps.some((c) => !isUnscored(components[c]));
         if (!hasAny) return null;
+        // …and a genre without worldbuilding never shows it, whatever is stored.
+        if (!showScoreCategory(cat, genre, wb)) return null;
         return (
           <div key={cat}>
             <p className="text-xs uppercase tracking-wider mb-1.5" style={{ color: "var(--color-faint)" }}>
@@ -810,7 +814,7 @@ function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
           No blurb yet — open this book on the Mood Scores tab to generate one.
         </p>
       )}
-      <ComponentScores components={rec.components} />
+      <ComponentScores components={rec.components} genre={rec.genre} />
     </div>
   );
 }

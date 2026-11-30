@@ -88,6 +88,11 @@ Worldbuilding weight is 0 gets no worldbuilding score:
   never move it ahead of the smoothing. Guard: `test_worldbuilding_mask.py`.
 - It keys off effective weights, never a hardcoded genre list, and fails closed.
 - `scripts/lint_data.py` WARNs one way only: a WB-weighted genre holding zeroes is allowed.
+- The UI follows the same rule. `GET /api/worldbuilding-genres` lists a reader's genres
+  that have worldbuilding, and `lib/worldbuilding.ts` hides the Worldbuilding category
+  from cards, sheets, and every rating form (Add a Book, Import, Edit Ratings, the
+  library card's scales) for any other genre. Forms drop typed worldbuilding scores on
+  save.
 
 **Series score** (`views.series_quality_terms` / `series_aggregate`) [→ *Key formulas*]:
 `avg_WA + clamp(Consistency + Peak + Finale + Unfinished, ±0.75) + Evidence`.

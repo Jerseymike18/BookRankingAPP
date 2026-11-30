@@ -85,6 +85,7 @@ SIMPLE_ENDPOINTS: list[tuple[str, str, bool]] = [
     # ── Fiction ──
     ("/api/tiers", "fiction/tiers.json", False),
     ("/api/valid-genres", "fiction/valid-genres.json", False),
+    ("/api/worldbuilding-genres", "fiction/worldbuilding-genres.json", False),
     ("/api/series", "fiction/series.json", False),
     ("/api/series/tiers", "fiction/series-tiers.json", False),
     ("/api/timeline", "fiction/timeline.json", False),

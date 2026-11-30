@@ -1,5 +1,6 @@
 "use client";
 
+import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreScale from "@/components/ScoreScale";
 import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -100,6 +101,7 @@ function ScoreGrid({
   scores,
   onChange,
   kind,
+  genre,
   readOnly = false,
 }: {
   components: CategoryComponents;
@@ -107,14 +109,20 @@ function ScoreGrid({
   scores: Record<string, string>;
   onChange: (comp: string, val: string) => void;
   kind: BookKind;
+  /** The book's genre: one without worldbuilding neither shows nor rates it. */
+  genre: string;
   /** Show the scales without letting them move (public profile, showcase). */
   readOnly?: boolean;
 }) {
+  const wb = useWorldbuildingGenres();
   return (
     <div className="space-y-5">
       {categoryOrder.map((cat) => {
         const comps = components[cat];
         if (!comps) return null;
+        if (!(readOnly ? showScoreCategory(cat, genre, wb, comps, kind) : rateScoreCategory(cat, genre, wb, kind))) {
+          return null;
+        }
         return (
           <div key={cat}>
             <p
@@ -564,6 +572,7 @@ function BookExpandedPanel({
             categoryOrder={categoryOrder}
             scores={scores}
             kind={kind}
+            genre={book.genre}
             readOnly={ro}
             onChange={(comp, val) => {
               setScores((prev) => ({ ...prev, [comp]: val }));

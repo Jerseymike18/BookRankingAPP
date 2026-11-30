@@ -1,5 +1,6 @@
 "use client";
 
+import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useCoverTint } from "@/lib/cover-tint";
 import { useEffect, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
@@ -306,6 +307,8 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
   // The book shown — a shelf tap swaps it in place, without closing the sheet.
   const [book, setBook] = useState<SheetBook>(initial);
   const [found, setFound] = useState<Book | null | undefined>(initial.components ? null : undefined);
+  // Genres with worldbuilding — a book in any other genre shows none.
+  const wb = useWorldbuildingGenres();
   // The library for the shelves. Not on read-only views: a public profile shows
   // someone else's books, and this endpoint returns the VIEWER's.
   const ro = useReadOnly();
@@ -357,7 +360,9 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       <div className="px-4 py-4" style={{ background: "var(--color-surface)" }}>
         {components ? (
           <div className="flex flex-col gap-4">
-            {Object.entries(components).map(([cat, comps]) => (
+            {Object.entries(components)
+              .filter(([cat, comps]) => showScoreCategory(cat, b.genre || found?.genre, wb, comps, b.kind))
+              .map(([cat, comps]) => (
               <section key={cat}>
                 <h3 className="text-xs font-semibold mb-1.5" style={{ color: "var(--color-muted)" }}>{cat}</h3>
                 <div className="grid gap-2" style={SCORE_GRID_STYLE}>

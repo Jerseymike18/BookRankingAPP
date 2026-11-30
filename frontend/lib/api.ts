@@ -228,6 +228,15 @@ export async function fetchBooks(kind: BookKind = "fiction", token?: ServerToken
   return res.json();
 }
 
+/** The fiction genres that HAVE worldbuilding for this reader (effective weights —
+ *  the predictor's mask rule). Everything else shows and asks for no worldbuilding. */
+export async function fetchWorldbuildingGenres(token?: ServerToken): Promise<string[]> {
+  if (STATIC) return (await getJSON<{ genres: string[] }>("fiction/worldbuilding-genres.json")).genres;
+  const res = await apiFetch(`${API}/api/worldbuilding-genres`, { cache: "no-store" }, token);
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return (await res.json()).genres;
+}
+
 export async function fetchValidGenres(kind: BookKind = "fiction", token?: ServerToken): Promise<string[]> {
   if (STATIC) return getJSON<string[]>(`${kind}/valid-genres.json`);
   const res = await apiFetch(`${base(kind)}/valid-genres`, { cache: "no-store" }, token);

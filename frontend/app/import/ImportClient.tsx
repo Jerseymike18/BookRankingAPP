@@ -1,5 +1,6 @@
 "use client";
 
+import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   importGoodreads,
@@ -108,16 +109,19 @@ function parseScores(raw: Record<string, string>): Record<string, number> {
 }
 
 function ScoreGrid({
-  categories, scores, onChange, kind,
+  categories, scores, onChange, kind, genre,
 }: {
   categories: Record<string, string[]>;
   scores: Record<string, string>;
   onChange: (comp: string, val: string) => void;
   kind: BookKind;
+  /** A genre without worldbuilding isn't asked for it. */
+  genre: string;
 }) {
+  const wb = useWorldbuildingGenres();
   return (
     <div className="space-y-5">
-      {Object.entries(categories).map(([cat, comps]) => (
+      {Object.entries(categories).filter(([cat]) => rateScoreCategory(cat, genre, wb, kind)).map(([cat, comps]) => (
         <div key={cat}>
           <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-muted)" }}>
             {cat}
@@ -239,6 +243,7 @@ function RankCard({
 }) {
   const [kind, setKind] = useState<Kind>(row.kind ?? "fiction");
   const [genre, setGenre] = useState<string>(row.genre ?? "");
+  const wb = useWorldbuildingGenres();
   const [year, setYear] = useState<number>(row.year_read ?? new Date().getFullYear());
   const [month, setMonth] = useState<number>(row.read_month ?? new Date().getMonth() + 1);
   const [words, setWords] = useState<number>(row.words ?? 0);
@@ -268,6 +273,10 @@ function RankCard({
 
   async function save() {
     const parsed = parseScores(scores);
+    // Worldbuilding typed before the genre changed to one without it is dropped.
+    if (kind === "fiction" && !genreHasWorldbuilding(genre, wb, kind)) {
+      for (const c of WB_COMPONENTS) delete parsed[c];
+    }
     const required = Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
     const missing = required.filter((c) => parsed[c] === undefined);
     if (missing.length > 0) {
@@ -370,7 +379,7 @@ function RankCard({
       </div>
 
       <div className="pt-4" style={{ borderTop: "1px solid var(--color-rule)" }}>
-        <ScoreGrid categories={categories} scores={scores} onChange={(c, v) => setScores((p) => ({ ...p, [c]: v }))} kind={kind} />
+        <ScoreGrid categories={categories} scores={scores} onChange={(c, v) => setScores((p) => ({ ...p, [c]: v }))} kind={kind} genre={genre} />
         <StandingPreview kind={kind} genre={genre} scores={parsedScores} required={requiredComps} onStanding={setLiveStanding} />
       </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
@@ -212,15 +213,19 @@ function ScoreGrid({
   scores,
   onChange,
   kind,
+  genre,
 }: {
   categories: Record<string, string[]>;
   scores: Record<string, string>;
   onChange: (comp: string, val: string) => void;
   kind: BookKind;
+  /** A genre without worldbuilding isn't asked for it. */
+  genre: string;
 }) {
+  const wb = useWorldbuildingGenres();
   return (
     <div className="space-y-5">
-      {Object.entries(categories).map(([cat, comps]) => {
+      {Object.entries(categories).filter(([cat]) => rateScoreCategory(cat, genre, wb, kind)).map(([cat, comps]) => {
         const filled = comps.filter((c) => (scores[c] ?? "").trim() !== "").length;
         return (
         <div key={cat}>
@@ -472,7 +477,22 @@ export default function AddBookClient({
     setLookupError(null);
   }
 
-  const previewScores = useMemo(() => parseScores(scores), [scores]);
+  // A genre without worldbuilding is never asked for it, and any worldbuilding
+  // typed before the genre changed is dropped rather than saved (it would be
+  // masked to "not scored" anyway).
+  const wb = useWorldbuildingGenres();
+  const dropWorldbuilding = kind === "fiction" && !genreHasWorldbuilding(genre, wb, kind);
+  const withoutWb = (p: Record<string, number>) => {
+    if (!dropWorldbuilding) return p;
+    const out = { ...p };
+    for (const c of WB_COMPONENTS) delete out[c];
+    return out;
+  };
+  const previewScores = useMemo(
+    () => withoutWb(parseScores(scores)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scores, dropWorldbuilding],
+  );
   const buttonStyle = tierButtonStyle(Object.keys(previewScores).length > 0 ? liveStanding : null);
   const requiredComps = useMemo(
     () => Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c)),
@@ -483,7 +503,7 @@ export default function AddBookClient({
     // A new book must have every required rating (worldbuilding is optional
     // for fiction; nonfiction has no optional components). Empty boxes are
     // never silently saved as 0 — block and name what's missing.
-    const parsedScores = parseScores(scores);
+    const parsedScores = withoutWb(parseScores(scores));
     const required = Object.values(categories).flat()
       .filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
     const missing = required.filter((c) => parsedScores[c] === undefined);
@@ -573,7 +593,7 @@ export default function AddBookClient({
         <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
           {kind === "nonfiction"
             ? "Scores are 0–10 across Substance / Reasoning / Exposition / Aesthetics / Impact (12 components)."
-            : "Scores are 0–10. Worldbuilding components (World Depth / Integration / Originality) may be left blank for realist genres."}
+            : "Scores are 0–10. Worldbuilding is only asked for genres that have it."}
         </p>
       </div>
 
@@ -796,7 +816,7 @@ export default function AddBookClient({
           <h3 className="font-display font-semibold text-sm mb-4" style={{ color: "var(--color-ink)" }}>
             Component scores
           </h3>
-          <ScoreGrid categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} />
+          <ScoreGrid categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} genre={genre} />
           {/* Pinned while scoring: where the book would land, live. */}
           <div className="score-dock">
             <StandingPreview kind={kind} genre={genre} scores={previewScores} required={requiredComps} onStanding={setLiveStanding} />
