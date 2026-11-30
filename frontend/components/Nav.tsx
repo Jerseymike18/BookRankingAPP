@@ -10,7 +10,9 @@
  *                    section's pages. A section with several pages opens on its
  *                    hub (/hub/<id>, app/hub) — no row of sibling tabs.
  *   <TabBar />       phone (<md): fixed bottom tab bar, one tab per primary group
- *                    plus "More", which opens a bottom sheet with the rest.
+ *                    plus "More". A section with several pages (Reading,
+ *                    Predict, Explore) opens a sheet of its pages exactly like
+ *                    More does; on desktop, a menu exactly like More's.
  *
  * No new visual language: surfaces, rules, sage active states and the
  * surface-2 pill track are the existing Fable tokens / SubTabs pattern.
@@ -21,7 +23,7 @@ import { SearchButton, openSearch } from "@/components/SearchOverlay";
 import Glyph from "@/components/Glyph";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { READONLY } from "@/lib/readonly";
 import { PredictJobPill } from "@/components/PredictJobStatus";
@@ -295,10 +297,13 @@ function TabButton({
   href,
   onClick,
   scroll = true,
+  expanded,
 }: {
   label: string;
   icon: IconName;
   active: boolean;
+  /** For a tab that opens a sheet: whether that sheet is open. */
+  expanded?: boolean;
   href?: string;
   onClick?: (e: React.MouseEvent) => void;
   /** Passed to Link: false when the tab restores its own scroll position. */
@@ -326,7 +331,7 @@ function TabButton({
       {body}
     </Link>
   ) : (
-    <button onClick={onClick} className={cls} style={style} aria-expanded={active}>
+    <button onClick={onClick} className={cls} style={style} aria-expanded={expanded ?? active} aria-haspopup="dialog">
       {body}
     </button>
   );
@@ -407,9 +412,14 @@ export function TabBar() {
   const path = usePathname();
   // The sheet is open only on the path it was opened from, so ANY navigation
   // (a row tap, browser Back) closes it without a state-syncing effect.
-  const [moreOpenAt, setMoreOpenAt] = useState<string | null>(null);
-  const moreOpen = moreOpenAt === path;
-  const setMoreOpen = (open: boolean) => setMoreOpenAt(open ? path : null);
+  // Which sheet is open — a multi-page section's or "more" — only on the path
+  // it was opened from.
+  const [sheetAt, setSheetAt] = useState<{ id: string; path: string } | null>(null);
+  const sheetId = sheetAt?.path === path ? sheetAt.id : null;
+  const moreOpen = sheetId !== null;
+  const setMoreOpen = (open: boolean) => setSheetAt(open ? { id: "more", path } : null);
+  const toggleSheet = (id: string) => setSheetAt(sheetId === id ? null : { id, path });
+  const sheetGroup = sheetId && sheetId !== "more" ? NAV_GROUPS.find((g) => g.id === sheetId) ?? null : null;
   const group = activeGroup(NAV_GROUPS, path);
 
   // Remember where the reader is inside each group, and how far down each page.
@@ -421,7 +431,7 @@ export function TabBar() {
   // Close the sheet on Escape; lock page scroll while it is open.
   useEffect(() => {
     if (!moreOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpenAt(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetAt(null);
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -433,12 +443,12 @@ export function TabBar() {
 
   if (isChromeless(path)) return null;
 
-  const moreActive = moreOpen || (!!group && !group.tab);
+  const moreActive = sheetId === "more" || (!sheetId && !!group && !group.tab);
 
   return (
     <>
       {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-[55]" role="dialog" aria-modal="true" aria-label="More">
+        <div className="md:hidden fixed inset-0 z-[55]" role="dialog" aria-modal="true" aria-label={sheetGroup?.label ?? "More"}>
           <button
             aria-label="Close"
             className="absolute inset-0 w-full h-full cursor-default"
@@ -454,6 +464,9 @@ export function TabBar() {
             }}
           >
             <div className="mx-auto mb-1 mt-1 h-1 w-10 rounded-full" style={{ background: "var(--color-rule)" }} />
+            {sheetGroup ? (
+              <GroupList group={sheetGroup} path={path} onNavigate={() => setMoreOpen(false)} />
+            ) : (<>
             <button
               type="button"
               onClick={() => { setMoreOpen(false); openSearch(); }}
@@ -469,6 +482,7 @@ export function TabBar() {
             <div className="mt-3 border-t pt-2" style={{ borderColor: "var(--color-rule)" }}>
               <SignOutButton onClick={() => setMoreOpen(false)} />
             </div>
+            </>)}
           </div>
         </div>
       )}
@@ -489,6 +503,19 @@ export function TabBar() {
           style={{ gridTemplateColumns: `repeat(${TAB_GROUPS.length + 1}, minmax(0, 1fr))` }}
         >
           {TAB_GROUPS.map((g) => {
+            // A section with several pages opens a sheet of them, exactly like More.
+            if (g.items.length > 1) {
+              return (
+                <TabButton
+                  key={g.id}
+                  label={g.label}
+                  icon={g.icon}
+                  active={sheetId === g.id || (!sheetId && group?.id === g.id)}
+                  onClick={() => toggleSheet(g.id)}
+                  expanded={sheetId === g.id}
+                />
+              );
+            }
             const active = !moreOpen && group?.id === g.id;
             // Tapping the tab you're on pops back to the group's root, like a
             // native tab bar; otherwise it returns to where you left off.
@@ -505,7 +532,7 @@ export function TabBar() {
               />
             );
           })}
-          <TabButton label="More" icon="more" active={moreActive} onClick={() => setMoreOpen(!moreOpen)} />
+          <TabButton label="More" icon="more" active={moreActive} onClick={() => toggleSheet("more")} />
         </div>
       </nav>
     </>
@@ -521,24 +548,28 @@ export function TabBar() {
 export function DesktopTopBar() {
   const path = usePathname();
   const router = useRouter();
-  // Open only on the path it was opened from, so any navigation closes it.
-  const [moreAt, setMoreAt] = useState<string | null>(null);
-  const moreOpen = moreAt === path;
-  const moreRef = useRef<HTMLDivElement>(null);
+  // Which menu is open (a multi-page section or "more") — only on the path it
+  // was opened from, so any navigation closes it.
+  const [menuAt, setMenuAt] = useState<{ id: string; path: string } | null>(null);
+  const openId = menuAt?.path === path ? menuAt.id : null;
+  const moreOpen = openId === "more";
+  const toggle = (id: string) => setMenuAt(openId === id ? null : { id, path });
+  const close = () => setMenuAt(null);
 
   useEffect(() => {
-    if (!moreOpen) return;
+    if (!openId) return;
     const onDown = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreAt(null);
+      const t = e.target as HTMLElement;
+      if (!t.closest?.("[data-nav-menu]")) setMenuAt(null);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreAt(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuAt(null);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [moreOpen]);
+  }, [openId]);
 
   if (isChromeless(path)) return null;
 
@@ -565,6 +596,36 @@ export function DesktopTopBar() {
           <SearchButton label className="mr-1" />
           {TAB_GROUPS.map((g) => {
             const active = group?.id === g.id;
+            // A section with several pages opens a menu of them, exactly like More.
+            if (g.items.length > 1) {
+              const open = openId === g.id;
+              return (
+                <div key={g.id} data-nav-menu className="relative">
+                  <button
+                    type="button"
+                    onClick={() => toggle(g.id)}
+                    aria-expanded={open}
+                    aria-haspopup="menu"
+                    aria-label={g.label}
+                    title={g.label}
+                    className={tabCls}
+                    style={tabStyle(active || open)}
+                  >
+                    <Icon name={g.icon} size={18} />
+                    <span className="hidden lg:inline">{g.label}</span>
+                  </button>
+                  {open && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full mt-2 w-64 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
+                      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card-hover)" }}
+                    >
+                      <GroupList group={g} path={path} onNavigate={close} />
+                    </div>
+                  )}
+                </div>
+              );
+            }
             const t = tabLink(g, active, path);
             return (
               <Link
@@ -584,10 +645,10 @@ export function DesktopTopBar() {
               </Link>
             );
           })}
-          <div ref={moreRef} className="relative">
+          <div data-nav-menu className="relative">
             <button
               type="button"
-              onClick={() => setMoreAt(moreOpen ? null : path)}
+              onClick={() => toggle("more")}
               aria-expanded={moreOpen}
               aria-haspopup="menu"
               aria-label="More"
@@ -605,10 +666,10 @@ export function DesktopTopBar() {
                 style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card-hover)" }}
               >
                 {MORE_GROUPS.map((g) => (
-                  <GroupList key={g.id} group={g} path={path} onNavigate={() => setMoreAt(null)} />
+                  <GroupList key={g.id} group={g} path={path} onNavigate={close} />
                 ))}
                 <div className="mt-2 border-t pt-2" style={{ borderColor: "var(--color-rule)" }}>
-                  <SignOutButton onClick={() => setMoreAt(null)} />
+                  <SignOutButton onClick={close} />
                 </div>
               </div>
             )}

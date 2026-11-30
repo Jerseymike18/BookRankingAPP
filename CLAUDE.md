@@ -233,9 +233,11 @@ the engine) [→ *Genre recommendation*]:
   - The exact score goes in **private** Notes, never `My Review`.
   - Guard: `test_shelf_export.py`.
 - **Nav:** `activeItemHref` picks the longest match (Predict's hrefs nest).
-- **Section hubs, no sibling tabs:** a nav group with several pages opens on
-  `/hub/<id>` (`hubHref`); its pages show "‹ Section" back to it. Never bring
-  back a row of sibling-page tabs (owner, 2026-11-29).
+- **No sibling tabs:** a nav group with several pages (Reading, Predict,
+  Explore) opens a menu of its pages exactly like More — a bottom sheet on
+  phones, a dropdown on desktop. Its pages show "‹ Section" back to its hub
+  (`/hub/<id>`, `hubHref`). Never bring back a row of sibling-page tabs
+  (owner, 2026-11-29).
 
 ## Pages (frontend/app/)
 
