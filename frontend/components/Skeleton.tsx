@@ -447,14 +447,13 @@ export function SkeletonScoreGrid({ categories = [4, 3, 2, 2, 3] }: { categories
   );
 }
 
-/** The Reading panel atop Stats: the track toggle and the Last Read /
+/** The Reading panel atop Stats: the Last Read /
  *  Currently Reading / Reading Next cards. */
 export function SkeletonReadingStatus() {
   const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
   return (
     <div aria-hidden className="mb-8">
-      <SkeletonToggle tabs={2} />
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-3 gap-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="rounded-xl p-5 space-y-3" style={card}>
             <Skeleton w="6rem" h="0.6rem" />

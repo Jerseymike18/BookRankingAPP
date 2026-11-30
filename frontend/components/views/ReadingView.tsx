@@ -6,7 +6,6 @@ import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet"
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind } from "@/lib/types";
 import { seriesLabel } from "@/lib/format";
-import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -164,9 +163,14 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
 }
 
 /* ── Reading status panel ─────────────────────────────────────────────────
-   Last read / currently reading / reading next (tap the current read to check in),
-   with a Fiction / Nonfiction toggle. It leads the Stats page; /reading now
-   redirects there. The toggle starts on whichever track has a current read. */
+   Last read / currently reading / reading next (tap the current read to check
+   in). It leads the Stats page; /reading redirects there. No Fiction /
+   Nonfiction tabs: the fiction row always shows, and a nonfiction row joins
+   it only while a nonfiction book is actually being read (or when nonfiction
+   is the only track with anything to show). */
+
+const hasAny = (s: ReadingStatusResponse | null) =>
+  !!s && !!(s.last_read || s.currently_reading || s.reading_next);
 
 export default function ReadingStatusPanel({
   fiction,
@@ -175,17 +179,22 @@ export default function ReadingStatusPanel({
   fiction: ReadingStatusResponse | null;
   nonfiction: ReadingStatusResponse | null;
 }) {
-  const start: TypeScope = !fiction?.currently_reading && nonfiction?.currently_reading ? "nonfiction" : "fiction";
-  const [type, setType] = useState<TypeScope>(start);
-  if (!fiction && !nonfiction) return null;
-  const isNon = type === "nonfiction" ? !!nonfiction : !fiction;
-  const status = isNon ? nonfiction : fiction;
+  const showFiction = hasAny(fiction);
+  const showNon = !!nonfiction?.currently_reading || (!showFiction && hasAny(nonfiction));
+  if (!showFiction && !showNon) return null;
   return (
-    <section aria-label="Reading" className="mb-8">
-      {fiction && nonfiction && (
-        <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} className="mb-4" />
+    <section aria-label="Reading" className="mb-8 flex flex-col gap-4">
+      {showFiction && <StatusTab status={fiction!} kind="fiction" />}
+      {showNon && (
+        <div>
+          {showFiction && (
+            <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-faint)" }}>
+              Nonfiction
+            </p>
+          )}
+          <StatusTab status={nonfiction!} kind="nonfiction" />
+        </div>
       )}
-      {status && <StatusTab status={status} kind={isNon ? "nonfiction" : "fiction"} />}
     </section>
   );
 }
