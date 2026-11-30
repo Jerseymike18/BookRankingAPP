@@ -9,8 +9,6 @@ import { describe, expect, it } from "vitest";
 import {
   NAV_GROUPS,
   activeGroup,
-  hubGroup,
-  hubHref,
   isChromeless,
   isDetailRoute,
   isRememberablePath,
@@ -94,27 +92,3 @@ describe("isRememberablePath", () => {
   });
 });
 
-describe("section hubs", () => {
-  const g = (id: string) => NAV_GROUPS.find((x) => x.id === id)!;
-  it("a multi-page section opens on its hub; a one-page section on its page", () => {
-    expect(hubHref(g("explore"))).toBe("/hub/explore");
-    expect(hubHref(g("predict") ?? g("explore"))).toMatch(/^\/hub\//);
-    expect(hubHref(g("stats"))).toBe("/stats");
-  });
-  it("a hub belongs to its section, isn't a detail route, and is remembered", () => {
-    expect(groupOf("/hub/explore")).toBe("explore");
-    expect(groupOf("/hub/reading")).toBe("reading");
-    expect(isDetailRoute(NAV_GROUPS, "/hub/explore")).toBe(false);
-    expect(isRememberablePath(NAV_GROUPS, g("reading"), "/hub/reading")).toBe(true);
-  });
-  it("no hub for a one-page section or an unknown id", () => {
-    expect(hubGroup(NAV_GROUPS, "/hub/stats")).toBeNull();
-    expect(hubGroup(NAV_GROUPS, "/hub/nope")).toBeNull();
-    expect(hubGroup(NAV_GROUPS, "/hub/explore/x")).toBeNull();
-  });
-  it("every hub page has a one-liner", () => {
-    for (const grp of NAV_GROUPS.filter((x) => x.items.length > 1)) {
-      for (const item of grp.items) expect(item.blurb, item.href).toBeTruthy();
-    }
-  });
-});

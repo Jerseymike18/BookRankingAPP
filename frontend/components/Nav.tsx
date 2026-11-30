@@ -5,10 +5,10 @@
  * than a website. Three pieces, all fed by `nav-config.ts`:
  *
  *   <DesktopTopBar /> desktop (md+): slim top bar — wordmark, sections, a More
- *                    menu — with "‹ Section" (back to its hub) underneath.
- *   <MobileTopBar /> phone (<md): Back on detail routes, "‹ Section" on a
- *                    section's pages. A section with several pages opens on its
- *                    hub (/hub/<id>, app/hub) — no row of sibling tabs.
+ *                    menu — with Back underneath on detail routes.
+ *   <MobileTopBar /> phone (<md): Back on detail routes. No row of sibling
+ *                    tabs anywhere: a multi-page section opens a menu of its
+ *                    pages, exactly like More.
  *   <TabBar />       phone (<md): fixed bottom tab bar, one tab per primary group
  *                    plus "More". A section with several pages (Reading,
  *                    Predict, Explore) opens a sheet of its pages exactly like
@@ -33,8 +33,6 @@ import {
   NAV_GROUPS,
   activeGroup,
   activeItemHref,
-  hubGroup,
-  hubHref,
   isChromeless,
   isDetailRoute,
   isRememberablePath,
@@ -82,7 +80,7 @@ const ICON_PATHS: Record<IconName, string> = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
-export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
@@ -212,27 +210,6 @@ function SignOutButton({ onClick }: { onClick?: () => void }) {
 
 /* ───────────────────────────── phone top bar ───────────────────────────── */
 
-/** "‹ Explore": from one of a section's pages back to the section's hub. */
-function HubBack({ group, desktop = false }: { group: NavGroup; desktop?: boolean }) {
-  return (
-    <Link
-      href={hubHref(group)}
-      className={`-ml-2 inline-flex items-center gap-0.5 rounded-md pl-1 pr-2 text-sm font-medium no-underline ${desktop ? "h-10" : "py-1.5"}`}
-      style={{ color: "var(--color-sage)" }}
-    >
-      <svg width={desktop ? 18 : 20} height={desktop ? 18 : 20} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      {group.label}
-    </Link>
-  );
-}
-
-/** On one of a multi-page section's pages (not its hub, not a detail route). */
-function onSectionPage(group: NavGroup | null, path: string, detail: boolean): group is NavGroup {
-  return !!group && group.items.length > 1 && !detail && !hubGroup(NAV_GROUPS, path);
-}
-
 /** Phone top bar. No title of its own — every page already opens with its own
  *  large heading, so repeating the section name here doubled it. What remains:
  *  Back on detail routes, the section's page tabs, and the background-run pill
@@ -244,7 +221,6 @@ export function MobileTopBar() {
 
   const group = activeGroup(NAV_GROUPS, path);
   const detail = isDetailRoute(NAV_GROUPS, path);
-  const showHubBack = onSectionPage(group, path, detail);
 
   return (
     <header
@@ -269,11 +245,6 @@ export function MobileTopBar() {
             </svg>
             {group?.label ?? "Back"}
           </button>
-        </div>
-      )}
-      {showHubBack && (
-        <div className="h-11 px-4 flex items-center border-b" style={{ borderColor: "var(--color-rule)" }}>
-          <HubBack group={group} />
         </div>
       )}
       {/* Collapses to nothing when no run is in flight (the pill renders null). */}
@@ -350,9 +321,8 @@ let restoring = false;
  *  top (or pops to the section root); switching tabs returns to the last page
  *  and scroll position you left that section at. */
 function tabLink(g: NavGroup, active: boolean, path: string) {
-  // A section opens on its hub (or where you left it); tapping the section
-  // you're in pops back to the hub, like a native tab bar's root.
-  const href = active ? hubHref(g) : lastInGroup[g.id] ?? hubHref(g);
+  // Only one-page sections are plain links (the rest open a menu, like More).
+  const href = active ? g.items[0].href : lastInGroup[g.id] ?? g.items[0].href;
   const onClick = (e: React.MouseEvent) => {
     if (active && path === href) {
       e.preventDefault();
@@ -576,8 +546,6 @@ export function DesktopTopBar() {
   const group = activeGroup(NAV_GROUPS, path);
   const detail = isDetailRoute(NAV_GROUPS, path);
   const moreActive = moreOpen || (!!group && !group.tab);
-  const showHubBack = onSectionPage(group, path, detail);
-  const showSub = detail || showHubBack;
 
   const tabStyle = (active: boolean) => ({
     color: active ? "var(--color-sage)" : "var(--color-muted)",
@@ -680,22 +648,18 @@ export function DesktopTopBar() {
         </div>
       </div>
 
-      {showSub && (
+      {detail && (
         <div className="max-w-5xl mx-auto px-8">
-          {detail ? (
-            <button
-              onClick={() => router.back()}
-              className="-ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"
-              style={{ color: "var(--color-sage)" }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {group?.label ?? "Back"}
-            </button>
-          ) : (
-            <HubBack group={group!} desktop />
-          )}
+          <button
+            onClick={() => router.back()}
+            className="-ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"
+            style={{ color: "var(--color-sage)" }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {group?.label ?? "Back"}
+          </button>
         </div>
       )}
     </header>

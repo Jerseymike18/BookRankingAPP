@@ -235,8 +235,7 @@ the engine) [→ *Genre recommendation*]:
 - **Nav:** `activeItemHref` picks the longest match (Predict's hrefs nest).
 - **No sibling tabs:** a nav group with several pages (Reading, Predict,
   Explore) opens a menu of its pages exactly like More — a bottom sheet on
-  phones, a dropdown on desktop. Its pages show "‹ Section" back to its hub
-  (`/hub/<id>`, `hubHref`). Never bring back a row of sibling-page tabs
+  phones, a dropdown on desktop. No hub pages and no row of sibling-page tabs
   (owner, 2026-11-29).
 
 ## Pages (frontend/app/)
@@ -244,7 +243,7 @@ the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` · `year-in-review` ·
-`u` (`/u/[handle]` public profile), `hub` (`/hub/[group]` section hubs), plus the `/` home. `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,
 whose top is the Reading panel (`ReadingView.tsx`).

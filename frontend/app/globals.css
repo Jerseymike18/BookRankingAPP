@@ -650,28 +650,6 @@ select:not([multiple]):not([size]) {
 .toggle-switch.is-on::after { transform: translateX(1.15rem); }
 .toggle-switch:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
 
-/* Section hub rows (app/hub/[group]): one card per page to drill into. */
-.hub-row {
-  display: flex; align-items: center; gap: 0.9rem; min-width: 0;
-  padding: 0.85rem 1rem; border-radius: 1rem;
-  background: var(--color-surface); box-shadow: var(--shadow-card);
-  transition: transform 120ms ease, box-shadow 150ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.hub-row:hover { box-shadow: var(--shadow-card-hover); }
-.hub-row:active { transform: scale(0.98); }
-.hub-row:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
-.hub-stack { display: flex; flex-shrink: 0; width: 4.6rem; }
-.hub-stack > * { margin-left: -1.1rem; box-shadow: 0 0 0 2px var(--color-surface); border-radius: 3px; }
-.hub-stack > *:first-child { margin-left: 0; }
-.hub-icon {
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 4.6rem; height: 3.4rem; border-radius: 0.75rem;
-  background: var(--color-sage-light); color: var(--color-sage);
-}
-.hub-note { flex-shrink: 0; font-size: 0.8rem; color: var(--color-faint); white-space: nowrap; }
-@media (max-width: 380px) { .hub-note { display: none; } }
-
 /* ViewModeButtons: icon + word modes. */
 .view-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .view-mode {
@@ -831,7 +809,7 @@ select:not([multiple]):not([size]) {
   .ladder-celebrate, .ladder-celebrate .ladder-self::before,
   .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
   .empty-btn:active { transform: none; }
-  .book-tap, .book-tap:active, .book-tap-card, .book-tap-card:active, .hub-row, .hub-row:active { transition: none; transform: none; }
+  .book-tap, .book-tap:active, .book-tap-card, .book-tap-card:active { transition: none; transform: none; }
   .kind-switch-menu { animation: none; }
   .toggle-switch::after, .kind-title-chev { transition: none; }
 }
