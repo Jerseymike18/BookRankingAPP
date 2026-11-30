@@ -52,7 +52,7 @@ export default function StatsBrowser({
     <div>
       {stats.per_year.length > 0 && (
         <div className="mb-8">
-          <YearChart rows={stats.per_year} selection={sel} onSelect={setSel} />
+          <YearChart rows={stats.per_year} selection={sel} onSelect={setSel} totals={stats.totals} />
         </div>
       )}
 

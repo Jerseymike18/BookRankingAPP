@@ -680,6 +680,35 @@ select:not([multiple]):not([size]) {
 @media (min-width: 768px) { .score-dock { bottom: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .score-scale-fill, .score-scale-thumb { transition: none; } }
 
+/* Stats year chart: the small all-time totals strip under the bars. */
+.chart-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.chart-totals-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.chart-totals-item strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  margin-right: 0.2rem;
+}
+.chart-totals-sub { margin-left: 0.4rem; font-size: 0.72rem; color: var(--color-faint); }
+
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
    is `none` again, so it doesn't become a containing block for anything fixed. */

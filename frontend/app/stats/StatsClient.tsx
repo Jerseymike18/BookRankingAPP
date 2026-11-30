@@ -184,10 +184,13 @@ export function YearChart({
   rows,
   selection = NO_SELECTION,
   onSelect,
+  totals,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
   selection?: ChartSelection;
   onSelect?: (next: ChartSelection) => void;
+  /** All-time totals (the server's), shown as a small strip under the chart. */
+  totals?: CombinedStatsResponse["totals"];
 }) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
@@ -322,6 +325,29 @@ export function YearChart({
         <p className="text-xs mt-3" style={{ color: "var(--color-faint)" }}>
           Tap a bar, a year or a legend swatch to show just those books below.
         </p>
+      )}
+      {/* All time, in one small strip — the server's own totals. */}
+      {totals && (
+        <div className="chart-totals" aria-label="All-time totals">
+          <span className="chart-totals-label">All time</span>
+          <span className="chart-totals-item">
+            <strong>{totals.total_books.toLocaleString()}</strong> books
+            <span className="chart-totals-sub">
+              {totals.fiction_books} fiction · {totals.nonfiction_books} nonfiction
+            </span>
+          </span>
+          <span className="chart-totals-item">
+            <strong>{fmtWords(totals.total_words)}</strong> words
+          </span>
+          <span className="chart-totals-item">
+            <strong>{data.length}</strong> year{data.length === 1 ? "" : "s"}
+          </span>
+          {totals.avg_total_average != null && (
+            <span className="chart-totals-item">
+              <strong>{totals.avg_total_average.toFixed(2)}</strong> avg Total Avg
+            </span>
+          )}
+        </div>
       )}
     </div>
   );
