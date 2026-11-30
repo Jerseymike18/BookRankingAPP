@@ -55,7 +55,7 @@ Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwin
    The one sanctioned colour from outside the palette is the **cover tint**
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` samples each book's own cover
    and washes every book card with it (library, series, To-Read, Predict, Year in Review and
-   Delta Log rows, Timeline year cards by their best book, the reading cards atop Stats)
+   Delta Log rows, Timeline year cards by their best book, search results, the reading cards atop Stats)
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
 

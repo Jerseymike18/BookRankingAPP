@@ -542,6 +542,8 @@ select:not([multiple]):not([size]) {
   color: var(--color-faint);
 }
 .search-row {
+  position: relative;
+  isolation: isolate;   /* the cover tint paints under the content */
   display: flex;
   align-items: center;
   gap: 0.75rem;

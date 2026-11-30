@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import BookCover from "@/components/BookCover";
 import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import Glyph from "@/components/Glyph";
+import { CoverTintWash } from "@/lib/cover-tint";
 import { fetchBooks, fetchNonfictionReadQueue, fetchReadQueue } from "@/lib/api";
 import { isChromeless } from "@/components/nav-config";
 import { searchItems } from "@/lib/search";
@@ -137,6 +138,7 @@ export default function SearchOverlay() {
         onMouseEnter={() => setActive(i)}
         className={`search-row${i === active ? " is-active" : ""}`}
       >
+        <CoverTintWash title={h.title} author={h.author} under />
         <BookCover title={h.title} author={h.author} className="w-8" />
         <span className="min-w-0 flex-1">
           <span className="block font-display font-semibold text-sm leading-snug truncate" style={{ color: "var(--color-ink)" }}>
