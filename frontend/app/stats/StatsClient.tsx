@@ -6,7 +6,7 @@ import { useState, useMemo } from "react";
 import type { CombinedStatsResponse, CombinedRankRow, BookKind } from "@/lib/types";
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { KindSwitch } from "@/components/Switches";
 import BookCover from "@/components/BookCover";
 
 // Tier spine colours (the existing design tokens, shared with TierLadder).
@@ -353,11 +353,6 @@ export function YearChart({
   );
 }
 
-const TYPE_TABS: { id: "all" | BookKind; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "fiction", label: "Fiction" },
-  { id: "nonfiction", label: "Nonfiction" },
-];
 
 const RANK_COLS: ColDef<CombinedRankRow>[] = [
   { key: "rank", label: "#", type: "numeric", getValue: (r) => r.rank, align: "left", autoRank: true, sortable: false },
@@ -465,8 +460,14 @@ export default function StatsClient({
           leaderboard; shown standalone e.g. on the public-profile Stats tab. */}
       {showRanking && all && (
         <>
-          <SectionHeading>All books · ranked by WA</SectionHeading>
-          <SegmentedTabs tabs={TYPE_TABS} value={typeFilter} onChange={setTypeFilter} className="mb-4" />
+          <SectionHeading>
+            Ranked by WA ·
+            <KindSwitch
+              value={typeFilter}
+              onChange={(v) => setTypeFilter(v)}
+              options={["all", "fiction", "nonfiction"]}
+            />
+          </SectionHeading>
           <SortableTable
             columns={RANK_COLS}
             data={ranking}

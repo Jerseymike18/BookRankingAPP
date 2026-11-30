@@ -5,14 +5,14 @@ import { useReadOnly } from "@/lib/readonly-context";
 import { useState, useMemo, useCallback } from "react";
 import type { TiersResponse, TierBook, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
-import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { type TypeScope } from "@/lib/scope";
+import { KindSwitch, KindSwitchProvider, YearBars } from "@/components/Switches";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 
 /* ── Sub-tab bar ──────────────────────────────────────────────────────────── */
 
 type YearTab = string; // "all" or a year read, e.g. "2023"
-type YearTabDef = { id: YearTab; label: string };
+type YearTabDef = { id: YearTab; label: string; count?: number };
 
 function SubTabs({
   tabs,
@@ -23,7 +23,17 @@ function SubTabs({
   active: YearTab;
   onChange: (t: YearTab) => void;
 }) {
-  return <SegmentedTabs tabs={tabs} value={active} onChange={onChange} />;
+  // Year bars, oldest → newest left to right; "All" is the leading chip.
+  const all = tabs.find((t) => t.id === "all");
+  const years = tabs.filter((t) => t.id !== "all").map((t) => ({ ...t, count: t.count ?? 0 })).reverse();
+  return (
+    <YearBars
+      years={years}
+      value={active}
+      onChange={onChange}
+      all={all && { id: all.id, label: all.label, count: all.count }}
+    />
+  );
 }
 
 /* ── Single-track tier list ───────────────────────────────────────────────── */
@@ -46,9 +56,9 @@ function TierListSingle({
       .map(Number)
       .sort((a, b) => b - a);
     return years.length > 1
-      ? [{ id: "all", label: "All" }, ...years.map((y) => ({ id: String(y), label: String(y) }))]
+      ? [{ id: "all", label: "All", count: allData.books.length }, ...years.map((y) => ({ id: String(y), label: String(y), count: byYear[y].books.length }))]
       : [];
-  }, [byYear]);
+  }, [byYear, allData]);
 
   const activeData = useMemo(() => {
     if (yearTab === "all") return allData;
@@ -114,6 +124,7 @@ function TierListSingle({
           style={{ color: "var(--color-ink)" }}
         >
           Tier List
+          <KindSwitch />
         </h1>
       </div>
 
@@ -155,12 +166,17 @@ export default function TierListView({
   const isNon = type === "nonfiction";
   return (
     <div>
-      <TypeToggle value={type} onChange={setType} includeAll={false} />
-      {isNon ? (
-        <TierListSingle allData={nonfiction.allData} byYear={{}} kind="nonfiction" />
-      ) : (
-        <TierListSingle allData={fiction.allData} byYear={fiction.byYear} kind="fiction" />
-      )}
+      <KindSwitchProvider
+        value={isNon ? "nonfiction" : "fiction"}
+        onChange={setType}
+        counts={{ fiction: fiction.allData.books.length, nonfiction: nonfiction.allData.books.length }}
+      >
+        {isNon ? (
+          <TierListSingle allData={nonfiction.allData} byYear={{}} kind="nonfiction" />
+        ) : (
+          <TierListSingle allData={fiction.allData} byYear={fiction.byYear} kind="fiction" />
+        )}
+      </KindSwitchProvider>
     </div>
   );
 }

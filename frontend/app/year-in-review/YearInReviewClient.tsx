@@ -7,7 +7,7 @@ import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import StatTile from "@/components/StatTile";
 import EmptyState from "@/components/EmptyState";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { YearBars } from "@/components/Switches";
 import { fetchDeltaLog } from "@/lib/api";
 import { tierSpineClass } from "@/lib/tier-tint";
 import { buildYearReview, MONTH_NAMES, reviewYears, type YearBook } from "@/lib/year-review";
@@ -91,11 +91,15 @@ export default function YearInReviewClient({
         </h1>
       </div>
       {years.length > 1 && (
-        <SegmentedTabs
-          tabs={years.map((y) => ({ id: String(y), label: String(y) }))}
+        <YearBars
+          years={[...years].reverse().map((y) => ({
+            id: String(y),
+            label: String(y),
+            count: library.filter((b) => b.book.year_read === y).length,
+          }))}
           value={String(year)}
           onChange={(y) => setYear(Number(y))}
-          ariaLabel="Year"
+          className="mb-8"
         />
       )}
 

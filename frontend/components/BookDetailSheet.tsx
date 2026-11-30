@@ -286,7 +286,7 @@ export type SheetBook = {
 
 // One library fetch per kind per page visit, shared by every sheet opened.
 const libraryCache = new Map<BookKind, Promise<Book[]>>();
-function libraryBooks(kind: BookKind): Promise<Book[]> {
+export function libraryBooks(kind: BookKind): Promise<Book[]> {
   let p = libraryCache.get(kind);
   if (!p) {
     p = fetchBooks(kind).then((r) => r.books);

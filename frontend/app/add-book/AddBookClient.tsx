@@ -20,7 +20,7 @@ import {
   scoredCount,
   writeAddBookDraft,
 } from "@/lib/add-book-draft";
-import { SegmentedTabs, KIND_TABS } from "@/components/SegmentedTabs";
+import { ShelfSwitch } from "@/components/Switches";
 
 function fmtDelta(d: number): string {
   return `${d >= 0 ? "+" : ""}${d.toFixed(2)}`;
@@ -600,7 +600,7 @@ export default function AddBookClient({
       )}
 
       {/* Fiction / Nonfiction toggle — drives the component set + target table */}
-      <SegmentedTabs tabs={KIND_TABS} value={kind} onChange={changeKind} className="mb-8" />
+      <ShelfSwitch value={kind} onChange={changeKind} className="mb-8" />
 
       {/* ── Lookup panel ───────────────────────────────────────────────────── */}
       <section

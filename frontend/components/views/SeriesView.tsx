@@ -6,7 +6,8 @@ import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/
 import { useState, useMemo } from "react";
 import type { SeriesResponse, SeriesEntry, SeriesTiersResponse, SeriesTierEntry, BookKind } from "@/lib/types";
 import { TierLadder, type TierItem } from "@/components/TierLadder";
-import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
+import { type TypeScope } from "@/lib/scope";
+import { KindSwitch, KindSwitchProvider, ViewModeButtons } from "@/components/Switches";
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
@@ -14,7 +15,6 @@ import { componentLabel, seriesLabel } from "@/lib/format";
 import type { ColDef } from "@/components/SortableTable";
 import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import BookCover, { CoverStack, TierTag } from "@/components/BookCover";
 import { Podium } from "@/components/Podium";
@@ -65,11 +65,11 @@ function bestFirst(vols: Volume[] | undefined): Volume[] {
 type Tab = "rankings" | "tiers";
 
 function SubTabs({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "rankings", label: "Series Rankings" },
-    { id: "tiers", label: "Series Tier List" },
-  ];
-  return <SegmentedTabs tabs={tabs} value={active} onChange={onChange} />;
+  const modes = [
+    { id: "rankings", label: "Ranked", icon: "list" },
+    { id: "tiers", label: "Tiers", icon: "tiers" },
+  ] as const;
+  return <ViewModeButtons modes={modes} value={active} onChange={onChange} ariaLabel="Series view" />;
 }
 
 /* ── Genre filter ─────────────────────────────────────────────────────────── */
@@ -709,6 +709,7 @@ function SeriesSingle({
           style={{ color: "var(--color-ink)" }}
         >
           Series
+          <KindSwitch />
         </h1>
       </div>
 
@@ -747,14 +748,19 @@ export default function SeriesView({
   const active = isNon ? nonfiction : fiction;
   return (
     <div>
-      <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} />
-      <SeriesSingle
-        seriesData={active.seriesData}
-        tiersData={active.tiersData}
-        volumes={active.volumes ?? {}}
-        toRead={active.toRead ?? {}}
-        kind={isNon ? "nonfiction" : "fiction"}
-      />
+      <KindSwitchProvider
+        value={isNon ? "nonfiction" : "fiction"}
+        onChange={setType}
+        counts={{ fiction: fiction.seriesData.series.length, nonfiction: nonfiction.seriesData.series.length }}
+      >
+        <SeriesSingle
+          seriesData={active.seriesData}
+          tiersData={active.tiersData}
+          volumes={active.volumes ?? {}}
+          toRead={active.toRead ?? {}}
+          kind={isNon ? "nonfiction" : "fiction"}
+        />
+      </KindSwitchProvider>
     </div>
   );
 }

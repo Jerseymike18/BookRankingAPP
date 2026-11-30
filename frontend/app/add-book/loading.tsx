@@ -1,10 +1,10 @@
-import { PageSkeleton, Skeleton, SkeletonToggle } from "@/components/Skeleton";
+import { PageSkeleton, Skeleton, SkeletonShelfSwitch } from "@/components/Skeleton";
 
 export default function Loading() {
   return (
     <PageSkeleton title="Add a Book" subtitle="Scores are 0–10 across the component rubric.">
       <Skeleton h="3rem" radius="0.5rem" className="mb-6" />
-      <SkeletonToggle tabs={2} />
+      <SkeletonShelfSwitch />
       {/* Metadata fields, then the component score grid */}
       <div aria-hidden className="grid sm:grid-cols-2 gap-4 mb-8">
         {Array.from({ length: 6 }, (_, i) => (

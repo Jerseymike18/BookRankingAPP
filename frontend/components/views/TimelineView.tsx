@@ -4,7 +4,8 @@ import EmptyState from "@/components/EmptyState";
 import { Fragment, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
-import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
+import { type TypeScope } from "@/lib/scope";
+import { KindSwitch, KindSwitchProvider } from "@/components/Switches";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
 
@@ -443,6 +444,7 @@ function TimelineSingle({
       <div>
         <h1 className="font-display text-3xl font-bold mb-2" style={{ color: "var(--color-ink)" }}>
           Timeline
+          <KindSwitch />
         </h1>
         <div className="mt-4">
           <EmptyState
@@ -466,6 +468,7 @@ function TimelineSingle({
           style={{ color: "var(--color-ink)" }}
         >
           Timeline
+          <KindSwitch />
         </h1>
       </div>
 
@@ -530,12 +533,20 @@ export default function TimelineView({
   const isNon = type === "nonfiction";
   return (
     <div>
-      <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} />
-      <TimelineSingle
-        data={isNon ? nonfiction : fiction}
-        kind={isNon ? "nonfiction" : "fiction"}
-        booksByYear={booksByYear?.[isNon ? "nonfiction" : "fiction"]}
-      />
+      <KindSwitchProvider
+        value={isNon ? "nonfiction" : "fiction"}
+        onChange={setType}
+        counts={{
+          fiction: fiction.rows.reduce((n, r) => n + r.books, 0),
+          nonfiction: nonfiction.rows.reduce((n, r) => n + r.books, 0),
+        }}
+      >
+        <TimelineSingle
+          data={isNon ? nonfiction : fiction}
+          kind={isNon ? "nonfiction" : "fiction"}
+          booksByYear={booksByYear?.[isNon ? "nonfiction" : "fiction"]}
+        />
+      </KindSwitchProvider>
     </div>
   );
 }

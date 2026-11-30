@@ -49,7 +49,7 @@ Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwin
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.
 5. **No new visual styles.** Extend the "Fable" tokens in `frontend/app/globals.css` and
    reuse existing primitives (`.wa-badge`, `.book-card`, `.genre-chip`, `.comp-tile`, the
-   `SegmentedTabs`, the app shell in `components/Nav.tsx`, `--shadow-card`, tier spine
+   the `components/Switches.tsx` choice controls (no underline tabs), the app shell in `components/Nav.tsx`, `--shadow-card`, tier spine
    colors). No new colors, fonts or component patterns where one exists. The palette is
    "Fable, turned up" (owner-chosen 2026-11-05); change it only on explicit request.
    The one sanctioned colour from outside the palette is the **cover tint**

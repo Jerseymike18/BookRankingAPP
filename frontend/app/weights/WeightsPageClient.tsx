@@ -3,7 +3,7 @@
 import { useState } from "react";
 import WeightsClient from "./WeightsClient";
 import type { EffectiveWeights, BookKind } from "@/lib/types";
-import { SegmentedTabs, KIND_TABS } from "@/components/SegmentedTabs";
+import { KindSwitch } from "@/components/Switches";
 
 /** Header + Fiction/Nonfiction toggle around the per-track editor. The editor is
  *  remounted (`key={kind}`) on toggle so its slider state re-seeds cleanly from
@@ -26,6 +26,7 @@ export default function WeightsPageClient({
           style={{ color: "var(--color-ink)" }}
         >
           Genre Weights
+          <KindSwitch value={kind} onChange={(k) => setKind(k as BookKind)} />
         </h1>
         <p className="mt-1 text-sm max-w-2xl" style={{ color: "var(--color-muted)" }}>
           Tailor how much each category (and each component within it) counts
@@ -33,9 +34,6 @@ export default function WeightsPageClient({
           normalized to 100%. Saving re-ranks your library immediately.
         </p>
       </div>
-
-      {/* Fiction / Nonfiction toggle */}
-      <SegmentedTabs tabs={KIND_TABS} value={kind} onChange={setKind} className="mb-6" />
 
       <WeightsClient key={kind} initial={payloads[kind]} kind={kind} />
     </div>

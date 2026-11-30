@@ -1,4 +1,4 @@
-import { PageSkeleton, Skeleton, SkeletonBookList, SkeletonReadingStatus, SkeletonToggle } from "@/components/Skeleton";
+import { PageSkeleton, Skeleton, SkeletonBookList, SkeletonReadingStatus } from "@/components/Skeleton";
 
 // /stats fetches its payloads (fiction + nonfiction books, combined stats,
 // tiers, reading status) before it can render, so the shell shows the page's
@@ -15,7 +15,6 @@ export default function Loading() {
         <Skeleton h="2.75rem" w="4rem" className="mt-2 mb-4" />
         <Skeleton h="10rem" radius="0.5rem" />
       </div>
-      <SkeletonToggle tabs={3} />
       <SkeletonBookList rows={6} podium />
     </PageSkeleton>
   );

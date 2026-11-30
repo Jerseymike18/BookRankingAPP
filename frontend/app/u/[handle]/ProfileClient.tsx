@@ -16,7 +16,8 @@ import TierListView from "@/components/views/TierListView";
 import StatsClient from "@/app/stats/StatsClient";
 import ReadQueueTypeSwitch from "@/app/read-queue/ReadQueueTypeSwitch";
 import ExportLibraryButton from "@/components/ExportLibraryButton";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { ViewModeButtons } from "@/components/Switches";
+import type { GlyphName } from "@/components/Glyph";
 import Avatar from "@/components/Avatar";
 
 const TABS = ["rankings", "tiers", "queue", "stats"] as const;
@@ -27,6 +28,7 @@ const TAB_LABEL: Record<Tab, string> = {
   queue: "To-Read",
   stats: "Stats",
 };
+const TAB_ICON: Record<Tab, GlyphName> = { rankings: "list", tiers: "tiers", queue: "bookmark", stats: "bars" };
 
 export default function ProfileClient({
   header,
@@ -71,10 +73,11 @@ export default function ProfileClient({
         </div>
       </div>
 
-      <SegmentedTabs
-        tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t] }))}
+      <ViewModeButtons
+        modes={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }))}
         value={tab}
         onChange={setTab}
+        ariaLabel="Profile section"
       />
 
       {/* Everything below renders READ-ONLY: the reused interactive components

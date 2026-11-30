@@ -10,7 +10,8 @@
 
 export type GlyphName =
   | "close" | "plus" | "minus" | "arrow-up" | "arrow-down"
-  | "chevron-down" | "chevron-up" | "chevron-right" | "search";
+  | "chevron-down" | "chevron-up" | "chevron-right" | "search"
+  | "list" | "tiers" | "bookmark" | "bars" | "check";
 
 const PATHS: Record<GlyphName, string> = {
   close: "M6 6l12 12M18 6L6 18",
@@ -23,6 +24,12 @@ const PATHS: Record<GlyphName, string> = {
   "chevron-up": "M5 15.5l7-7 7 7",
   "chevron-right": "M8.5 5l7 7-7 7",
   search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20",
+  // View-mode icons (components/Switches.tsx ViewModeButtons).
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  tiers: "M4 6h16M4 12h11M4 18h6",
+  bookmark: "M7 4h10v16l-5-4-5 4z",
+  bars: "M6 20v-6M12 20V5M18 20v-10",
+  check: "M5 12.5l4.5 4.5L19 7.5",
 };
 
 export default function Glyph({

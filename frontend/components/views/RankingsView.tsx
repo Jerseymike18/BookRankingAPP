@@ -17,9 +17,9 @@ import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory, type SortOption } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import type { ColDef } from "@/components/SortableTable";
-import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
+import { type TypeScope } from "@/lib/scope";
+import { KindSwitch, YearBars } from "@/components/Switches";
 import { ProgressBar } from "@/components/ProgressBar";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import { tierBadgeFill, positionsInGroups, buildTierIndex, tierSpineClass, tierCircleStyle, tierNoticeStyle, tierButtonStyle, type TierIndex, type TierPos } from "@/lib/tier-tint";
 
@@ -783,7 +783,7 @@ function buildCols(
 /* ── Sub-tab bar ──────────────────────────────────────────────────────── */
 
 type YearTab = string; // "all" or a year read, e.g. "2023"
-type YearTabDef = { id: YearTab; label: string };
+type YearTabDef = { id: YearTab; label: string; count?: number };
 
 function SubTabs({
   tabs,
@@ -794,7 +794,17 @@ function SubTabs({
   active: YearTab;
   onChange: (t: YearTab) => void;
 }) {
-  return <SegmentedTabs tabs={tabs} value={active} onChange={onChange} />;
+  // Year bars, oldest → newest left to right; "All" is the leading chip.
+  const all = tabs.find((t) => t.id === "all");
+  const years = tabs.filter((t) => t.id !== "all").map((t) => ({ ...t, count: t.count ?? 0 })).reverse();
+  return (
+    <YearBars
+      years={years}
+      value={active}
+      onChange={onChange}
+      all={all && { id: all.id, label: all.label, count: all.count }}
+    />
+  );
 }
 
 /* ── Book list ────────────────────────────────────────────────────────────
@@ -1149,7 +1159,7 @@ function PerTypeRankings({
       ...new Set(books.map((b) => b.year_read).filter((y): y is number => y != null)),
     ].sort((a, b) => b - a);
     return years.length > 1
-      ? [{ id: "all", label: "All" }, ...years.map((y) => ({ id: String(y), label: String(y) }))]
+      ? [{ id: "all", label: "All", count: books.length }, ...years.map((y) => ({ id: String(y), label: String(y), count: books.filter((b) => b.year_read === y).length }))]
       : [];
   }, [books]);
 
@@ -1528,6 +1538,11 @@ export default function RankingsView({
   const [ownType, setType] = useState<TypeScope>(initialType);
   const type: TypeScope = selection ? selection.kind : ownType;
   const isNon = type === "nonfiction";
+  const KIND_COUNTS = {
+    all: fiction.books.length + nonfiction.books.length,
+    fiction: fiction.books.length,
+    nonfiction: nonfiction.books.length,
+  };
   const tierIndex = useMemo(() => {
     if (!tiers) return undefined;
     const f = tiers.fiction, n = tiers.nonfiction.allData;
@@ -1548,9 +1563,15 @@ export default function RankingsView({
           style={{ color: "var(--color-ink)" }}
         >
           Rankings
+          {!selection && <KindSwitch value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS} />}
         </h1>
       )}
-      {!selection && <TypeToggle value={type} onChange={setType} includeAll />}
+      {embedded && !selection && (
+        <p className="section-title mb-4">
+          Showing
+          <KindSwitch value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS} />
+        </p>
+      )}
       {type === "all" ? (
         <CombinedRankings
           rows={combined}

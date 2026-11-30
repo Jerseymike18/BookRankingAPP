@@ -3,7 +3,7 @@
 import EmptyState from "@/components/EmptyState";
 import { useState } from "react";
 import type { BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
-import type { TypeScope } from "@/components/TypeToggle";
+import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
 import { YearChart, NO_SELECTION, type ChartSelection } from "./StatsClient";
 import Glyph from "@/components/Glyph";

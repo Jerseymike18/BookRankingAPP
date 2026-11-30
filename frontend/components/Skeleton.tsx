@@ -87,9 +87,9 @@ export function PageSkeleton({
   /** Match pages that use a smaller heading (Calibration, Track Record, …). */
   titleClassName?: string;
   /**
-   * Reserve the pill-toggle's space where the real page has one. "above" for
-   * the views whose Fiction/Nonfiction TypeToggle sits over the heading
-   * (Tier List, Series, Reading); "below" for in-page sub-tabs.
+   * "below" reserves a row of choice chips under the heading (view modes).
+   * "above" is a no-op kept for old call sites: the Fiction / Nonfiction
+   * switch now lives in the page title itself (components/Switches.tsx).
    */
   toggle?: "above" | "below";
   toggleTabs?: number;
@@ -98,7 +98,6 @@ export function PageSkeleton({
   return (
     <div role="status" aria-busy="true" aria-label={`Loading ${title ?? "page"}`}>
       <span className="sr-only">Loading {title ?? "page"}…</span>
-      {toggle === "above" && <SkeletonToggle tabs={toggleTabs} />}
       <div className="mb-6">
         {title ? (
           <h1 className={titleClassName} style={{ color: "var(--color-ink)" }}>
@@ -121,17 +120,23 @@ export function PageSkeleton({
   );
 }
 
-/** Placeholder matching the TypeToggle / SegmentedTabs underline bar. */
+/** Placeholder for a row of choice chips (view modes, year chips). */
 export function SkeletonToggle({ tabs = 3 }: { tabs?: number }) {
   return (
-    <div
-      aria-hidden
-      className="flex gap-6 mb-6 px-4 h-10 items-center border-b"
-      style={{ borderColor: "var(--color-rule)" }}
-    >
+    <div aria-hidden className="flex gap-2 mb-6 items-center">
       {Array.from({ length: tabs }, (_, i) => (
-        <Skeleton key={i} w="4.5rem" h="0.875rem" radius="0.25rem" />
+        <Skeleton key={i} w="5.5rem" h="2.1rem" radius="9999px" />
       ))}
+    </div>
+  );
+}
+
+/** Placeholder for the two shelf buttons (Add a Book, Predict). */
+export function SkeletonShelfSwitch() {
+  return (
+    <div aria-hidden className="grid grid-cols-2 gap-2.5 mb-8">
+      <Skeleton h="3.6rem" radius="0.85rem" />
+      <Skeleton h="3.6rem" radius="0.85rem" />
     </div>
   );
 }

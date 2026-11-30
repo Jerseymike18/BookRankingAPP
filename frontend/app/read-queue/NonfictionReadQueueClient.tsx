@@ -1,5 +1,6 @@
 "use client";
 
+import { KindSwitch } from "@/components/Switches";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
@@ -928,6 +929,7 @@ export default function NonfictionReadQueueClient({
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           {tab === "queue" ? "Up Next" : "To-Read"}
+          <KindSwitch />
         </h1>
         <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
           {tab === "queue"

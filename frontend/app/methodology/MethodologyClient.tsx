@@ -6,7 +6,7 @@ import Link from "next/link";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { EngineParameters, EngineValidation } from "@/lib/types";
-import { SegmentedTabs } from "@/components/SegmentedTabs";
+import { ToggleSwitch } from "@/components/Switches";
 import { componentLabel } from "@/lib/format";
 
 /* ── formatting ─────────────────────────────────────────────────────────── */
@@ -90,14 +90,17 @@ function Callout({ children, tone = "neutral" }: { children: React.ReactNode; to
   );
 }
 
-/* ── view toggle (the shared SubTabs pill pattern) ──────────────────────── */
+/* ── view toggle: technical detail is a setting, so it's a switch ──────── */
 type View = "simple" | "technical";
 function ViewTabs({ active, onChange }: { active: View; onChange: (v: View) => void }) {
-  const tabs: { id: View; label: string }[] = [
-    { id: "simple", label: "Plain English" },
-    { id: "technical", label: "Technical" },
-  ];
-  return <SegmentedTabs tabs={tabs} value={active} onChange={onChange} />;
+  return (
+    <ToggleSwitch
+      label="Show the technical detail"
+      hint={active === "technical" ? "Formulas, coefficients and the validation numbers." : "Off: the plain-English version."}
+      checked={active === "technical"}
+      onChange={(on) => onChange(on ? "technical" : "simple")}
+    />
+  );
 }
 
 /* ── prediction-flow spine (connected stage cards) ──────────────────────── */

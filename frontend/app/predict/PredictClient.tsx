@@ -12,7 +12,7 @@ import type { BookStanding } from "@/lib/api";
 import { Card, StopButton, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import { ProgressBar } from "@/components/ProgressBar";
-import { SegmentedTabs, KIND_TABS } from "@/components/SegmentedTabs";
+import { ShelfSwitch } from "@/components/Switches";
 import Glyph from "@/components/Glyph";
 import { CoverScore } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
@@ -1205,7 +1205,7 @@ export default function PredictClient({
       </div>
 
       {/* Fiction / Nonfiction toggle */}
-      <SegmentedTabs tabs={KIND_TABS} value={kind} onChange={setKind} className="mb-8" />
+      <ShelfSwitch value={kind} onChange={setKind} className="mb-8" />
 
       {/* key={kind} remounts the flow when the toggle flips. The two kinds' RUNS
           can no longer leak into each other regardless (the provider keys them
