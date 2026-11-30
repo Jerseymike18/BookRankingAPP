@@ -650,6 +650,11 @@ select:not([multiple]):not([size]) {
 .toggle-switch.is-on::after { transform: translateX(1.15rem); }
 .toggle-switch:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
 
+/* The app shell's section pages (components/Nav.tsx SectionTabs): the same
+   pills as the view modes, in one row that scrolls sideways when it overflows. */
+.section-pills { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; }
+.section-pills::-webkit-scrollbar { display: none; }
+
 /* ViewModeButtons: icon + word modes. */
 .view-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .view-mode {

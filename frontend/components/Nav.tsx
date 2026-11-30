@@ -207,10 +207,9 @@ function SignOutButton({ onClick }: { onClick?: () => void }) {
 
 /* ───────────────────────────── phone top bar ───────────────────────────── */
 
-/** The active group's sibling pages as a native-style segmented tab strip:
- *  full-width, equal tabs with an underline on the active one. Groups with
- *  more pages than fit (For Nerds) scroll sideways, keeping the active tab in
- *  view. */
+/** The active group's sibling pages as a row of pill buttons (the same look
+ *  as the in-page view modes, `.view-mode`) — no underline tabs. A row longer
+ *  than the screen scrolls sideways and keeps the active page in view. */
 function SectionTabs({
   group,
   activeHref,
@@ -218,21 +217,20 @@ function SectionTabs({
 }: {
   group: NavGroup;
   activeHref: string | null;
-  /** Desktop top bar: left-aligned tabs with full labels, no own rule. */
+  /** Desktop top bar: full labels, no own padding. */
   desktop?: boolean;
 }) {
   const activeRef = useRef<HTMLAnchorElement>(null);
-  const scrolls = !desktop && group.items.length > 4;
 
   useEffect(() => {
-    if (scrolls) activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [scrolls, activeHref]);
+    activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [activeHref]);
 
   return (
     <nav
       aria-label={`${group.label} pages`}
-      className={desktop ? "flex gap-1" : `flex border-b ${scrolls ? "overflow-x-auto" : ""}`}
-      style={{ borderColor: "var(--color-rule)", scrollbarWidth: "none" }}
+      className={`section-pills ${desktop ? "py-2" : "px-4 py-2 border-b"}`}
+      style={{ borderColor: "var(--color-rule)" }}
     >
       {group.items.map((item) => {
         const active = item.href === activeHref;
@@ -242,17 +240,9 @@ function SectionTabs({
             ref={active ? activeRef : undefined}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`relative flex items-center justify-center h-11 text-sm font-medium whitespace-nowrap no-underline transition-colors ${
-              desktop || scrolls ? "flex-none px-4" : "flex-1 min-w-0 px-1"
-            }`}
-            style={{ color: active ? "var(--color-sage)" : "var(--color-muted)" }}
+            className={`view-mode no-underline flex-none${active ? " is-on" : ""}`}
           >
             {desktop ? item.label : item.short ?? item.label}
-            <span
-              aria-hidden="true"
-              className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full transition-opacity"
-              style={{ background: "var(--color-sage)", opacity: active ? 1 : 0 }}
-            />
           </Link>
         );
       })}
