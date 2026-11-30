@@ -7,6 +7,7 @@ import type { DeltaLogResponse, DeltaLogEntry } from "@/lib/types";
 import { PageSkeleton, SkeletonTable } from "@/components/Skeleton";
 import Glyph from "@/components/Glyph";
 import BookCover from "@/components/BookCover";
+import { CoverTintWash } from "@/lib/cover-tint";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -115,7 +116,7 @@ function EntryCard({
 
   return (
     <div
-      className="rounded-xl mb-2"
+      className="rounded-xl mb-2 relative isolate overflow-hidden"
       style={{
         background: "var(--color-surface)",
         boxShadow: "var(--shadow-card)",
@@ -124,6 +125,7 @@ function EntryCard({
         padding: "1rem 1.25rem",
       }}
     >
+      <CoverTintWash title={entry.title} author={(entry.author as string | undefined) ?? ""} under />
       {/* Header row */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0">

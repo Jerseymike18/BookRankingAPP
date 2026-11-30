@@ -19,6 +19,7 @@ import IntervalBar from "@/components/IntervalBar";
 import { componentLabel, seriesLabel } from "@/lib/format";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import BookCover from "@/components/BookCover";
+import { CoverTintWash } from "@/lib/cover-tint";
 import { useFlip } from "@/lib/use-flip";
 
 /* ── Shared input styles ─────────────────────────────────────────────────── */
@@ -528,6 +529,7 @@ function PredictFlow({
 function PendingCard({ title, author, onRemove }: { title: string; author: string; onRemove: () => void }) {
   return (
     <div className="queue-card row-enter flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3" aria-busy="true">
+      <CoverTintWash title={title} author={author} under />
       <span className="rank-num" aria-hidden="true">·</span>
       <BookCover title={title} author={author} className="w-10 sm:w-11 animate-pulse" />
       <div className="flex-1 min-w-0">
@@ -905,10 +907,10 @@ function ScoredCard({
       className={`queue-card row-enter${lead ? " is-next" : ""}`}
       style={{ "--i": Math.min(rank - 1, 10) } as React.CSSProperties}
     >
+      <CoverTintWash title={result.title} author={result.author} under />
       {/* Header row */}
       <div
         className="app-row flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 cursor-pointer"
-        style={{ background: "var(--color-surface)" }}
         onClick={() => setOpen((o) => !o)}
       >
         <span className={`rank-num${lead ? " is-podium" : ""}`}>{rank}</span>

@@ -15,6 +15,7 @@ import { QueueMobileList } from "@/components/QueueMobileList";
 import Glyph from "@/components/Glyph";
 import type { SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, compSortKey } from "@/lib/component-schema";
+import { CoverTintWash } from "@/lib/cover-tint";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
 
@@ -568,6 +569,7 @@ function QueueCard({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
     >
+      <CoverTintWash title={title} author={rec?.author ?? ""} under />
       <div className="px-4 py-3 flex items-center gap-3 select-none cursor-pointer" onClick={onToggleExpand}>
         {/* Drag handle */}
         <svg className="w-4 h-4 flex-shrink-0" style={{ color: "var(--color-faint)", cursor: "grab" }} fill="currentColor" viewBox="0 0 20 20" onClick={(e) => e.stopPropagation()}>

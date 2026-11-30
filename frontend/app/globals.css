@@ -366,6 +366,7 @@ select:not([multiple]):not([size]) {
 /* Cover-colour tint (lib/cover-tint.tsx) — strengths are the --tint-* tokens. */
 .cover-tint-wash { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease; }
 .cover-tint-wash + * { position: relative; }
+.cover-tint-wash.is-under { z-index: -1; }
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
 .detail-hero-tinted {
   margin: -0.5rem -1rem 0.75rem; padding: 1rem 1rem 1.25rem;
@@ -512,6 +513,9 @@ select:not([multiple]):not([size]) {
 @media (min-width: 640px) { .review-mosaic { grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 0.6rem; } }
 .review-mosaic .book-cover { display: block; }
 .review-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border-radius: 1rem;
   padding: 1rem 1.1rem;
   background: var(--color-surface);
@@ -970,6 +974,8 @@ select:not([multiple]):not([size]) {
 /* Read Queue tab cards (app/read-queue): the same card language as the list
    rows; the #1 book is the larger "Up next" card. */
 .queue-card {
+  position: relative;
+  isolation: isolate;   /* the cover tint paints under the content */
   border-radius: 0.75rem;
   overflow: hidden;
   background: var(--color-surface);

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import BookCover, { CoverScore } from "@/components/BookCover";
+import { CoverTintWash } from "@/lib/cover-tint";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import StatTile from "@/components/StatTile";
@@ -156,9 +157,10 @@ export default function YearInReviewClient({
                   <button
                     type="button"
                     onClick={() => open(b)}
-                    className="app-row w-full rounded-xl flex items-center gap-3 pl-2 pr-3 py-2.5 text-left"
+                    className="app-row relative isolate overflow-hidden w-full rounded-xl flex items-center gap-3 pl-2 pr-3 py-2.5 text-left"
                     style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
                   >
+                    <CoverTintWash title={b.book.title} author={b.book.author} under />
                     <span className="rank-num">{i + 4}</span>
                     <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} />
                     <span className="min-w-0 flex-1">
@@ -333,6 +335,7 @@ function PredictionCard({
       onClick={() => book && onOpen(book)}
       className="review-card app-row flex items-center gap-4 text-left w-full"
     >
+      <CoverTintWash title={entry.title} author={book?.book.author ?? ""} under />
       <BookCover title={entry.title} author={book?.book.author ?? ""} className="w-14 shrink-0" />
       <span className="min-w-0">
         <span className="detail-kicker block">{label}</span>
