@@ -1,29 +1,8 @@
-import { fetchReadingStatus } from "@/lib/api";
-import { getServerAccessToken } from "@/lib/supabase/server";
-import { parseTypeScope } from "@/lib/scope";
-import ReadingView from "@/components/views/ReadingView";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-// The canonical Reading (Currently Reading) route. In-page Fiction / Nonfiction
-// toggle (no "All" — the combined view is the Stats page). Old `/fiction/reading`
-// + `/nonfiction/reading` redirect here with ?type=.
-export default async function ReadingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string }>;
-}) {
-  const token = await getServerAccessToken();
-  const { type } = await searchParams;
-  const [fStatus, nStatus] = await Promise.all([
-    fetchReadingStatus("fiction", token),
-    fetchReadingStatus("nonfiction", token),
-  ]);
-  return (
-    <ReadingView
-      fiction={{ status: fStatus }}
-      nonfiction={{ status: nStatus }}
-      initialType={parseTypeScope(type, "fiction", false)}
-    />
-  );
+// Reading status (last read / currently reading / reading next) now leads the
+// Stats page (components/views/ReadingView.tsx → ReadingStatusPanel). The old
+// route stays so bookmarks and the home-screen shortcut still land there.
+export default function ReadingPage() {
+  redirect("/stats");
 }

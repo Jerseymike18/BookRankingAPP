@@ -29,16 +29,15 @@ export type IconName = "stats" | "reading" | "predict" | "explore" | "community"
 // Stats — the merged Rankings + Stats page, the home screen (/ redirects here).
 const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats" }];
 
-// Reading — To-Read (the mood-scored list), Up Next (the ordered queue), the
-// currently-reading view, and
-// (write-only) Import. Add a Book is not a nav item: the floating "+" opens it
+// Reading — To-Read (the mood-scored list), Up Next (the ordered queue) and
+// (write-only) Import. Currently Reading lives at the top of Stats (/reading
+// redirects there). Add a Book is not a nav item: the floating "+" opens it
 // as a sheet from any page (components/Nav.tsx AddBookFab). Import is dropped
 // on the read-only build (the page also self-guards).
 const READING_ITEMS: NavItem[] = [
   { href: "/read-queue", label: "To-Read" },
   // The ordered queue is an editor, so the read-only build leaves it out.
   ...(READONLY ? [] : [{ href: "/queue", label: "Up Next" }]),
-  { href: "/reading", label: "Currently Reading", short: "Current" },
   ...(READONLY ? [] : [{ href: "/import", label: "Import" }]),
 ];
 

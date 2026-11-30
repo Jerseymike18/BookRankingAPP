@@ -20,15 +20,10 @@ describe("activeGroup", () => {
   it.each([
     ["/stats", "stats"],
     ["/read-queue", "reading"],
-    ["/reading", "reading"],
     ["/tier-list", "explore"],
     ["/methodology", "nerds"],
   ])("%s → %s", (path, id) => {
     expect(groupOf(path)).toBe(id);
-  });
-
-  it("/reading does not swallow /read-queue or vice versa", () => {
-    expect(groupOf("/read-queue")).toBe("reading");
   });
 
   it("a public profile lives under Community via the route hint", () => {
@@ -87,7 +82,7 @@ describe("isRememberablePath", () => {
     return g ? isRememberablePath(NAV_GROUPS, g, p) : false;
   };
   it("remembers a section's own pages and detail pages", () => {
-    expect(remember("/reading")).toBe(true);
+    expect(remember("/queue")).toBe(true);
     expect(remember("/read-queue")).toBe(true);
     expect(remember("/u/someone")).toBe(true);
   });

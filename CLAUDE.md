@@ -54,7 +54,7 @@ Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwin
    "Fable, turned up" (owner-chosen 2026-11-05); change it only on explicit request.
    The one sanctioned colour from outside the palette is the **cover tint**
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` samples each book's own cover
-   and washes its card (book and series rows), detail sheet and reading hero with it, at the `--tint-*`
+   and washes its card (book and series rows), detail sheet and the Currently Reading card atop Stats with it, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
 
 Rule of thumb: if it changes a number, it's math (read-only); if it changes how an existing
@@ -237,9 +237,10 @@ the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` · `year-in-review` ·
-`u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series`, `reading` and
+`u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
-`/rankings` redirects to `/stats#rankings` (`next.config.ts`).
+`/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,
+whose top is the Reading panel (`ReadingView.tsx`).
 
 Nav: `components/Nav.tsx` · API: `lib/api.ts` · types: `lib/types.ts` · read-only gating:
 `lib/readonly.ts` + `lib/readonly-context.tsx`. A new page must be added to this list — the

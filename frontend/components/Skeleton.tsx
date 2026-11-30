@@ -447,24 +447,27 @@ export function SkeletonScoreGrid({ categories = [4, 3, 2, 2, 3] }: { categories
   );
 }
 
-/** The Currently Reading hero on Stats: big cover, title lines, progress bar
- *  and the Check-in / All check-ins buttons. */
-export function SkeletonReadingHero() {
+/** The Reading panel atop Stats: the track toggle and the Last Read /
+ *  Currently Reading / Reading Next cards. */
+export function SkeletonReadingStatus() {
+  const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
   return (
-    <div aria-hidden className="reading-hero mb-8">
-      <div className="flex gap-4 sm:gap-5">
-        <SkeletonCover className="w-24 sm:w-28" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <Skeleton w="7rem" h="0.6rem" />
-          <Skeleton w="70%" h="1.4rem" />
-          <Skeleton w="45%" h="0.8rem" />
-          <Skeleton w="60%" h="0.7rem" className="mt-3" />
-          <Skeleton h="0.5rem" radius="9999px" className="mt-3" />
-        </div>
-      </div>
-      <div className="flex gap-2 mt-4">
-        <Skeleton w="6rem" h="2.25rem" radius="0.5rem" />
-        <Skeleton w="7.5rem" h="2.25rem" radius="0.5rem" />
+    <div aria-hidden className="mb-8">
+      <SkeletonToggle tabs={2} />
+      <div className="grid sm:grid-cols-3 gap-4">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-xl p-5 space-y-3" style={card}>
+            <Skeleton w="6rem" h="0.6rem" />
+            <div className="flex gap-4">
+              <SkeletonCover className="w-16 sm:w-20" />
+              <div className="min-w-0 flex-1 space-y-2 pt-1">
+                <Skeleton w="80%" h="1.1rem" />
+                <Skeleton w="55%" h="0.75rem" />
+                <Skeleton w="35%" h="0.7rem" className="mt-2" />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

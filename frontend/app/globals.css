@@ -359,27 +359,6 @@ select:not([multiple]):not([size]) {
 .book-tap:active { transform: scale(0.95); }
 .book-tap:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; border-radius: var(--radius-cover); }
 
-/* ── Currently reading hero (components/CurrentlyReadingHero.tsx) ─────────
-   The book in your hands, leading the home page: the Reading page's sage ring. */
-.reading-hero {
-  border-radius: 1rem;
-  padding: 1rem 1.1rem 1.1rem;
-  background: var(--color-surface);
-  box-shadow: 0 0 0 1.5px var(--color-sage), var(--shadow-card);
-  min-width: 0;
-}
-@media (min-width: 640px) { .reading-hero { padding: 1.25rem 1.4rem 1.3rem; } }
-.reading-hero-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.6rem 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-rule);
-  animation: row-enter 220ms ease-out backwards;
-}
-
 /* Cover-colour tint (lib/cover-tint.tsx) — strengths are the --tint-* tokens. */
 .cover-tint-wash { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease; }
 .cover-tint-wash + * { position: relative; }
@@ -719,7 +698,7 @@ select:not([multiple]):not([size]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .reading-hero-form, .empty-state, .search-panel,
+  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .empty-state, .search-panel,
   .ladder-celebrate, .ladder-celebrate .ladder-self::before,
   .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
   .empty-btn:active { transform: none; }

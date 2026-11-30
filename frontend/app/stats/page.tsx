@@ -5,7 +5,7 @@ import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
 import { SearchButton } from "@/components/SearchOverlay";
-import CurrentlyReadingHero from "@/components/CurrentlyReadingHero";
+import ReadingStatusPanel from "@/components/views/ReadingView";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +23,8 @@ export default async function StatsPage({
   const token = await getServerAccessToken();
   const { type } = await searchParams;
   // Tiers ride along so the rankings band each book exactly as the Tier List does.
-  // The reading status feeds the Currently Reading hero only; it is optional,
-  // so a failure there never takes the page down.
+  // The reading status feeds the Reading panel on top (the former /reading
+  // page); it is optional, so a failure there never takes the page down.
   const status = (kind: "fiction" | "nonfiction") => fetchReadingStatus(kind, token).catch(() => null);
   const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers, fStatus, nStatus] = await Promise.all([
     fetchBooks("fiction", token),
@@ -35,10 +35,6 @@ export default async function StatsPage({
     status("fiction"),
     status("nonfiction"),
   ]);
-  const reading = [
-    fStatus?.currently_reading ? { kind: "fiction" as const, slot: fStatus.currently_reading } : null,
-    nStatus?.currently_reading ? { kind: "nonfiction" as const, slot: nStatus.currently_reading } : null,
-  ].filter((r) => r != null);
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-3">
@@ -48,7 +44,7 @@ export default async function StatsPage({
         {/* Phones have no top-bar search; desktop does (⌘K too). */}
         <SearchButton className="md:hidden" />
       </div>
-      <CurrentlyReadingHero slots={reading} />
+      <ReadingStatusPanel fiction={fStatus} nonfiction={nStatus} />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
       <ChartReveal>

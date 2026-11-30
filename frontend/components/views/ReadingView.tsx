@@ -9,6 +9,7 @@ import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import { FinishedMidBookReviews, MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
 import BookCover, { CoverScore } from "@/components/BookCover";
+import { useCoverTint } from "@/lib/cover-tint";
 
 /* ── Status tab ───────────────────────────────────────────────────────────── */
 
@@ -31,8 +32,12 @@ function SlotCard({
   /** The book in your hands right now — drawn as the lead card. */
   hero?: boolean;
 }) {
+  // The book in your hands carries its cover's colour (the sanctioned cover tint).
+  const tint = useCoverTint(hero && slot ? slot.title : "", hero && slot ? slot.author : "");
   const cardStyle = {
-    background: "var(--color-surface)",
+    background: hero && tint
+      ? `linear-gradient(135deg, color-mix(in srgb, ${tint} var(--tint-hero), var(--color-surface)), var(--color-surface) 75%)`
+      : "var(--color-surface)",
     boxShadow: hero ? "0 0 0 1.5px var(--color-sage), var(--shadow-card)" : "var(--shadow-card)",
   };
 
@@ -158,51 +163,29 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   );
 }
 
-/* ── Main export ──────────────────────────────────────────────────────────── */
+/* ── Reading status panel ─────────────────────────────────────────────────
+   Last read / currently reading / reading next (+ the mid-book check-ins),
+   with a Fiction / Nonfiction toggle. It leads the Stats page; /reading now
+   redirects there. The toggle starts on whichever track has a current read. */
 
-/* The page is reading STATUS only — last read, current read, next up. The
-   library numbers it used to repeat live once each elsewhere: totals on Stats,
-   per-year on Timeline, per-genre and per-author in Taste Lab. */
-function ReadingSingle({ status, kind = "fiction" }: { status: ReadingStatusResponse; kind?: BookKind }) {
-  return (
-    <div>
-      <div className="mb-6">
-        <h1
-          className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Reading
-        </h1>
-      </div>
-      <StatusTab status={status} kind={kind} />
-    </div>
-  );
-}
-
-/* ── Reading view (wrapper) ───────────────────────────────────────────────
-   Fiction / Nonfiction toggle only — no "All". Reading status (last read /
-   currently reading / reading next) is a per-track slot, and the combined
-   view lives on the Stats page. Default is Fiction (seeded from ?type=). */
-
-export default function ReadingView({
+export default function ReadingStatusPanel({
   fiction,
   nonfiction,
-  initialType = "fiction",
 }: {
-  fiction: { status: ReadingStatusResponse };
-  nonfiction: { status: ReadingStatusResponse };
-  initialType?: TypeScope;
+  fiction: ReadingStatusResponse | null;
+  nonfiction: ReadingStatusResponse | null;
 }) {
-  const [type, setType] = useState<TypeScope>(initialType === "nonfiction" ? "nonfiction" : "fiction");
-  const isNon = type === "nonfiction";
+  const start: TypeScope = !fiction?.currently_reading && nonfiction?.currently_reading ? "nonfiction" : "fiction";
+  const [type, setType] = useState<TypeScope>(start);
+  if (!fiction && !nonfiction) return null;
+  const isNon = type === "nonfiction" ? !!nonfiction : !fiction;
+  const status = isNon ? nonfiction : fiction;
   return (
-    <div>
-      <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} />
-      {isNon ? (
-        <ReadingSingle status={nonfiction.status} kind="nonfiction" />
-      ) : (
-        <ReadingSingle status={fiction.status} kind="fiction" />
+    <section aria-label="Reading" className="mb-8">
+      {fiction && nonfiction && (
+        <TypeToggle value={isNon ? "nonfiction" : "fiction"} onChange={setType} includeAll={false} className="mb-4" />
       )}
-    </div>
+      {status && <StatusTab status={status} kind={isNon ? "nonfiction" : "fiction"} />}
+    </section>
   );
 }

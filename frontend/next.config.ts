@@ -92,8 +92,8 @@ const nextConfig: NextConfig = {
       { source: "/nonfiction/series", destination: "/series?type=nonfiction", permanent: false },
       { source: "/fiction/timeline", destination: "/timeline?type=fiction", permanent: false },
       { source: "/nonfiction/timeline", destination: "/timeline?type=nonfiction", permanent: false },
-      { source: "/fiction/reading", destination: "/reading?type=fiction", permanent: false },
-      { source: "/nonfiction/reading", destination: "/reading?type=nonfiction", permanent: false },
+      { source: "/fiction/reading", destination: "/stats", permanent: false },
+      { source: "/nonfiction/reading", destination: "/stats", permanent: false },
       { source: "/nonfiction/read-queue", destination: "/read-queue?type=nonfiction", permanent: false },
     ];
   },
