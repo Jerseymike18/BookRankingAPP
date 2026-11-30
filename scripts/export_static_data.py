@@ -49,6 +49,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+# The export is a read-only snapshot: it must never start the backend's one-time
+# "fold the cold-start term into saved recs" conversion (backend/main.py
+# _ensure_cold_folded), which would rewrite books.db mid-export with no reader
+# metadata. Set before backend.main is imported.
+os.environ["LEDGER_STATIC_EXPORT"] = "1"
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 

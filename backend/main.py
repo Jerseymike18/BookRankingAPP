@@ -975,6 +975,10 @@ def _ensure_cold_folded(user_id, user_md) -> None:
     Only from the reader's own requests: a public-profile view carries no metadata."""
     if (user_md or {}).get("_public"):
         return
+    # The static-snapshot export reads through these endpoints; a snapshot must never
+    # rewrite the data it is exporting (scripts/export_static_data.py sets this).
+    if os.environ.get("LEDGER_STATIC_EXPORT") == "1":
+        return
     uid = _uid(user_id)
     if _cold_fold_done(uid):
         return
@@ -983,6 +987,16 @@ def _ensure_cold_folded(user_id, user_md) -> None:
             return
         _cold_fold_started.add(uid)
     cold_term = _user_cold_term(uid, user_md)
+    # Local SQLite: convert in-line (fast, one process), so no request ever sees a
+    # half-converted library. Shared deployments convert in the background.
+    if not _shared_state():
+        try:
+            _fold_saved_recs(uid, cold_term)
+        except Exception as exc:
+            print(f"  (cold-fold failed: {exc})")
+            with _cold_fold_mu:
+                _cold_fold_started.discard(uid)
+        return
 
     def run():
         try:

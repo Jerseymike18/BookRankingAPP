@@ -52,13 +52,13 @@
     "has_prediction": true,
     "interval_label": "genre only",
     "interval_stale": false,
-    "rank": 71,
+    "rank": 73,
     "series": "Dune",
     "series_number": 1,
     "title": "Dune",
     "total": 143,
-    "wa": 7.79,
-    "wa_high": 9.12,
-    "wa_low": 6.45
+    "wa": 7.76,
+    "wa_high": 9.1,
+    "wa_low": 6.42
   }
 }
