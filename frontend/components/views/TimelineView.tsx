@@ -6,6 +6,7 @@ import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
 import { TypeToggle, type TypeScope } from "@/components/TypeToggle";
 import BookCover, { CoverScore } from "@/components/BookCover";
+import { CoverTintWash } from "@/lib/cover-tint";
 
 /** One book in a year card's strip (title + author for the cover, its WA). */
 export type YearBook = { title: string; author: string; wa: number };
@@ -16,7 +17,8 @@ type OpenBook = (b: { title: string; author: string; wa?: number | null }) => vo
 /* ── Year chapter cards ───────────────────────────────────────────────────
    Newest year first: the year as the headline, how many books and their
    average WA (both straight off the timeline row), the year's best book, and
-   every cover read that year, best first. */
+   every cover read that year, best first. The card takes its best book's
+   cover colour. */
 const STRIP_MAX = 14;
 
 function YearCards({ rows, booksByYear, onOpen }: { rows: TimelineRow[]; booksByYear: Record<number, YearBook[]>; onOpen: OpenBook }) {
@@ -29,6 +31,7 @@ function YearCards({ rows, booksByYear, onOpen }: { rows: TimelineRow[]; booksBy
         const extra = books.length - STRIP_MAX;
         return (
           <section key={r.year} className={`year-card${i === 0 ? " is-current" : ""}`}>
+            {best && <CoverTintWash title={best.title} author={best.author} under />}
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="year-card-year">{r.year}</p>

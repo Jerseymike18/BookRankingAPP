@@ -1194,6 +1194,9 @@ select:not([multiple]):not([size]) {
 
 /* Timeline year chapter cards (components/views/TimelineView.tsx). */
 .year-card {
+  position: relative;
+  isolation: isolate;   /* the best book's cover tint paints under the content */
+  overflow: hidden;
   border-radius: 1rem;
   padding: 1rem 1.25rem 1.1rem;
   background: var(--color-surface);
