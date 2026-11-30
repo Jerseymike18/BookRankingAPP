@@ -2,7 +2,7 @@ import { PageSkeleton, Skeleton } from "@/components/Skeleton";
 
 export default function Loading() {
   return (
-    <PageSkeleton title="Genre Weights">
+    <PageSkeleton kicker title="Genre Weights">
       <Skeleton h="2.25rem" radius="0.5rem" className="mb-4" />
       <div aria-hidden className="space-y-2">
         {Array.from({ length: 8 }, (_, i) => (

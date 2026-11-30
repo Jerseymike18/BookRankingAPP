@@ -1,12 +1,12 @@
-import { PageSkeleton, Skeleton, SkeletonShelfSwitch } from "@/components/Skeleton";
+import { PageSkeleton, Skeleton } from "@/components/Skeleton";
 
 export default function Loading() {
   return (
     <PageSkeleton
+      kicker
       title="Book Prediction"
       subtitle={false}
     >
-      <SkeletonShelfSwitch />
       {/* The request card */}
       <div
         className="rounded-xl p-5"

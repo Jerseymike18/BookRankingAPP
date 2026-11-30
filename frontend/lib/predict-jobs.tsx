@@ -326,6 +326,8 @@ interface PredictJobsValue {
    *  and so the toggle choice survives navigation like everything else. */
   activeKind: BookKind;
   setActiveKind: (kind: BookKind) => void;
+  /** Open on this kind unless one was already chosen this visit (the default). */
+  suggestKind: (kind: BookKind) => void;
   notice: PredictNotice | null;
   dismissNotice: () => void;
   setRequest: (kind: BookKind, request: string) => void;
@@ -488,7 +490,19 @@ export function fromSnapshot(raw: string): { runs: AllRuns; genreTab: GenreTabSt
 export function PredictJobsProvider({ children }: { children: React.ReactNode }) {
   const [runs, setRuns] = useState<AllRuns>(EMPTY_ALL);
   const [notice, setNotice] = useState<PredictNotice | null>(null);
-  const [activeKind, setActiveKind] = useState<BookKind>("fiction");
+  const [activeKind, setKindState] = useState<BookKind>("fiction");
+  // Once the reader (or the finish banner) picks a kind, a page's suggested
+  // default — the shelf read most — never moves it again this visit.
+  const kindChosen = useRef(false);
+  const setActiveKind = useCallback((kind: BookKind) => {
+    kindChosen.current = true;
+    setKindState(kind);
+  }, []);
+  const suggestKind = useCallback((kind: BookKind) => {
+    if (kindChosen.current) return;
+    kindChosen.current = true;
+    setKindState(kind);
+  }, []);
   const [genreTab, setGenreTab] = useState<GenreTabState>(EMPTY_GENRE_TAB);
   // A ref, not state: consuming it must not re-render, and nothing renders from it.
   const arrivalFocus = useRef(false);
@@ -1237,6 +1251,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       dismissSavedNote,
       activeKind,
       setActiveKind,
+      suggestKind,
       notice,
       dismissNotice,
       setRequest,
@@ -1258,7 +1273,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     }),
     [
       runs, queueRepredicts, startQueueRepredict, clearQueueRepredict,
-      cancelQueueRepredict, cancelRun, dismissCancelled, dismissSavedNote, activeKind, notice,
+      cancelQueueRepredict, cancelRun, dismissCancelled, dismissSavedNote, activeKind, setActiveKind, suggestKind, notice,
       dismissNotice, setRequest, genreTab, patchGenreTab, requestFocusOnArrival,
       consumeArrivalFocus, dismissInterrupted, dismissGenError, generate, score, refineOne,
       refineRemaining, repredictOne, save, undoSaved, removeBook, restoreAll,

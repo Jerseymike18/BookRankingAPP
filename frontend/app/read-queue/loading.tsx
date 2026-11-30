@@ -7,6 +7,7 @@ import { PageSkeleton, Skeleton, SkeletonBookList } from "@/components/Skeleton"
 export default function Loading() {
   return (
     <PageSkeleton
+      kicker
       title="To-Read"
       subtitle="Everything you've predicted, scored for your mood."
       toggle="above"

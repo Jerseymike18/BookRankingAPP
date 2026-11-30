@@ -12,7 +12,7 @@ import type { BookStanding } from "@/lib/api";
 import { Card, StopButton, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import { ProgressBar } from "@/components/ProgressBar";
-import { ShelfSwitch } from "@/components/Switches";
+import { KindTitle } from "@/components/Switches";
 import Glyph from "@/components/Glyph";
 import { CoverScore } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
@@ -1164,9 +1164,15 @@ export default function PredictClient({
   categoryOrder,
   nonfictionCategoryOrder,
   library = [],
+  initialKind = "fiction",
+  shelfCounts,
 }: {
   categoryOrder: string[];
   nonfictionCategoryOrder: string[];
+  /** The shelf read most — the page opens on it unless a kind was already chosen. */
+  initialKind?: BookKind;
+  /** Books read per shelf, for the title menu. */
+  shelfCounts?: Partial<Record<BookKind, number>>;
   /** The reader's rated fiction (title / author / WA) for "where it would land". */
   library?: LibraryBook[];
 }) {
@@ -1174,7 +1180,8 @@ export default function PredictClient({
   // finish banner opens this page on whichever kind actually finished, and the
   // choice survives navigating away mid-run like everything else does.
   const jobs = usePredictJobs();
-  const { activeKind: kind, setActiveKind: setKind } = jobs;
+  const { activeKind: kind, setActiveKind: setKind, suggestKind } = jobs;
+  useEffect(() => { suggestKind(initialKind); }, [suggestKind, initialKind]);
   const fictionConfig = useMemo(() => makeFictionConfig(categoryOrder), [categoryOrder]);
   const nonfictionConfig = useMemo(
     () => makeNonfictionConfig(nonfictionCategoryOrder),
@@ -1196,16 +1203,16 @@ export default function PredictClient({
     <div>
       {/* Page header */}
       <div className="mb-6">
-        <h1
+        <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
+          value={kind}
+          onChange={(k) => setKind(k as BookKind)}
+          counts={shelfCounts}
         >
           Book Prediction
-        </h1>
+        </KindTitle>
       </div>
-
-      {/* Fiction / Nonfiction toggle */}
-      <ShelfSwitch value={kind} onChange={setKind} className="mb-8" />
 
       {/* key={kind} remounts the flow when the toggle flips. The two kinds' RUNS
           can no longer leak into each other regardless (the provider keys them

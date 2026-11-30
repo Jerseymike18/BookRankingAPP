@@ -604,23 +604,6 @@ select:not([multiple]):not([size]) {
 .kind-switch-count { font-size: 0.8rem; color: var(--color-faint); font-variant-numeric: tabular-nums; }
 .kind-switch-tick { width: 14px; display: inline-flex; color: var(--color-sage); }
 
-/* ShelfSwitch: two shelf buttons with covers and a count. */
-.shelf-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.shelf-switch-btn {
-  display: flex; align-items: center; gap: 0.75rem; min-width: 0;
-  padding: 0.65rem 0.8rem; border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
-  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.shelf-switch-btn:active { transform: scale(0.97); }
-.shelf-switch-btn.is-on { background: var(--color-surface); box-shadow: 0 0 0 1.5px var(--color-sage), var(--shadow-card); }
-.shelf-switch-stack { display: flex; flex-shrink: 0; }
-.shelf-switch-stack > * { margin-left: -0.6rem; box-shadow: 0 0 0 1.5px var(--color-surface); border-radius: 3px; }
-.shelf-switch-stack > *:first-child { margin-left: 0; }
-.shelf-switch-btn:not(.is-on) .shelf-switch-stack { opacity: 0.75; }
-.shelf-switch-blank { width: 1.5rem; aspect-ratio: 2 / 3; border-radius: 3px; background: var(--color-surface-2); }
-
 /* YearBars: tiny bars sized by books read. */
 .year-bars { display: flex; align-items: flex-end; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .year-bars::-webkit-scrollbar { display: none; }

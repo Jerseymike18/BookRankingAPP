@@ -5,7 +5,7 @@ import { PageSkeleton, SkeletonTierWall } from "@/components/Skeleton";
 // own colour block with jacket shapes where the covers will land.
 export default function Loading() {
   return (
-    <PageSkeleton title="Tier List" subtitle={false} toggle="above">
+    <PageSkeleton kicker title="Tier List" subtitle={false} toggle="above">
       <SkeletonTierWall />
     </PageSkeleton>
   );

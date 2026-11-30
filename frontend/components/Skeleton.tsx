@@ -73,6 +73,7 @@ export function PageSkeleton({
   titleClassName = "font-display text-3xl font-bold leading-tight",
   toggle,
   toggleTabs = 2,
+  kicker = false,
   children,
 }: {
   /**
@@ -92,6 +93,8 @@ export function PageSkeleton({
    * switch now lives in the page title itself (components/Switches.tsx).
    */
   toggle?: "above" | "below";
+  /** The title is the shelf dropdown (KindTitle): reserve its kicker line. */
+  kicker?: boolean;
   toggleTabs?: number;
   children?: ReactNode;
 }) {
@@ -99,6 +102,7 @@ export function PageSkeleton({
     <div role="status" aria-busy="true" aria-label={`Loading ${title ?? "page"}`}>
       <span className="sr-only">Loading {title ?? "page"}…</span>
       <div className="mb-6">
+        {kicker && <Skeleton w="4.5rem" h="0.6rem" className="mb-1.5" />}
         {title ? (
           <h1 className={titleClassName} style={{ color: "var(--color-ink)" }}>
             {title}
@@ -131,15 +135,6 @@ export function SkeletonToggle({ tabs = 3 }: { tabs?: number }) {
   );
 }
 
-/** Placeholder for the two shelf buttons (Add a Book, Predict). */
-export function SkeletonShelfSwitch() {
-  return (
-    <div aria-hidden className="grid grid-cols-2 gap-2.5 mb-8">
-      <Skeleton h="3.6rem" radius="0.85rem" />
-      <Skeleton h="3.6rem" radius="0.85rem" />
-    </div>
-  );
-}
 
 /* ── Composites ───────────────────────────────────────────────────────────── */
 

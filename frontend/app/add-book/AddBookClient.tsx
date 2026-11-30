@@ -20,7 +20,7 @@ import {
   scoredCount,
   writeAddBookDraft,
 } from "@/lib/add-book-draft";
-import { ShelfSwitch } from "@/components/Switches";
+import { KindTitle } from "@/components/Switches";
 
 function fmtDelta(d: number): string {
   return `${d >= 0 ? "+" : ""}${d.toFixed(2)}`;
@@ -265,16 +265,22 @@ function ScoreGrid({
 export default function AddBookClient({
   validGenres,
   showImportHint = true,
+  initialKind = "fiction",
+  shelfCounts,
 }: {
   categoryOrder: string[];
   validGenres: string[];
+  /** The shelf read most — the form opens on it (a restored draft still wins). */
+  initialKind?: BookKind;
+  /** Books read per shelf, for the title menu. */
+  shelfCounts?: Partial<Record<BookKind, number>>;
   /** The "Import your Goodreads library" nudge — only for a reader who hasn't
    *  ranked anything yet; the server decides from their library size. */
   showImportHint?: boolean;
 }) {
   // Fiction vs nonfiction — drives the component set, the genre field, and the
   // target table.
-  const [kind, setKind] = useState<BookKind>("fiction");
+  const [kind, setKind] = useState<BookKind>(initialKind);
   const categories = COMPONENT_CATEGORIES_BY_KIND[kind];
 
   // Lookup state
@@ -293,7 +299,7 @@ export default function AddBookClient({
   const [words, setWords] = useState(0);
   const [yearRead, setYearRead] = useState(new Date().getFullYear());
   const [monthRead, setMonthRead] = useState(new Date().getMonth() + 1);
-  const [scores, setScores] = useState<Record<string, string>>(defaultScores("fiction"));
+  const [scores, setScores] = useState<Record<string, string>>(defaultScores(initialKind));
   const [prefilled, setPrefilled] = useState(false);
   // The title + author the jacket preview shows — settled 700ms after typing
   // stops, so a cover is looked up once per book, not once per keystroke.
@@ -555,10 +561,15 @@ export default function AddBookClient({
     <div>
       {/* Page header */}
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}>
+        <KindTitle
+          className="font-display text-3xl font-bold leading-tight"
+          style={{ color: "var(--color-ink)" }}
+          value={kind}
+          onChange={(k) => changeKind(k as BookKind)}
+          counts={shelfCounts}
+        >
           Add a Book
-        </h1>
+        </KindTitle>
         <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
           {kind === "nonfiction"
             ? "Scores are 0–10 across Substance / Reasoning / Exposition / Aesthetics / Impact (12 components)."
@@ -599,8 +610,6 @@ export default function AddBookClient({
         </Link>
       )}
 
-      {/* Fiction / Nonfiction toggle — drives the component set + target table */}
-      <ShelfSwitch value={kind} onChange={changeKind} className="mb-8" />
 
       {/* ── Lookup panel ───────────────────────────────────────────────────── */}
       <section

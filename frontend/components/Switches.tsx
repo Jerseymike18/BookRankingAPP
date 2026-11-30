@@ -1,19 +1,15 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
-import BookCover from "@/components/BookCover";
 import Glyph, { type GlyphName } from "@/components/Glyph";
-import { libraryBooks } from "@/components/BookDetailSheet";
-import type { BookKind } from "@/lib/types";
 
 /**
  * SWITCHES — the app's choice controls, one per kind of choice, in place of
  * the old underline tabs (SegmentedTabs):
  *
  *   KindTitle        the page title is the Fiction / Nonfiction dropdown
- *                    (kicker "FICTION" above "Tier List ⌄"), browsing views.
- *   ShelfSwitch      two shelf buttons with the shelf's count and covers, where
- *                    the choice matters before you act (Add a Book, Predict).
+ *                    (kicker "FICTION" above "Tier List ⌄") — every page with
+ *                    a shelf choice, Add a Book and Predict included.
  *   YearBars         a year picker drawn as tiny bars sized by books read.
  *   ToggleSwitch     an on/off setting (Methodology's technical detail).
  *   ViewModeButtons  icon + word view modes (Ranked / Tiers, profile sections).
@@ -125,68 +121,6 @@ export function KindTitle({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-/* ── ShelfSwitch ─────────────────────────────────────────────────────────── */
-
-type Shelf = { count: number; covers: { title: string; author: string }[] };
-
-/** Fiction / Nonfiction as two shelf buttons, each showing how many books that
- *  shelf holds and its three best covers (loaded from the library). */
-export function ShelfSwitch({
-  value,
-  onChange,
-  className = "mb-8",
-}: {
-  value: BookKind;
-  onChange: (k: BookKind) => void;
-  className?: string;
-}) {
-  const [shelves, setShelves] = useState<Partial<Record<BookKind, Shelf>>>({});
-  useEffect(() => {
-    let live = true;
-    (["fiction", "nonfiction"] as const).forEach((k) =>
-      libraryBooks(k)
-        .then((bs) => {
-          if (!live) return;
-          const best = [...bs].sort((a, b) => (b.wa ?? -1) - (a.wa ?? -1)).slice(0, 3);
-          setShelves((s) => ({ ...s, [k]: { count: bs.length, covers: best.map((b) => ({ title: b.title, author: b.author })) } }));
-        })
-        .catch(() => {}),
-    );
-    return () => { live = false; };
-  }, []);
-
-  return (
-    <div role="radiogroup" aria-label="Shelf" className={`shelf-switch ${className}`}>
-      {(["fiction", "nonfiction"] as const).map((k) => {
-        const s = shelves[k];
-        const on = k === value;
-        return (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            className={`shelf-switch-btn${on ? " is-on" : ""}`}
-            onClick={() => onChange(k)}
-          >
-            <span className="shelf-switch-stack" aria-hidden="true">
-              {s?.covers.length
-                ? s.covers.map((c) => <BookCover key={c.title} title={c.title} author={c.author} className="w-6" />)
-                : <span className="shelf-switch-blank" />}
-            </span>
-            <span className="min-w-0 text-left">
-              <span className="block text-sm font-semibold" style={{ color: "var(--color-ink)" }}>{KIND_LABEL[k]}</span>
-              <span className="block text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>
-                {s ? `${s.count.toLocaleString()} book${s.count === 1 ? "" : "s"}` : " "}
-              </span>
-            </span>
-          </button>
-        );
-      })}
     </div>
   );
 }

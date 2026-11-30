@@ -3,7 +3,7 @@ import { PageSkeleton, Skeleton, SkeletonTable, SkeletonYearCards } from "@/comp
 // Year cards (best book + that year's covers) lead, then the By-year table.
 export default function Loading() {
   return (
-    <PageSkeleton title="Timeline" subtitle={false} toggle="above">
+    <PageSkeleton kicker title="Timeline" subtitle={false} toggle="above">
       <SkeletonYearCards years={2} />
       <Skeleton h="1.2rem" w="6rem" className="mb-4" />
       <SkeletonTable rows={4} cols={6} />
