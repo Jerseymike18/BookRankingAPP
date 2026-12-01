@@ -72,12 +72,16 @@ export async function proxy(request: NextRequest) {
   // /api/demo/predict endpoint. Exempt it from BOTH the login redirect and the
   // onboarding redirect so it always renders regardless of auth state.
   const isTry = path === "/try" || path.startsWith("/try/");
+  // The owner's guest link (app/guest): a signed-out visitor must reach it to be
+  // given a guest account. The token rides in the URL FRAGMENT, so it never
+  // reaches this proxy, the server, or any log.
+  const isGuest = path === "/guest";
   // First-run signal: a Supabase user_metadata flag set when the tutorial is
   // completed (see app/welcome). Absent → treat as not-yet-onboarded.
   const onboarded =
     (user?.user_metadata as { onboarded?: boolean } | undefined)?.onboarded === true;
 
-  if (!user && !isLogin && !isTry) {
+  if (!user && !isLogin && !isTry && !isGuest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";

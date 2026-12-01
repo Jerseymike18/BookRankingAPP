@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Profile } from "@/lib/types";
 import { saveMyProfile } from "@/lib/api";
 import ExportLibraryButton from "@/components/ExportLibraryButton";
+import GuestLinkSettings from "./GuestLinkSettings";
 
 export default function ProfileSettingsClient({
   initial,
@@ -159,6 +160,8 @@ export default function ProfileSettingsClient({
       <div className="mt-10">
         <ExportLibraryButton />
       </div>
+
+      <GuestLinkSettings />
       </div>
     </div>
   );

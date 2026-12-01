@@ -71,6 +71,7 @@ import validate_engine as ve
 import nonfiction_engine as nfe
 import auth
 import signup as signup_mod
+import guest_link
 import track_record as tr
 import engine_validation as ev
 import engine_parameters as ep
@@ -1344,7 +1345,7 @@ def _rate_limit(request: Optional[Request], bucket: str, max_calls: int, window_
 # looser one is not something to accept for free. Read-path buckets are deliberately
 # NOT here: a DB write on every list request would spend exactly the latency this
 # release recovers.
-_SHARED_BUCKETS = frozenset({"llm", "demo_live", "demo_live_global", "signup"})
+_SHARED_BUCKETS = frozenset({"llm", "demo_live", "demo_live_global", "signup", "guest_global"})
 
 
 def _shared_state():
@@ -2905,6 +2906,92 @@ def signup(req: SignupRequest, request: Request):
     except signup_mod.SignupError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ok": True}
+
+
+# ── The owner's guest link (see guest_link.py) ──
+# Guest accounts per day, across the whole deployment — each one can spend on
+# predictions under its own `llm` budget, so the link's reach is capped too.
+_GUEST_DAILY_CAP = int(os.environ.get("GUEST_DAILY_CAP", "20"))
+
+
+def _guest_links_available() -> bool:
+    """Hosted app only: needs auth, the Admin API, and shared state to keep the link."""
+    return auth.AUTH_ENABLED and signup_mod.ADMIN_ENABLED and _shared_state()
+
+
+def _require_owner(user_id: str):
+    """The guest link belongs to the deployment owner alone; everyone else (and
+    every deployment without the hosted-app setup) gets a 404."""
+    if not _guest_links_available() or user_id != SEED_USER_ID:
+        raise HTTPException(status_code=404, detail="Not found.")
+
+
+def _owner_handle():
+    prof = db_write.get_profile_by_user(SEED_USER_ID)
+    return prof["handle"] if prof else None
+
+
+@app.get("/api/guest-link")
+def get_guest_link(user_id: str = Depends(auth.get_current_user_id)):
+    """Owner only: whether a guest link is live (never the link itself — only its
+    hash is kept) and the handle guests land on."""
+    _require_owner(user_id)
+    rec = guest_link.parse_record(db_write.app_state_get(guest_link.GUEST_LINK_KEY))
+    return {"enabled": rec is not None,
+            "created_at": rec.get("created_at") if rec else None,
+            "owner_handle": _owner_handle()}
+
+
+@app.post("/api/guest-link")
+def create_guest_link(user_id: str = Depends(auth.get_current_user_id)):
+    """Owner only: make a new guest link, replacing (and so disabling) any old
+    one. The token is returned ONCE; only its hash is stored."""
+    _require_owner(user_id)
+    token = guest_link.new_token()
+    db_write.app_state_put(guest_link.GUEST_LINK_KEY, guest_link.record_for(token))
+    return {"token": token, "owner_handle": _owner_handle()}
+
+
+@app.delete("/api/guest-link")
+def delete_guest_link(user_id: str = Depends(auth.get_current_user_id)):
+    """Owner only: turn the guest link off. Existing guest accounts keep working."""
+    _require_owner(user_id)
+    db_write.app_state_delete(guest_link.GUEST_LINK_KEY)
+    return {"enabled": False}
+
+
+class GuestClaimRequest(BaseModel):
+    token: str
+
+
+@app.post("/api/guest/claim")
+def claim_guest(req: GuestClaimRequest, request: Request):
+    """PUBLIC: trade a valid guest-link token for a brand-new guest account. Returns
+    that account's generated email + password once, for the browser to sign in
+    with; the visitor never sees or types them. The account is pre-confirmed,
+    marked onboarded, and carries `app_metadata.guest_of` = the owner, which lets
+    it read the owner's library even while the owner's profile is private."""
+    if not _guest_links_available():
+        raise HTTPException(status_code=404, detail="Not found.")
+    # Per-IP first (shared with sign-up), so the token can't be brute-forced.
+    _rate_limit(request, "signup", **_RL_SIGNUP)
+    if not guest_link.verify(req.token, db_write.app_state_get(guest_link.GUEST_LINK_KEY)):
+        raise HTTPException(status_code=404, detail="This guest link isn't valid any more.")
+    # Then the deployment-wide daily cap on new guest accounts.
+    if not _rate_limit(None, "guest_global", max_calls=_GUEST_DAILY_CAP, window_s=86400.0,
+                       user_id="guest:global", raise_on_limit=False):
+        raise HTTPException(status_code=429,
+                            detail="Too many guests today — please try again tomorrow.")
+    email, password = guest_link.guest_credentials()
+    try:
+        signup_mod.create_user(email, password,
+                               app_metadata={"guest_of": SEED_USER_ID},
+                               user_metadata={"onboarded": True, "guest": True})
+    except signup_mod.SignupError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return JSONResponse(
+        {"email": email, "password": password, "owner_handle": _owner_handle()},
+        headers={"Cache-Control": "no-store"})
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -5840,13 +5927,19 @@ def _book_count(table: str, user_id: str) -> int:
     return int(r[0]) if r and r[0] is not None else 0
 
 
-def _resolve_public_target(handle: str) -> str:
+def _resolve_public_target(handle: str, guest_of: str = "") -> str:
     """Resolve a PUBLIC profile handle → its user_id, or raise 404. Returns 404
     (never 403) for a missing OR private handle, so a private handle's existence is
     never confirmed. This is the one intentional cross-tenant read; the caller has
-    already been authenticated + rate-limited as the viewer."""
+    already been authenticated + rate-limited as the viewer.
+
+    One exception: a GUEST of the profile's owner (see guest_link.py) may read it
+    even while it is private. `guest_of` must come from the viewer's verified
+    app_metadata — never from anything the viewer can set."""
     prof = db_write.get_profile_by_handle(handle)
-    if prof is None or not prof["is_public"]:
+    if prof is None:
+        raise HTTPException(status_code=404, detail="Profile not found.")
+    if not prof["is_public"] and not (guest_of and prof["user_id"] == guest_of):
         raise HTTPException(status_code=404, detail="Profile not found.")
     return prof["user_id"]
 
@@ -5855,7 +5948,9 @@ def _cross_user_target(handle: str, request: Request, viewer_id: str) -> str:
     """Rate-limit the VIEWER, then resolve the public target. Shared preamble for
     every cross-user data route."""
     _rate_limit(request, "profile", **_RL_PROFILE, user_id=viewer_id)
-    return _resolve_public_target(handle)
+    guest_of = guest_link.guest_of(
+        auth.app_metadata_from_header(request.headers.get("authorization")))
+    return _resolve_public_target(handle, guest_of=guest_of)
 
 
 # ── The viewer's OWN profile (settings: claim a handle, toggle public) ──

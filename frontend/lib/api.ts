@@ -192,6 +192,48 @@ export async function signUp(
   return data;
 }
 
+/* ── Guest link (hosted app; see guest_link.py) ─────────────────────────────── */
+
+export type GuestLinkState = { enabled: boolean; created_at: number | null; owner_handle: string | null };
+
+/** The owner's guest-link state, or null for everyone else (the route 404s for
+ *  anyone but the deployment owner, and everywhere off the hosted app). */
+export async function fetchGuestLink(): Promise<GuestLinkState | null> {
+  if (STATIC || !AUTH_ON) return null;
+  const res = await apiFetch(`${API}/api/guest-link`, { cache: "no-store" });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+/** Make a new guest link (replacing any old one). The token comes back ONCE. */
+export async function createGuestLink(): Promise<{ token: string; owner_handle: string | null }> {
+  const res = await apiFetch(`${API}/api/guest-link`, { method: "POST" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail ?? `Couldn't make a link (${res.status})`);
+  return data;
+}
+
+export async function deleteGuestLink(): Promise<void> {
+  const res = await apiFetch(`${API}/api/guest-link`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`Couldn't turn the link off (${res.status})`);
+}
+
+/** Trade a guest-link token for a new guest account's sign-in. Plain fetch: the
+ *  visitor isn't signed in, and a failure shows inline (no /login bounce). */
+export async function claimGuest(
+  token: string,
+): Promise<{ email: string; password: string; owner_handle: string | null }> {
+  const res = await fetch(`${API}/api/guest/claim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail ?? `Couldn't open the guest link (${res.status})`);
+  return data;
+}
+
 /** API path prefix for a library: fiction → /api, nonfiction → /api/nonfiction. */
 function base(kind: BookKind = "fiction"): string {
   return `${API}${kind === "nonfiction" ? "/api/nonfiction" : "/api"}`;

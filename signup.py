@@ -48,15 +48,25 @@ def check_invite_code(code: str) -> bool:
     return hmac.compare_digest((code or "").strip(), _INVITE_CODE)
 
 
-def create_user(email: str, password: str) -> dict:
+def create_user(email: str, password: str, app_metadata: dict = None,
+                user_metadata: dict = None) -> dict:
     """Create a PRE-CONFIRMED Supabase user via the Admin API. Returns the created
-    user object; raises SignupError with a friendly message on any failure."""
+    user object; raises SignupError with a friendly message on any failure.
+
+    `app_metadata` is writable ONLY by the service role (it is how a guest account
+    carries its read grant — see guest_link.py); `user_metadata` is the user's own
+    preferences."""
     url = f"{_SUPABASE_URL}/auth/v1/admin/users"
-    payload = json.dumps({
+    body = {
         "email": email,
         "password": password,
         "email_confirm": True,  # mark confirmed → no email step, usable at once
-    }).encode()
+    }
+    if app_metadata:
+        body["app_metadata"] = app_metadata
+    if user_metadata:
+        body["user_metadata"] = user_metadata
+    payload = json.dumps(body).encode()
     req = urllib.request.Request(url, data=payload, method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("apikey", _SERVICE_ROLE_KEY)

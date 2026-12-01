@@ -222,6 +222,13 @@ the engine) [→ *Genre recommendation*]:
   returns 404 for missing **or** private handles, and the cross-user routes are thin
   delegations to tenant-scoped handlers. Guards: `test_public_profiles.py`,
   `test_tenant_scope.py`.
+- **Guest link** (`guest_link.py`, `/guest#<token>`, owner = `SEED_USER_ID` only). It
+  mints a fresh account per visitor, capped by `GUEST_DAILY_CAP`. Only the token's
+  hash is kept, in `app_state`. The account's `app_metadata.guest_of` lets it read
+  the owner's profile even while private. That grant is read **only** from
+  verified `app_metadata`, never `user_metadata`, which users can edit. The token
+  stays in the URL fragment so it never reaches a server or log. Guard:
+  `test_guest_link.py`.
 - **Secrets:** `apikey.txt` / `apikey.py` stay untracked. Never commit, print or echo a key.
   Check staged new files before committing.
 - **`books.db` drifts from live** (hosted Postgres is the source of truth). Run
@@ -262,7 +269,7 @@ the engine) [→ *Genre recommendation*]:
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
 `stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
-`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `directory` · `profile` · `year-in-review` ·
+`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,

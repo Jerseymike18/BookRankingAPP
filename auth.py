@@ -100,3 +100,20 @@ def get_current_user_metadata(authorization: str = Header(default=None)) -> dict
         return {}
     md = claims.get("user_metadata")
     return md if isinstance(md, dict) else {}
+
+
+def app_metadata_from_header(authorization) -> dict:
+    """The verified token's `app_metadata` — claims only the SERVICE ROLE can set
+    (unlike user_metadata, which the user can edit). {} locally, with no/invalid
+    token, or on any error. Takes the raw header value so a handler that already
+    has the Request can call it without another dependency."""
+    if not AUTH_ENABLED:
+        return {}
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return {}
+    try:
+        claims = _verify(authorization.split(" ", 1)[1].strip())
+    except Exception:
+        return {}
+    md = claims.get("app_metadata")
+    return md if isinstance(md, dict) else {}
