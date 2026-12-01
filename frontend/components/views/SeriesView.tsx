@@ -19,6 +19,7 @@ import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import BookCover, { CoverStack, TierTag } from "@/components/BookCover";
 import { Podium } from "@/components/Podium";
 import { tierSpineClass } from "@/lib/tier-tint";
+import { SeriesWatchAll, SeriesWatchList, type WatchSeries } from "@/components/SeriesWatch";
 
 /** series name → its read volumes in series order (title + author, for covers). */
 type Volume = {
@@ -235,6 +236,9 @@ function ScoreBreakdown({
             </button>
           ))}
         </div>
+      )}
+      {!complete && kind === "fiction" && (
+        <SeriesWatchList watch={{ series: s.series, author: s.author, known: shelf.map((b) => b.title) }} />
       )}
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
       {unreadSheet && (
@@ -469,8 +473,21 @@ function RankingsTab({
     return <SeriesEmpty msg={emptyMsg} />;
   }
 
+  // Unfinished series, for the watch: anything not marked finished, with every
+  // title already on the shelf (read or To-Read) so those aren't reported.
+  const watch: WatchSeries[] = scored
+    ? data.series
+        .filter((s) => (completeOverride[s.series] ?? s.complete) !== true)
+        .map((s) => ({
+          series: s.series,
+          author: s.author,
+          known: [...(volumes[s.series] ?? []).map((v) => v.title), ...(toRead[s.series] ?? []).map((v) => v.title)],
+        }))
+    : [];
+
   return (
     <div>
+      <SeriesWatchAll watch={watch} />
       <GenreFilter genres={genres} active={genre} onChange={setGenre} />
       <p className="text-xs mb-3" style={{ color: "var(--color-faint)" }}>{sorted.length} series</p>
 
