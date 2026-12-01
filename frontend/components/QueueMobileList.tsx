@@ -18,7 +18,7 @@ import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint"
  * Presentation only: sorting state and the sort itself stay in the caller.
  */
 
-type QueueRec = {
+export type QueueRec = {
   title: string;
   words?: number | null;
   author: string;
@@ -89,32 +89,11 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
         }}
       />
 
-      {openItem && (() => {
-        const r = openItem.rec;
-        const cls = r.tier ? tierSpineClass(r.tier) : undefined;
-        const range = interval?.(openItem);
-        return (
-          <BookDetailSheet
-            kind={kind}
-            title={r.title}
-            author={r.author}
-            score={r.wa != null ? r.wa.toFixed(2) : "—"}
-            scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
-            badgeStyle={tierCircleStyle(r)}
-            kicker="To read"
-            tier={cls ? r.tier : undefined}
-            tierFill={cls ? tierBadgeFill(cls, r.tier_index ?? 0, r.tier_count ?? 1) : undefined}
-            facts={[
-              r.genre,
-              r.series ? seriesLabel(r.series, r.series_number as never) : null,
-              r.words ? `${Math.round(r.words / 1000)}k words` : null,
-            ]}
-            onClose={() => onToggle(r.title)}
-          >
-            {renderPanel(openItem)}
-          </BookDetailSheet>
-        );
-      })()}
+      {openItem && (
+        <QueueBookSheet kind={kind} item={openItem} interval={interval} onClose={() => onToggle(openItem.rec.title)}>
+          {renderPanel(openItem)}
+        </QueueBookSheet>
+      )}
 
       {/* Each book is its own card, 6px apart — separated, not boxed in.
           Keyed on the sort so a re-sort replays the staggered entrance. */}
@@ -191,5 +170,45 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
       </ul>
       <ShowMoreBar {...limit} />
     </div>
+  );
+}
+
+/** A to-read book's detail sheet — shared by the book list and the series list. */
+export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
+  kind,
+  item,
+  interval,
+  onClose,
+  children,
+}: {
+  kind: BookKind;
+  item: I;
+  interval?: (item: I) => string | null;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const r = item.rec;
+  const cls = r.tier ? tierSpineClass(r.tier) : undefined;
+  const range = interval?.(item);
+  return (
+    <BookDetailSheet
+      kind={kind}
+      title={r.title}
+      author={r.author}
+      score={r.wa != null ? r.wa.toFixed(2) : "—"}
+      scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
+      badgeStyle={tierCircleStyle(r)}
+      kicker="To read"
+      tier={cls ? r.tier : undefined}
+      tierFill={cls ? tierBadgeFill(cls, r.tier_index ?? 0, r.tier_count ?? 1) : undefined}
+      facts={[
+        r.genre,
+        r.series ? seriesLabel(r.series, r.series_number as never) : null,
+        r.words ? `${Math.round(r.words / 1000)}k words` : null,
+      ]}
+      onClose={onClose}
+    >
+      {children}
+    </BookDetailSheet>
   );
 }

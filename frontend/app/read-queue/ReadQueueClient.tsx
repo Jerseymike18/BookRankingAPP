@@ -1,7 +1,9 @@
 "use client";
 
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
-import { KindTitle } from "@/components/Switches";
+import { SeriesQueueList } from "@/components/SeriesQueueList";
+import { groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
+import { KindTitle, ViewModeButtons } from "@/components/Switches";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useCallback, useEffect, useRef, useTransition } from "react";
@@ -1330,6 +1332,11 @@ export default function ReadQueueClient({
   const [fGenre, setFGenre] = useState("All genres");
   const [fLength, setFLength] = useState("Any");
   const [fType, setFType] = useState("Any");
+  /* Books or whole series — the same filters apply to either. */
+  const [mode, setMode] = useState<"books" | "series">("books");
+  const [fCount, setFCount] = useState<string>("Any");
+  const [fSeriesLen, setFSeriesLen] = useState<string>("Any");
+  const [seriesSort, setSeriesSort] = useState<{ key: SeriesSortField; dir: "asc" | "desc" }>({ key: "avg", dir: "desc" });
   const [fAuthor, setFAuthor] = useState("");
   const [fKeyword, setFKeyword] = useState("");
 
@@ -1394,6 +1401,20 @@ export default function ReadQueueClient({
       moodScore: hasMoods ? moodScoreFor(r, active) : null,
     }));
   }, [recommendations, deletedTitles, fTitle, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
+
+  const seriesGroups = useMemo(() => {
+    const all = recommendations
+      .filter((r) => !deletedTitles.has(r.title))
+      .map((r) => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
+    const len = SERIES_LENGTH_BANDS.fiction.find((b) => b.id === fSeriesLen) ?? SERIES_LENGTH_BANDS.fiction[0];
+    const groups = filterSeries(groupSeries(all), {
+      text: fTitle, genre: fGenre, author: fAuthor, keyword: fKeyword, count: fCount, length: len,
+    });
+    // Mood sort needs a mood; without one it falls back to the average.
+    const key = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
+    return sortSeries(groups, key, seriesSort.dir);
+  }, [recommendations, deletedTitles, hasMoods, active, fTitle, fGenre, fAuthor, fKeyword, fCount, fSeriesLen, seriesSort]);
+  const seriesSortKey: SeriesSortField = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
 
   // Whether anything other than the title lookup is narrowing the list — a
   // lookup miss only means "not on your to-read list" when nothing else filters.
@@ -1491,9 +1512,16 @@ export default function ReadQueueClient({
             <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
               Filters
             </h2>
+            <ViewModeButtons
+              ariaLabel="Show"
+              className="mb-4"
+              modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
+              value={mode}
+              onChange={setMode}
+            />
             <div className="flex flex-wrap gap-3">
               <FilterText
-                placeholder="Title or series…"
+                placeholder={mode === "series" ? "Series or book…" : "Title or series…"}
                 value={fTitle}
                 onChange={setFTitle}
               />
@@ -1505,18 +1533,31 @@ export default function ReadQueueClient({
                 ))}
               </FilterSelect>
 
-              <FilterSelect value={fLength} onChange={setFLength}>
-                <option value="Any">Any length</option>
-                <option value="Short (<150K)">Short (&lt;150K)</option>
-                <option value="Medium (150–300K)">Medium (150–300K)</option>
-                <option value="Long (>300K)">Long (&gt;300K)</option>
-              </FilterSelect>
+              {mode === "series" ? (
+                <>
+                  <FilterSelect value={fSeriesLen} onChange={setFSeriesLen}>
+                    {SERIES_LENGTH_BANDS.fiction.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+                  </FilterSelect>
+                  <FilterSelect value={fCount} onChange={setFCount}>
+                    {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
+                  </FilterSelect>
+                </>
+              ) : (
+                <>
+                  <FilterSelect value={fLength} onChange={setFLength}>
+                    <option value="Any">Any length</option>
+                    <option value="Short (<150K)">Short (&lt;150K)</option>
+                    <option value="Medium (150–300K)">Medium (150–300K)</option>
+                    <option value="Long (>300K)">Long (&gt;300K)</option>
+                  </FilterSelect>
 
-              <FilterSelect value={fType} onChange={setFType}>
-                <option value="Any">Any type</option>
-                <option value="Series">Series</option>
-                <option value="Standalone">Standalone</option>
-              </FilterSelect>
+                  <FilterSelect value={fType} onChange={setFType}>
+                    <option value="Any">Any type</option>
+                    <option value="Series">Series</option>
+                    <option value="Standalone">Standalone</option>
+                  </FilterSelect>
+                </>
+              )}
 
               <FilterText
                 placeholder="Author contains…"
@@ -1546,7 +1587,7 @@ export default function ReadQueueClient({
                   className="px-3 py-1 rounded-full text-sm font-medium"
                   style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}
                 >
-                  {results.length}
+                  {mode === "series" ? seriesGroups.length : results.length}
                 </div>
               </div>
               <span className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -1554,7 +1595,37 @@ export default function ReadQueueClient({
               </span>
             </div>
 
-            {results.length === 0 ? (
+            {mode === "series" ? (
+              seriesGroups.length === 0 ? (
+                <EmptyState
+                  compact
+                  title="No series match"
+                  body="Loosen a filter, or switch to Books to see standalones too."
+                />
+              ) : (
+                <SeriesQueueList
+                  kind="fiction"
+                  groups={seriesGroups}
+                  hasMoods={hasMoods}
+                  sortField={seriesSortKey}
+                  sortDir={seriesSort.dir}
+                  onSetSort={setSeriesSort}
+                  interval={({ rec }) => formatInterval(rec)}
+                  renderPanel={({ rec, moodScore }, close) => (
+                    <RecExpandedPanel
+                      rec={rec}
+                      moodScore={moodScore}
+                      hasMoods={hasMoods}
+                      genres={genres}
+                      onDelete={() => {
+                        setDeletedTitles((prev) => new Set([...prev, rec.title]));
+                        close();
+                      }}
+                    />
+                  )}
+                />
+              )
+            ) : results.length === 0 ? (
               <EmptyState
                 compact
                 title={fTitle.trim() && !otherFiltersActive ? `No “${fTitle.trim()}” on your list` : "No books match"}
