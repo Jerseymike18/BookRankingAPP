@@ -1,7 +1,6 @@
 "use client";
 
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
-import { ALL_SERIES, seriesOptions, bySeriesNumber } from "@/lib/series-filter";
 import { KindTitle } from "@/components/Switches";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
@@ -1331,11 +1330,6 @@ export default function ReadQueueClient({
   const [fGenre, setFGenre] = useState("All genres");
   const [fLength, setFLength] = useState("Any");
   const [fType, setFType] = useState("Any");
-  const [fSeries, setFSeries] = useState(ALL_SERIES);
-  const seriesList = useMemo(
-    () => seriesOptions(recommendations.filter((r) => !deletedTitles.has(r.title))),
-    [recommendations, deletedTitles],
-  );
   const [fAuthor, setFAuthor] = useState("");
   const [fKeyword, setFKeyword] = useState("");
 
@@ -1358,14 +1352,15 @@ export default function ReadQueueClient({
   const results = useMemo(() => {
     let list = recommendations.filter((r) => !deletedTitles.has(r.title));
 
-    // Book lookup — "is this book already on my to-read list?". Series have
-    // their own picker.
+    // Title lookup — "is this book already on my to-read list?". Matches the
+    // series name too, so a series lookup surfaces every entry in it.
     if (fTitle.trim()) {
       const q = fTitle.trim().toLowerCase();
-      list = list.filter((r) => r.title.toLowerCase().includes(q));
-    }
-    if (fSeries !== ALL_SERIES) {
-      list = list.filter((r) => r.series.trim() === fSeries);
+      list = list.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.series.toLowerCase().includes(q)
+      );
     }
     if (fGenre !== "All genres") {
       list = list.filter((r) => r.genre === fGenre);
@@ -1398,12 +1393,12 @@ export default function ReadQueueClient({
       rec: r,
       moodScore: hasMoods ? moodScoreFor(r, active) : null,
     }));
-  }, [recommendations, deletedTitles, fTitle, fSeries, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
+  }, [recommendations, deletedTitles, fTitle, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
 
   // Whether anything other than the title lookup is narrowing the list — a
   // lookup miss only means "not on your to-read list" when nothing else filters.
   const otherFiltersActive =
-    fSeries !== ALL_SERIES || fGenre !== "All genres" || fLength !== "Any" || fType !== "Any" || !!fAuthor.trim() || !!fKeyword.trim();
+    fGenre !== "All genres" || fLength !== "Any" || fType !== "Any" || !!fAuthor.trim() || !!fKeyword.trim();
 
   const resetMoods = useCallback(() => {
     setMoodWeights(Object.fromEntries(MOOD_NAMES.map((m) => [m, 0])));
@@ -1427,13 +1422,11 @@ export default function ReadQueueClient({
     const mult = sortDir === "desc" ? -1 : 1;
     return [...results].sort((a, b) => {
       if (sortField === "mood" && !hasMoods) {
-        // One series picked: show it in reading order.
-        if (fSeries !== ALL_SERIES) return bySeriesNumber(a.rec, b.rec);
         return a.rec.predicted_rank - b.rec.predicted_rank;
       }
       return mult * (getRecSortValue(a.rec, a.moodScore, sortField) - getRecSortValue(b.rec, b.moodScore, sortField));
     });
-  }, [results, sortField, sortDir, hasMoods, fSeries]);
+  }, [results, sortField, sortDir, hasMoods]);
 
   return (
     <div>
@@ -1500,19 +1493,10 @@ export default function ReadQueueClient({
             </h2>
             <div className="flex flex-wrap gap-3">
               <FilterText
-                placeholder="Book title…"
+                placeholder="Title or series…"
                 value={fTitle}
                 onChange={setFTitle}
               />
-
-              {seriesList.length > 0 && (
-                <FilterSelect value={fSeries} onChange={setFSeries}>
-                  <option value={ALL_SERIES}>All series</option>
-                  {seriesList.map((s) => (
-                    <option key={s.name} value={s.name}>{s.name} ({s.count})</option>
-                  ))}
-                </FilterSelect>
-              )}
 
               <FilterSelect value={fGenre} onChange={setFGenre}>
                 <option value="All genres">All genres</option>
