@@ -334,6 +334,9 @@ export interface Recommendation {
   // half-width), a good result beaten ~1 in 4, not the interval ceiling. Surfaces
   // under-rated picks.
   upside?: number;
+  /** "Why this score": this WA against the reader's genre and author averages,
+   *  split into one pull per category (score_explain.py). Display only. */
+  why?: import("./why-score").WhyBlock;
 }
 
 export interface ReadQueueResponse {

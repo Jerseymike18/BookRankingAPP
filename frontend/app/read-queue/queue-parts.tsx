@@ -10,6 +10,7 @@ import { fetchRecommendationBlurb } from "@/lib/api";
 import { componentLabel } from "@/lib/format";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
+import { whyView, type WhyBlock } from "@/lib/why-score";
 
 // Destructive-action red — the same value the fiction Read-Queue page uses; there
 // is no design token for it (see globals.css). Kept identical for consistency.
@@ -167,6 +168,63 @@ export function NonfictionComponentScores({ components }: { components: Record<s
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/* ── Why this score (fiction) ─────────────────────────────────────────── */
+
+/** Where a predicted score comes from: the reader's average for the genre, then
+ *  each category's pull up or down from it, plus what they've read by the author.
+ *  Every number comes from the server's `why` block (score_explain.py). */
+export function WhyThisScore({ why, genre, wa }: { why?: WhyBlock; genre: string; wa: number }) {
+  const v = whyView(why, genre, wa);
+  if (!v) return null;
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-widest mb-1.5" style={{ color: "var(--color-muted)" }}>
+        Why this score
+      </p>
+      <p className="text-sm leading-relaxed" style={{ color: "var(--color-ink)" }}>
+        {v.baseline}
+        {v.gap && (
+          <>
+            {" "}This one is predicted <strong>{wa.toFixed(2)}</strong>, <strong>{v.gap}</strong>.
+          </>
+        )}
+        {" "}{v.author}
+      </p>
+      {v.pulls.length > 0 && (
+        <div className="mt-2 space-y-1">
+          {v.pulls.map((p) => {
+            const up = p.value >= 0;
+            const pct = v.maxPull > 0 ? (Math.abs(p.value) / v.maxPull) * 50 : 0;
+            return (
+              <div key={p.category} className="grid items-center gap-2 text-xs" style={{ gridTemplateColumns: "6.5rem 1fr 3rem" }}>
+                <span style={{ color: "var(--color-muted)" }}>{p.category}</span>
+                <span className="relative block h-1.5 rounded-full" style={{ background: "var(--color-rule)" }}>
+                  <span
+                    className="absolute top-0 h-full rounded-full"
+                    style={{
+                      background: up ? "var(--color-sage)" : "var(--color-warning)",
+                      left: up ? "50%" : `${50 - pct}%`,
+                      width: `${pct}%`,
+                    }}
+                  />
+                </span>
+                <span className="text-right tabular-nums font-semibold" style={{ color: up ? "var(--color-sage)" : "var(--color-warning)" }}>
+                  {p.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {v.adjust && (
+        <p className="mt-1.5 text-xs" style={{ color: "var(--color-faint)" }}>
+          Includes a small-library adjustment of {v.adjust}.
+        </p>
+      )}
     </div>
   );
 }

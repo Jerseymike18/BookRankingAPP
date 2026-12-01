@@ -60,6 +60,7 @@ import db_write
 import cache_sync
 import goodreads_import
 import shelf_export
+import score_explain
 import import_enrich
 import star_priors
 import user_weights
@@ -3235,6 +3236,9 @@ def get_read_queue(blurbs: bool = True,
     # Where each predicted WA would land in the Tier List today (presentation of
     # the served `wa`; the banding is the engine's, see _tier_lookup).
     tier_of = _tier_lookup(books, "WA", views_mod.tier_bands)
+    # "Why this score": the reader's genre/author averages, to place each served WA
+    # against (presentation only — see score_explain.py).
+    why_genre, why_author = score_explain.library_baselines(books)
 
     result = []
     for r in rows:
@@ -3258,6 +3262,7 @@ def get_read_queue(blurbs: bool = True,
         # here) consistent with what the Predict page showed for the same book.
         n_author = int(author_counts.get((author or "").strip(), 0))
         n_genre = int(genre_counts.get(genre_str, 0))
+        wa_plain = wa
         wa = _cold_adjust_rec_wa(wa, words, series_number, author, genre_str,
                                  n_author, n_genre, cold_term, user_id=user_id)
         predicted_rank = int((rated_wa > wa).sum() + 1)
@@ -3274,6 +3279,8 @@ def get_read_queue(blurbs: bool = True,
             "wa": round(wa, 4),
             "predicted_rank": predicted_rank,
             "category_avgs": category_avgs,
+            "why": score_explain.explain(category_avgs, gw.get(genre_str, {}) or {}, wa_plain, wa,
+                                         genre_str, author, why_genre, why_author),
         }
         rec.update(tier_of(wa) or {})
         if blurbs:

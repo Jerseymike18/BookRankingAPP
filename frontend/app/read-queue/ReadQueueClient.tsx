@@ -1,6 +1,6 @@
 "use client";
 
-import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores } from "./queue-parts";
+import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
 import { SeriesQueueList } from "@/components/SeriesQueueList";
 import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
@@ -307,6 +307,8 @@ function RecExpandedPanel({
           )}
         </div>
       )}
+
+      <WhyThisScore why={rec.why} genre={rec.genre} wa={rec.wa} />
 
       {/* Component scores */}
       <ComponentScores components={rec.components} genre={rec.genre} />
