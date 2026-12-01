@@ -1,6 +1,7 @@
 "use client";
 
 import { KindTitle } from "@/components/Switches";
+import { ALL_SERIES, seriesOptions, bySeriesNumber } from "@/lib/series-filter";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
@@ -875,6 +876,11 @@ export default function NonfictionReadQueueClient({
   const [fGenre, setFGenre] = useState("All genres");
   const [fLength, setFLength] = useState("Any");
   const [fType, setFType] = useState("Any");
+  const [fSeries, setFSeries] = useState(ALL_SERIES);
+  const seriesList = useMemo(
+    () => seriesOptions(recommendations.filter((r) => !deletedTitles.has(r.title))),
+    [recommendations, deletedTitles],
+  );
   const [fAuthor, setFAuthor] = useState("");
   const [fKeyword, setFKeyword] = useState("");
 
@@ -885,11 +891,12 @@ export default function NonfictionReadQueueClient({
 
   const results = useMemo(() => {
     let list = recommendations.filter((r) => !deletedTitles.has(r.title));
-    // Title lookup — matches the series name too (mirrors fiction).
+    // Book lookup by title; series have their own picker.
     if (fTitle.trim()) {
       const q = fTitle.trim().toLowerCase();
-      list = list.filter((r) => r.title.toLowerCase().includes(q) || r.series.toLowerCase().includes(q));
+      list = list.filter((r) => r.title.toLowerCase().includes(q));
     }
+    if (fSeries !== ALL_SERIES) list = list.filter((r) => r.series.trim() === fSeries);
     if (fGenre !== "All genres") list = list.filter((r) => r.genre === fGenre);
     if (fLength !== "Any") {
       if (fLength === "Short (<100K)") list = list.filter((r) => r.words !== null && r.words < 100_000);
@@ -901,22 +908,24 @@ export default function NonfictionReadQueueClient({
     if (fKeyword.trim()) { const q = fKeyword.trim().toLowerCase(); list = list.filter((r) => r.keywords.toLowerCase().includes(q)); }
     // Attach a mood score (null when no mood is active) so sort + render can use it.
     return list.map((r) => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
-  }, [recommendations, deletedTitles, fTitle, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
+  }, [recommendations, deletedTitles, fTitle, fSeries, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
 
   // A lookup miss only means "not on your to-read list" when nothing else filters.
   const otherFiltersActive =
-    fGenre !== "All genres" || fLength !== "Any" || fType !== "Any" || !!fAuthor.trim() || !!fKeyword.trim();
+    fSeries !== ALL_SERIES || fGenre !== "All genres" || fLength !== "Any" || fType !== "Any" || !!fAuthor.trim() || !!fKeyword.trim();
 
   const sortedResults = useMemo(() => {
     const mult = sortDir === "desc" ? -1 : 1;
     return [...results].sort((a, b) => {
       // Mood sort with no moods dialed up falls back to predicted-rank (WA) order.
       if (sortField === "mood" && !hasMoods) {
+        // One series picked: show it in reading order.
+        if (fSeries !== ALL_SERIES) return bySeriesNumber(a.rec, b.rec);
         return (a.rec.predicted_rank ?? Infinity) - (b.rec.predicted_rank ?? Infinity);
       }
       return mult * (sortValue(a.rec, a.moodScore, sortField) - sortValue(b.rec, b.moodScore, sortField));
     });
-  }, [results, sortField, sortDir, hasMoods]);
+  }, [results, sortField, sortDir, hasMoods, fSeries]);
 
   function handleSortClick(field: NfSortField) {
     if (field === sortField) setSortDir((d) => (d === "desc" ? "asc" : "desc"));
@@ -968,7 +977,15 @@ export default function NonfictionReadQueueClient({
           <section className="mb-6 rounded-xl p-5" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
             <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>Filters</h2>
             <div className="flex flex-wrap gap-3">
-              <FilterText placeholder="Title or series…" value={fTitle} onChange={setFTitle} />
+              <FilterText placeholder="Book title…" value={fTitle} onChange={setFTitle} />
+              {seriesList.length > 0 && (
+                <FilterSelect value={fSeries} onChange={setFSeries}>
+                  <option value={ALL_SERIES}>All series</option>
+                  {seriesList.map((s) => (
+                    <option key={s.name} value={s.name}>{s.name} ({s.count})</option>
+                  ))}
+                </FilterSelect>
+              )}
               {genreOptions.length > 1 && (
                 <FilterSelect value={fGenre} onChange={setFGenre}>
                   <option value="All genres">All genres</option>
