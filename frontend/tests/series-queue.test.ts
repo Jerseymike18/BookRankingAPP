@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupSeries, filterSeries, sortSeries, SERIES_LENGTH_BANDS, inCountBand } from "../lib/series-queue";
+import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_LENGTH_BANDS, inCountBand } from "../lib/series-queue";
 
 const rec = (title: string, series: string, n: number | null, wa: number | null, words: number | null, genre = "Fantasy") => ({
   rec: { title, author: "A", genre, series, series_number: n, words, wa, keywords: "" },
@@ -31,7 +31,7 @@ describe("groupSeries", () => {
 
 describe("filterSeries", () => {
   const g = groupSeries(items);
-  const base = { text: "", genre: "All genres", author: "", keyword: "", count: "Any", length: SERIES_LENGTH_BANDS.fiction[0] };
+  const base = { text: "", genre: "All genres", count: "Any", length: SERIES_LENGTH_BANDS.fiction[0] };
   it("filters by series genre, count and total length", () => {
     expect(filterSeries(g, { ...base, genre: "Sci-Fi" }).map((s) => s.name)).toEqual(["Alpha"]);
     expect(filterSeries(g, { ...base, count: "2–3 books" }).map((s) => s.name)).toEqual(["Beta"]);
@@ -39,6 +39,20 @@ describe("filterSeries", () => {
   });
   it("text matches the series name or any book title", () => {
     expect(filterSeries(g, { ...base, text: "b2" }).map((s) => s.name)).toEqual(["Beta"]);
+  });
+  it("text also matches an author or keyword tag", () => {
+    expect(filterSeries(g, { ...base, text: "a" }).length).toBe(2);
+  });
+});
+
+describe("matchesQuery", () => {
+  const rec = { title: "The Way of Kings", series: "Stormlight", author: "Brandon Sanderson", keywords: "epic, magic" };
+  it("matches title, series, author or tag, case-insensitive", () => {
+    for (const q of ["way", "STORM", "sanderson", "magic", "", "  "]) expect(matchesQuery(rec, q)).toBe(true);
+    expect(matchesQuery(rec, "dune")).toBe(false);
+  });
+  it("tolerates a missing series or keywords", () => {
+    expect(matchesQuery({ title: "X", author: "Y", series: null, keywords: undefined }, "y")).toBe(true);
   });
 });
 

@@ -110,25 +110,27 @@ export function inLengthBand(words: number | null, band: { id: string; lo: numbe
   return words != null && words >= band.lo && words < band.hi;
 }
 
+/** The To-Read search box: a book matches when its title, series, author or
+ *  keyword tags contain the query (case-insensitive). An empty query matches all. */
+export function matchesQuery(rec: { title: string; series?: string | null; author: string; keywords?: string | null }, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [rec.title, rec.series ?? "", rec.author, rec.keywords ?? ""].some((s) => s.toLowerCase().includes(q));
+}
+
 export type SeriesFilters = {
+  /** The search box — see `matchesQuery`; a series matches when any of its books does. */
   text: string;
   genre: string;
-  author: string;
-  keyword: string;
   count: string;
   length: { id: string; lo: number; hi: number };
 };
 
 /** Apply the To-Read filters at series level. */
 export function filterSeries<I extends { rec: SeriesBook }>(groups: SeriesGroup<I>[], f: SeriesFilters): SeriesGroup<I>[] {
-  const text = f.text.trim().toLowerCase();
-  const author = f.author.trim().toLowerCase();
-  const kw = f.keyword.trim().toLowerCase();
   return groups.filter((g) =>
-    (!text || g.name.toLowerCase().includes(text) || g.items.some((i) => i.rec.title.toLowerCase().includes(text))) &&
+    (!f.text.trim() || g.name.toLowerCase().includes(f.text.trim().toLowerCase()) || g.items.some((i) => matchesQuery(i.rec, f.text))) &&
     (f.genre === "All genres" || g.genre === f.genre) &&
-    (!author || g.items.some((i) => i.rec.author.toLowerCase().includes(author))) &&
-    (!kw || g.items.some((i) => (i.rec.keywords ?? "").toLowerCase().includes(kw))) &&
     inCountBand(g.count, f.count) &&
     inLengthBand(g.words, f.length),
   );

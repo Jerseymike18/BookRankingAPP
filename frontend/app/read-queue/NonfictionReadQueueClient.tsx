@@ -1,8 +1,9 @@
 "use client";
 
 import { KindTitle, ViewModeButtons } from "@/components/Switches";
+import { MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
 import { SeriesQueueList } from "@/components/SeriesQueueList";
-import { groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
+import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
 import EmptyState from "@/components/EmptyState";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
@@ -78,54 +79,6 @@ function moodScoreFor(rec: NonfictionRecommendation, active: Record<string, numb
     }
   }
   return den > 0 ? num / den : null;
-}
-
-/* ── Mood control (±, 0–5) — mirrors the fiction MoodInput ─────────────── */
-function MoodInput({ name, value, onChange }: { name: string; value: number; onChange: (v: number) => void }) {
-  const comps = NF_MOOD_COMPONENTS[name];
-  const active = value > 0;
-  return (
-    <div
-      className="rounded-xl p-3 flex flex-col gap-2"
-      style={{
-        background: active ? "var(--color-sage-light)" : "var(--color-surface)",
-        border: `1px solid ${active ? "var(--color-sage)" : "var(--color-rule)"}`,
-        transition: "background 150ms, border-color 150ms",
-      }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold leading-tight" style={{ color: active ? "var(--color-sage)" : "var(--color-ink)", fontFamily: "var(--font-display)" }}>
-          {name}
-        </span>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <button
-            onClick={() => onChange(Math.max(0, value - 1))}
-            disabled={value === 0}
-            className="w-6 h-6 rounded flex items-center justify-center disabled:opacity-30"
-            style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
-            aria-label={`Decrease ${name}`}
-          >
-            <Glyph name="minus" size={12} />
-          </button>
-          <span className="w-5 text-center text-sm font-bold tabular-nums" style={{ color: active ? "var(--color-sage)" : "var(--color-muted)", fontFamily: "var(--font-display)" }}>
-            {value}
-          </span>
-          <button
-            onClick={() => onChange(Math.min(5, value + 1))}
-            disabled={value === 5}
-            className="w-6 h-6 rounded flex items-center justify-center disabled:opacity-30"
-            style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
-            aria-label={`Increase ${name}`}
-          >
-            <Glyph name="plus" size={12} />
-          </button>
-        </div>
-      </div>
-      <p className="text-xs leading-tight" style={{ color: "var(--color-muted)" }}>
-        {comps.map((c) => componentLabel(c, "nonfiction")).join(" · ")}
-      </p>
-    </div>
-  );
 }
 
 /* ── Component scores (grouped by the 3 nonfiction categories) ─────────── */
@@ -472,33 +425,6 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
         </div>
       )}
     </div>
-  );
-}
-
-/* ── Filter inputs ────────────────────────────────────────────────────── */
-function FilterSelect({ value, onChange, children }: { value: string; onChange: (v: string) => void; children: React.ReactNode }) {
-  return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
-      style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)", fontFamily: "var(--font-body)" }}
-    >
-      {children}
-    </select>
-  );
-}
-
-function FilterText({ placeholder, value, onChange }: { placeholder: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <input
-      type="text"
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2 min-w-0"
-      style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)", fontFamily: "var(--font-body)" }}
-    />
   );
 }
 
@@ -873,7 +799,7 @@ export default function NonfictionReadQueueClient({
   const hasMoods = Object.keys(active).length > 0;
 
   /* Filters */
-  const [fTitle, setFTitle] = useState("");
+  const [fQuery, setFQuery] = useState("");
   const [fGenre, setFGenre] = useState("All genres");
   const [fLength, setFLength] = useState("Any");
   const [fType, setFType] = useState("Any");
@@ -882,8 +808,6 @@ export default function NonfictionReadQueueClient({
   const [fCount, setFCount] = useState<string>("Any");
   const [fSeriesLen, setFSeriesLen] = useState<string>("Any");
   const [seriesSort, setSeriesSort] = useState<{ key: SeriesSortField; dir: "asc" | "desc" }>({ key: "mood", dir: "desc" });
-  const [fAuthor, setFAuthor] = useState("");
-  const [fKeyword, setFKeyword] = useState("");
 
   const genreOptions = useMemo(
     () => Array.from(new Set(recommendations.map((r) => r.genre).filter(Boolean))).sort(),
@@ -892,11 +816,8 @@ export default function NonfictionReadQueueClient({
 
   const results = useMemo(() => {
     let list = recommendations.filter((r) => !deletedTitles.has(r.title));
-    // Title lookup — matches the series name too (mirrors fiction).
-    if (fTitle.trim()) {
-      const q = fTitle.trim().toLowerCase();
-      list = list.filter((r) => r.title.toLowerCase().includes(q) || r.series.toLowerCase().includes(q));
-    }
+    // The search box — title, series, author or keyword tag.
+    if (fQuery.trim()) list = list.filter((r) => matchesQuery(r, fQuery));
     if (fGenre !== "All genres") list = list.filter((r) => r.genre === fGenre);
     if (fLength !== "Any") {
       if (fLength === "Short (<100K)") list = list.filter((r) => r.words !== null && r.words < 100_000);
@@ -904,11 +825,9 @@ export default function NonfictionReadQueueClient({
       else list = list.filter((r) => r.words !== null && r.words > 200_000);
     }
     if (fType !== "Any") list = list.filter((r) => (fType === "Series" ? r.series.length > 0 : r.series.length === 0));
-    if (fAuthor.trim()) { const q = fAuthor.trim().toLowerCase(); list = list.filter((r) => r.author.toLowerCase().includes(q)); }
-    if (fKeyword.trim()) { const q = fKeyword.trim().toLowerCase(); list = list.filter((r) => r.keywords.toLowerCase().includes(q)); }
     // Attach a mood score (null when no mood is active) so sort + render can use it.
     return list.map((r) => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
-  }, [recommendations, deletedTitles, fTitle, fGenre, fLength, fType, fAuthor, fKeyword, hasMoods, active]);
+  }, [recommendations, deletedTitles, fQuery, fGenre, fLength, fType, hasMoods, active]);
 
   const seriesGroups = useMemo(() => {
     const all = recommendations
@@ -916,17 +835,24 @@ export default function NonfictionReadQueueClient({
       .map((r) => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
     const len = SERIES_LENGTH_BANDS.nonfiction.find((b) => b.id === fSeriesLen) ?? SERIES_LENGTH_BANDS.nonfiction[0];
     const groups = filterSeries(groupSeries(all), {
-      text: fTitle, genre: fGenre, author: fAuthor, keyword: fKeyword, count: fCount, length: len,
+      text: fQuery, genre: fGenre, count: fCount, length: len,
     });
     // Mood sort needs a mood; without one it falls back to the average.
     const key = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
     return sortSeries(groups, key, seriesSort.dir);
-  }, [recommendations, deletedTitles, hasMoods, active, fTitle, fGenre, fAuthor, fKeyword, fCount, fSeriesLen, seriesSort]);
+  }, [recommendations, deletedTitles, hasMoods, active, fQuery, fGenre, fCount, fSeriesLen, seriesSort]);
   const seriesSortKey: SeriesSortField = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
 
   // A lookup miss only means "not on your to-read list" when nothing else filters.
-  const otherFiltersActive =
-    fGenre !== "All genres" || fLength !== "Any" || fType !== "Any" || !!fAuthor.trim() || !!fKeyword.trim();
+  const activeFilterCount =
+    (fGenre !== "All genres" ? 1 : 0) +
+    (mode === "series"
+      ? (fSeriesLen !== "Any" ? 1 : 0) + (fCount !== "Any" ? 1 : 0)
+      : (fLength !== "Any" ? 1 : 0) + (fType !== "Any" ? 1 : 0));
+  const otherFiltersActive = activeFilterCount > 0;
+  const clearFilters = () => {
+    setFGenre("All genres"); setFLength("Any"); setFType("Any"); setFSeriesLen("Any"); setFCount("Any");
+  };
 
   const sortedResults = useMemo(() => {
     const mult = sortDir === "desc" ? -1 : 1;
@@ -968,69 +894,47 @@ export default function NonfictionReadQueueClient({
         />
       ) : tab === "list" ? (
         <>
-          {/* Mood — dial a mood up to re-rank the to-read list (mirrors fiction). */}
-          <section className="mb-6 rounded-xl p-5" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-            <div className="flex items-center justify-between mb-1">
-              <h2 className="section-title" style={{ color: "var(--color-ink)" }}>Mood</h2>
-              {hasMoods && (
-                <button onClick={resetMoods} className="btn-quiet text-xs px-2 py-1 rounded-lg" style={{ color: "var(--color-muted)" }}>
-                  Reset all
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {NF_MOOD_NAMES.map((name) => (
-                <MoodInput key={name} name={name} value={moodWeights[name] ?? 0} onChange={(v) => setMood(name, v)} />
-              ))}
-            </div>
-          </section>
+          <MoodPanel moods={NF_MOOD_COMPONENTS} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
 
-          {/* Filters */}
-          <section className="mb-6 rounded-xl p-5" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-            <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>Filters</h2>
-            <ViewModeButtons
-              ariaLabel="Show"
-              className="mb-4"
-              modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
-              value={mode}
-              onChange={setMode}
-            />
-            <div className="flex flex-wrap gap-3">
-              <FilterText placeholder={mode === "series" ? "Series or book…" : "Title or series…"} value={fTitle} onChange={setFTitle} />
-              {genreOptions.length > 1 && (
-                <FilterSelect value={fGenre} onChange={setFGenre}>
-                  <option value="All genres">All genres</option>
-                  {genreOptions.map((g) => <option key={g} value={g}>{g}</option>)}
+          <ViewModeButtons
+            ariaLabel="Show"
+            className="mb-3"
+            modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
+            value={mode}
+            onChange={setMode}
+          />
+          <QueueFilterBar query={fQuery} onQuery={setFQuery} activeCount={activeFilterCount} onClear={clearFilters}>
+            {genreOptions.length > 1 && (
+              <FilterSelect label="Genre" value={fGenre} onChange={setFGenre}>
+                <option value="All genres">All genres</option>
+                {genreOptions.map((g) => <option key={g} value={g}>{g}</option>)}
+              </FilterSelect>
+            )}
+            {mode === "series" ? (
+              <>
+                <FilterSelect label="Series length" value={fSeriesLen} onChange={setFSeriesLen}>
+                  {SERIES_LENGTH_BANDS.nonfiction.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
                 </FilterSelect>
-              )}
-              {mode === "series" ? (
-                <>
-                  <FilterSelect value={fSeriesLen} onChange={setFSeriesLen}>
-                    {SERIES_LENGTH_BANDS.nonfiction.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-                  </FilterSelect>
-                  <FilterSelect value={fCount} onChange={setFCount}>
-                    {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
-                  </FilterSelect>
-                </>
-              ) : (
-                <>
-              <FilterSelect value={fLength} onChange={setFLength}>
-                <option value="Any">Any length</option>
-                <option value="Short (<100K)">Short (&lt;100K)</option>
-                <option value="Medium (100–200K)">Medium (100–200K)</option>
-                <option value="Long (>200K)">Long (&gt;200K)</option>
-              </FilterSelect>
-              <FilterSelect value={fType} onChange={setFType}>
-                <option value="Any">Any type</option>
-                <option value="Series">Series</option>
-                <option value="Standalone">Standalone</option>
-              </FilterSelect>
-                </>
-              )}
-              <FilterText placeholder="Author contains…" value={fAuthor} onChange={setFAuthor} />
-              <FilterText placeholder="Keyword tag…" value={fKeyword} onChange={setFKeyword} />
-            </div>
-          </section>
+                <FilterSelect label="Books" value={fCount} onChange={setFCount}>
+                  {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
+                </FilterSelect>
+              </>
+            ) : (
+              <>
+                <FilterSelect label="Length" value={fLength} onChange={setFLength}>
+                  <option value="Any">Any length</option>
+                  <option value="Short (<100K)">Short (&lt;100K)</option>
+                  <option value="Medium (100–200K)">Medium (100–200K)</option>
+                  <option value="Long (>200K)">Long (&gt;200K)</option>
+                </FilterSelect>
+                <FilterSelect label="Type" value={fType} onChange={setFType}>
+                  <option value="Any">Any type</option>
+                  <option value="Series">Series</option>
+                  <option value="Standalone">Standalone</option>
+                </FilterSelect>
+              </>
+            )}
+          </QueueFilterBar>
 
           {/* Results */}
           <section>
@@ -1042,8 +946,7 @@ export default function NonfictionReadQueueClient({
                 </div>
               </div>
               <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                click a column header to sort · click a row to expand ·{" "}
-                <span title="A good outcome — roughly the 76th percentile, one you'd beat about 1 in 4 reads (not the range ceiling). Sorting by Upside surfaces under-rated picks.">Upside ≈ 76th-pct</span> ·{" "}
+                {mode === "books" && sortField === "upside" && "Upside ≈ a 76th-percentile outcome · "}
                 <span title="Small-sample directional band from the nonfiction leave-one-out residuals — the same width for every book and NOT yet calibrated (n≈6).">range is directional</span>
               </span>
             </div>
@@ -1078,12 +981,12 @@ export default function NonfictionReadQueueClient({
             ) : results.length === 0 ? (
               <EmptyState
                 compact
-                title={fTitle.trim() && !otherFiltersActive ? `No “${fTitle.trim()}” on your list` : "No books match"}
-                body={fTitle.trim() && !otherFiltersActive
+                title={fQuery.trim() && !otherFiltersActive ? `No “${fQuery.trim()}” on your list` : "No books match"}
+                body={fQuery.trim() && !otherFiltersActive
                   ? "Predict it and it's saved here, scored for your mood."
                   : "Loosen a filter to see more of your to-read list."}
-                action={fTitle.trim() && !otherFiltersActive
-                  ? { label: "Predict it", href: `/predict?title=${encodeURIComponent(fTitle.trim())}` }
+                action={fQuery.trim() && !otherFiltersActive
+                  ? { label: "Predict it", href: `/predict?title=${encodeURIComponent(fQuery.trim())}` }
                   : undefined}
               />
             ) : (
