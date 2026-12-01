@@ -37,7 +37,7 @@
       "rank": 1,
       "series": "",
       "series_number": null,
-      "tier": "S",
+      "tier": "B",
       "title": "The Anxious Generation",
       "total_average": 8.2967,
       "wa": 8.491,
@@ -217,7 +217,7 @@
       "rank": 5,
       "series": "",
       "series_number": null,
-      "tier": "D",
+      "tier": "C",
       "title": "Bringing Down the House",
       "total_average": 7.1,
       "wa": 7.0193,
@@ -280,11 +280,11 @@
   ],
   "tier_counts": {
     "A": 0,
-    "B": 2,
-    "C": 1,
-    "D": 1,
+    "B": 3,
+    "C": 2,
+    "D": 0,
     "F": 1,
-    "S": 1,
+    "S": 0,
     "S+": 0
   },
   "tier_order": [

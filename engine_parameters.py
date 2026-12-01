@@ -326,6 +326,15 @@ def build_engine_parameters(books, gw, gcw, r2, resid_sd, residuals=None,
         "cold_start": _cold_start_block(cold_term),
         "score_anchors": _score_anchor_block(anchors),
         "series_model": _series_model_block(),
+        # Fixed tier cutoffs (views.TIER_CUTOFFS), read live. Book tiers band on
+        # WA (fiction) / Total Average (nonfiction); series on Total Average.
+        "tiers": {
+            "method": "fixed score cutoffs",
+            "order": list(views.TIER_ORDER),
+            "splus": {"books": 9.5, "series": 9.0},
+            "cutoffs": {name: cut for name, cut in views.TIER_CUTOFFS},
+            "series_s_cutoff": views.SERIES_S_CUTOFF,
+        },
         "models": {
             "research": rm.MODEL,
             "discover": rp.DISCOVER_MODEL,

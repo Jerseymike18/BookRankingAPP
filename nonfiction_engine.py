@@ -16,7 +16,7 @@ WHAT'S HERE
   total_average / category_average / add_total_average
   rank_table()               : nonfiction ranked by Total Average (the workbook's
                                nonfiction ranking — there is no nonfiction WA there).
-  tier_bands()               : reuses fiction's exact tier thresholds (views.tier_bands).
+  tier_bands()               : reuses fiction's fixed tier cutoffs (views.tier_bands).
   series_aggregate()         : per-series rollup (simple group means; nonfiction has
                                no series yet, and the fiction length-bonus is fiction-
                                calibrated, so it is intentionally NOT applied here).
@@ -222,11 +222,12 @@ def add_total_average(books):
     return out
 
 
-def tier_bands(df, score_col="Total Average", splus_threshold=9.5):
+def tier_bands(df, score_col="Total Average", splus_threshold=9.5, s_cutoff=None):
     """Tier nonfiction by Total Average. Reuses fiction's exact band logic — the
-    workbook defines no nonfiction-specific thresholds (confirmed), so per the
-    brief we reuse fiction's (S+ >= 9.5, then ~9/15/25/25/15/10% percentiles)."""
-    return _fv.tier_bands(df, score_col=score_col, splus_threshold=splus_threshold)
+    workbook defines no nonfiction-specific thresholds (confirmed), so it shares
+    fiction's fixed cutoffs (views.TIER_CUTOFFS; S+ >= 9.5)."""
+    return _fv.tier_bands(df, score_col=score_col, splus_threshold=splus_threshold,
+                          s_cutoff=s_cutoff)
 
 
 def tier_counts(df_with_tier):

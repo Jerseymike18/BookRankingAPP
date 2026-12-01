@@ -2032,33 +2032,24 @@ def _tier_lookup(books, score_col: str, band):
     """score -> the tier (+ slot) an unread book with that score would take in the
     library today, for scoring many books against one library (the read queue).
 
-    Adding one book to the library and banding the result (what _preview_tier
-    does) gives a label for each sorted position that depends only on the
-    cohort size and how many rows clear the S+ line. So the engine's `band` runs
-    TWICE — once with the extra row above the S+ line, once below — and each
-    book's tier is read off by its position (rated books scoring strictly above
-    it). Same answer as _preview_tier per book, without ~N banding calls."""
+    Tiers are fixed score ranges (views.TIER_CUTOFFS), so the tier comes from the
+    score alone: `band` labels the library once, and the slot is how many library
+    books in that tier score strictly above it. Same answer as _preview_tier per
+    book, without ~N banding calls."""
     lib = (books[["Book", score_col]].dropna(subset=[score_col])
            if len(books) else pd.DataFrame(columns=["Book", score_col]))
-    vals = lib[score_col].to_numpy(dtype=float)
-    if len(vals) == 0:
+    if len(lib) == 0:
         return lambda score: None
-
-    def labels_with(extra: float) -> list:
-        df = pd.concat([lib, pd.DataFrame([{"Book": _PREVIEW_ROW, score_col: extra}])],
-                       ignore_index=True)
-        return list(band(df, score_col, 9.5)["Tier"])
-
-    by_flag = {True: labels_with(10.0), False: labels_with(-1.0)}
+    tiered = band(lib, score_col, 9.5)
+    by_tier = {t: g[score_col].to_numpy(dtype=float) for t, g in tiered.groupby("Tier")}
 
     def tier_of(score: float) -> Optional[dict]:
-        if score != score:
+        tier = views_mod.tier_for(score, 9.5)
+        if tier is None:
             return None
-        labels = by_flag[bool(score >= 9.5)]
-        k = int((vals > score).sum())
-        tier = labels[k]
-        first = labels.index(tier)
-        return {"tier": tier, "tier_index": k - first, "tier_count": labels.count(tier)}
+        peers = by_tier.get(tier, np.array([]))
+        return {"tier": tier, "tier_index": int((peers > score).sum()),
+                "tier_count": int(len(peers)) + 1}
 
     return tier_of
 
@@ -2601,33 +2592,11 @@ def _tier_payload(books, category_components, snum_map, year=None):
     if year is not None:
         books = books[books["Year"] == year]
 
-    books = books.sort_values("WA", ascending=False).reset_index(drop=True)
-
-    SPLUS_THRESHOLD = 9.5
-    BAND_FRACTIONS = [("S", 0.09), ("A", 0.15), ("B", 0.25), ("C", 0.25), ("D", 0.15), ("F", 0.10)]
-    TIER_ORDER = ["S+", "S", "A", "B", "C", "D", "F"]
-
-    n = len(books)
-    n_splus = int((books["WA"] >= SPLUS_THRESHOLD).sum())
-    remaining = n - n_splus
-
-    bounds, acc = [], 0.0
-    for name, frac in BAND_FRACTIONS:
-        acc += frac
-        bounds.append((name, int(round(acc * remaining))))
-
-    tiers = []
-    for i in range(n):
-        if i < n_splus:
-            tiers.append("S+")
-            continue
-        j = i - n_splus
-        placed = "F"
-        for name, b in bounds:
-            if j < b:
-                placed = name
-                break
-        tiers.append(placed)
+    # The engine's own banding (views.tier_bands), sorted best-first — this route
+    # used to carry its own copy of the band logic.
+    books = views_mod.tier_bands(books, "WA", 9.5)
+    tiers = list(books["Tier"])
+    TIER_ORDER = views_mod.TIER_ORDER
 
     result = []
     for i, ((_, row), tier) in enumerate(zip(books.iterrows(), tiers)):
@@ -4518,7 +4487,8 @@ def get_series_tiers(user_id: str = Depends(auth.get_current_user_id)):
     if sa.empty:
         return {"series": [], "tier_order": views_mod.TIER_ORDER, "tier_counts": {}}
     sa_renamed = sa.rename(columns={"Adjusted WA": "Total Average"})
-    tiered = views_mod.tier_bands(sa_renamed, "Total Average", 9.0)
+    tiered = views_mod.tier_bands(sa_renamed, "Total Average", 9.0,
+                                  s_cutoff=views_mod.SERIES_S_CUTOFF)
     result = []
     for _, row in tiered.iterrows():
         result.append({
@@ -4724,7 +4694,7 @@ def get_nf_series_tiers(user_id: str = Depends(auth.get_current_user_id)):
     if sa.empty:
         return {"series": [], "tier_order": views_mod.TIER_ORDER, "tier_counts": {}}
     tiered = nfe.tier_bands(sa.rename(columns={"Avg Total Average": "Total Average"}),
-                            "Total Average", 9.0)
+                            "Total Average", 9.0, s_cutoff=views_mod.SERIES_S_CUTOFF)
     result = []
     for _, row in tiered.iterrows():
         result.append({

@@ -12,7 +12,7 @@ WHAT'S HERE
                          category averages (each a plain mean of its components).
                          Distinct from WA (the genre-weighted average).
   add_total_average(...): attach a "Total Average" column to a books frame.
-  tier_bands(...)      : group rows into S+/S/A/B/C/D/F bands (the TierList port).
+  tier_bands(...)      : group rows into S+/S/A/B/C/D/F by fixed score cutoffs.
   series_aggregate(...): per-series rollup (avg Total Average, avg WA, count)
                          plus the series-quality score — see the model notes
                          above series_quality_terms().
@@ -31,11 +31,37 @@ import pandas as pd
 # category-average label used in the Timeline / stats views.
 CATEGORY_ORDER = ["Story", "Character", "Aesthetics", "Theme", "Worldbuilding"]
 
-# Band definition shared by the book and series tier lists: S+ is threshold-based
-# (a fixed Total-Average cutoff), the rest are percentile bands over what remains.
-_BAND_FRACTIONS = [("S", 0.09), ("A", 0.15), ("B", 0.25),
-                   ("C", 0.25), ("D", 0.15), ("F", 0.10)]
+# Band definition shared by the book, series and nonfiction tier lists: FIXED
+# score cutoffs (owner decision, 2026-12-01), replacing the old percentile split
+# (~9/15/25/25/15/10% of the non-S+ rows). A tier now means a score range, so a
+# book's tier no longer moves when other books are added, and a year's tier list
+# is that year's books on the same scale. The cutoffs started from where the old
+# percentile bands fell on the owner's library, with S raised to 9.0. S+ keeps
+# its own `splus_threshold` (9.5 for books, 9.0 for series). Series start S
+# lower, at SERIES_S_CUTOFF, because their S+ line sits at 9.0 — with the book S
+# cutoff of 9.0 no series could ever be S. One set of cutoffs for every reader.
+TIER_CUTOFFS = [("S", 9.0), ("A", 8.5), ("B", 7.75), ("C", 7.1), ("D", 6.2)]   # F below
+SERIES_S_CUTOFF = 8.85
 TIER_ORDER = ["S+", "S", "A", "B", "C", "D", "F"]
+
+
+def tier_for(score, splus_threshold=9.5, s_cutoff=None):
+    """The tier a single score falls in (None for a missing score). `s_cutoff`
+    overrides where S starts (SERIES_S_CUTOFF for series); None = the book cutoff."""
+    try:
+        score = float(score)
+    except (TypeError, ValueError):
+        return None
+    if score != score:
+        return None
+    if score >= splus_threshold:
+        return "S+"
+    for name, cut in TIER_CUTOFFS:
+        if name == "S" and s_cutoff is not None:
+            cut = s_cutoff
+        if score >= cut:
+            return name
+    return "F"
 
 
 # ---------------------------------------------------------------------------
@@ -77,36 +103,14 @@ def add_total_average(books):
 # ---------------------------------------------------------------------------
 # Tier banding — S+/S/A/B/C/D/F (the TierList sheet port).
 # ---------------------------------------------------------------------------
-def tier_bands(df, score_col="Total Average", splus_threshold=9.5):
-    """Assign each row a tier. S+ = score >= splus_threshold; the remaining rows
-    are ranked by score (descending) and split into S/A/B/C/D/F by the percentile
-    bands (~9/15/25/25/15/10%). Returns a copy sorted best-first with a 'Tier'
-    column. Counts per tier follow from the data — call tier_counts() to display
-    them."""
+def tier_bands(df, score_col="Total Average", splus_threshold=9.5, s_cutoff=None):
+    """Assign each row a tier from its own score: S+ = score >= splus_threshold,
+    then the fixed TIER_CUTOFFS (S >= 9.0, A >= 8.5, B >= 7.75, C >= 7.1,
+    D >= 6.2, F below; series pass s_cutoff=SERIES_S_CUTOFF). Returns a copy
+    sorted best-first with a 'Tier' column. Counts per tier follow from the
+    data — call tier_counts() to display them."""
     out = df.sort_values(score_col, ascending=False).reset_index(drop=True)
-    n = len(out)
-    n_splus = int((out[score_col] >= splus_threshold).sum())
-    remaining = n - n_splus
-
-    # Cumulative row-index boundaries for each band, over the non-S+ rows.
-    bounds, acc = [], 0.0
-    for name, frac in _BAND_FRACTIONS:
-        acc += frac
-        bounds.append((name, int(round(acc * remaining))))
-
-    labels = []
-    for i in range(n):
-        if i < n_splus:
-            labels.append("S+")
-            continue
-        j = i - n_splus
-        placed = "F"
-        for name, b in bounds:
-            if j < b:
-                placed = name
-                break
-        labels.append(placed)
-    out["Tier"] = labels
+    out["Tier"] = [tier_for(v, splus_threshold, s_cutoff) or "F" for v in out[score_col]]
     return out
 
 

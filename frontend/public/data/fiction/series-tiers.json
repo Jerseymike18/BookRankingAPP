@@ -34,7 +34,7 @@
       "peak": 0.297,
       "peak_lift": 0.991,
       "series": "The Wheel of Time",
-      "tier": "S",
+      "tier": "A",
       "unfinished": 0.0,
       "weakest_pct": 0.3776
     },
@@ -53,7 +53,7 @@
       "peak": 0.083,
       "peak_lift": 0.277,
       "series": "Lord of the Rings",
-      "tier": "S",
+      "tier": "A",
       "unfinished": 0.0,
       "weakest_pct": 0.5804
     },
@@ -110,7 +110,7 @@
       "peak": 0.154,
       "peak_lift": 0.515,
       "series": "Remembrance of Earth's Past",
-      "tier": "A",
+      "tier": "B",
       "unfinished": -0.1,
       "weakest_pct": 0.5385
     },
@@ -319,7 +319,7 @@
       "peak": 0.162,
       "peak_lift": 0.54,
       "series": "Gentleman Bastards",
-      "tier": "C",
+      "tier": "D",
       "unfinished": -0.1,
       "weakest_pct": 0.1678
     },
@@ -376,7 +376,7 @@
       "peak": 0.35,
       "peak_lift": 1.365,
       "series": "Ender's Shadow",
-      "tier": "D",
+      "tier": "F",
       "unfinished": 0.0,
       "weakest_pct": 0.0
     },
@@ -395,7 +395,7 @@
       "peak": 0.264,
       "peak_lift": 0.88,
       "series": "Memory, Sorrow, Thorn",
-      "tier": "D",
+      "tier": "F",
       "unfinished": 0.0,
       "weakest_pct": 0.028
     },
@@ -439,12 +439,12 @@
     }
   ],
   "tier_counts": {
-    "A": 3,
-    "B": 6,
-    "C": 5,
-    "D": 4,
-    "F": 2,
-    "S": 2,
+    "A": 4,
+    "B": 7,
+    "C": 4,
+    "D": 3,
+    "F": 4,
+    "S": 0,
     "S+": 1
   },
   "tier_order": [

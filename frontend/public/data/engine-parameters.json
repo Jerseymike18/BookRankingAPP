@@ -733,5 +733,29 @@
     "k_author": 0.5,
     "k_genre": 6.0,
     "slope_lift": 0.5
+  },
+  "tiers": {
+    "cutoffs": {
+      "A": 8.5,
+      "B": 7.75,
+      "C": 7.1,
+      "D": 6.2,
+      "S": 9.0
+    },
+    "method": "fixed score cutoffs",
+    "order": [
+      "S+",
+      "S",
+      "A",
+      "B",
+      "C",
+      "D",
+      "F"
+    ],
+    "series_s_cutoff": 8.85,
+    "splus": {
+      "books": 9.5,
+      "series": 9.0
+    }
   }
 }

@@ -44,8 +44,8 @@ function TierListSingle({
   kind = "fiction",
 }: {
   allData: TiersResponse;
-  // Tier bands are computed within each year's cohort, so the view receives a
-  // per-year snapshot keyed by year. Empty (e.g. nonfiction) → no year tabs.
+  // One snapshot per year, keyed by year (tiers are fixed score ranges, so a
+  // year's list is just that year's books). Empty (e.g. nonfiction) → no year tabs.
   byYear: Record<number, TiersResponse>;
   kind?: BookKind;
 }) {
@@ -148,7 +148,7 @@ function TierListSingle({
 
 /* ── TierList view (wrapper) ──────────────────────────────────────────────
    Fiction / Nonfiction toggle only — no "All". Tier bands are computed within
-   a single track (fiction banded by WA percentiles per-year cohort, nonfiction
+   a single track (fiction banded by WA against the fixed cutoffs, nonfiction
    by Total Average), so a merged S–F ladder has no single well-defined basis.
    Default is Fiction (seeded from ?type= on a redirect). */
 

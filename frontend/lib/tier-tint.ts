@@ -35,7 +35,7 @@ export function positionsInGroups<K>(
 
 /* ── Server tiers → per-book lookup ────────────────────────────────────────
    The rankings list bands each book by the SAME tier the Tier List shows — the
-   server's per-cohort percentile bands, never re-derived here — and shades it by
+   server's fixed-cutoff bands, never re-derived here — and shades it by
    its position inside that tier, ordered exactly as the Tier List orders it
    (primary score descending, stable). */
 

@@ -72,8 +72,10 @@ Thought-Provokingness) · **Worldbuilding** (Depth2, Integration, Originality).
 - **WA** = genre-weighted sum of category averages (`genre_weights`, `component_weights`,
   plus per-user overrides). Everything sorts by WA.
 - **Total Average** = unweighted mean of the five category averages — tier bands and series.
-- **Tier bands:** S+ fixed at Total Average ≥ 9.5 (≥ 9.0 for series); the rest split
-  S/A/B/C/D/F by percentile (~9/15/25/25/15/10%). Spine colors: S+ #7B3FA0 · S #1C8355 ·
+- **Tier bands** (fixed score cutoffs, owner 2026-12-01; `views.TIER_CUTOFFS`): S+ ≥ 9.5
+  (≥ 9.0 for series) · S ≥ 9.0 (≥ 8.85 for series) · A ≥ 8.5 · B ≥ 7.75 · C ≥ 7.1 · D ≥ 6.2 · F below. Fiction
+  books band on WA; series and nonfiction on Total Average. The same cutoffs apply to every
+  reader, and a tier no longer moves when other books are added. Spine colors: S+ #7B3FA0 · S #1C8355 ·
   A #8DB63C · B #F2B134 · C #EE7B4A · D #5B8DEF · F #B9AFA6.
 - **Stored 0 = "not scored"** (rendered "—"; masked to NaN in Total Average).
 - **Nonfiction** is a separate 12-component / 5-category schema with no Worldbuilding and no

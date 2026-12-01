@@ -879,8 +879,12 @@ IS a publish.** The git hooks in `scripts/hooks/` (activate per-clone with
     read live from `views`), so a change to any constant here surfaces on the page
     automatically — same anti-drift rule as the Methodology page. Fiction only:
     nonfiction series have no quality model, so there would be no terms to break down.
-- **Tier bands:** S+ fixed at Total Average ≥ 9.5 (≥ 9.0 for series); remaining books split
-  S/A/B/C/D/F by percentile (~9% / 15% / 25% / 25% / 15% / 10%).
+- **Tier bands:** fixed score cutoffs since 2026-12-01 (`views.TIER_CUTOFFS`):
+  S+ ≥ 9.5 (≥ 9.0 for series) · S ≥ 9.0 (≥ 8.85 for series, whose S+ line is 9.0) · A ≥ 8.5 · B ≥ 7.75 · C ≥ 7.1 · D ≥ 6.2 · F below.
+  They replaced a percentile split (~9% / 15% / 25% / 25% / 15% / 10% of the non-S+ books),
+  starting from where those bands fell on the owner's library, with S raised to 9.0. A
+  fixed scale means a book's tier no longer shifts as other books are added, and each
+  year's tier list uses the same scale.
 - **Tier spine colors:** S+ #2D6A4F · S #4A7C59 · A #7BA87B · B #D4A853 · C #C07C5A ·
   D #7B8FA1 · F #C4B8AD.
 
