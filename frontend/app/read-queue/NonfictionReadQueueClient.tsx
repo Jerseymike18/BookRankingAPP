@@ -881,7 +881,7 @@ export default function NonfictionReadQueueClient({
   const [mode, setMode] = useState<"books" | "series">("books");
   const [fCount, setFCount] = useState<string>("Any");
   const [fSeriesLen, setFSeriesLen] = useState<string>("Any");
-  const [seriesSort, setSeriesSort] = useState<{ key: SeriesSortField; dir: "asc" | "desc" }>({ key: "avg", dir: "desc" });
+  const [seriesSort, setSeriesSort] = useState<{ key: SeriesSortField; dir: "asc" | "desc" }>({ key: "mood", dir: "desc" });
   const [fAuthor, setFAuthor] = useState("");
   const [fKeyword, setFKeyword] = useState("");
 
