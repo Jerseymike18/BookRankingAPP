@@ -11,6 +11,7 @@ import { componentLabel } from "@/lib/format";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { whyView, type WhyBlock } from "@/lib/why-score";
+import { amazonSearchUrl } from "@/lib/buy-link";
 
 // Destructive-action red — the same value the fiction Read-Queue page uses; there
 // is no design token for it (see globals.css). Kept identical for consistency.
@@ -225,6 +226,26 @@ export function WhyThisScore({ why, genre, wa }: { why?: WhyBlock; genre: string
           Includes a small-library adjustment of {v.adjust}.
         </p>
       )}
+    </div>
+  );
+}
+
+/* ── Buy link ─────────────────────────────────────────────────────────── */
+
+/** "Buy on Amazon ↗" — an Amazon books search for the book, in a new tab. */
+export function BuyLink({ title, author }: { title: string; author: string }) {
+  return (
+    <div>
+      <a
+        href={amazonSearchUrl(title, author)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn-quiet inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg no-underline"
+        style={{ color: "var(--color-sage)" }}
+      >
+        Buy on Amazon <span aria-hidden="true">↗</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   );
 }

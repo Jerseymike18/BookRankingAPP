@@ -1,6 +1,6 @@
 "use client";
 
-import { formatInterval, DANGER, NonfictionComponentScores } from "./queue-parts";
+import { formatInterval, DANGER, NonfictionComponentScores, BuyLink } from "./queue-parts";
 import NonfictionUpNextQueue from "./NonfictionUpNextQueue";
 import { KindTitle, ViewModeButtons } from "@/components/Switches";
 import { MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
@@ -167,6 +167,8 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
           <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
         )}
       </div>
+
+      <BuyLink title={rec.title} author={rec.author} />
 
       {/* Blurb */}
       {rec.blurb && (

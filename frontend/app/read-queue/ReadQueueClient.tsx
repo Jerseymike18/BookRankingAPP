@@ -1,6 +1,6 @@
 "use client";
 
-import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore } from "./queue-parts";
+import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
 import { SeriesQueueList } from "@/components/SeriesQueueList";
 import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
@@ -262,6 +262,8 @@ function RecExpandedPanel({
           <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
         )}
       </div>
+
+      <BuyLink title={rec.title} author={rec.author} />
 
       <BlurbBlock blurb={blurb} />
 
