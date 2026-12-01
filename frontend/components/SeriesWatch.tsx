@@ -14,24 +14,12 @@
  */
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { usePredictJobs } from "@/lib/predict-jobs";
+import { usePredictHandoff } from "@/lib/predict-handoff";
 import { useReadOnly } from "@/lib/readonly-context";
 import { fetchSeriesWorks, mapLimited, pickMissing, type MissingBook } from "@/lib/series-watch";
 import { ProgressBar } from "@/components/ProgressBar";
 
 export type WatchSeries = { series: string; author: string; known: string[] };
-
-function usePredictHandoff() {
-  const jobs = usePredictJobs();
-  const router = useRouter();
-  return (title: string, author: string) => {
-    jobs.setRequest("fiction", `${title} by ${author}`);
-    jobs.setActiveKind("fiction");
-    jobs.requestFocusOnArrival();
-    router.push("/predict");
-  };
-}
 
 function MissingRow({ book, author, note }: { book: MissingBook; author: string; note?: string }) {
   const ro = useReadOnly();

@@ -19,16 +19,19 @@ import ExportLibraryButton from "@/components/ExportLibraryButton";
 import { ViewModeButtons } from "@/components/Switches";
 import type { GlyphName } from "@/components/Glyph";
 import Avatar from "@/components/Avatar";
+import TasteMatch from "@/components/TasteMatch";
+import type { RatedBook, PredictedBook } from "@/lib/taste-match";
 
-const TABS = ["rankings", "tiers", "queue", "stats"] as const;
+const TABS = ["rankings", "tiers", "queue", "stats", "match"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABEL: Record<Tab, string> = {
   rankings: "Rankings",
   tiers: "Tier List",
   queue: "To-Read",
   stats: "Stats",
+  match: "Match",
 };
-const TAB_ICON: Record<Tab, GlyphName> = { rankings: "list", tiers: "tiers", queue: "bookmark", stats: "bars" };
+const TAB_ICON: Record<Tab, GlyphName> = { rankings: "list", tiers: "tiers", queue: "bookmark", stats: "bars", match: "check" };
 
 export default function ProfileClient({
   header,
@@ -40,6 +43,7 @@ export default function ProfileClient({
   nonfictionTiers,
   fictionQueue,
   nonfictionQueue,
+  viewer,
 }: {
   header: PublicProfile;
   fictionBooks: BooksResponse;
@@ -50,6 +54,9 @@ export default function ProfileClient({
   nonfictionTiers: { allData: TiersResponse };
   fictionQueue: ReadQueueResponse;
   nonfictionQueue: NonfictionReadQueueResponse;
+  /** The signed-in viewer's own fiction library + To-Read predictions (null on
+   *  their own profile, signed out, or with an empty library — no Match tab). */
+  viewer?: { books: RatedBook[]; toRead: PredictedBook[] } | null;
 }) {
   const [tab, setTab] = useState<Tab>("rankings");
   const name = header.display_name || header.handle;
@@ -74,7 +81,7 @@ export default function ProfileClient({
       </div>
 
       <ViewModeButtons
-        modes={TABS.map((t) => ({ id: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }))}
+        modes={TABS.filter((t) => t !== "match" || viewer).map((t) => ({ id: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }))}
         value={tab}
         onChange={setTab}
         ariaLabel="Profile section"
@@ -104,6 +111,14 @@ export default function ProfileClient({
           />
         )}
         {tab === "stats" && <StatsClient data={stats} />}
+        {tab === "match" && viewer && (
+          <TasteMatch
+            name={name}
+            mine={viewer.books}
+            theirs={fictionBooks.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}
+            myToRead={viewer.toRead}
+          />
+        )}
       </ReadOnlyProvider>
 
       {/* Below the tabs, not above them: this is a footer action on someone

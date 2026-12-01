@@ -7,6 +7,9 @@ import {
   fetchUserReadQueue,
   fetchUserNonfictionReadQueue,
   fetchUserStats,
+  fetchMyProfile,
+  fetchBooks,
+  fetchReadQueue,
   PROFILE_NOT_FOUND,
 } from "@/lib/api";
 import type { TiersResponse } from "@/lib/types";
@@ -30,7 +33,9 @@ export default async function ProfilePage({
   // built OUTSIDE that try. A try around the element did not catch what it looked
   // like it caught — React renders the component long after this frame returns —
   // while it did stand ready to swallow anything thrown constructing it.
-  const data = await loadProfile(handle, token);
+  const [data, me] = await Promise.all([loadProfile(handle, token), loadViewer(token)]);
+  // Your own profile has nothing to match against.
+  const viewer = me && me.handle !== data.header.handle ? me : null;
   return (
     <ProfileClient
       header={data.header}
@@ -42,8 +47,32 @@ export default async function ProfilePage({
       nonfictionTiers={{ allData: data.nonfictionTiersAll }}
       fictionQueue={data.fictionQueue}
       nonfictionQueue={data.nonfictionQueue}
+      viewer={viewer && { books: viewer.books, toRead: viewer.toRead }}
     />
   );
+}
+
+/** The VIEWER's own fiction library and To-Read predictions, for the Match tab —
+ *  read through their own tenant-scoped routes with their own token, exactly as
+ *  their own pages read them. Optional: any failure (signed out, no library)
+ *  just leaves the tab off. */
+async function loadViewer(token: Awaited<ReturnType<typeof getServerAccessToken>>) {
+  if (!token) return null;
+  try {
+    const [profile, books, queue] = await Promise.all([
+      fetchMyProfile(token).catch(() => null),
+      fetchBooks("fiction", token),
+      fetchReadQueue(token, false),
+    ]);
+    if (books.books.length === 0) return null;
+    return {
+      handle: profile?.handle ?? null,
+      books: books.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa })),
+      toRead: queue.recommendations.map((r) => ({ title: r.title, author: r.author, wa: r.wa })),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Everything the page renders, or a 404 for a handle that is missing OR private
