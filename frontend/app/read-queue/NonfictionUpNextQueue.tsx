@@ -1,0 +1,345 @@
+"use client";
+
+import EmptyState from "@/components/EmptyState";
+import React, { useState, useMemo } from "react";
+import type { NonfictionRecommendation } from "@/lib/types";
+import { saveNonfictionQueue } from "@/lib/api";
+import { seriesLabel } from "@/lib/format";
+import Glyph from "@/components/Glyph";
+import { CoverTintWash } from "@/lib/cover-tint";
+import BookCover, { CoverScore } from "@/components/BookCover";
+import { tierCircleStyle } from "@/lib/tier-tint";
+import { formatWords, formatInterval, DANGER, NonfictionComponentScores } from "./queue-parts";
+
+/**
+ * UP NEXT (nonfiction) — the ordered reading queue on /queue: drag to reorder, type
+ * or paste titles, or add a whole series. Mounted by the nonfiction To-Read client
+ * when `view="queue"`; writes go through the queue API. Not on the read-only build.
+ */
+function QueueExpandedPanel({ rec }: { rec: NonfictionRecommendation }) {
+  return (
+    <div className="px-5 py-4 space-y-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
+      <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
+        {rec.wa != null && (
+          <span>Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong></span>
+        )}
+        {formatInterval(rec) && (
+          <span>Range: <strong style={{ color: "var(--color-ink)" }}>{formatInterval(rec)}</strong></span>
+        )}
+        {rec.predicted_rank != null && (
+          <span>Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
+        )}
+        <span className="genre-chip">{rec.genre}</span>
+        {rec.words && (
+          <span>Words: <strong style={{ color: "var(--color-ink)" }}>{rec.words.toLocaleString()}</strong></span>
+        )}
+        {rec.series && (
+          <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
+        )}
+      </div>
+      {/* Nonfiction ships blurbs inline with the list, so no fetch is needed. */}
+      {rec.blurb ? (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--color-muted)" }}>Blurb</p>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--color-ink)" }}>{rec.blurb}</p>
+        </div>
+      ) : (
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>No blurb yet.</p>
+      )}
+      <NonfictionComponentScores components={rec.components} />
+    </div>
+  );
+}
+
+function QueueCard({
+  title, rec, rank, isDragging, isOver, isExpanded,
+  onDragStart, onDragOver, onDrop, onDragEnd, onRemove, onToggleExpand,
+}: {
+  title: string;
+  rec: NonfictionRecommendation | undefined;
+  rank: number;
+  isDragging: boolean;
+  isOver: boolean;
+  isExpanded: boolean;
+  onDragStart: () => void;
+  onDragOver: (e: React.DragEvent) => void;
+  onDrop: () => void;
+  onDragEnd: () => void;
+  onRemove: () => void;
+  onToggleExpand: () => void;
+}) {
+  const words = rec ? formatWords(rec.words) : null;
+  const next = rank === 1;
+  return (
+    <article
+      className={`queue-card${next ? " is-next" : ""}`}
+      style={{
+        opacity: isDragging ? 0.4 : 1,
+        // A drop target gets the accent ring (same as the fiction queue).
+        boxShadow: isOver ? "0 0 0 2px var(--color-sage), var(--shadow-card)" : undefined,
+        background: isOver ? "var(--color-sage-light)" : undefined,
+      }}
+      draggable
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+    >
+      <CoverTintWash title={title} author={rec?.author ?? ""} under />
+      <div className="px-4 py-3 flex items-center gap-3 select-none cursor-pointer" onClick={onToggleExpand}>
+        {/* Drag handle */}
+        <svg className="w-4 h-4 flex-shrink-0" style={{ color: "var(--color-faint)", cursor: "grab" }} fill="currentColor" viewBox="0 0 20 20" onClick={(e) => e.stopPropagation()}>
+          <path d="M7 4a1 1 0 100-2 1 1 0 000 2zM7 8a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zM7 16a1 1 0 100-2 1 1 0 000 2zM13 4a1 1 0 100-2 1 1 0 000 2zM13 8a1 1 0 100-2 1 1 0 000 2zM13 12a1 1 0 100-2 1 1 0 000 2zM13 16a1 1 0 100-2 1 1 0 000 2z" />
+        </svg>
+
+        <span className={`rank-num${next ? " is-podium" : ""}`}>{rank}</span>
+        {rec && rec.wa != null ? (
+          <CoverScore
+            title={title}
+            author={rec.author}
+            score={rec.wa.toFixed(2)}
+            badgeStyle={tierCircleStyle(rec)}
+            className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"}
+          />
+        ) : (
+          <BookCover title={title} author={rec?.author ?? ""} className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
+        )}
+
+        {/* Title / author / series */}
+        <div className="flex-1 min-w-0">
+          {next && <p className="queue-next-label">Up next</p>}
+          <h3
+            className={`font-display font-semibold leading-tight ${next ? "text-lg line-clamp-2" : "text-base truncate"}`}
+            style={{ color: "var(--color-ink)" }}
+          >
+            {title}
+          </h3>
+          {rec && (
+            <p className="text-sm mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+              {rec.author}
+              {rec.series ? <span style={{ color: "var(--color-faint)" }}> · {seriesLabel(rec.series, rec.series_number)}</span> : null}
+            </p>
+          )}
+        </div>
+
+        {/* Genre + words */}
+        {rec && (
+          <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
+            <span className="genre-chip">{rec.genre}</span>
+            {words && <span className="text-xs" style={{ color: "var(--color-faint)" }}>{words} words</span>}
+          </div>
+        )}
+
+        {/* Chevron */}
+        <svg className="w-4 h-4 flex-shrink-0 transition-transform" style={{ color: "var(--color-faint)", transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)" }} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 8.5l7 7 7-7" />
+        </svg>
+
+        {/* Remove */}
+        <button
+          onClick={(e) => { e.stopPropagation(); onRemove(); }}
+          className="flex-shrink-0 w-7 h-7 rounded flex items-center justify-center transition-colors"
+          style={{ background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" }}
+          aria-label={`Remove ${title}`}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = DANGER; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--color-muted)"; }}
+        >
+          <Glyph name="close" size={12} />
+        </button>
+      </div>
+
+      {/* Expanded panel */}
+      {isExpanded && (
+        rec ? (
+          <QueueExpandedPanel rec={rec} />
+        ) : (
+          <div className="px-5 py-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
+            <p className="text-sm" style={{ color: "var(--color-muted)" }}>No prediction yet for this title.</p>
+          </div>
+        )
+      )}
+    </article>
+  );
+}
+
+export default function NonfictionUpNextQueue({ initialQueue, recommendations }: { initialQueue: string[]; recommendations: NonfictionRecommendation[] }) {
+  const [items, setItems] = useState<string[]>(initialQueue);
+  const [textMode, setTextMode] = useState(false);
+  const [text, setText] = useState(() => initialQueue.join("\n"));
+  const [addInput, setAddInput] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  // The queue as the server last stored it, for the unsaved-changes marker. STATE,
+  // not a ref: `isDirty` below is computed during render, and a ref read there is
+  // not tracked — the marker only happened to update because every writer also
+  // called setItems. A writer that changed the saved list without touching `items`
+  // would leave "unsaved changes" showing over a saved queue.
+  const [savedTitles, setSavedTitles] = useState<string[]>(initialQueue);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
+  const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
+
+  const recByTitle = useMemo(() => {
+    const m = new Map<string, NonfictionRecommendation>();
+    for (const r of recommendations) m.set(r.title, r);
+    return m;
+  }, [recommendations]);
+
+  const isDirty = JSON.stringify(items) !== JSON.stringify(savedTitles);
+
+  async function handleSave(overrideTitles?: string[]) {
+    setSaving(true);
+    setStatus(null);
+    try {
+      const titles = overrideTitles ?? items;
+      const res = await saveNonfictionQueue(titles);
+      setSavedTitles(titles);
+      setItems(titles);
+      setText(titles.join("\n"));
+      setStatus({ ok: true, msg: res.message || `Queue updated (${titles.length} books).` });
+    } catch (e: unknown) {
+      setStatus({ ok: false, msg: e instanceof Error ? e.message : "Save failed." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleTextSave() {
+    const titles = text.split("\n").map((t) => t.trim()).filter(Boolean);
+    handleSave(titles);
+  }
+
+  function handleRemove(idx: number) {
+    setItems((prev) => prev.filter((_, i) => i !== idx));
+    setStatus(null);
+  }
+
+  function handleAdd() {
+    const t = addInput.trim();
+    if (!t) return;
+    setItems((prev) => (prev.includes(t) ? prev : [...prev, t]));
+    setAddInput("");
+    setStatus(null);
+  }
+
+  function handleDrop(idx: number) {
+    if (dragIdx === null || dragIdx === idx) { setDragIdx(null); setDragOverIdx(null); return; }
+    setItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(dragIdx, 1);
+      next.splice(idx, 0, moved);
+      return next;
+    });
+    setDragIdx(null);
+    setDragOverIdx(null);
+    setStatus(null);
+  }
+
+  function toggleTextMode() {
+    if (!textMode) setText(items.join("\n"));
+    setTextMode((m) => !m);
+    setStatus(null);
+  }
+
+  if (textMode) {
+    const lines = text.split("\n").filter((t) => t.trim()).length;
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>One title per line — top is next up.</p>
+          <button onClick={toggleTextMode} className="btn-quiet text-xs px-3 py-1.5 rounded-lg" style={{ color: "var(--color-muted)" }}>
+            Card view
+          </button>
+        </div>
+        <textarea
+          value={text}
+          onChange={(e) => { setText(e.target.value); setStatus(null); }}
+          rows={18}
+          className="w-full rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 resize-y"
+          style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)", lineHeight: "1.7" }}
+          placeholder="Paste or type one book title per line…"
+          spellCheck={false}
+        />
+        <div className="flex items-center gap-3">
+          <button onClick={handleTextSave} disabled={saving} className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity" style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+            {saving ? "Saving…" : "Save queue"}
+          </button>
+          <span className="text-xs" style={{ color: "var(--color-faint)" }}>{lines} title{lines !== 1 ? "s" : ""}</span>
+          {status && (
+            <span className="text-sm" style={{ color: status.ok ? "var(--color-sage)" : DANGER }}>
+              {status.ok ? "✓ " : "✗ "}{status.msg}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+          Drag to reorder — top is next up. Changes are saved with the button below.
+        </p>
+        <button onClick={toggleTextMode} className="btn-quiet text-xs px-3 py-1.5 rounded-lg flex-shrink-0" style={{ color: "var(--color-muted)" }}>
+          Edit as text
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {items.length === 0 && (
+          <EmptyState compact title="Your queue is empty" body="Add a book below to line up what you'll read next." />
+        )}
+        {items.map((title, i) => (
+          <QueueCard
+            key={title}
+            title={title}
+            rec={recByTitle.get(title)}
+            rank={i + 1}
+            isDragging={dragIdx === i}
+            isOver={dragOverIdx === i}
+            isExpanded={expandedTitle === title}
+            onDragStart={() => setDragIdx(i)}
+            onDragOver={(e) => { e.preventDefault(); setDragOverIdx(i); }}
+            onDrop={() => handleDrop(i)}
+            onDragEnd={() => { setDragIdx(null); setDragOverIdx(null); }}
+            onRemove={() => handleRemove(i)}
+            onToggleExpand={() => setExpandedTitle((t) => (t === title ? null : title))}
+          />
+        ))}
+      </div>
+
+      {/* Add book */}
+      <div className="flex gap-2 pt-1">
+        <input
+          type="text"
+          placeholder="Add a book title…"
+          value={addInput}
+          onChange={(e) => setAddInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
+          className="flex-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2 min-w-0"
+          style={{ background: "var(--color-surface-2)", border: "1px solid transparent", color: "var(--color-ink)", fontFamily: "var(--font-body)" }}
+        />
+        <button onClick={handleAdd} disabled={!addInput.trim()} className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity" style={{ color: "var(--color-ink)" }}>
+          Add
+        </button>
+      </div>
+
+      {/* Save bar */}
+      <div className="flex items-center gap-3 pt-1">
+        <button onClick={() => handleSave()} disabled={saving || !isDirty} className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity" style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+          {saving ? "Saving…" : "Save queue"}
+        </button>
+        <span className="text-xs" style={{ color: "var(--color-faint)" }}>
+          {items.length} title{items.length !== 1 ? "s" : ""}{isDirty ? " · unsaved changes" : ""}
+        </span>
+        {status && (
+          <span className="text-sm" style={{ color: status.ok ? "var(--color-sage)" : DANGER }}>
+            {status.ok ? "✓ " : "✗ "}{status.msg}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
