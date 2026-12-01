@@ -6,8 +6,6 @@ import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
 import { SearchButton } from "@/components/SearchOverlay";
 import ReadingStatusPanel from "@/components/views/ReadingView";
-import ReadingGoalCard from "@/components/ReadingGoal";
-import type { YearTotals } from "@/lib/reading-goal";
 
 export const dynamic = "force-dynamic";
 
@@ -47,13 +45,6 @@ export default async function StatsPage({
         <SearchButton className="md:hidden" />
       </div>
       <ReadingStatusPanel fiction={fStatus} nonfiction={nStatus} />
-      <ReadingGoalCard
-        totalsByYear={totalsByYear(
-          [...fiction.books, ...nonfiction.books],
-          // The book in your hands is in the books list too; it isn't read yet.
-          [fStatus?.currently_reading?.title, nStatus?.currently_reading?.title],
-        )}
-      />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
       <ChartReveal>
@@ -68,22 +59,4 @@ export default async function StatsPage({
       </ChartReveal>
     </div>
   );
-}
-
-/** Books and words read per calendar year, across both tracks — what the goal
- *  card counts against (a book with no word count adds to books only). The
- *  current read is left out: only finished books count. */
-function totalsByYear(
-  books: { title: string; year_read: number | null; words: number | null }[],
-  reading: (string | undefined)[],
-): Record<number, YearTotals> {
-  const skip = new Set(reading.filter(Boolean));
-  const out: Record<number, YearTotals> = {};
-  for (const b of books) {
-    if (b.year_read == null || skip.has(b.title)) continue;
-    const t = (out[b.year_read] ??= { books: 0, words: 0 });
-    t.books += 1;
-    t.words += b.words ?? 0;
-  }
-  return out;
 }

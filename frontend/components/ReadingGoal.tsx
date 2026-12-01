@@ -1,8 +1,10 @@
 "use client";
 
 /**
- * READING GOAL card (Stats page, under the Reading panel). A books and/or words
- * target for this calendar year, with progress and pace (lib/reading-goal.ts).
+ * READING GOAL — part of the "Read in <year>" card atop Stats (YearChart's
+ * `goal` slot). A books and/or words target for this calendar year, with
+ * progress and pace (lib/reading-goal.ts), counted against the card's own
+ * numbers so the two can never disagree.
  *
  * The goal lives on the reader's Supabase account (user_metadata.reading_goal,
  * like the welcome wizard's preferences), so it needs no table — and there is
@@ -23,8 +25,8 @@ const FIELD: React.CSSProperties = {
   color: "var(--color-ink)",
 };
 
-/** year → books and words read that year (both tracks). */
-export default function ReadingGoalCard({ totalsByYear }: { totalsByYear: Record<number, YearTotals> }) {
+/** `year` is the card's year; the goal only shows when it is this calendar year. */
+export default function ReadingGoal({ year: cardYear, totals }: { year: number; totals: YearTotals }) {
   const ro = useReadOnly();
   const [now] = useState(() => new Date());
   const year = now.getFullYear();
@@ -47,9 +49,8 @@ export default function ReadingGoalCard({ totalsByYear }: { totalsByYear: Record
     return () => { live = false; };
   }, [ro, year]);
 
-  if (!AUTH_CONFIGURED || ro || !loaded) return null;
+  if (!AUTH_CONFIGURED || ro || !loaded || cardYear !== year) return null;
 
-  const totals = totalsByYear[year] ?? { books: 0, words: 0 };
   const lines = goalLines(goal, totals, now);
 
   function startEdit() {
@@ -90,38 +91,35 @@ export default function ReadingGoalCard({ totalsByYear }: { totalsByYear: Record
   }
 
   return (
-    <section
-      aria-label={`${year} reading goal`}
-      className="mb-8 rounded-xl px-4 py-3"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-    >
-      <div className="flex items-center gap-3">
-        <span className="flex-1 font-semibold text-sm" style={{ color: "var(--color-ink)", fontFamily: "var(--font-display)" }}>
-          {year} goal
-        </span>
-        {!editing && (
-          <button
-            type="button"
-            onClick={startEdit}
-            className="btn-quiet text-xs px-2 py-1 rounded-lg"
-            style={{ color: "var(--color-sage)" }}
-          >
-            {goal ? "Edit" : "Set a goal"}
-          </button>
-        )}
-      </div>
-
+    <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--color-rule)" }}>
       {!editing && lines.length === 0 && (
-        <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>
-          {totals.books} {totals.books === 1 ? "book" : "books"} read so far this year.
-        </p>
+        <button
+          type="button"
+          onClick={startEdit}
+          className="btn-quiet text-xs px-2 py-1 -ml-2 rounded-lg"
+          style={{ color: "var(--color-sage)" }}
+        >
+          Set a {year} goal
+        </button>
       )}
 
-      {!editing && lines.map((l) => (
-        <div key={l.unit} className="mt-2">
+      {!editing && lines.map((l, i) => (
+        <div key={l.unit} className={i ? "mt-2" : ""}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span style={{ color: "var(--color-ink)" }}>{l.summary}</span>
-            {l.pace && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{l.pace}</span>}
+            <span style={{ color: "var(--color-ink)" }}>
+              Goal: {l.summary}
+              {l.pace && <span className="text-xs" style={{ color: "var(--color-muted)" }}>{" · "}{l.pace}</span>}
+            </span>
+            {i === 0 && (
+              <button
+                type="button"
+                onClick={startEdit}
+                className="btn-quiet text-xs px-2 py-1 rounded-lg flex-shrink-0"
+                style={{ color: "var(--color-sage)" }}
+              >
+                Edit
+              </button>
+            )}
           </div>
           <div className="score-tile-meter mt-1.5" style={{ height: 6 }}>
             <span style={{ width: `${Math.round(l.fraction * 100)}%` }} />
@@ -130,7 +128,7 @@ export default function ReadingGoalCard({ totalsByYear }: { totalsByYear: Record
       ))}
 
       {editing && (
-        <form onSubmit={submit} className="mt-2 flex flex-wrap items-end gap-3">
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs" style={{ color: "var(--color-muted)" }}>
             Books
             <input
@@ -171,6 +169,6 @@ export default function ReadingGoalCard({ totalsByYear }: { totalsByYear: Record
         </form>
       )}
       {error && <p className="text-xs mt-2" style={{ color: "var(--color-danger)" }}>{error}</p>}
-    </section>
+    </div>
   );
 }

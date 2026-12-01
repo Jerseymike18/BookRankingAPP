@@ -7,6 +7,7 @@ import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
 import { YearChart, NO_SELECTION, type ChartSelection } from "./StatsClient";
 import Glyph from "@/components/Glyph";
+import ReadingGoal from "@/components/ReadingGoal";
 
 /**
  * The /stats page body: the books-per-year chart on top, and the Rankings list
@@ -31,6 +32,8 @@ export default function StatsBrowser({
   initialType?: TypeScope;
 }) {
   const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null });
+  const latestYear = stats.per_year.reduce<(typeof stats.per_year)[number] | null>(
+    (m, r) => (m == null || r.year > m.year ? r : m), null);
   const active = sel.kind !== "all" || sel.year != null;
   const label = [
     sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
@@ -52,7 +55,24 @@ export default function StatsBrowser({
     <div>
       {stats.per_year.length > 0 && (
         <div className="mb-8">
-          <YearChart rows={stats.per_year} selection={sel} onSelect={setSel} totals={stats.totals} />
+          <YearChart
+            rows={stats.per_year}
+            selection={sel}
+            onSelect={setSel}
+            totals={stats.totals}
+            goal={latestYear != null && (
+              <ReadingGoal
+                year={latestYear.year}
+                totals={{
+                  // The card's own count, so the goal and the big number agree.
+                  books: latestYear.books,
+                  words: [...fiction.books, ...nonfiction.books]
+                    .filter((b) => b.year_read === latestYear.year)
+                    .reduce((n, b) => n + (b.words ?? 0), 0),
+                }}
+              />
+            )}
+          />
         </div>
       )}
 

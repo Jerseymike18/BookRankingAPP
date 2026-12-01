@@ -185,12 +185,15 @@ export function YearChart({
   selection = NO_SELECTION,
   onSelect,
   totals,
+  goal,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
   selection?: ChartSelection;
   onSelect?: (next: ChartSelection) => void;
   /** All-time totals (the server's), shown as a small strip under the chart. */
   totals?: CombinedStatsResponse["totals"];
+  /** Shown under the headline number (the reading goal on /stats). */
+  goal?: React.ReactNode;
 }) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
@@ -263,6 +266,7 @@ export function YearChart({
           <Legend />
         )}
       </div>
+      {goal && <div className="-mt-1 mb-4">{goal}</div>}
       <div
         className="chart-anim flex items-end gap-2 h-48 overflow-x-auto pt-1"
         style={{ scrollbarWidth: "none" }}
