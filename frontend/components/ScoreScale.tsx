@@ -5,7 +5,7 @@ import Glyph from "@/components/Glyph";
 
 /**
  * One component's score as a 0–10 scale: tap or drag along the track (snaps to
- * 0.5), − / + nudge by 0.1, the number can still be typed, and the arrow keys
+ * 0.1), − / + nudge by 0.1, the number can still be typed, and the arrow keys
  * work on the track (±0.1, Shift ±1). Value in / value out as the same string
  * the form keeps ("" = not scored yet), so the form's validation is unchanged.
  * Presentation only.
@@ -35,7 +35,7 @@ export default function ScoreScale({
     const r = track.current?.getBoundingClientRect();
     if (!r || r.width === 0) return;
     const raw = ((clientX - r.left) / r.width) * 10;
-    set(Math.round(raw * 2) / 2);   // snap to 0.5 while tapping/dragging
+    set(raw);   // set() snaps to 0.1 while tapping/dragging
   };
 
   return (
