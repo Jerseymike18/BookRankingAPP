@@ -808,9 +808,21 @@ IS a publish.** The git hooks in `scripts/hooks/` (activate per-clone with
 - **WA:** weighted sum of `WStoryAvg × Story% + WCharAvg × Char% + WThemeAvg × Theme% +
   WAesAvg × Aes% + WWBAvg × WB%` per genre weights.
 - **Series score (`views.series_quality_terms` / `series_aggregate`):**
-  `avg_WA + clamp(Consistency + Peak + Finale + Unfinished, ±0.75) + Evidence`. Each prices
-  something a mean over books is structurally blind to (a mean is order- and
+  `avg_WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±0.75) + Evidence`.
+  Each prices something a mean over books is structurally blind to (a mean is order- and
   spread-invariant).
+  - **Trajectory** (owner decision, 2026-12-01) is two-way. It is 0.15 × n/(n+2) × *rise*,
+    capped at ±0.30, for series of 3+ books. *Rise* is the least-squares slope of WA across
+    the books in series order × (n−1), i.e. the fitted change from first book to last.
+    Before it, only Finale saw order, and Finale needs a finished series and reads just the
+    last book's Ending score. So a series climbing 7 → 9 scored like its mirror falling
+    9 → 7, and Consistency's weak-first-book penalty made improving series rank slightly
+    lower than they should. On the local library at these values: 9 rank changes across
+    23 series, one of two places (Hyperion Cantos 5 → 7). Declines dominate (Ender's
+    Shadow −0.30, Ender's Game −0.26), because this reader's series fall off more often
+    than they climb. A rise-only version was considered and moved only two series. This
+    is a preference about how to score series, not a prediction; the 2026 within-series
+    *prediction* experiment found no signal, and that result still stands.
   - **NO LENGTH TERM — do not reintroduce one** (owner decision, 2026-08-17). The model
     used to carry a compounding `Commitment` bonus for long series. The owner **finishes
     every series they start**, so book count measures how much they read, not how good

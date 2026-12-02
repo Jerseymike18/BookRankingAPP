@@ -97,10 +97,12 @@ Worldbuilding weight is 0 gets no worldbuilding score:
   save.
 
 **Series score** (`views.series_quality_terms` / `series_aggregate`) [→ *Key formulas*]:
-`avg_WA + clamp(Consistency + Peak + Finale + Unfinished, ±0.75) + Evidence`.
+`avg_WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±0.75) + Evidence`.
 - **No length/commitment term — never reintroduce one** (the owner finishes every series).
 - Consistency K = 0.50; Finale applies only to series marked complete; Unfinished −0.10;
   Evidence −0.4 at n=1, outside the clamp.
+- Trajectory (owner 2026-12-01) is two-way: 0.15 × n/(n+2) × the fitted first-to-last WA
+  change in series order, capped at ±0.30, and only for series of 3+ books.
 - `complete` is **tri-state**. `None` (no `series_meta` supplied) means no Finale **and** no
   Unfinished charge.
 - Guard: `test_series_score.py`. The `/series-breakdown` page reads its coefficients live

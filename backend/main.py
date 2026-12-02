@@ -4432,12 +4432,14 @@ def set_year_read(req: SetYearRequest,
 def _series_terms(row):
     """The per-term breakdown of one series' score, so the UI can show WHY a
     series ranks where it does instead of just asserting a number. Avg WA plus
-    these four reconstructs Adjusted WA exactly (up to the shared clamp)."""
+    these terms reconstructs Adjusted WA exactly (up to the shared clamp)."""
     weakest = row["Weakest Pct"]
     return {
         "consistency": _clean(round(float(row["Consistency"]), 3)),
         "peak": _clean(round(float(row["Peak"]), 3)),
         "finale": _clean(round(float(row["Finale"]), 3)),
+        # Got better (+) or worse (−) through the series, in order.
+        "trajectory": _clean(round(float(row["Trajectory"]), 3)),
         # Standing charge for a series that has not ended. Distinct from finale=0,
         # which only means "no evidence about the ending".
         "unfinished": _clean(round(float(row["Unfinished"]), 3)),
@@ -4449,6 +4451,8 @@ def _series_terms(row):
                         else _clean(round(float(weakest), 4))),
         "peak_lift": _clean(round(float(row["Peak Lift"]), 3)),
         "finale_lift": _clean(round(float(row["Finale Lift"]), 3)),
+        # Fitted first-to-last change in WA along the series (0 under 3 books).
+        "trajectory_rise": _clean(round(float(row["Trajectory Rise"]), 3)),
         "complete": bool(row["Complete"]),
     }
 

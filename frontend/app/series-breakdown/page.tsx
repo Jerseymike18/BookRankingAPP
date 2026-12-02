@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Series Breakdown — The Reading Ledger",
   description:
-    "Term-by-term anatomy of the series-quality score: what Commitment, Peak, Floor and Finale each contribute, and why every term is measured as a deviation from the series' own average.",
+    "Term-by-term anatomy of the series-quality score: what Consistency, Peak, Finale, Trajectory and the rest each contribute, and why every term is measured as a deviation from the series' own average.",
 };
 
 export default async function SeriesBreakdownPage() {

@@ -128,7 +128,7 @@ _NON_SERIES = {"", "standalone", "none", "n/a"}
 
 
 # --- The series-quality model -----------------------------------------------
-# A series is scored as `Avg WA + Consistency + Peak + Finale`, minus an
+# A series is scored as `Avg WA + Consistency + Peak + Finale + Trajectory`, minus an
 # insufficient-evidence penalty.
 #
 # Avg WA is the base: a series of great books should rank above a series of
@@ -140,6 +140,7 @@ _NON_SERIES = {"", "standalone", "none", "n/a"}
 #   Consistency  whether it sustained EXCELLENCE, judged by its weakest volume
 #   Peak         whether it ever produced a standout   (mean flattens the top)
 #   Finale       whether it stuck the landing          (mean ignores position)
+#   Trajectory   whether it got better or worse         (mean ignores order)
 #
 # WHY THERE IS NO LENGTH BONUS (owner decision, 2026-08-17). The model used to
 # carry a compounding "Commitment" bonus for long series. That was wrong for this
@@ -221,6 +222,22 @@ _FINALE_CAP_DOWN = 0.50
 # ending is itself a mark against it". Kept small on purpose: at 0.10 it moves two
 # series on the live library, where 0.20 moves seven by up to three places.
 _UNFINISHED_PENALTY = 0.10
+
+# Trajectory: whether the series got better or worse as it went (owner decision,
+# 2026-12-01). The mean, Consistency and Peak are all ORDER-BLIND, so a series
+# rising 7 -> 9 and its mirror falling 9 -> 7 used to score the same apart from
+# Finale (which needs the series marked finished, and reads only the last
+# book's Ending). Rise = the fitted first-to-last change in WA along a
+# least-squares line through the books in series order (slope x (n-1)), so one
+# odd volume doesn't decide it; shrunk by n/(n+K) like Consistency; 3+ books
+# only, since two points are always a perfect line. Two-way on purpose: a
+# series that falls off ranks lower, one that climbs ranks higher. Measured on
+# the local library at these values: 9 rank changes across 23 series, one of
+# two places (Hyperion Cantos 5 -> 7). It shares the quality clamp below.
+_TRAJECTORY_K = 0.15
+_TRAJECTORY_CAP = 0.30
+_TRAJECTORY_SHRINK_K = 2.0
+_TRAJECTORY_MIN_N = 3
 
 # Total headroom for the three quality terms combined, so no series is carried
 # (or buried) by structure alone — Avg WA still sets the broad shape.
@@ -313,15 +330,25 @@ def series_quality_terms(sub, complete=False, library_wa=None):
         if pd.notna(last) and endings.notna().any():
             finale_lift = float(last - endings.mean())
 
+    # Trajectory: fitted rise along the series order (see the notes above).
+    trajectory_rise = 0.0
+    if n >= _TRAJECTORY_MIN_N and "Series #" in sub:
+        y = sub.sort_values("Series #", kind="mergesort")["WA"].astype(float).to_numpy()
+        x = np.arange(n, dtype=float)
+        trajectory_rise = float(np.polyfit(x, y, 1)[0] * (n - 1))
+    trajectory = _clamp(_TRAJECTORY_K * (n / (n + _TRAJECTORY_SHRINK_K)) * trajectory_rise,
+                        -_TRAJECTORY_CAP, _TRAJECTORY_CAP)
+
     peak = _clamp(_PEAK_K * peak_lift, 0.0, _PEAK_CAP)
     finale = _clamp(_FINALE_K * finale_lift, -_FINALE_CAP_DOWN, _FINALE_CAP_UP)
-    quality = _clamp(consistency + peak + finale + unfinished,
+    quality = _clamp(consistency + peak + finale + trajectory + unfinished,
                      -_QUALITY_CLAMP, _QUALITY_CLAMP)
 
     return {
         "Consistency": consistency,
         "Peak": peak,
         "Finale": finale,
+        "Trajectory": trajectory,
         "Unfinished": unfinished,
         "Quality": quality,
         # Negated to a contribution; `or 0.0` keeps it a clean 0.0 rather than
@@ -330,12 +357,14 @@ def series_quality_terms(sub, complete=False, library_wa=None):
         "Weakest Pct": weakest_pct,
         "Peak Lift": peak_lift,
         "Finale Lift": finale_lift,
+        "Trajectory Rise": trajectory_rise,
         "Complete": bool(complete),
     }
 
 
-_TERM_KEYS = ("Consistency", "Peak", "Finale", "Unfinished", "Quality", "Evidence",
-              "Weakest Pct", "Peak Lift", "Finale Lift", "Complete")
+_TERM_KEYS = ("Consistency", "Peak", "Finale", "Trajectory", "Unfinished", "Quality",
+              "Evidence", "Weakest Pct", "Peak Lift", "Finale Lift", "Trajectory Rise",
+              "Complete")
 
 
 def _series_adjusted_wa(avg_wa, n, terms=None):
@@ -363,7 +392,7 @@ def series_aggregate(books, series_meta=None):
     judged relative to everything the reader has rated, not just other series.
 
     The returned frame carries each modifier as its own column, so the score is
-    auditable: Avg WA + Consistency + Peak + Finale + Unfinished + Evidence
+    auditable: Avg WA + Consistency + Peak + Finale + Trajectory + Unfinished + Evidence
     reconstructs Adjusted WA exactly, up to the shared Quality clamp.
     """
     known = series_meta is not None

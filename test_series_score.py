@@ -487,6 +487,35 @@ def main():
         db_write.DB = orig_db
         shutil.rmtree(tmpd, ignore_errors=True)
 
+    # ── Trajectory (owner decision 2026-12-01): got better / worse in order ──
+    print("\nTrajectory")
+    T = views.series_quality_terms
+    up = T(make_series("Up", [7.0, 7.5, 8.0, 8.5, 9.0]), complete=None, library_wa=LIB)
+    down = T(make_series("Down", [9.0, 8.5, 8.0, 7.5, 7.0]), complete=None, library_wa=LIB)
+    check("a rising series gains and its mirror loses the same amount",
+          up["Trajectory"] > 0 and abs(up["Trajectory"] + down["Trajectory"]) < 1e-12,
+          f"{up['Trajectory']:+.3f} / {down['Trajectory']:+.3f}")
+    check("rise is the fitted first-to-last change (here exactly +2.0)",
+          abs(up["Trajectory Rise"] - 2.0) < 1e-9)
+    check("value = K × n/(n+K_shrink) × rise",
+          abs(up["Trajectory"] - views._TRAJECTORY_K * 5 / (5 + views._TRAJECTORY_SHRINK_K) * 2.0) < 1e-12)
+    check("the mirrors now differ, where the order-blind terms do not",
+          up["Consistency"] == down["Consistency"] and up["Peak"] == down["Peak"]
+          and up["Quality"] > down["Quality"])
+    check("it reads SERIES order, not row order",
+          abs(T(make_series("Shuffled", [9.0, 7.0, 8.0], order=[3, 1, 2]),
+                complete=None, library_wa=LIB)["Trajectory Rise"] - 2.0) < 1e-9)
+    two = T(make_series("Two", [6.0, 9.0]), complete=None, library_wa=LIB)
+    check("two books are too few to call a trend", two["Trajectory"] == 0.0)
+    steep = T(make_series("Cliff", [9.5, 8.0, 6.0, 4.0, 2.0, 1.0]), complete=None, library_wa=LIB)
+    check("capped at ±_TRAJECTORY_CAP", steep["Trajectory"] == -views._TRAJECTORY_CAP)
+    flat = T(make_series("Flat", [8.0, 8.0, 8.0, 8.0]), complete=None, library_wa=LIB)
+    check("a flat series has no trajectory", abs(flat["Trajectory"]) < 1e-12)
+    check("trajectory sits INSIDE the shared quality clamp",
+          abs(up["Quality"] - views._clamp(up["Consistency"] + up["Peak"] + up["Finale"]
+                                           + up["Trajectory"] + up["Unfinished"],
+                                           -views._QUALITY_CLAMP, views._QUALITY_CLAMP)) < 1e-12)
+
     n, total = sum(_results), len(_results)
     print("\n" + "=" * 60)
     if n == total:

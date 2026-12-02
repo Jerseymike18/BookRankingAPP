@@ -206,7 +206,7 @@ function ScoreBreakdown({
   // series of tiny terms doesn't draw them as huge).
   const scale = Math.max(
     0.25,
-    ...[s.consistency, s.peak, s.finale, s.unfinished, s.evidence].map((v) => Math.abs(v ?? 0)),
+    ...[s.consistency, s.peak, s.finale, s.trajectory, s.unfinished, s.evidence].map((v) => Math.abs(v ?? 0)),
   );
 
   return (
@@ -286,6 +286,16 @@ function ScoreBreakdown({
               : !complete
               ? "not counted — series not marked finished"
               : `last book's Ending is ${signed(s.finale_lift, 2)} against the series' own average ending`
+          }
+        />
+        <Term
+          scale={scale}
+          label="Trajectory"
+          value={s.trajectory}
+          detail={
+            s.books < 3
+              ? "needs 3+ books"
+              : `it ${(s.trajectory_rise ?? 0) >= 0 ? "rose" : "fell"} ${Math.abs(s.trajectory_rise ?? 0).toFixed(2)} WA from first book to last, on the trend line`
           }
         />
         <Term

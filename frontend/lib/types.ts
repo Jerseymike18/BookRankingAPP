@@ -475,6 +475,8 @@ export interface SeriesTerms {
   consistency?: number | null;
   peak?: number | null;
   finale?: number | null;
+  /** Got better (+) or worse (−) through the series, in order (3+ books). */
+  trajectory?: number | null;
   /** Standing charge for a series that has not ended. Distinct from finale === 0,
    *  which only means there is no evidence about the ending. */
   unfinished?: number | null;
@@ -485,6 +487,8 @@ export interface SeriesTerms {
   weakest_pct?: number | null;
   peak_lift?: number | null;
   finale_lift?: number | null;
+  /** Fitted first-to-last change in WA along the series order (0 under 3 books). */
+  trajectory_rise?: number | null;
   complete?: boolean;
 }
 
@@ -852,6 +856,8 @@ export interface EngineParameters {
       measures: string;
       requires_complete: boolean;
     };
+    /** Optional so an older snapshot without it still type-checks at runtime. */
+    trajectory?: { k: number; cap: number; shrink_k: number; min_books: number; measures: string };
     unfinished: { penalty: number; measures: string; applies_when: string };
     evidence: {
       min_books: number;

@@ -713,7 +713,7 @@
       "measures": "final volume's Ending - mean Ending",
       "requires_complete": true
     },
-    "formula": "avg_WA + clamp(Consistency + Peak + Finale + Unfinished, ±quality_clamp) + Evidence",
+    "formula": "avg_WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±quality_clamp) + Evidence",
     "length_bonus": null,
     "peak": {
       "cap": 0.35,
@@ -721,6 +721,13 @@
       "measures": "max_WA - avg_WA"
     },
     "quality_clamp": 0.75,
+    "trajectory": {
+      "cap": 0.3,
+      "k": 0.15,
+      "measures": "fitted first-to-last change in WA along the series order (least-squares slope × (n−1)), shrunk by n/(n+shrink_k); two-way — rising series gain, falling series lose",
+      "min_books": 3,
+      "shrink_k": 2.0
+    },
     "unfinished": {
       "applies_when": "completeness is KNOWN and the series is ongoing; a caller with no completeness data charges nothing",
       "measures": "standing charge on a series that has not ended — distinct from a suppressed Finale, which only means 'no evidence about the ending'",

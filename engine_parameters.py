@@ -215,8 +215,8 @@ def _series_model_block():
     model notes in views.py. Commitment is reported separately from the other three
     because it sits OUTSIDE their shared clamp."""
     return {
-        "formula": "avg_WA + clamp(Consistency + Peak + Finale + Unfinished, "
-                   "±quality_clamp) + Evidence",
+        "formula": "avg_WA + clamp(Consistency + Peak + Finale + Trajectory + "
+                   "Unfinished, ±quality_clamp) + Evidence",
         "quality_clamp": views._QUALITY_CLAMP,
         "consistency": {
             "k": views._CONSISTENCY_K,
@@ -231,6 +231,15 @@ def _series_model_block():
                    "cap_down": views._FINALE_CAP_DOWN,
                    "measures": "final volume's Ending - mean Ending",
                    "requires_complete": True},
+        "trajectory": {
+            "k": views._TRAJECTORY_K,
+            "cap": views._TRAJECTORY_CAP,
+            "shrink_k": views._TRAJECTORY_SHRINK_K,
+            "min_books": views._TRAJECTORY_MIN_N,
+            "measures": "fitted first-to-last change in WA along the series order "
+                        "(least-squares slope × (n−1)), shrunk by n/(n+shrink_k); "
+                        "two-way — rising series gain, falling series lose",
+        },
         "unfinished": {
             "penalty": views._UNFINISHED_PENALTY,
             "measures": "standing charge on a series that has not ended — distinct "
