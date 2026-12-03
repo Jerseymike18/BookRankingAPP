@@ -108,18 +108,23 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 }
 
 function TextInput({
-  value, onChange, placeholder, disabled,
+  value, onChange, placeholder, disabled, onEnter,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** Runs on Enter (e.g. the Title field's look-up). */
+  onEnter?: () => void;
 }) {
   return (
     <input
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onEnter && ((e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter(); }
+      })}
       placeholder={placeholder}
       disabled={disabled}
       className="w-full px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2 disabled:opacity-50"
@@ -653,7 +658,7 @@ export default function AddBookClient({
             <FieldLabel>Title</FieldLabel>
             <div className="flex gap-2">
               <div className="flex-1 min-w-0">
-                <TextInput value={title} onChange={setTitle} placeholder="Book title" />
+                <TextInput value={title} onChange={setTitle} placeholder="Book title" onEnter={() => { if (!lookupLoading) handleLookup(); }} />
               </div>
               <button
                 type="button"
