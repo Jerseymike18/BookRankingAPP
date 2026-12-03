@@ -289,8 +289,6 @@ export default function AddBookClient({
   const categories = COMPONENT_CATEGORIES_BY_KIND[kind];
 
   // Lookup state
-  const [lookupTitle, setLookupTitle] = useState("");
-  const [lookupAuthorHint, setLookupAuthorHint] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResult, setLookupResult] = useState<LookupResult | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -439,7 +437,7 @@ export default function AddBookClient({
   }
 
   async function handleLookup() {
-    if (!lookupTitle.trim()) {
+    if (!title.trim()) {
       setLookupError("Enter a title first.");
       return;
     }
@@ -447,7 +445,7 @@ export default function AddBookClient({
     setLookupError(null);
     setLookupResult(null);
     try {
-      const result = await lookupBook(lookupTitle.trim(), lookupAuthorHint.trim() || undefined);
+      const result = await lookupBook(title.trim(), author.trim() || undefined);
       setLookupResult(result);
     } catch (e: unknown) {
       setLookupError(e instanceof Error ? e.message : "Look-up failed.");
@@ -468,8 +466,6 @@ export default function AddBookClient({
     setSeriesNumber(lookupResult.series_number ?? null);
     setPrefilled(true);
     setLookupResult(null);
-    setLookupTitle("");
-    setLookupAuthorHint("");
   }
 
   function clearLookup() {
@@ -631,111 +627,11 @@ export default function AddBookClient({
       )}
 
 
-      {/* ── Book details: look-up on top, the metadata fields below ───────── */}
+      {/* ── Book details ── type a title, then Look up fills the rest ─────── */}
       <section
         className="rounded-xl p-5 mb-6"
         style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
       >
-        <h2 className="font-display font-semibold text-base mb-1" style={{ color: "var(--color-ink)" }}>
-          Book details
-        </h2>
-        <p className="text-xs mb-4" style={{ color: "var(--color-muted)" }}>
-          Look up a title to fill in the author, genre, word count and series — or type them below. Books you&apos;ve already predicted fill straight from that prediction, no LLM call.
-        </p>
-
-        <div className="flex flex-wrap gap-3 mb-3">
-          <div className="flex-1 min-w-48">
-            <FieldLabel>Title to look up</FieldLabel>
-            <TextInput
-              value={lookupTitle}
-              onChange={setLookupTitle}
-              placeholder="e.g. The Name of the Wind"
-              disabled={lookupLoading}
-            />
-          </div>
-          <div className="flex-1 min-w-40">
-            <FieldLabel>Author hint (optional)</FieldLabel>
-            <TextInput
-              value={lookupAuthorHint}
-              onChange={setLookupAuthorHint}
-              placeholder="e.g. Rothfuss"
-              disabled={lookupLoading}
-            />
-          </div>
-          <div className="flex items-end">
-            <button
-              onClick={handleLookup}
-              disabled={lookupLoading}
-              className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 transition-colors"
-              style={buttonStyle}
-            >
-              {lookupLoading ? "Looking up…" : "Look up"}
-            </button>
-          </div>
-        </div>
-
-        {lookupLoading && (
-          <ProgressBar
-            className="mt-2"
-            label="Looking up this book's metadata…"
-          />
-        )}
-
-        {lookupError && (
-          <div className="rounded-lg px-4 py-3 text-sm mt-2"
-            style={{ background: "var(--color-danger-bg)", color: "var(--color-danger)", border: "1px solid var(--color-danger-border)" }}>
-            {lookupError}
-          </div>
-        )}
-
-        {lookupResult && (
-          <div className="rounded-lg px-4 py-4 mt-3"
-            style={{ background: "var(--color-sage-light)", border: "1px solid var(--color-sage)" }}>
-            {lookupResult.source === "prediction" && (
-              <p className="text-xs font-semibold mb-2" style={{ color: "var(--color-sage)" }}>
-                ★ From your existing prediction — no LLM call
-              </p>
-            )}
-            <div className="flex items-start gap-3 mb-2">
-              <BookCover title={lookupResult.title} author={lookupResult.author} className="w-12" />
-              <div className="min-w-0">
-            <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-ink)" }}>
-              Found: <span className="font-bold">{lookupResult.title}</span> by {lookupResult.author}
-            </p>
-            <p className="text-xs mb-2" style={{ color: "var(--color-muted)" }}>
-              {lookupResult.genre ?? "(genre unknown)"} ·{" "}
-              {lookupResult.words ? `~${lookupResult.words.toLocaleString()} words` : "word count unknown"} ·{" "}
-              {lookupResult.series || "standalone"}
-            </p>
-              </div>
-            </div>
-            {lookupResult.blurb && (
-              <p className="text-xs mb-3 italic" style={{ color: "var(--color-muted)" }}>
-                {lookupResult.blurb}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <button
-                onClick={applyLookup}
-                className="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
-                style={buttonStyle}
-              >
-                ✓ Use this — fill the form
-              </button>
-              <button
-                onClick={clearLookup}
-                className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-                style={{
-                  color: "var(--color-muted)",
-                }}
-              >
-                ✗ Wrong book — clear
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="mt-5 pt-5" style={{ borderTop: "1px solid var(--color-rule)" }}>
         {prefilled && (
           <p className="text-xs mb-4 px-3 py-2 rounded-lg"
             style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}>
@@ -753,9 +649,82 @@ export default function AddBookClient({
           </div>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          <div>
+          <div className="sm:col-span-2">
             <FieldLabel>Title</FieldLabel>
-            <TextInput value={title} onChange={setTitle} placeholder="Book title" />
+            <div className="flex gap-2">
+              <div className="flex-1 min-w-0">
+                <TextInput value={title} onChange={setTitle} placeholder="Book title" />
+              </div>
+              <button
+                type="button"
+                onClick={handleLookup}
+                disabled={lookupLoading}
+                className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 transition-colors shrink-0"
+                style={buttonStyle}
+              >
+                {lookupLoading ? "Looking up…" : "Look up"}
+              </button>
+            </div>
+            {lookupLoading && (
+              <ProgressBar
+                className="mt-2"
+                label="Looking up this book's metadata…"
+              />
+            )}
+
+            {lookupError && (
+              <div className="rounded-lg px-4 py-3 text-sm mt-2"
+                style={{ background: "var(--color-danger-bg)", color: "var(--color-danger)", border: "1px solid var(--color-danger-border)" }}>
+                {lookupError}
+              </div>
+            )}
+
+            {lookupResult && (
+              <div className="rounded-lg px-4 py-4 mt-3"
+                style={{ background: "var(--color-sage-light)", border: "1px solid var(--color-sage)" }}>
+                {lookupResult.source === "prediction" && (
+                  <p className="text-xs font-semibold mb-2" style={{ color: "var(--color-sage)" }}>
+                    ★ From your existing prediction — no LLM call
+                  </p>
+                )}
+                <div className="flex items-start gap-3 mb-2">
+                  <BookCover title={lookupResult.title} author={lookupResult.author} className="w-12" />
+                  <div className="min-w-0">
+                <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-ink)" }}>
+                  Found: <span className="font-bold">{lookupResult.title}</span> by {lookupResult.author}
+                </p>
+                <p className="text-xs mb-2" style={{ color: "var(--color-muted)" }}>
+                  {lookupResult.genre ?? "(genre unknown)"} ·{" "}
+                  {lookupResult.words ? `~${lookupResult.words.toLocaleString()} words` : "word count unknown"} ·{" "}
+                  {lookupResult.series || "standalone"}
+                </p>
+                  </div>
+                </div>
+                {lookupResult.blurb && (
+                  <p className="text-xs mb-3 italic" style={{ color: "var(--color-muted)" }}>
+                    {lookupResult.blurb}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={applyLookup}
+                    className="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors"
+                    style={buttonStyle}
+                  >
+                    ✓ Use this — fill the form
+                  </button>
+                  <button
+                    onClick={clearLookup}
+                    className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                    style={{
+                      color: "var(--color-muted)",
+                    }}
+                  >
+                    ✗ Wrong book — clear
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <FieldLabel>Author</FieldLabel>
@@ -801,7 +770,6 @@ export default function AddBookClient({
               ))}
             </select>
           </div>
-        </div>
         </div>
 
         {/* Component scores */}
