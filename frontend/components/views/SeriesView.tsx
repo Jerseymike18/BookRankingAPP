@@ -19,7 +19,7 @@ import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import BookCover, { CoverStack, TierTag } from "@/components/BookCover";
 import { Podium } from "@/components/Podium";
 import { tierSpineClass } from "@/lib/tier-tint";
-import { SeriesWatchAll, SeriesWatchList, type WatchSeries } from "@/components/SeriesWatch";
+import { SeriesWatchAll, type WatchSeries } from "@/components/SeriesWatch";
 
 /** series name → its read volumes in series order (title + author, for covers). */
 type Volume = {
@@ -236,9 +236,6 @@ function ScoreBreakdown({
             </button>
           ))}
         </div>
-      )}
-      {!complete && kind === "fiction" && (
-        <SeriesWatchList watch={{ series: s.series, author: s.author, known: shelf.map((b) => b.title) }} />
       )}
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
       {unreadSheet && (

@@ -3,17 +3,15 @@
 /**
  * SERIES WATCH — on the Series page, books in an unfinished series that you
  * haven't read and don't have on your To-Read list, looked up on Open Library
- * by the browser (lib/series-watch.ts). Two entry points:
- *
- *  - `SeriesWatchList`: inside an open series' breakdown, one lookup.
- *  - `SeriesWatchAll`: a "Check for new books" button that looks up every
- *    unfinished series a few at a time and lists what it finds.
+ * by the browser (lib/series-watch.ts). `SeriesWatchAll` is a "Check for new
+ * books" button that looks up every unfinished series a few at a time and
+ * lists what it finds.
  *
  * "Predict" hands the book to the Predict page pre-filled (the same hand-off
  * Genre Prediction uses); it's hidden on the read-only showcase.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePredictHandoff } from "@/lib/predict-handoff";
 import { useReadOnly } from "@/lib/readonly-context";
 import { fetchSeriesWorks, mapLimited, pickMissing, type MissingBook } from "@/lib/series-watch";
@@ -48,41 +46,6 @@ function MissingRow({ book, author, note }: { book: MissingBook; author: string;
 }
 
 const SOURCE = "From Open Library — it can include novellas or other editions.";
-
-export function SeriesWatchList({ watch }: { watch: WatchSeries }) {
-  const [state, setState] = useState<{ books: MissingBook[] | null; done: boolean }>({ books: null, done: false });
-  const { series, author, known } = watch;
-  const knownKey = known.join("|");
-  useEffect(() => {
-    let live = true;
-    fetchSeriesWorks(series, author).then((docs) => {
-      if (!live) return;
-      setState({ books: docs ? pickMissing(docs, series, knownKey.split("|")) : null, done: true });
-    });
-    return () => { live = false; };
-  }, [series, author, knownKey]);
-
-  if (!state.done) {
-    return <p className="text-xs mb-4" style={{ color: "var(--color-faint)" }}>Checking Open Library for more in this series…</p>;
-  }
-  if (state.books === null) {
-    return <p className="text-xs mb-4" style={{ color: "var(--color-faint)" }}>Couldn’t reach Open Library to check for more in this series.</p>;
-  }
-  if (state.books.length === 0) {
-    return <p className="text-xs mb-4" style={{ color: "var(--color-faint)" }}>Nothing else in this series on Open Library that isn’t on your shelf.</p>;
-  }
-  return (
-    <div className="mb-4">
-      <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--color-muted)" }}>
-        Not on your shelf yet
-      </p>
-      <ul>
-        {state.books.map((b) => <MissingRow key={b.title} book={b} author={author} />)}
-      </ul>
-      <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{SOURCE}</p>
-    </div>
-  );
-}
 
 export function SeriesWatchAll({ watch }: { watch: WatchSeries[] }) {
   const [run, setRun] = useState<
