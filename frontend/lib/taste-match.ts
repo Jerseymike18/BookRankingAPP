@@ -9,7 +9,7 @@
  * the average gap the secondary note.
  */
 
-import { normTitle } from "./series-watch";
+import { normTitle } from "./norm-title";
 
 export type RatedBook = { title: string; author: string; wa: number };
 export type PredictedBook = { title: string; author: string; wa: number | null };
