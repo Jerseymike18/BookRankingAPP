@@ -2,7 +2,7 @@
 
 import EmptyState from "@/components/EmptyState";
 import { useMemo, useState } from "react";
-import type { BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
+import type { Book, BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
 import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
 import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary } from "./StatsClient";
@@ -42,24 +42,35 @@ export default function StatsBrowser({
 
   // The strip under the chart follows the selection: every read book when
   // nothing is picked, else just the picked track and/or year.
-  const summary = useMemo<ChartSummary>(() => {
-    const inKind = (k: "fiction" | "nonfiction") => sel.kind === "all" || sel.kind === k;
+  const summary = useMemo<ChartSummary[]>(() => {
     const inYear = (b: { year_read: number | null }) => sel.year == null || b.year_read === sel.year;
-    const f = inKind("fiction") ? fiction.books.filter(inYear) : [];
-    const nf = inKind("nonfiction") ? nonfiction.books.filter(inYear) : [];
-    const all = [...f, ...nf];
-    const was = all.map((b) => b.wa).filter((w) => Number.isFinite(w) && w > 0);
-    const years = new Set(all.map((b) => b.year_read).filter((y) => y != null));
-    return {
-      label: active ? label : "All time",
-      books: all.length,
-      fiction: sel.kind === "all" ? f.length : null,
-      nonfiction: sel.kind === "all" ? nf.length : null,
-      words: all.reduce((n, b) => n + (b.words ?? 0), 0),
-      years: sel.year == null ? years.size : null,
-      avgWa: was.length ? was.reduce((a, w) => a + w, 0) / was.length : null,
+    const sum = (lbl: string, f: Book[], nf: Book[], split: boolean): ChartSummary => {
+      const all = [...f, ...nf];
+      const was = all.map((b) => b.wa).filter((w) => Number.isFinite(w) && w > 0);
+      const years = new Set(all.map((b) => b.year_read).filter((y) => y != null));
+      return {
+        label: lbl,
+        books: all.length,
+        fiction: split ? f.length : null,
+        nonfiction: split ? nf.length : null,
+        words: all.reduce((n, b) => n + (b.words ?? 0), 0),
+        years: sel.year == null ? years.size : null,
+        avgWa: was.length ? was.reduce((x, w) => x + w, 0) / was.length : null,
+      };
     };
-  }, [sel, active, label, fiction.books, nonfiction.books]);
+    const f = fiction.books.filter(inYear);
+    const nf = nonfiction.books.filter(inYear);
+    // A whole year picked: one strip per track, so each has its own figures.
+    if (sel.kind === "all" && sel.year != null) {
+      return [
+        sum(`Fiction · ${sel.year}`, f, [], false),
+        sum(`Nonfiction · ${sel.year}`, [], nf, false),
+      ].filter((r) => r.books > 0);
+    }
+    if (sel.kind === "fiction") return [sum(label, f, [], false)];
+    if (sel.kind === "nonfiction") return [sum(label, [], nf, false)];
+    return [sum("All time", f, nf, true)];
+  }, [sel, label, fiction.books, nonfiction.books]);
 
   if (fiction.books.length === 0 && nonfiction.books.length === 0) {
     return (

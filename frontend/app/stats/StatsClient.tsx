@@ -202,8 +202,9 @@ export function YearChart({
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
   selection?: ChartSelection;
   onSelect?: (next: ChartSelection) => void;
-  /** A small strip under the chart: all time, or whatever is selected. */
-  summary?: ChartSummary;
+  /** Small strips under the chart: all time, or whatever is selected (a
+   *  picked year gets one strip per track). */
+  summary?: ChartSummary[];
   /** Shown under the headline number (the reading goal on /stats). */
   goal?: React.ReactNode;
 }) {
@@ -343,8 +344,8 @@ export function YearChart({
         </p>
       )}
       {/* All time — or the selection — in one small strip. */}
-      {summary && (
-        <div className="chart-totals" aria-label={`${summary.label} totals`}>
+      {summary?.map((summary) => (
+        <div key={summary.label} className="chart-totals" aria-label={`${summary.label} totals`}>
           <span className="chart-totals-label">{summary.label}</span>
           <span className="chart-totals-item">
             <strong>{summary.books.toLocaleString()}</strong> book{summary.books === 1 ? "" : "s"}
@@ -368,7 +369,7 @@ export function YearChart({
             </span>
           )}
         </div>
-      )}
+      ))}
     </div>
   );
 }

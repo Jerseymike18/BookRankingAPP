@@ -794,6 +794,8 @@ select:not([multiple]):not([size]) {
   margin-right: 0.2rem;
 }
 .chart-totals-sub { margin-left: 0.4rem; font-size: 0.72rem; color: var(--color-faint); }
+/* A picked year shows one strip per track; the second sits tight under the first. */
+.chart-totals + .chart-totals { margin-top: 0.5rem; padding-top: 0; border-top: none; }
 
 /* ── List entrance ── rows rise in, staggered by --i (capped by the caller).
    `backwards` fill, never `both`: once the animation ends the row's transform
