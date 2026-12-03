@@ -1,11 +1,11 @@
 "use client";
 
 import EmptyState from "@/components/EmptyState";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
 import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
-import { YearChart, NO_SELECTION, type ChartSelection } from "./StatsClient";
+import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary } from "./StatsClient";
 import Glyph from "@/components/Glyph";
 import ReadingGoal from "@/components/ReadingGoal";
 
@@ -40,6 +40,27 @@ export default function StatsBrowser({
     sel.year != null ? String(sel.year) : null,
   ].filter(Boolean).join(" · ");
 
+  // The strip under the chart follows the selection: every read book when
+  // nothing is picked, else just the picked track and/or year.
+  const summary = useMemo<ChartSummary>(() => {
+    const inKind = (k: "fiction" | "nonfiction") => sel.kind === "all" || sel.kind === k;
+    const inYear = (b: { year_read: number | null }) => sel.year == null || b.year_read === sel.year;
+    const f = inKind("fiction") ? fiction.books.filter(inYear) : [];
+    const nf = inKind("nonfiction") ? nonfiction.books.filter(inYear) : [];
+    const all = [...f, ...nf];
+    const was = all.map((b) => b.wa).filter((w) => Number.isFinite(w) && w > 0);
+    const years = new Set(all.map((b) => b.year_read).filter((y) => y != null));
+    return {
+      label: active ? label : "All time",
+      books: all.length,
+      fiction: sel.kind === "all" ? f.length : null,
+      nonfiction: sel.kind === "all" ? nf.length : null,
+      words: all.reduce((n, b) => n + (b.words ?? 0), 0),
+      years: sel.year == null ? years.size : null,
+      avgWa: was.length ? was.reduce((a, w) => a + w, 0) / was.length : null,
+    };
+  }, [sel, active, label, fiction.books, nonfiction.books]);
+
   if (fiction.books.length === 0 && nonfiction.books.length === 0) {
     return (
       <EmptyState
@@ -59,7 +80,7 @@ export default function StatsBrowser({
             rows={stats.per_year}
             selection={sel}
             onSelect={setSel}
-            totals={stats.totals}
+            summary={summary}
             goal={latestYear != null && (
               <ReadingGoal
                 year={latestYear.year}

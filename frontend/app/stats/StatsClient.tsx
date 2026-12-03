@@ -175,6 +175,18 @@ function TierBar({ label, counts, order, avgWA }: { label: string; counts: Recor
 export type ChartSelection = { kind: "all" | BookKind; year: number | null };
 export const NO_SELECTION: ChartSelection = { kind: "all", year: null };
 
+/** The strip under the year chart. `fiction`/`nonfiction` show only when both
+ *  tracks are in view; `years` only when no single year is picked. */
+export type ChartSummary = {
+  label: string;
+  books: number;
+  fiction: number | null;
+  nonfiction: number | null;
+  words: number;
+  years: number | null;
+  avgWa: number | null;
+};
+
 /** Books per year as stacked columns (fiction under nonfiction), headed by the
  *  latest year's count as one big number. With `onSelect`, every part is a
  *  filter: a bar SEGMENT picks that track in that year ("Fiction 2025"), a YEAR
@@ -184,14 +196,14 @@ export function YearChart({
   rows,
   selection = NO_SELECTION,
   onSelect,
-  totals,
+  summary,
   goal,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
   selection?: ChartSelection;
   onSelect?: (next: ChartSelection) => void;
-  /** All-time totals (the server's), shown as a small strip under the chart. */
-  totals?: CombinedStatsResponse["totals"];
+  /** A small strip under the chart: all time, or whatever is selected. */
+  summary?: ChartSummary;
   /** Shown under the headline number (the reading goal on /stats). */
   goal?: React.ReactNode;
 }) {
@@ -330,25 +342,29 @@ export function YearChart({
           Tap a bar, a year or a legend swatch to show just those books below.
         </p>
       )}
-      {/* All time, in one small strip — the server's own totals. */}
-      {totals && (
-        <div className="chart-totals" aria-label="All-time totals">
-          <span className="chart-totals-label">All time</span>
+      {/* All time — or the selection — in one small strip. */}
+      {summary && (
+        <div className="chart-totals" aria-label={`${summary.label} totals`}>
+          <span className="chart-totals-label">{summary.label}</span>
           <span className="chart-totals-item">
-            <strong>{totals.total_books.toLocaleString()}</strong> books
-            <span className="chart-totals-sub">
-              {totals.fiction_books} fiction · {totals.nonfiction_books} nonfiction
-            </span>
+            <strong>{summary.books.toLocaleString()}</strong> book{summary.books === 1 ? "" : "s"}
+            {summary.fiction != null && summary.nonfiction != null && (
+              <span className="chart-totals-sub">
+                {summary.fiction} fiction · {summary.nonfiction} nonfiction
+              </span>
+            )}
           </span>
           <span className="chart-totals-item">
-            <strong>{fmtWords(totals.total_words)}</strong> words
+            <strong>{fmtWords(summary.words)}</strong> words
           </span>
-          <span className="chart-totals-item">
-            <strong>{data.length}</strong> year{data.length === 1 ? "" : "s"}
-          </span>
-          {totals.avg_total_average != null && (
+          {summary.years != null && (
             <span className="chart-totals-item">
-              <strong>{totals.avg_total_average.toFixed(2)}</strong> avg Total Avg
+              <strong>{summary.years}</strong> year{summary.years === 1 ? "" : "s"}
+            </span>
+          )}
+          {summary.avgWa != null && (
+            <span className="chart-totals-item">
+              <strong>{summary.avgWa.toFixed(2)}</strong> avg WA
             </span>
           )}
         </div>
