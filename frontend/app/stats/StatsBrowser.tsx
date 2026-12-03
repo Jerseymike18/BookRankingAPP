@@ -60,16 +60,15 @@ export default function StatsBrowser({
     };
     const f = fiction.books.filter(inYear);
     const nf = nonfiction.books.filter(inYear);
-    // A whole year picked: one strip per track, so each has its own figures.
-    if (sel.kind === "all" && sel.year != null) {
-      return [
-        sum(`Fiction · ${sel.year}`, f, [], false),
-        sum(`Nonfiction · ${sel.year}`, [], nf, false),
-      ].filter((r) => r.books > 0);
-    }
     if (sel.kind === "fiction") return [sum(label, f, [], false)];
     if (sel.kind === "nonfiction") return [sum(label, [], nf, false)];
-    return [sum("All time", f, nf, true)];
+    // Both tracks in view (a whole year, or nothing picked = all time): one
+    // strip per track, so each has its own figures.
+    const when = sel.year != null ? String(sel.year) : "All time";
+    return [
+      sum(`Fiction · ${when}`, f, [], false),
+      sum(`Nonfiction · ${when}`, [], nf, false),
+    ].filter((r) => r.books > 0);
   }, [sel, label, fiction.books, nonfiction.books]);
 
   if (fiction.books.length === 0 && nonfiction.books.length === 0) {
