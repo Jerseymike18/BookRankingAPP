@@ -631,16 +631,16 @@ export default function AddBookClient({
       )}
 
 
-      {/* ── Lookup panel ───────────────────────────────────────────────────── */}
+      {/* ── Book details: look-up on top, the metadata fields below ───────── */}
       <section
-        className="rounded-xl p-5 mb-8"
+        className="rounded-xl p-5 mb-6"
         style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
       >
         <h2 className="font-display font-semibold text-base mb-1" style={{ color: "var(--color-ink)" }}>
-          Look up book metadata
+          Book details
         </h2>
         <p className="text-xs mb-4" style={{ color: "var(--color-muted)" }}>
-          Type a title and click Look up — the LLM will find the author, genre, word count, and series so you don&apos;t have to. Books you&apos;ve already predicted are filled straight from that prediction, no LLM call.
+          Look up a title to fill in the author, genre, word count and series — or type them below. Books you&apos;ve already predicted fill straight from that prediction, no LLM call.
         </p>
 
         <div className="flex flex-wrap gap-3 mb-3">
@@ -734,13 +734,8 @@ export default function AddBookClient({
             </div>
           </div>
         )}
-      </section>
 
-      {/* ── Book form ──────────────────────────────────────────────────────── */}
-      <section
-        className="rounded-xl p-5 mb-6"
-        style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-      >
+        <div className="mt-5 pt-5" style={{ borderTop: "1px solid var(--color-rule)" }}>
         {prefilled && (
           <p className="text-xs mb-4 px-3 py-2 rounded-lg"
             style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}>
@@ -806,6 +801,7 @@ export default function AddBookClient({
               ))}
             </select>
           </div>
+        </div>
         </div>
 
         {/* Component scores */}
