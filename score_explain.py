@@ -72,17 +72,22 @@ def explain(category_avgs, weights, wa_plain, wa_served, genre, author, by_genre
         "author_n": a["n"] if a else 0,
         "author_avg_wa": round(a["avg_wa"], 3) if a and a["avg_wa"] is not None else None,
         "parts": None,
+        # Per category: this book's predicted average vs the reader's usual for
+        # the genre — the two numbers behind each pull, for the explanation.
+        "cats": None,
         "adjust": None,
     }
     if g and g["avg_wa"] is not None:
-        parts = {}
+        parts, cats = {}, {}
         for c in CATEGORIES:
             w = _finite((weights or {}).get(c)) or 0.0
             mine, base = _finite(category_avgs.get(c)), _finite(g["cats"].get(c))
             if w == 0.0 or mine is None or base is None:
                 continue
             parts[c] = round(w * (mine - base), 3)
+            cats[c] = {"this": round(mine, 2), "usual": round(base, 2)}
         out["parts"] = parts
+        out["cats"] = cats
     adj = (_finite(wa_served) or 0.0) - (_finite(wa_plain) or 0.0)
     if abs(adj) >= 0.005:
         out["adjust"] = round(adj, 3)

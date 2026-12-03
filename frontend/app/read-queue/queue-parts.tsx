@@ -175,57 +175,69 @@ export function NonfictionComponentScores({ components }: { components: Record<s
 
 /* ── Why this score (fiction) ─────────────────────────────────────────── */
 
-/** Where a predicted score comes from: the reader's average for the genre, then
- *  each category's pull up or down from it, plus what they've read by the author.
- *  Every number comes from the server's `why` block (score_explain.py). */
+/** Where a predicted score comes from: a verdict against the reader's usual for
+ *  the genre, the categories that carry it, then a ledger from that average to
+ *  the predicted score, one category at a time. Every number comes from the
+ *  server's `why` block (score_explain.py). */
 export function WhyThisScore({ why, genre, wa }: { why?: WhyBlock; genre: string; wa: number }) {
   const v = whyView(why, genre, wa);
   if (!v) return null;
+  const rowGrid = { gridTemplateColumns: "minmax(0, 1fr) 5rem 3rem" };
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-widest mb-1.5" style={{ color: "var(--color-muted)" }}>
         Why this score
       </p>
-      <p className="text-sm leading-relaxed" style={{ color: "var(--color-ink)" }}>
-        {v.baseline}
-        {v.gap && (
-          <>
-            {" "}This one is predicted <strong>{wa.toFixed(2)}</strong>, <strong>{v.gap}</strong>.
-          </>
-        )}
-        {" "}{v.author}
-      </p>
-      {v.pulls.length > 0 && (
-        <div className="mt-2 space-y-1">
+      <p className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>{v.verdict}</p>
+      {v.reason && (
+        <p className="text-sm mt-0.5" style={{ color: "var(--color-muted)" }}>{v.reason}</p>
+      )}
+
+      {v.start && (
+        <div className="mt-3 text-xs">
+          <div className="grid items-center gap-2 pb-1.5" style={rowGrid}>
+            <span style={{ color: "var(--color-muted)" }}>{v.start.label}</span>
+            <span />
+            <span className="text-right tabular-nums" style={{ color: "var(--color-ink)" }}>{v.start.value}</span>
+          </div>
           {v.pulls.map((p) => {
             const up = p.value >= 0;
             const pct = v.maxPull > 0 ? (Math.abs(p.value) / v.maxPull) * 50 : 0;
+            const tone = up ? "var(--color-sage)" : "var(--color-warning)";
             return (
-              <div key={p.category} className="grid items-center gap-2 text-xs" style={{ gridTemplateColumns: "6.5rem 1fr 3rem" }}>
-                <span style={{ color: "var(--color-muted)" }}>{p.category}</span>
-                <span className="relative block h-1.5 rounded-full" style={{ background: "var(--color-rule)" }}>
+              <div key={p.category} className="grid items-center gap-2 py-1" style={rowGrid}>
+                <span className="min-w-0">
+                  <span style={{ color: "var(--color-ink)" }}>{p.category}</span>
+                  {p.detail && <span style={{ color: "var(--color-faint)" }}> · {p.detail}</span>}
+                </span>
+                <span className="relative block h-1.5 rounded-full" style={{ background: "var(--color-rule)" }} aria-hidden="true">
                   <span
                     className="absolute top-0 h-full rounded-full"
-                    style={{
-                      background: up ? "var(--color-sage)" : "var(--color-warning)",
-                      left: up ? "50%" : `${50 - pct}%`,
-                      width: `${pct}%`,
-                    }}
+                    style={{ background: tone, left: up ? "50%" : `${50 - pct}%`, width: `${pct}%` }}
                   />
                 </span>
-                <span className="text-right tabular-nums font-semibold" style={{ color: up ? "var(--color-sage)" : "var(--color-warning)" }}>
-                  {p.label}
-                </span>
+                <span className="text-right tabular-nums font-semibold" style={{ color: tone }}>{p.label}</span>
               </div>
             );
           })}
+          {v.adjust && (
+            <div className="grid items-center gap-2 py-1" style={rowGrid}>
+              <span style={{ color: "var(--color-muted)" }}>Small-library adjustment</span>
+              <span />
+              <span className="text-right tabular-nums" style={{ color: "var(--color-muted)" }}>{v.adjust}</span>
+            </div>
+          )}
+          <div className="grid items-center gap-2 pt-1.5 mt-0.5" style={{ ...rowGrid, borderTop: "1px solid var(--color-rule)" }}>
+            <span className="font-semibold" style={{ color: "var(--color-ink)" }}>Predicted</span>
+            <span />
+            <span className="text-right tabular-nums font-semibold" style={{ color: "var(--color-ink)" }}>{v.total}</span>
+          </div>
         </div>
       )}
-      {v.adjust && (
-        <p className="mt-1.5 text-xs" style={{ color: "var(--color-faint)" }}>
-          Includes a small-library adjustment of {v.adjust}.
-        </p>
-      )}
+
+      {v.notes.map((n) => (
+        <p key={n} className="mt-2 text-xs" style={{ color: "var(--color-faint)" }}>{n}</p>
+      ))}
     </div>
   );
 }
