@@ -21,6 +21,47 @@ export type WhyBlock = {
   cats?: Record<string, { this: number; usual: number }> | null;
   /** A WA-level adjustment the served score carries beyond its components. */
   adjust: number | null;
+  /** How it got there: the model's read, then the tuning to this reader.
+   *  Absent when the book's research vector isn't cached. */
+  how?: WhyHowBlock;
+};
+
+export type WhyHowBlock = {
+  model_wa: number;
+  /** Saved roll-up − model's read: everything the tuning moved. */
+  tuning: number;
+  /** Books in the tuning's pool for this genre / by this author. */
+  genre_n: number;
+  author_n: number;
+  /** The pool includes the starter library (too few books of the reader's own). */
+  borrowed: boolean;
+  cats: Record<string, {
+    model: number;
+    tuned: number;
+    /** Mean (your score − model's) on this genre's / author's books, today. */
+    genre_gap: number | null;
+    author_gap: number | null;
+  }>;
+};
+
+export type HowRow = {
+  category: string;
+  model: string;
+  tuned: string;
+  /** Signed change the tuning made, e.g. "+0.29". */
+  change: string;
+  changeValue: number;
+  /** "You usually score it +0.35 vs the model on Epic Fantasy · +0.51 on this author." */
+  habit: string | null;
+};
+
+export type HowView = {
+  modelWa: string;
+  tuning: string;
+  tuningValue: number;
+  /** What the tuning learns from, in a sentence. */
+  basis: string;
+  rows: HowRow[];
 };
 
 export type WhyPull = {
@@ -32,6 +73,8 @@ export type WhyPull = {
 };
 
 export type WhyView = {
+  /** How it got there (null without a `how` block). */
+  how: HowView | null;
   /** "Predicted 8.31 — 0.21 above your usual Epic Fantasy book." */
   verdict: string;
   /** "Lifted most by its Character and Aesthetics; Story holds it back a little." */
@@ -129,6 +172,7 @@ export function whyView(why: WhyBlock | undefined | null, genre: string, wa: num
   }
 
   return {
+    how: howView(why.how, genre),
     verdict,
     reason,
     start: hasBase
@@ -140,5 +184,42 @@ export function whyView(why: WhyBlock | undefined | null, genre: string, wa: num
     adjust: why.adjust != null ? signed(why.adjust) : null,
     total: wa.toFixed(2),
     notes,
+  };
+}
+
+const ORDER = ["Story", "Character", "Aesthetics", "Theme", "Worldbuilding"];
+
+export function howView(how: WhyHowBlock | undefined | null, genre: string): HowView | null {
+  if (!how) return null;
+  const pool = how.borrowed ? "books in your library and the starter library" : "books you've rated";
+  const counts = [
+    how.genre_n > 0 ? `${plural(how.genre_n, `${genre} book`, `${genre} books`)}` : null,
+    how.author_n > 0 ? `${how.author_n} by this author` : null,
+  ].filter(Boolean) as string[];
+  const basis = counts.length
+    ? `The tuning learns how your scores tend to differ from the model's, on ${pool} that the model also scored (${counts.join(", ")}), leaning on the author's books where there are any. It was set when this book was saved, so it won't exactly match today's habits below.`
+    : `You haven't rated a ${genre} book or this author yet, so the tuning leans on how your scores differ from the model's across all your books.`;
+  const rows: HowRow[] = Object.entries(how.cats)
+    .sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))
+    .map(([category, c]) => {
+      const habits = [
+        c.genre_gap != null ? `${signed(c.genre_gap)} on ${genre}` : null,
+        c.author_gap != null ? `${signed(c.author_gap)} on this author` : null,
+      ].filter(Boolean) as string[];
+      return {
+        category,
+        model: c.model.toFixed(1),
+        tuned: c.tuned.toFixed(1),
+        change: signed(c.tuned - c.model),
+        changeValue: c.tuned - c.model,
+        habit: habits.length ? `You usually score it ${habits.join(" · ")} vs the model.` : null,
+      };
+    });
+  return {
+    modelWa: how.model_wa.toFixed(2),
+    tuning: signed(how.tuning),
+    tuningValue: how.tuning,
+    basis,
+    rows,
   };
 }

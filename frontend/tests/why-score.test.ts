@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { whyView, signed } from "../lib/why-score";
+import { whyView, howView, signed } from "../lib/why-score";
 
 const why = {
   genre_n: 60,
@@ -58,5 +58,42 @@ describe("whyView", () => {
   it("signed() never prints −0.00", () => {
     expect(signed(-0.001)).toBe("+0.00");
     expect(signed(-0.5)).toBe("−0.50");
+  });
+});
+
+const how = {
+  model_wa: 8.12,
+  tuning: 0.193,
+  genre_n: 60,
+  author_n: 1,
+  borrowed: false,
+  cats: {
+    Theme: { model: 7.66, tuned: 8.26, genre_gap: 0.443, author_gap: 0.75 },
+    Story: { model: 7.96, tuned: 8.0, genre_gap: 0.364, author_gap: null },
+  },
+};
+
+describe("howView", () => {
+  it("walks from the model's read to the prediction", () => {
+    const v = howView(how, "Epic Fantasy")!;
+    expect(v.modelWa).toBe("8.12");
+    expect(v.tuning).toBe("+0.19");
+    expect(v.basis).toMatch(/60 Epic Fantasy books, 1 by this author/);
+  });
+  it("lists categories in schema order with the habit behind each", () => {
+    const v = howView(how, "Epic Fantasy")!;
+    expect(v.rows.map((r) => r.category)).toEqual(["Story", "Theme"]);
+    expect(v.rows[1]).toMatchObject({ model: "7.7", tuned: "8.3", change: "+0.60" });
+    expect(v.rows[1].habit).toBe("You usually score it +0.44 on Epic Fantasy · +0.75 on this author vs the model.");
+    expect(v.rows[0].habit).toBe("You usually score it +0.36 on Epic Fantasy vs the model.");
+  });
+  it("says so when the tuning borrows the starter library or has no analogs", () => {
+    expect(howView({ ...how, borrowed: true }, "X")!.basis).toMatch(/starter library/);
+    expect(howView({ ...how, genre_n: 0, author_n: 0 }, "Horror")!.basis).toMatch(/haven't rated a Horror book/);
+    expect(howView(undefined, "X")).toBeNull();
+  });
+  it("rides along on whyView", () => {
+    expect(whyView({ ...why, how }, "Epic Fantasy", 8.313)!.how?.tuning).toBe("+0.19");
+    expect(whyView(why, "Epic Fantasy", 8.313)!.how).toBeNull();
   });
 });

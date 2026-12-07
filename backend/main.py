@@ -3253,6 +3253,63 @@ def _apply_series_to_queue(data, series_name, allowed_genres, read_titles,
     }
 
 
+# "Why this score" → "how it got there": the inputs to describe a saved prediction
+# as the model's read plus the tuning to this reader. Presentation only (see
+# score_explain.explain_how). Cached per tenant on the same key as the correction
+# statics, since the taste gaps are built from that same pairs table.
+_why_how_cache = _LRUCache(_TENANT_CACHE_MAX)   # uid -> (key, ctx)
+
+
+def _why_how_context(user_id, books_e):
+    """(cache, anchors, web, gaps_genre, gaps_author, borrowed) for this reader, or
+    None when the research path isn't available. Best-effort: never raises."""
+    if _rp is None or _repred is None:
+        return None
+    uid = _uid(user_id)
+    key = (_engine_epoch.get(uid, 0), _engine_epoch.get(SEED_USER_ID, 0),
+           _research_cache_mtime())
+    hit = _why_how_cache.get(uid)
+    if hit is not None and hit[0] == key:
+        return hit[1]
+    try:
+        corr_pool = _correction_pool(user_id, books_e)
+        pairs, _models = _corr_statics(user_id, corr_pool)
+        if pairs is None:
+            return None
+        cache = _rp.load_cache()
+        anchors = sa.load_anchors(user_id)
+        web = None
+        if _hybrid is not None and _hybrid.HYBRID_SOURCING_DEFAULT:
+            try:
+                web = _hybrid._shared_web()
+            except Exception:
+                web = None
+        gaps_genre, gaps_author = score_explain.taste_gaps(
+            pairs, _get_engine(user_id)[2], db_write.FICTION_COMPONENTS)
+        ctx = (cache, anchors, web, gaps_genre, gaps_author, len(corr_pool) != len(books_e))
+    except Exception:
+        return None
+    _why_how_cache[uid] = (key, ctx)
+    return ctx
+
+
+def _why_how(ctx, title, author, genre, category_avgs, weights, gcw, wa_plain):
+    """The `how` block for one saved rec, or None (uncached book, no context)."""
+    if ctx is None:
+        return None
+    cache, anchors, web, gaps_genre, gaps_author, borrowed = ctx
+    try:
+        raw, _conf, _src = _repred._raw_scores_for(
+            title, author, genre, cache, web, web_cache_only=True, allow_research=False)
+        if raw is None:
+            return None
+        raw = sa.remap_scores(raw, anchors)
+        return score_explain.explain_how(raw, category_avgs, weights, gcw, wa_plain,
+                                         genre, author, gaps_genre, gaps_author, borrowed)
+    except Exception:
+        return None
+
+
 @app.get("/api/read-queue")
 def get_read_queue(blurbs: bool = True,
                    user_id: str = Depends(auth.get_current_user_id),
@@ -3295,6 +3352,7 @@ def get_read_queue(blurbs: bool = True,
     # "Why this score": the reader's genre/author averages, to place each served WA
     # against (presentation only — see score_explain.py).
     why_genre, why_author = score_explain.library_baselines(books)
+    how_ctx = _why_how_context(user_id, books)
 
     result = []
     for r in rows:
@@ -3338,6 +3396,10 @@ def get_read_queue(blurbs: bool = True,
             "why": score_explain.explain(category_avgs, gw.get(genre_str, {}) or {}, wa_plain, wa,
                                          genre_str, author, why_genre, why_author),
         }
+        how = _why_how(how_ctx, rec["title"], rec["author"], genre_str, category_avgs,
+                       gw.get(genre_str, {}) or {}, gcw, wa_plain)
+        if how is not None:
+            rec["why"]["how"] = how
         rec.update(tier_of(wa) or {})
         if blurbs:
             rec["blurb"] = blurb or ""

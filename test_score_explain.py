@@ -74,6 +74,53 @@ check("no books in the genre → no parts, no baseline", w3["parts"] is None and
 w4 = se.explain({**cats, "Theme": None}, W, plain, plain, "Fantasy", "A", by_genre, by_author)
 check("a missing category is skipped, not counted as 0", "Theme" not in w4["parts"])
 
+print("\nexplain_how / taste_gaps")
+# One component per category with weight 1, so a category average is the component.
+COMPS = ["Plot", "Depth", "Prose", "Insights", "Depth2", "Integration", "Originality"]
+CAT_OF = {"Plot": "Story", "Depth": "Character", "Prose": "Aesthetics", "Insights": "Theme",
+          "Depth2": "Worldbuilding", "Integration": "Worldbuilding", "Originality": "Worldbuilding"}
+GCW = {g: {c: {k: 1.0 / sum(1 for v in CAT_OF.values() if v == c)
+               for k, v in CAT_OF.items() if v == c} for c in se.CATEGORIES}
+       for g in ("Fantasy", "Horror")}
+WF = {"Story": 0.3, "Character": 0.3, "Aesthetics": 0.2, "Theme": 0.1, "Worldbuilding": 0.1}
+
+
+def pair(book, genre, author, you, llm):
+    r = {"Book": book, "Genre": genre, "Author": author}
+    for k in COMPS:
+        r["you_" + k], r["llm_" + k] = you.get(k, 7.0), llm.get(k, 7.0)
+    return r
+
+
+pairs = pd.DataFrame([
+    pair("P1", "Fantasy", "A", {"Plot": 8, "Depth2": 8, "Integration": 8, "Originality": 8},
+         {"Plot": 7, "Depth2": 7, "Integration": 7, "Originality": 7}),
+    pair("P2", "Fantasy", "B", {"Plot": 9, "Depth2": 0, "Integration": 0, "Originality": 0},
+         {"Plot": 8, "Depth2": 9, "Integration": 9, "Originality": 9}),
+])
+gg, ga = se.taste_gaps(pairs, GCW, COMPS)
+check("genre gap is the mean (yours − model's)", abs(gg["Fantasy"]["gaps"]["Story"] - 1.0) < 1e-9
+      and gg["Fantasy"]["n"] == 2)
+check("unscored worldbuilding (all 0) is left out of the gap",
+      abs(gg["Fantasy"]["gaps"]["Worldbuilding"] - 1.0) < 1e-9)
+check("author gaps are per author", ga["A"]["n"] == 1 and "B" in ga)
+check("no pairs → no gaps", se.taste_gaps(pd.DataFrame(), GCW, COMPS) == ({}, {}))
+
+raw = {k: 7.0 for k in COMPS}
+saved_cats = {"Story": 8.0, "Character": 7.5, "Aesthetics": 7.0, "Theme": 7.0, "Worldbuilding": 7.2}
+saved_wa = sum(WF[c] * saved_cats[c] for c in se.CATEGORIES)
+h = se.explain_how(raw, saved_cats, WF, GCW, saved_wa, "Fantasy", "A", gg, ga)
+check("model's read + tuning = the saved roll-up", abs(h["model_wa"] + h["tuning"] - saved_wa) < 0.002,
+      f"{h['model_wa']} + {h['tuning']} vs {saved_wa:.3f}")
+check("per-category model → tuned is carried", h["cats"]["Story"] == {
+      "model": 7.0, "tuned": 8.0, "genre_gap": 1.0, "author_gap": 1.0})
+check("pool counts carried", h["genre_n"] == 2 and h["author_n"] == 1 and h["borrowed"] is False)
+h2 = se.explain_how(raw, saved_cats, {**WF, "Worldbuilding": 0.0}, GCW, saved_wa, "Fantasy", "Z", gg, ga)
+check("zero-weight category is left out; unknown author has no author gap",
+      "Worldbuilding" not in h2["cats"] and h2["cats"]["Story"]["author_gap"] is None and h2["author_n"] == 0)
+check("no research vector → no how block",
+      se.explain_how(None, saved_cats, WF, GCW, saved_wa, "Fantasy", "A", gg, ga) is None)
+
 print()
 n_fail = _results.count(False)
 print(f"{len(_results) - n_fail}/{len(_results)} passed")
