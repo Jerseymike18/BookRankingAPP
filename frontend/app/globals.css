@@ -1705,3 +1705,20 @@ select:not([multiple]):not([size]) {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-rule); border-radius: 3px; }
+
+/* Nav menus (components/Nav.tsx): a section's pages as rows — name, one-line
+   description, a check on the current page. */
+.nav-row { color: var(--color-ink); transition: background-color 0.15s ease; }
+@media (hover: hover) { .nav-row:hover { background: var(--color-surface-2); } }
+.nav-row[aria-current="page"] { background: var(--color-sage-light); }
+.nav-row[aria-current="page"] .nav-row-label { color: var(--color-sage); }
+.nav-row-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 0.6rem;
+  background: var(--color-surface-2); color: var(--color-muted);
+}
+.nav-row[aria-current="page"] .nav-row-icon,
+.nav-row-icon.is-lit { background: var(--color-sage-light); color: var(--color-sage); }
+.nav-menu { animation: nav-menu-in 0.14s ease-out; transform-origin: top right; }
+@keyframes nav-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .nav-menu { animation: none; } }

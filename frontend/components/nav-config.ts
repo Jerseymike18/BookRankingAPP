@@ -12,8 +12,9 @@
  */
 import { READONLY } from "@/lib/readonly";
 
-/** `short` is a tight-width label. */
-export type NavItem = { href: string; label: string; short?: string };
+/** `short` is a tight-width label; `blurb` is the one-line description under
+ *  the label in a section's menu. */
+export type NavItem = { href: string; label: string; short?: string; blurb?: string };
 
 /** A nav group. `tab` = it gets its own slot in the phone tab bar; groups
  *  without it live behind the "More" tab. `icon` keys into the shell's icon set. */
@@ -28,7 +29,7 @@ export type NavGroup = {
 export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "nerds" | "more";
 
 // Stats — the merged Rankings + Stats page, the home screen (/ redirects here).
-const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats" }];
+const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats", blurb: "Rankings, reading and totals" }];
 
 // Reading — To-Read (the mood-scored list), Up Next (the ordered queue) and
 // (write-only) Import. Currently Reading lives at the top of Stats (/reading
@@ -36,48 +37,48 @@ const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats" }];
 // as a sheet from any page (components/Nav.tsx AddBookFab). Import is dropped
 // on the read-only build (the page also self-guards).
 const READING_ITEMS: NavItem[] = [
-  { href: "/read-queue", label: "To-Read" },
+  { href: "/read-queue", label: "To-Read", blurb: "Ranked by how much you'll like them" },
   // The ordered queue is an editor, so the read-only build leaves it out.
-  ...(READONLY ? [] : [{ href: "/queue", label: "Up Next" }]),
-  ...(READONLY ? [] : [{ href: "/import", label: "Import" }]),
+  ...(READONLY ? [] : [{ href: "/queue", label: "Up Next", blurb: "The order you'll read them in" }]),
+  ...(READONLY ? [] : [{ href: "/import", label: "Import", blurb: "Bring in your Goodreads library" }]),
 ];
 
 // Predict — book prediction (the daily errand) and genre prediction (the
 // occasional one). Nested hrefs: see activeItemHref.
 const PREDICT_ITEMS: NavItem[] = [
-  { href: "/predict", label: "Book Prediction", short: "Books" },
-  { href: "/predict/genres", label: "Genre Prediction", short: "Genres" },
+  { href: "/predict", label: "Book Prediction", short: "Books", blurb: "How much you'll like a book" },
+  { href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy" },
 ];
 
 // Explore — read-only-safe analytical views, each with its own in-page
 // Fiction / Nonfiction toggle.
 const EXPLORE_ITEMS: NavItem[] = [
-  { href: "/tier-list", label: "Tier List" },
-  { href: "/series", label: "Series" },
-  { href: "/timeline", label: "Timeline" },
-  { href: "/year-in-review", label: "Year in Review", short: "Year" },
+  { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
+  { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
+  { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
+  { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
 ];
 
 // Community — public profiles; needs the live backend + auth.
 const COMMUNITY_ITEMS: NavItem[] = [
-  { href: "/directory", label: "Directory" },
-  { href: "/profile", label: "My Profile", short: "Profile" },
+  { href: "/directory", label: "Directory", blurb: "Other readers' public shelves" },
+  { href: "/profile", label: "My Profile", short: "Profile", blurb: "What others see of you" },
 ];
 
 // For Nerds — how-it-works + diagnostics. Genre Weights + Tutorial are per-user
 // and dropped on the read-only build. Delta Log is intentionally absent (the
 // DeltaTracker layer is retired).
 const NERD_ITEMS: NavItem[] = [
-  { href: "/methodology", label: "Methodology" },
-  { href: "/track-record", label: "Track Record" },
-  { href: "/series-breakdown", label: "Series Breakdown", short: "Series Math" },
-  { href: "/calibration", label: "Calibration" },
-  { href: "/analytics", label: "Taste Lab" },
+  { href: "/methodology", label: "Methodology", blurb: "How predictions are made" },
+  { href: "/track-record", label: "Track Record", blurb: "How past predictions did" },
+  { href: "/series-breakdown", label: "Series Breakdown", short: "Series Math", blurb: "The series score, step by step" },
+  { href: "/calibration", label: "Calibration", blurb: "How well-tuned the engine is" },
+  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
   ...(READONLY
     ? []
     : [
-        { href: "/weights", label: "Genre Weights", short: "Weights" },
-        { href: "/welcome", label: "Tutorial" },
+        { href: "/weights", label: "Genre Weights", short: "Weights", blurb: "What matters in each genre" },
+        { href: "/welcome", label: "Tutorial", blurb: "Set up your taste from scratch" },
       ]),
 ];
 

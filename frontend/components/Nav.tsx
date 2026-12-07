@@ -109,16 +109,19 @@ function Wordmark() {
   );
 }
 
-/** A full-width list link — sidebar rows and More-sheet rows. */
+/** A full-width list link — a menu or More-sheet row: the page name, its
+ *  one-line description under it, and a check on the page you're on. */
 function RowLink({
   href,
   label,
+  blurb,
   active,
   icon,
   onNavigate,
 }: {
   href: string;
   label: string;
+  blurb?: string;
   active: boolean;
   icon?: IconName;
   onNavigate?: () => void;
@@ -128,19 +131,45 @@ function RowLink({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium no-underline transition-colors"
-      style={{
-        color: active ? "var(--color-sage)" : "var(--color-ink)",
-        background: active ? "var(--color-sage-light)" : "transparent",
-      }}
+      className="nav-row flex items-center gap-3 rounded-lg px-3 py-2.5 no-underline"
     >
-      {icon && <Icon name={icon} size={18} />}
-      {label}
+      {icon && (
+        <span className="nav-row-icon" aria-hidden="true">
+          <Icon name={icon} size={17} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="nav-row-label block text-sm font-semibold leading-snug">{label}</span>
+        {blurb && (
+          <span className="block text-xs leading-snug mt-0.5 truncate" style={{ color: "var(--color-faint)" }}>
+            {blurb}
+          </span>
+        )}
+      </span>
+      {active && (
+        <span className="shrink-0" style={{ color: "var(--color-sage)" }} aria-hidden="true">
+          <Glyph name="check" size={16} strokeWidth={2.5} />
+        </span>
+      )}
     </Link>
   );
 }
 
-function GroupHeader({ group }: { group: NavGroup }) {
+/** A section's name over its pages. `title` is the large form that heads a menu
+ *  of just that one section; the small caps form separates sections in More. */
+function GroupHeader({ group, title = false }: { group: NavGroup; title?: boolean }) {
+  if (title) {
+    return (
+      <div className="flex items-center gap-2.5 px-3 pt-2 pb-2 mb-1 border-b" style={{ borderColor: "var(--color-rule)" }}>
+        <span className="nav-row-icon is-lit" aria-hidden="true">
+          <Icon name={group.icon} size={17} />
+        </span>
+        <span className="font-display text-lg font-semibold leading-none" style={{ color: "var(--color-ink)" }}>
+          {group.label}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className="flex items-center gap-2 px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider"
@@ -153,15 +182,18 @@ function GroupHeader({ group }: { group: NavGroup }) {
 }
 
 /** One group as a list: single-item groups are a plain row with the group
- *  icon; multi-item groups get a small header over their pages. */
+ *  icon; multi-item groups get a header over their pages (`title` = the large
+ *  header, for a menu that holds only this group). */
 function GroupList({
   group,
   path,
   onNavigate,
+  title = false,
 }: {
   group: NavGroup;
   path: string;
   onNavigate?: () => void;
+  title?: boolean;
 }) {
   const activeHref = activeItemHref(group.items, path);
   if (group.items.length === 1) {
@@ -170,6 +202,7 @@ function GroupList({
       <RowLink
         href={item.href}
         label={group.label}
+        blurb={item.blurb}
         icon={group.icon}
         active={activeHref === item.href}
         onNavigate={onNavigate}
@@ -178,16 +211,19 @@ function GroupList({
   }
   return (
     <div>
-      <GroupHeader group={group} />
-      {group.items.map((item) => (
-        <RowLink
-          key={item.href}
-          href={item.href}
-          label={item.label}
-          active={activeHref === item.href}
-          onNavigate={onNavigate}
-        />
-      ))}
+      <GroupHeader group={group} title={title} />
+      <div className="space-y-0.5">
+        {group.items.map((item) => (
+          <RowLink
+            key={item.href}
+            href={item.href}
+            label={item.label}
+            blurb={item.blurb}
+            active={activeHref === item.href}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -435,7 +471,7 @@ export function TabBar() {
           >
             <div className="mx-auto mb-1 mt-1 h-1 w-10 rounded-full" style={{ background: "var(--color-rule)" }} />
             {sheetGroup ? (
-              <GroupList group={sheetGroup} path={path} onNavigate={() => setMoreOpen(false)} />
+              <GroupList group={sheetGroup} path={path} onNavigate={() => setMoreOpen(false)} title />
             ) : (<>
             <button
               type="button"
@@ -585,10 +621,10 @@ export function DesktopTopBar() {
                   {open && (
                     <div
                       role="menu"
-                      className="absolute right-0 top-full mt-2 w-64 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
+                      className="nav-menu absolute right-0 top-full mt-2 w-72 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
                       style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card-hover)" }}
                     >
-                      <GroupList group={g} path={path} onNavigate={close} />
+                      <GroupList group={g} path={path} onNavigate={close} title />
                     </div>
                   )}
                 </div>
@@ -630,7 +666,7 @@ export function DesktopTopBar() {
             {moreOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-2 w-64 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
+                className="nav-menu absolute right-0 top-full mt-2 w-72 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
                 style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card-hover)" }}
               >
                 {MORE_GROUPS.map((g) => (
