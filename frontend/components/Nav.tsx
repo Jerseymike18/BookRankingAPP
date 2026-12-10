@@ -750,8 +750,8 @@ export function AddBookFab() {
 
 /** The secondary floating button, stacked above the "+": Predict a book. Opens
  *  the Predict flow as a sheet over the current page (app/@modal/(.)predict) —
- *  Predict has no nav tab. Smaller and on the surface colour so the "+" stays
- *  the primary action. Dropped on the read-only build. */
+ *  Predict has no nav tab. Same size as the "+", on the surface colour so the
+ *  "+" stays the primary action. Dropped on the read-only build. */
 export function PredictFab() {
   const path = usePathname();
   if (fabHidden(path)) return null;
@@ -759,17 +759,17 @@ export function PredictFab() {
     <Link
       href="/predict"
       aria-label="Predict a book"
-      className={`app-chrome fixed z-50 flex items-center justify-center w-12 h-12 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
+      className={`app-chrome fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
       style={{
-        // Centred over the 3.5rem "+" (0.25rem inset) with a 0.75rem gap.
-        right: "calc(var(--fab-right) + 0.25rem)",
+        // Same size as the "+", directly above it with a 0.75rem gap.
+        right: "var(--fab-right)",
         bottom: "calc(var(--fab-bottom) + 4.25rem)",
         background: "var(--color-surface)",
         color: "var(--color-sage)",
         boxShadow: "var(--shadow-card)",
       }}
     >
-      <Icon name="predict" size={22} />
+      <Icon name="predict" size={26} />
     </Link>
   );
 }
