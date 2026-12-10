@@ -264,7 +264,10 @@ the engine) [→ *Genre recommendation*]:
   - The exact score goes in **private** Notes, never `My Review`.
   - Guard: `test_shelf_export.py`.
 - **Nav:** `activeItemHref` picks the longest match (Predict's hrefs nest).
-- **No sibling tabs:** a nav group with several pages (Reading, Predict,
+- **Predict is a floating button, not a tab** (owner, 2026-12-09): `PredictFab` sits
+  above the Add-a-Book "+" and opens `/predict` as a sheet (`app/@modal/(.)predict`);
+  Genre Prediction lives under Explore.
+- **No sibling tabs:** a nav group with several pages (Reading,
   Explore) opens a menu of its pages exactly like More — a bottom sheet on
   phones, a dropdown on desktop. No hub pages and no row of sibling-page tabs
   (owner, 2026-11-29).

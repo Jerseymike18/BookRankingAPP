@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Lora, Inter } from "next/font/google";
 import "./globals.css";
 import { SPLASH_SCREENS } from "@/lib/splash-screens";
-import { DesktopTopBar, MobileTopBar, TabBar, AddBookFab } from "@/components/Nav";
+import { DesktopTopBar, MobileTopBar, TabBar, AddBookFab, PredictFab } from "@/components/Nav";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import SearchOverlay from "@/components/SearchOverlay";
 import { PredictJobsProvider } from "@/lib/predict-jobs";
@@ -73,7 +73,7 @@ export default function RootLayout({
   modal,
 }: Readonly<{
   children: React.ReactNode;
-  /** The @modal parallel slot — the Add-a-Book sheet when the "+" opens it. */
+  /** The @modal parallel slot — the Add-a-Book or Predict sheet when a floating button opens it. */
   modal: React.ReactNode;
 }>) {
   return (
@@ -98,6 +98,7 @@ export default function RootLayout({
             {children}
           </main>
           <TabBar />
+          <PredictFab />
           <AddBookFab />
           <SearchOverlay />
           {modal}

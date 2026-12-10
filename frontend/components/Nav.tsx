@@ -702,11 +702,23 @@ export function DesktopTopBar() {
   );
 }
 
-/* ───────────────────────────── add-a-book button ───────────────────────────── */
+/* ──────────────────────── add-a-book + predict buttons ──────────────────────── */
 
-/** Routes where a floating "+" would be redundant or in the way: the add flow
- *  itself, the import flow, and the onboarding wizard. */
+/** Routes where the floating buttons would be redundant or in the way: the add
+ *  and predict flows themselves (their sheet or full page), the import flow,
+ *  and the onboarding wizard. `/predict` is matched exactly so the buttons stay
+ *  on /predict/genres. */
 const NO_FAB_PREFIXES = ["/add-book", "/import", "/welcome"];
+const NO_FAB_EXACT = ["/predict"];
+
+function fabHidden(path: string): boolean {
+  if (READONLY || isChromeless(path)) return true;
+  if (NO_FAB_EXACT.includes(path)) return true;
+  return NO_FAB_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
+}
+
+const FAB_POSITION =
+  "[--fab-bottom:calc(4.5rem+env(safe-area-inset-bottom))] md:[--fab-bottom:1.5rem] [--fab-right:max(1rem,env(safe-area-inset-right))] md:[--fab-right:1.5rem]";
 
 /** Floating action button for the most common write: Add a Book. It opens the
  *  form as a slide-up sheet over the current page (app/@modal/(.)add-book) —
@@ -715,13 +727,12 @@ const NO_FAB_PREFIXES = ["/add-book", "/import", "/welcome"];
  *  build (where /add-book doesn't exist). */
 export function AddBookFab() {
   const path = usePathname();
-  if (READONLY || isChromeless(path)) return null;
-  if (NO_FAB_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) return null;
+  if (fabHidden(path)) return null;
   return (
     <Link
       href="/add-book"
       aria-label="Add a book"
-      className="app-chrome fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline transition-transform active:scale-95 [--fab-bottom:calc(4.5rem+env(safe-area-inset-bottom))] md:[--fab-bottom:1.5rem] [--fab-right:max(1rem,env(safe-area-inset-right))] md:[--fab-right:1.5rem]"
+      className={`app-chrome fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
       style={{
         right: "var(--fab-right)",
         bottom: "var(--fab-bottom)",
@@ -733,6 +744,32 @@ export function AddBookFab() {
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
       </svg>
+    </Link>
+  );
+}
+
+/** The secondary floating button, stacked above the "+": Predict a book. Opens
+ *  the Predict flow as a sheet over the current page (app/@modal/(.)predict) —
+ *  Predict has no nav tab. Smaller and on the surface colour so the "+" stays
+ *  the primary action. Dropped on the read-only build. */
+export function PredictFab() {
+  const path = usePathname();
+  if (fabHidden(path)) return null;
+  return (
+    <Link
+      href="/predict"
+      aria-label="Predict a book"
+      className={`app-chrome fixed z-50 flex items-center justify-center w-12 h-12 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
+      style={{
+        // Centred over the 3.5rem "+" (0.25rem inset) with a 0.75rem gap.
+        right: "calc(var(--fab-right) + 0.25rem)",
+        bottom: "calc(var(--fab-bottom) + 4.25rem)",
+        background: "var(--color-surface)",
+        color: "var(--color-sage)",
+        boxShadow: "var(--shadow-card)",
+      }}
+    >
+      <Icon name="predict" size={22} />
     </Link>
   );
 }

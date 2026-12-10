@@ -43,20 +43,20 @@ const READING_ITEMS: NavItem[] = [
   ...(READONLY ? [] : [{ href: "/import", label: "Import", blurb: "Bring in your Goodreads library" }]),
 ];
 
-// Predict — book prediction (the daily errand) and genre prediction (the
-// occasional one). Nested hrefs: see activeItemHref.
-const PREDICT_ITEMS: NavItem[] = [
-  { href: "/predict", label: "Book Prediction", short: "Books", blurb: "How much you'll like a book" },
-  { href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy" },
-];
+// Book prediction is not a nav item: the floating Predict button opens it as a
+// sheet from any page (components/Nav.tsx PredictFab), like Add a Book.
 
-// Explore — read-only-safe analytical views, each with its own in-page
-// Fiction / Nonfiction toggle.
+// Explore — analytical views (each with its own in-page Fiction / Nonfiction
+// toggle), plus Genre Prediction, which spends tokens and so is dropped on the
+// read-only build.
 const EXPLORE_ITEMS: NavItem[] = [
   { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
   { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
   { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
   { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
+  ...(READONLY
+    ? []
+    : [{ href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy" }]),
 ];
 
 // Community — public profiles; needs the live backend + auth.
@@ -85,9 +85,6 @@ const NERD_ITEMS: NavItem[] = [
 export const NAV_GROUPS: NavGroup[] = [
   { id: "stats", label: "Stats", items: STATS_ITEMS, tab: true, icon: "stats" },
   { id: "reading", label: "Reading", items: READING_ITEMS, tab: true, icon: "reading" },
-  ...(READONLY
-    ? []
-    : [{ id: "predict", label: "Predict", items: PREDICT_ITEMS, tab: true, icon: "predict" as const }]),
   { id: "explore", label: "Explore", items: EXPLORE_ITEMS, tab: true, icon: "explore" },
   ...(READONLY
     ? []
@@ -97,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** Which item of a section the current path belongs to — LONGEST match wins.
  *
- *  Predict's items NEST (`/predict` and `/predict/genres`), and there a prefix
+ *  Items can NEST (e.g. `/predict` and `/predict/genres`), and there a prefix
  *  test lights up BOTH. Returns the active item's href, or null when the path is
  *  outside this section. The `href + "/"` boundary also stops "/predictfoo"
  *  matching "/predict". */
@@ -115,6 +112,7 @@ export function activeItemHref(items: NavItem[], currentPath: string): string | 
 const ROUTE_GROUP_HINTS: { prefix: string; group: string }[] = [
   { prefix: "/u", group: "community" },
   { prefix: "/add-book", group: "reading" },
+  { prefix: "/predict", group: "reading" },
   { prefix: "/edit-ratings", group: "stats" },
   { prefix: "/rankings", group: "stats" },
 ];
