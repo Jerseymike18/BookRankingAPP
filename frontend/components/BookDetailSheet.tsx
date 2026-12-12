@@ -74,7 +74,7 @@ export default function BookDetailSheet({
         className="detail-hero detail-hero-tinted"
         style={{
           background: tint
-            ? `linear-gradient(180deg, color-mix(in srgb, ${tint} var(--tint-sheet), var(--color-ground)), var(--color-ground))`
+            ? `linear-gradient(180deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-ground)), var(--color-ground))`
             : undefined,
         }}
       >

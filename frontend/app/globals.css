@@ -39,12 +39,12 @@
   --radius-cover: 0.25rem;   /* book covers: a printed jacket, barely rounded */
 
   /* Cover tint (lib/cover-tint.tsx): how much of a cover's own colour washes
-     the card behind it. Owner-approved 2026-11-29; light-mode strengths
-     raised ~1.5x on 2026-12-12 (owner: make them stand out more). Dark mode
-     keeps its own, already-stronger values, where the same mix reads fainter. */
+     the card behind it. Owner-approved 2026-11-29; light mode raised ~1.5x on
+     2026-12-12, and the same day every tinted surface (rows, the detail sheet,
+     the Stats reading cards) moved onto this ONE strength and a fade that
+     reaches the far edge (owner: all the fades on the same settings). Light
+     and dark share the value. */
   --tint-row:   34%;
-  --tint-sheet: 44%;
-  --tint-hero:  36%;
 
   /* Elevation — app-style cards: a soft lift instead of a hard outline. */
   --shadow-card:  0 0 0 1px rgba(26, 23, 20, 0.04), 0 1px 2px rgba(26, 23, 20, 0.05), 0 4px 14px rgba(26, 23, 20, 0.05);
@@ -102,10 +102,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --tint-row:   34%;
-  --tint-sheet: 42%;
-  --tint-hero:  38%;
-
   --color-ground:      #12100E;
   --color-surface:     #1C1916;
   --color-surface-2:   #27231F;
@@ -159,18 +155,17 @@
 }
 
 /* ── Appearance: cover-tint strength (lib/appearance.ts, data-tint) ─────────
-   Scales the owner-approved --tint-* strengths; "full" is the default and sets
-   no attribute. Subtle is half of each theme's value. */
-:root[data-tint="subtle"]                   { --tint-row: 17%; --tint-sheet: 22%; --tint-hero: 18%; }
-:root[data-theme="dark"][data-tint="subtle"] { --tint-row: 17%; --tint-sheet: 21%; --tint-hero: 19%; }
-:root[data-tint="off"]                      { --tint-row: 0%;  --tint-sheet: 0%;  --tint-hero: 0%; }
+   Scales the owner-approved --tint-row strength; "full" is the default and
+   sets no attribute. Subtle is half (both themes). */
+:root[data-tint="subtle"] { --tint-row: 17%; }
+:root[data-tint="off"]    { --tint-row: 0%; }
 
 /* ── Appearance: cover style (lib/appearance.ts, data-covers) ──────────────
    Plain: no cover art — every jacket is its title-initial tile — and so no
    cover tint either. !important so it beats any data-tint / theme combination.
    BookCover also stops looking covers up; the img rule only covers the moment
    before it hydrates. */
-:root[data-covers="plain"] { --tint-row: 0% !important; --tint-sheet: 0% !important; --tint-hero: 0% !important; }
+:root[data-covers="plain"] { --tint-row: 0% !important; }
 :root[data-covers="plain"] .book-cover img { display: none; }
 
 /* ── Appearance: text size (lib/appearance.ts, data-text) ──────────────────

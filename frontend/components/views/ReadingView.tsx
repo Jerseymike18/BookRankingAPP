@@ -36,7 +36,7 @@ function SlotCard({
   const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
     background: tint
-      ? `linear-gradient(135deg, color-mix(in srgb, ${tint} var(--tint-hero), var(--color-surface)), var(--color-surface) 75%)`
+      ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
       : "var(--color-surface)",
     boxShadow: hero ? "0 0 0 1.5px var(--color-sage), var(--shadow-card)" : "var(--shadow-card)",
   };
