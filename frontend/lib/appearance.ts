@@ -91,6 +91,47 @@ export function reducedMotion(): boolean {
   return typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "reduce";
 }
 
+/** Sets the <html> attributes from the saved settings and the device — the
+ *  same work as the boot script's a(), in TypeScript. Called by the Appearance
+ *  switches and on every page load from the root layout (AppearanceSheet), so
+ *  the settings take effect even where the inline boot script doesn't run
+ *  (seen on signed-in pages in the owner's browsers, 2026-12-12; cause not
+ *  pinned down). The boot script stays as the no-flash fast path. */
+export function applyAppearance(): void {
+  if (typeof document === "undefined") return;
+  const r = document.documentElement;
+  const deviceDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+  const deviceReduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const set = (name: string, value: string | null) => {
+    if (value == null) r.removeAttribute(name);
+    else if (r.getAttribute(name) !== value) r.setAttribute(name, value);
+  };
+  const t = resolveTheme(getSetting("theme"), deviceDark);
+  set("data-theme", t === "dark" ? "dark" : null);
+  r.style.colorScheme = t;
+  const tint = getSetting("tint");
+  set("data-tint", tint === APPEARANCE.tint.fallback ? null : tint);
+  const density = getSetting("density");
+  set("data-density", density === APPEARANCE.density.fallback ? null : density);
+  const covers = getSetting("covers");
+  set("data-covers", covers === APPEARANCE.covers.fallback ? null : covers);
+  const text = getSetting("text");
+  set("data-text", text === APPEARANCE.text.fallback ? null : text);
+  set("data-motion", resolveMotion(getSetting("motion"), deviceReduce));
+  const surface = getComputedStyle(r).getPropertyValue("--color-surface").trim();
+  if (surface) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", surface));
+}
+
+/** Keeps the attributes in step for the life of the page: applies now, and
+ *  again when the device's dark / reduced-motion setting changes. Returns the
+ *  cleanup. */
+export function watchAppearance(): () => void {
+  applyAppearance();
+  const queries = ["(prefers-color-scheme: dark)", "(prefers-reduced-motion: reduce)"].map((q) => window.matchMedia(q));
+  queries.forEach((q) => q.addEventListener?.("change", applyAppearance));
+  return () => queries.forEach((q) => q.removeEventListener?.("change", applyAppearance));
+}
+
 /** Inlined in <head> by app/layout.tsx. Must stay self-contained ES5. Sets
  *  each data-* attribute only when it differs from the default, so a reader
  *  who never opens the sheet gets the same page as before (motion "auto"
@@ -108,7 +149,7 @@ var x=g("text");if(x!==S.text.fallback)r.setAttribute("data-text",x);else r.remo
 var o=g("motion"),v=o==="reduced"||(o==="auto"&&q.matches)?"reduce":o==="more"?"more":null;if(v)r.setAttribute("data-motion",v);else r.removeAttribute("data-motion");
 var c="";try{c=getComputedStyle(r).getPropertyValue("--color-surface").trim()}catch(e){}
 if(c){var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++)ms[i].setAttribute("content",c)}}
-a();window.__trlApplyAppearance=a;document.addEventListener("DOMContentLoaded",a);
+window.__trlApplyAppearance=a;try{a()}catch(e){}document.addEventListener("DOMContentLoaded",a);
 function w(l){if(l.addEventListener)l.addEventListener("change",a);else if(l.addListener)l.addListener(a)}w(m);w(q);
 }catch(e){}})();`;
 
@@ -141,6 +182,6 @@ export function setSetting<S extends AppearanceSetting>(setting: S, value: Appea
   } catch {
     /* private mode etc. — nothing persisted; the page keeps its current look */
   }
-  (window as unknown as { __trlApplyAppearance?: () => void }).__trlApplyAppearance?.();
+  applyAppearance();
   listeners.forEach((l) => l());
 }

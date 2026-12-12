@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
 import Glyph from "@/components/Glyph";
 import { ViewModeButtons } from "@/components/Switches";
-import { setSetting } from "@/lib/appearance";
+import { setSetting, watchAppearance } from "@/lib/appearance";
 import { useSetting } from "@/lib/use-appearance";
 
 /**
@@ -15,6 +15,8 @@ import { useSetting } from "@/lib/use-appearance";
  *
  * The sheet is mounted once in the root layout and opened by an event (like
  * Search), because the More sheet that holds the row closes as it opens.
+ * Being in the root layout, it also re-applies the settings on every page
+ * load (watchAppearance), as a backstop to the inline boot script.
  */
 
 const OPEN_EVENT = "trl:open-appearance";
@@ -82,6 +84,10 @@ export default function AppearanceSheet() {
   const score = useSetting("score");
   const shelf = useSetting("shelf");
   const router = useRouter();
+
+  // Apply the saved settings on every page load (and follow device changes),
+  // whether or not the inline boot script in <head> already did.
+  useEffect(() => watchAppearance(), []);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
