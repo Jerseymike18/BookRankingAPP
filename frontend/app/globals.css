@@ -61,7 +61,7 @@
    from inline styles, which Tailwind's theme tree-shaking can't see.
    Dark mode is chosen by `data-theme="dark"` on <html>, which the pre-paint
    script in app/layout.tsx sets from the reader's Light / Dark / Auto choice
-   (lib/theme.ts; Auto follows the device). Every colour in the app reads these
+   (lib/appearance.ts; Auto follows the device). Every colour in the app reads these
    variables, so the whole UI flips with no per-page code. */
 :root {
   color-scheme: light;
@@ -156,6 +156,13 @@
   --backdrop:     rgba(0, 0, 0, 0.62);
   --shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 -8px 30px rgba(0, 0, 0, 0.55);
 }
+
+/* ── Appearance: cover-tint strength (lib/appearance.ts, data-tint) ─────────
+   Scales the owner-approved --tint-* strengths; "full" is the default and sets
+   no attribute. Subtle is half of each theme's value. */
+:root[data-tint="subtle"]                   { --tint-row: 11%; --tint-sheet: 15%; --tint-hero: 12%; }
+:root[data-theme="dark"][data-tint="subtle"] { --tint-row: 17%; --tint-sheet: 21%; --tint-hero: 19%; }
+:root[data-tint="off"]                      { --tint-row: 0%;  --tint-sheet: 0%;  --tint-hero: 0%; }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -893,6 +900,16 @@ select:not([multiple]):not([size]) {
 
 .app-row:hover .cover-score .wa-badge.cover-score-badge {
   box-shadow: 0 0 0 2px var(--color-surface-2), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Appearance: compact rows (lib/appearance.ts, data-density) ────────────
+   Every list row (.app-row: library, series, To-Read, timeline, predict …)
+   gets less vertical padding and a smaller cover + score badge. Unlayered so
+   it beats the rows' py-* utilities. */
+:root[data-density="compact"] .app-row { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+:root[data-density="compact"] .app-row .cover-score { width: 2.25rem; }
+:root[data-density="compact"] .app-row .cover-score .wa-badge.cover-score-badge {
+  width: 1.75rem; height: 1.75rem; font-size: 0.6rem; right: -0.4rem; bottom: -0.3rem;
 }
 
 /* Tier-list cover wall (components/TierLadder.tsx, `covers`). */

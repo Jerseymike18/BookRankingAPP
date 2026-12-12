@@ -19,7 +19,7 @@
  * Every piece renders nothing on chromeless routes (/login, /try).
  */
 
-import ThemeToggle from "@/components/ThemeToggle";
+import { AppearanceRow } from "@/components/AppearanceSheet";
 import { SearchButton, openSearch } from "@/components/SearchOverlay";
 import Glyph from "@/components/Glyph";
 import Link from "next/link";
@@ -487,7 +487,7 @@ export function TabBar() {
               <GroupList key={g.id} group={g} path={path} onNavigate={() => setMoreOpen(false)} />
             ))}
             <div className="mt-3 border-t pt-2" style={{ borderColor: "var(--color-rule)" }}>
-              <ThemeToggle />
+              <AppearanceRow onOpen={() => setMoreOpen(false)} />
               <SignOutButton onClick={() => setMoreOpen(false)} />
             </div>
             </>)}
@@ -675,7 +675,7 @@ export function DesktopTopBar() {
                   <GroupList key={g.id} group={g} path={path} onNavigate={close} />
                 ))}
                 <div className="mt-2 border-t pt-2" style={{ borderColor: "var(--color-rule)" }}>
-                  <ThemeToggle />
+                  <AppearanceRow onOpen={close} />
                   <SignOutButton onClick={close} />
                 </div>
               </div>

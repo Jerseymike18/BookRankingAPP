@@ -245,8 +245,10 @@ the engine) [→ *Genre recommendation*]:
 
 - **Reading status is server-derived.** Fiction uses the `read_queue` order; nonfiction uses
   `nonfiction_books.status`. Never add a browser-local reading status. The only
-  `localStorage` keys are the mute preference in `lib/notify.ts` and the Light / Dark / Auto
-  theme in `lib/theme.ts` (applied pre-paint by `app/layout.tsx`); everything else is sessionStorage.
+  `localStorage` keys are the mute preference in `lib/notify.ts` and the Appearance settings
+  in `lib/appearance.ts` (theme, cover-tint strength, row density — set in
+  `components/AppearanceSheet.tsx`, applied pre-paint by `app/layout.tsx`); everything else
+  is sessionStorage.
 - **Drafts** (`lib/draft-storage`; `/welcome`, `/add-book`) [→ *Unsaved work*]:
   - Every key is declared in `DRAFT_KEYS` so sign-out clears it.
   - `discard()` ≠ `clear()`: `clear()` latches the slot off for the rest of the page's life.

@@ -12,7 +12,8 @@ import Glyph, { type GlyphName } from "@/components/Glyph";
  *                    a shelf choice, Add a Book and Predict included.
  *   YearBars         a year picker drawn as tiny bars sized by books read.
  *   ToggleSwitch     an on/off setting (Methodology's technical detail).
- *   ViewModeButtons  icon + word view modes (Ranked / Tiers, profile sections).
+ *   ViewModeButtons  icon + word view modes (Ranked / Tiers, profile sections);
+ *                    the icon is optional (Appearance's text-only choices).
  *
  * Presentation only; Fable tokens, styles in globals.css (".kind-switch" …).
  */
@@ -231,7 +232,7 @@ export function ViewModeButtons<T extends string>({
   className = "mb-6",
   ariaLabel = "View",
 }: {
-  modes: readonly { id: T; label: string; icon: GlyphName }[];
+  modes: readonly { id: T; label: string; icon?: GlyphName }[];
   value: T;
   onChange: (id: T) => void;
   className?: string;
@@ -250,7 +251,7 @@ export function ViewModeButtons<T extends string>({
             className={`view-mode${on ? " is-on" : ""}`}
             onClick={() => onChange(m.id)}
           >
-            <Glyph name={m.icon} size={15} strokeWidth={2.2} />
+            {m.icon && <Glyph name={m.icon} size={15} strokeWidth={2.2} />}
             {m.label}
           </button>
         );

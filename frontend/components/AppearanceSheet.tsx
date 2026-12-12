@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import BottomSheet from "@/components/BottomSheet";
+import Glyph from "@/components/Glyph";
+import { ViewModeButtons } from "@/components/Switches";
+import {
+  APPEARANCE,
+  getSetting,
+  setSetting,
+  subscribeAppearance,
+  type AppearanceSetting,
+  type AppearanceValue,
+} from "@/lib/appearance";
+
+/**
+ * APPEARANCE — one "Appearance" row in the More menu opens this sheet of
+ * display settings (lib/appearance.ts). Each change applies at once, behind
+ * the sheet, and is remembered on this device.
+ *
+ * The sheet is mounted once in the root layout and opened by an event (like
+ * Search), because the More sheet that holds the row closes as it opens.
+ */
+
+const OPEN_EVENT = "trl:open-appearance";
+
+export function openAppearance() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+function useSetting<S extends AppearanceSetting>(setting: S): AppearanceValue<S> {
+  return useSyncExternalStore(subscribeAppearance, () => getSetting(setting), () => APPEARANCE[setting].fallback);
+}
+
+const THEME_MODES = [
+  { id: "light", label: "Light", icon: "sun" },
+  { id: "dark", label: "Dark", icon: "moon" },
+  { id: "auto", label: "Auto", icon: "auto" },
+] as const;
+const TINT_MODES = [
+  { id: "full", label: "Full" },
+  { id: "subtle", label: "Subtle" },
+  { id: "off", label: "Off" },
+] as const;
+const DENSITY_MODES = [
+  { id: "comfortable", label: "Comfortable" },
+  { id: "compact", label: "Compact" },
+] as const;
+
+function Setting({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <section className="py-4 border-b last:border-b-0" style={{ borderColor: "var(--color-rule)" }}>
+      <h3 className="text-sm font-semibold" style={{ fontFamily: "var(--font-body)", letterSpacing: 0, color: "var(--color-ink)" }}>{title}</h3>
+      <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--color-muted)" }}>{hint}</p>
+      {children}
+    </section>
+  );
+}
+
+export default function AppearanceSheet() {
+  const [open, setOpen] = useState(false);
+  const theme = useSetting("theme");
+  const tint = useSetting("tint");
+  const density = useSetting("density");
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
+
+  if (!open) return null;
+  return (
+    <BottomSheet label="Appearance" onClose={() => setOpen(false)}>
+      <h2 className="text-2xl font-bold" style={{ color: "var(--color-ink)" }}>Appearance</h2>
+      <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>Saved on this device.</p>
+      <div className="mt-2">
+        <Setting title="Theme" hint="Auto follows your device's light or dark setting.">
+          <ViewModeButtons modes={THEME_MODES} value={theme} onChange={(v) => setSetting("theme", v)} className="" ariaLabel="Theme" />
+        </Setting>
+        <Setting title="Cover colour" hint="How strongly each book's cover tints its card.">
+          <ViewModeButtons modes={TINT_MODES} value={tint} onChange={(v) => setSetting("tint", v)} className="" ariaLabel="Cover colour" />
+        </Setting>
+        <Setting title="Rows" hint="Compact fits more books on screen in every list.">
+          <ViewModeButtons modes={DENSITY_MODES} value={density} onChange={(v) => setSetting("density", v)} className="" ariaLabel="Rows" />
+        </Setting>
+      </div>
+    </BottomSheet>
+  );
+}
+
+const THEME_LABEL = { light: "Light", dark: "Dark", auto: "Auto" } as const;
+
+/** The More-menu row that opens the sheet; its second line says the theme. */
+export function AppearanceRow({ onOpen }: { onOpen?: () => void }) {
+  const theme = useSetting("theme");
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onOpen?.();
+        openAppearance();
+      }}
+      className="nav-row w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left"
+    >
+      <span className="nav-row-icon" aria-hidden="true">
+        <Glyph name={theme === "dark" ? "moon" : theme === "light" ? "sun" : "auto"} size={17} strokeWidth={2} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="nav-row-label block text-sm font-semibold leading-snug">Appearance</span>
+        <span className="block text-xs leading-snug mt-0.5 truncate" style={{ color: "var(--color-faint)" }}>
+          Theme {THEME_LABEL[theme]} · cover colour · row size
+        </span>
+      </span>
+      <span className="shrink-0" style={{ color: "var(--color-faint)" }} aria-hidden="true">
+        <Glyph name="chevron-right" size={14} />
+      </span>
+    </button>
+  );
+}
