@@ -164,6 +164,21 @@
 :root[data-theme="dark"][data-tint="subtle"] { --tint-row: 17%; --tint-sheet: 21%; --tint-hero: 19%; }
 :root[data-tint="off"]                      { --tint-row: 0%;  --tint-sheet: 0%;  --tint-hero: 0%; }
 
+/* ── Appearance: text size (lib/appearance.ts, data-text) ──────────────────
+   Scales the root size, so every rem — type, spacing, covers — grows or
+   shrinks together, like a zoom. Default sets no attribute. */
+:root[data-text="small"] { font-size: 93.75%; }
+:root[data-text="large"] { font-size: 112.5%; }
+
+/* ── Appearance: motion (lib/appearance.ts, data-motion) ───────────────────
+   The boot script resolves the reader's choice and the device setting into
+   one attribute: "reduce" (Reduced, or Auto on a device that asks for less
+   motion), "more" (More), or none. Every reduced-motion rule in this file keys
+   off :root[data-motion="reduce"] rather than the media query, so More can
+   keep the motion on even when the device asks for less. More also makes the
+   app's existing motions a little longer and deeper (the "more" rules beside
+   each one below). */
+
 /* ── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -197,6 +212,9 @@ h1, h2, h3, h4 {
   button:not(:disabled):active {
     transform: scale(0.97);
   }
+  :root[data-motion="more"] button:not(:disabled):active {
+    transform: scale(0.93);
+  }
   button:not(:disabled):hover {
     filter: brightness(0.97);
   }
@@ -214,9 +232,7 @@ h1, h2, h3, h4 {
     outline-color: var(--color-sage);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  button, button:not(:disabled):active { transition: none; transform: none; }
-}
+:root[data-motion="reduce"] button, :root[data-motion="reduce"] button:not(:disabled):active { transition: none; transform: none; }
 
 /* ── App feel: the installed (home-screen) app ─────────────────────────────
    Only when launched standalone, so the browser site keeps normal behaviour:
@@ -298,6 +314,7 @@ select:not([multiple]):not([size]) {
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-1px);
 }
+:root[data-motion="more"] .book-card:hover { transform: translateY(-3px); }
 .spine-sp { border-left-color: var(--color-spine-sp); }
 .spine-s  { border-left-color: var(--color-spine-s);  }
 .spine-a  { border-left-color: var(--color-spine-a);  }
@@ -322,10 +339,13 @@ select:not([multiple]):not([size]) {
 .page-enter { animation: page-enter 200ms ease-out both; }
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet-panel, .sheet-panel.is-closing, .sheet-backdrop, .sheet-backdrop.is-closing,
-  .page-enter { animation-duration: 1ms; }
-}
+:root[data-motion="reduce"] .sheet-panel,
+:root[data-motion="reduce"] .sheet-panel.is-closing,
+:root[data-motion="reduce"] .sheet-backdrop,
+:root[data-motion="reduce"] .sheet-backdrop.is-closing,
+:root[data-motion="reduce"] .page-enter { animation-duration: 1ms; }
+:root[data-motion="more"] .page-enter { animation-duration: 320ms; }
+:root[data-motion="more"] .sheet-panel:not(.is-closing) { animation-duration: 340ms; }
 
 /* ── Book detail sheet (components/BookDetailSheet.tsx) ─────────────────
    A large cover leading the book's facts, then the page's own panel. */
@@ -769,7 +789,7 @@ select:not([multiple]):not([size]) {
 }
 [role="dialog"] .score-dock { bottom: 0.75rem; }
 @media (min-width: 768px) { .score-dock { bottom: 1rem; } }
-@media (prefers-reduced-motion: reduce) { .score-scale-fill, .score-scale-thumb { transition: none; } }
+:root[data-motion="reduce"] .score-scale-fill, :root[data-motion="reduce"] .score-scale-thumb { transition: none; }
 
 /* Stats year chart: the small all-time totals strip under the bars. */
 .chart-totals {
@@ -810,16 +830,29 @@ select:not([multiple]):not([size]) {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .detail-hero-cover, .detail-hero-text, .detail-body, .row-enter, .empty-state, .search-panel,
-  .ladder-celebrate, .ladder-celebrate .ladder-self::before,
-  .interval-track.is-reveal .interval-band, .interval-track.is-reveal .interval-point { animation: none; }
-  .empty-btn:active { transform: none; }
-  .book-tap, .book-tap:active, .book-tap-card, .book-tap-card:active { transition: none; transform: none; }
-  .kind-switch-menu { animation: none; }
-  .toggle-switch::after, .kind-title-chev { transition: none; }
+:root[data-motion="more"] .row-enter {
+  animation: row-enter-more 460ms cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
+@keyframes row-enter-more {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+:root[data-motion="reduce"] .detail-hero-cover,
+:root[data-motion="reduce"] .detail-hero-text,
+:root[data-motion="reduce"] .detail-body,
+:root[data-motion="reduce"] .row-enter,
+:root[data-motion="reduce"] .empty-state,
+:root[data-motion="reduce"] .search-panel,
+:root[data-motion="reduce"] .ladder-celebrate,
+:root[data-motion="reduce"] .ladder-celebrate .ladder-self::before,
+:root[data-motion="reduce"] .interval-track.is-reveal .interval-band,
+:root[data-motion="reduce"] .interval-track.is-reveal .interval-point { animation: none; }
+:root[data-motion="reduce"] .empty-btn:active { transform: none; }
+:root[data-motion="reduce"] .book-tap, :root[data-motion="reduce"] .book-tap:active, :root[data-motion="reduce"] .book-tap-card, :root[data-motion="reduce"] .book-tap-card:active { transition: none; transform: none; }
+:root[data-motion="reduce"] .kind-switch-menu { animation: none; }
+:root[data-motion="reduce"] .toggle-switch::after, :root[data-motion="reduce"] .kind-title-chev { transition: none; }
 
 /* ── Table row ── app-style hover/press for data-table rows ───────────── */
 .app-row { transition: background-color 120ms ease; }
@@ -875,9 +908,7 @@ select:not([multiple]):not([size]) {
   font-size: 0.95em;
   color: var(--color-faint);
 }
-@media (prefers-reduced-motion: reduce) {
-  .book-cover img { transition: none; }
-}
+:root[data-motion="reduce"] .book-cover img { transition: none; }
 
 /* Cover + score: the .wa-badge pinned to the jacket's bottom-right corner,
    ringed in the row surface so it reads as sitting ON the cover. */
@@ -966,10 +997,8 @@ select:not([multiple]):not([size]) {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-@media (prefers-reduced-motion: reduce) {
-  .tier-wall-item, .tier-wall-score { transition: none; }
-  .tier-wall-item:hover { transform: none; }
-}
+:root[data-motion="reduce"] .tier-wall-item, :root[data-motion="reduce"] .tier-wall-score { transition: none; }
+:root[data-motion="reduce"] .tier-wall-item:hover { transform: none; }
 
 /* Highlights hero card (app/stats/StatsClient.tsx): one huge number on a
    flat fill. Fills and text colours come from the caller (existing tokens). */
@@ -1076,18 +1105,14 @@ select:not([multiple]):not([size]) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (prefers-reduced-motion: reduce) {
-  .podium-place { transition: none; }
-  .podium-place:hover { transform: none; }
-}
+:root[data-motion="reduce"] .podium-place { transition: none; }
+:root[data-motion="reduce"] .podium-place:hover { transform: none; }
 
 /* Books-per-year chart: a hovered column comes forward. */
 .year-col .year-bar { transition: opacity 150ms ease, transform 150ms ease-out; transform-origin: bottom; }
 .year-col:hover .year-bar { opacity: 1 !important; transform: scaleY(1.02); }
-@media (prefers-reduced-motion: reduce) {
-  .year-col .year-bar { transition: none; }
-  .year-col:hover .year-bar { transform: none; }
-}
+:root[data-motion="reduce"] .year-col .year-bar { transition: none; }
+:root[data-motion="reduce"] .year-col:hover .year-bar { transform: none; }
 
 /* Read Queue tab cards (app/read-queue): the same card language as the list
    rows; the #1 book is the larger "Up next" card. */
@@ -1211,10 +1236,11 @@ select:not([multiple]):not([size]) {
   transition: box-shadow 150ms ease, transform 150ms ease-out;
 }
 .lift-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce) {
-  .lift-card { transition: none; }
-  .lift-card:hover { transform: none; }
-}
+:root[data-motion="more"] .lift-card:hover,
+:root[data-motion="more"] .podium-place:hover,
+:root[data-motion="more"] .tier-wall-item:hover { transform: translateY(-5px); }
+:root[data-motion="reduce"] .lift-card { transition: none; }
+:root[data-motion="reduce"] .lift-card:hover { transform: none; }
 
 /* Add a Book score field: the input on a quiet tile, with a sage meter that
    echoes the typed value out of 10. */
@@ -1246,7 +1272,7 @@ select:not([multiple]):not([size]) {
   background: var(--color-sage);
   transition: width 150ms ease-out;
 }
-@media (prefers-reduced-motion: reduce) { .score-meter > span { transition: none; } }
+:root[data-motion="reduce"] .score-meter > span { transition: none; }
 
 /* Series row: the whole series in reading order as tiny covers — read
    volumes solid, ones still on the To-Read list dimmed with a dashed edge. */
@@ -1555,7 +1581,7 @@ select:not([multiple]):not([size]) {
 }
 .year-seg:hover { filter: brightness(1.12); }
 .year-seg:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .year-seg { transition: none; } }
+:root[data-motion="reduce"] .year-seg { transition: none; }
 
 /* Timeline: an opened month's books as a shelf of covers with their scores. */
 .month-shelf {
@@ -1666,7 +1692,7 @@ select:not([multiple]):not([size]) {
                    every long operation can reuse one look, plus an
                    indeterminate variant for work whose total is unknowable.
 
-   Both honour prefers-reduced-motion: the shapes stay, the motion stops.
+   Both honour reduced motion (data-motion="reduce"): the shapes stay, the motion stops.
    ──────────────────────────────────────────────────────────────────────── */
 .skeleton {
   background: linear-gradient(
@@ -1706,14 +1732,12 @@ select:not([multiple]):not([size]) {
   to   { transform: translateX(250%); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
-  .progress-fill { transition: none; }
-  .progress-fill-indeterminate {
-    animation: none;
-    width: 100%;
-    opacity: 0.45;
-  }
+:root[data-motion="reduce"] .skeleton { animation: none; }
+:root[data-motion="reduce"] .progress-fill { transition: none; }
+:root[data-motion="reduce"] .progress-fill-indeterminate {
+  animation: none;
+  width: 100%;
+  opacity: 0.45;
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────────────────── */
@@ -1736,4 +1760,4 @@ select:not([multiple]):not([size]) {
 .nav-row-icon.is-lit { background: var(--color-sage-light); color: var(--color-sage); }
 .nav-menu { animation: nav-menu-in 0.14s ease-out; transform-origin: top right; }
 @keyframes nav-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .nav-menu { animation: none; } }
+:root[data-motion="reduce"] .nav-menu { animation: none; }

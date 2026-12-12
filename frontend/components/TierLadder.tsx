@@ -1,5 +1,6 @@
 "use client";
 
+import { reducedMotion } from "@/lib/appearance";
 import { useState, useCallback, useEffect } from "react";
 import BookCover from "@/components/BookCover";
 import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
@@ -302,7 +303,7 @@ function TierStrip({ tierOrder, itemsByTier }: { tierOrder: string[]; itemsByTie
   const total = tiers.reduce((n, t) => n + itemsByTier[t].length, 0);
   if (tiers.length < 2) return null;
   const jump = (t: string) =>
-    document.getElementById(tierAnchor(t))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(tierAnchor(t))?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
   return (
     <div className="mb-4">
       <div className="flex h-3 rounded-full overflow-hidden gap-px" style={{ background: "var(--color-surface-2)" }}>

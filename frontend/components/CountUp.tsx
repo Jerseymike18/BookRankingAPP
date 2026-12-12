@@ -1,5 +1,6 @@
 "use client";
 
+import { reducedMotion } from "@/lib/appearance";
 import { useEffect, useRef, useState } from "react";
 import { formatFrame, parseCountable } from "@/lib/count-up";
 
@@ -20,7 +21,7 @@ export default function CountUp({ text }: { text: string }) {
     const p = parseCountable(text);
     const el = ref.current;
     if (!p || !el || p.value === 0) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion()) return;
     let raf = 0;
     let done = false;
     const io = new IntersectionObserver((entries) => {

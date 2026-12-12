@@ -42,6 +42,16 @@ const TINT_MODES = [
   { id: "subtle", label: "Subtle" },
   { id: "off", label: "Off" },
 ] as const;
+const TEXT_MODES = [
+  { id: "small", label: "Small" },
+  { id: "default", label: "Default" },
+  { id: "large", label: "Large" },
+] as const;
+const MOTION_MODES = [
+  { id: "reduced", label: "Reduced" },
+  { id: "auto", label: "Auto" },
+  { id: "more", label: "More" },
+] as const;
 const DENSITY_MODES = [
   { id: "comfortable", label: "Comfortable" },
   { id: "compact", label: "Compact" },
@@ -62,6 +72,8 @@ export default function AppearanceSheet() {
   const theme = useSetting("theme");
   const tint = useSetting("tint");
   const density = useSetting("density");
+  const text = useSetting("text");
+  const motion = useSetting("motion");
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -78,11 +90,26 @@ export default function AppearanceSheet() {
         <Setting title="Theme" hint="Auto follows your device's light or dark setting.">
           <ViewModeButtons modes={THEME_MODES} value={theme} onChange={(v) => setSetting("theme", v)} className="" ariaLabel="Theme" />
         </Setting>
+        <Setting title="Text size" hint="Scales the whole app: text, spacing and covers.">
+          <ViewModeButtons modes={TEXT_MODES} value={text} onChange={(v) => setSetting("text", v)} className="" ariaLabel="Text size" />
+        </Setting>
         <Setting title="Cover colour" hint="How strongly each book's cover tints its card.">
           <ViewModeButtons modes={TINT_MODES} value={tint} onChange={(v) => setSetting("tint", v)} className="" ariaLabel="Cover colour" />
         </Setting>
         <Setting title="Rows" hint="Compact fits more books on screen in every list.">
           <ViewModeButtons modes={DENSITY_MODES} value={density} onChange={(v) => setSetting("density", v)} className="" ariaLabel="Rows" />
+        </Setting>
+        <Setting
+          title="Motion"
+          hint={
+            motion === "reduced"
+              ? "Animations off: rows, sheets, counters and charts appear at once."
+              : motion === "more"
+                ? "Livelier: longer, springier animations, even if your device asks for less."
+                : "Follows your device's reduce-motion setting."
+          }
+        >
+          <ViewModeButtons modes={MOTION_MODES} value={motion} onChange={(v) => setSetting("motion", v)} className="" ariaLabel="Motion" />
         </Setting>
       </div>
     </BottomSheet>
@@ -109,7 +136,7 @@ export function AppearanceRow({ onOpen }: { onOpen?: () => void }) {
       <span className="min-w-0 flex-1">
         <span className="nav-row-label block text-sm font-semibold leading-snug">Appearance</span>
         <span className="block text-xs leading-snug mt-0.5 truncate" style={{ color: "var(--color-faint)" }}>
-          Theme {THEME_LABEL[theme]} · cover colour · row size
+          Theme {THEME_LABEL[theme]} · text size · cover colour · rows · motion
         </span>
       </span>
       <span className="shrink-0" style={{ color: "var(--color-faint)" }} aria-hidden="true">

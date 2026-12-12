@@ -5,10 +5,14 @@
  *   theme    light | dark | auto      → data-theme="dark" on <html>
  *   tint     full | subtle | off       → data-tint (cover-tint strength)
  *   density  comfortable | compact     → data-density (list-row height)
+ *   text     small | default | large   → data-text (root font size)
+ *   motion   reduced | auto | more     → data-motion="reduce" | "more"
  *
  * The colours and sizes live in globals.css, keyed off those attributes. This
  * module only decides which attributes <html> carries. "auto" follows the
- * device (prefers-color-scheme) and keeps following it live.
+ * device (prefers-color-scheme) and keeps following it live; motion "auto"
+ * likewise follows prefers-reduced-motion. JS that animates asks
+ * reducedMotion() rather than the media query, so the choice wins there too.
  *
  * The same logic runs twice: as APPEARANCE_BOOT_SCRIPT, inlined in <head> so
  * the page paints right with no flash, and as the functions below, which the
@@ -24,6 +28,8 @@ export const APPEARANCE = {
   theme: { key: "trl:theme", options: ["light", "dark", "auto"], fallback: "auto" },
   tint: { key: "trl:tint", options: ["full", "subtle", "off"], fallback: "full" },
   density: { key: "trl:density", options: ["comfortable", "compact"], fallback: "comfortable" },
+  text: { key: "trl:text", options: ["small", "default", "large"], fallback: "default" },
+  motion: { key: "trl:motion", options: ["reduced", "auto", "more"], fallback: "auto" },
 } as const;
 
 export type AppearanceSetting = keyof typeof APPEARANCE;
@@ -39,21 +45,36 @@ export function resolveTheme(pref: ThemePref, deviceDark: boolean): "light" | "d
   return pref === "auto" ? (deviceDark ? "dark" : "light") : pref;
 }
 
+/** "reduce" | "more" | null — what data-motion should be. */
+export function resolveMotion(pref: AppearanceValue<"motion">, deviceReduce: boolean): "reduce" | "more" | null {
+  if (pref === "reduced" || (pref === "auto" && deviceReduce)) return "reduce";
+  return pref === "more" ? "more" : null;
+}
+
+/** Whether JS animations (count-ups, chart reveals, FLIP, smooth scrolls)
+ *  should be skipped: the resolved data-motion, set by the boot script. */
+export function reducedMotion(): boolean {
+  return typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "reduce";
+}
+
 /** Inlined in <head> by app/layout.tsx. Must stay self-contained ES5. Sets
- *  data-theme / data-tint / data-density only when they differ from the
- *  default, so a reader who never opens the sheet gets byte-identical CSS. */
+ *  each data-* attribute only when it differs from the default, so a reader
+ *  who never opens the sheet gets the same page as before (motion "auto"
+ *  still sets data-motion="reduce" on a reduced-motion device). */
 export const APPEARANCE_BOOT_SCRIPT = `(function(){try{
-var S=${JSON.stringify(APPEARANCE)},m=window.matchMedia("(prefers-color-scheme: dark)");
+var S=${JSON.stringify(APPEARANCE)},m=window.matchMedia("(prefers-color-scheme: dark)"),q=window.matchMedia("(prefers-reduced-motion: reduce)");
 function g(s){var v=null;try{v=localStorage.getItem(S[s].key)}catch(e){}return S[s].options.indexOf(v)>=0?v:S[s].fallback}
 function a(){var r=document.documentElement,p=g("theme"),t=p==="auto"?(m.matches?"dark":"light"):p;
 if(t==="dark")r.setAttribute("data-theme","dark");else r.removeAttribute("data-theme");
 r.style.colorScheme=t;
 var n=g("tint");if(n!==S.tint.fallback)r.setAttribute("data-tint",n);else r.removeAttribute("data-tint");
 var d=g("density");if(d!==S.density.fallback)r.setAttribute("data-density",d);else r.removeAttribute("data-density");
+var x=g("text");if(x!==S.text.fallback)r.setAttribute("data-text",x);else r.removeAttribute("data-text");
+var o=g("motion"),v=o==="reduced"||(o==="auto"&&q.matches)?"reduce":o==="more"?"more":null;if(v)r.setAttribute("data-motion",v);else r.removeAttribute("data-motion");
 var c="";try{c=getComputedStyle(r).getPropertyValue("--color-surface").trim()}catch(e){}
 if(c){var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++)ms[i].setAttribute("content",c)}}
 a();window.__trlApplyAppearance=a;document.addEventListener("DOMContentLoaded",a);
-if(m.addEventListener)m.addEventListener("change",a);else if(m.addListener)m.addListener(a);
+function w(l){if(l.addEventListener)l.addEventListener("change",a);else if(l.addListener)l.addListener(a)}w(m);w(q);
 }catch(e){}})();`;
 
 /* A tiny store so the sheet can read settings through useSyncExternalStore

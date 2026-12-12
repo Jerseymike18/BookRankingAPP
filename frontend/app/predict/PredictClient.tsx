@@ -1,5 +1,6 @@
 "use client";
 
+import { reducedMotion } from "@/lib/appearance";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -1201,7 +1202,7 @@ export default function PredictClient({
   const { consumeArrivalFocus } = jobs;
   useEffect(() => {
     if (!consumeArrivalFocus()) return;
-    requestBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    requestBoxRef.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     requestBoxRef.current?.focus({ preventScroll: true });
   }, [consumeArrivalFocus]);
 

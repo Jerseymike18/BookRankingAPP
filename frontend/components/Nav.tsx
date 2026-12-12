@@ -19,6 +19,7 @@
  * Every piece renders nothing on chromeless routes (/login, /try).
  */
 
+import { reducedMotion } from "@/lib/appearance";
 import { AppearanceRow } from "@/components/AppearanceSheet";
 import { SearchButton, openSearch } from "@/components/SearchOverlay";
 import Glyph from "@/components/Glyph";
@@ -363,7 +364,7 @@ function tabLink(g: NavGroup, active: boolean, path: string) {
   const onClick = (e: React.MouseEvent) => {
     if (active && path === href) {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
     } else if (!active) {
       pendingRestore = { path: href, y: scrollByPath[href] ?? 0 };
     }

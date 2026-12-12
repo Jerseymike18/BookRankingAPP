@@ -1,5 +1,6 @@
 "use client";
 
+import { reducedMotion } from "@/lib/appearance";
 import { useEffect, useRef } from "react";
 
 /**
@@ -20,7 +21,7 @@ export default function ChartReveal({ children, className = "" }: { children: Re
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || reducedMotion()) return;
     const charts = [...root.querySelectorAll<HTMLElement | SVGElement>(SELECTOR)];
     if (!charts.length) return;
     const io = new IntersectionObserver(

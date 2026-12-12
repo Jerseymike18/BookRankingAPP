@@ -1,5 +1,6 @@
 "use client";
 
+import { reducedMotion } from "@/lib/appearance";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
@@ -14,7 +15,7 @@ export function useFlip(container: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = container.current;
     if (!el) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduce = reducedMotion();
     const next = new Map<string, number>();
     el.querySelectorAll<HTMLElement>("[data-flip]").forEach((item) => {
       const key = item.dataset.flip!;
