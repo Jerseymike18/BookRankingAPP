@@ -39,11 +39,12 @@
   --radius-cover: 0.25rem;   /* book covers: a printed jacket, barely rounded */
 
   /* Cover tint (lib/cover-tint.tsx): how much of a cover's own colour washes
-     the card behind it. Owner-approved 2026-11-29. Stronger in dark mode,
-     where the same mix reads far fainter. */
-  --tint-row:   22%;
-  --tint-sheet: 30%;
-  --tint-hero:  24%;
+     the card behind it. Owner-approved 2026-11-29; light-mode strengths
+     raised ~1.5x on 2026-12-12 (owner: make them stand out more). Dark mode
+     keeps its own, already-stronger values, where the same mix reads fainter. */
+  --tint-row:   34%;
+  --tint-sheet: 44%;
+  --tint-hero:  36%;
 
   /* Elevation — app-style cards: a soft lift instead of a hard outline. */
   --shadow-card:  0 0 0 1px rgba(26, 23, 20, 0.04), 0 1px 2px rgba(26, 23, 20, 0.05), 0 4px 14px rgba(26, 23, 20, 0.05);
@@ -160,7 +161,7 @@
 /* ── Appearance: cover-tint strength (lib/appearance.ts, data-tint) ─────────
    Scales the owner-approved --tint-* strengths; "full" is the default and sets
    no attribute. Subtle is half of each theme's value. */
-:root[data-tint="subtle"]                   { --tint-row: 11%; --tint-sheet: 15%; --tint-hero: 12%; }
+:root[data-tint="subtle"]                   { --tint-row: 17%; --tint-sheet: 22%; --tint-hero: 18%; }
 :root[data-theme="dark"][data-tint="subtle"] { --tint-row: 17%; --tint-sheet: 21%; --tint-hero: 19%; }
 :root[data-tint="off"]                      { --tint-row: 0%;  --tint-sheet: 0%;  --tint-hero: 0%; }
 
