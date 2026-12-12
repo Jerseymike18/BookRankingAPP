@@ -19,7 +19,7 @@ const MIN_STEP = 3;     // px per frame at the zone's inner edge
 const MAX_STEP = 22;    // px per frame at (or past) the screen edge
 
 /** The bottom of the visible sticky header(s) — the top zone starts here. */
-function topEdge(): number {
+export function topEdge(): number {
   let bottom = 0;
   document.querySelectorAll<HTMLElement>("header.app-chrome").forEach((h) => {
     const r = h.getBoundingClientRect();
@@ -29,7 +29,7 @@ function topEdge(): number {
 }
 
 /** The top of the fixed bottom tab bar (phones), else the window's bottom. */
-function bottomEdge(): number {
+export function bottomEdge(): number {
   let top = window.innerHeight;
   document.querySelectorAll<HTMLElement>("nav.app-chrome").forEach((n) => {
     const r = n.getBoundingClientRect();

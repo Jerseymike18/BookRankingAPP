@@ -1,5 +1,6 @@
 "use client";
 
+import { useTouchReorder } from "@/lib/use-touch-reorder";
 import { useDragAutoScroll } from "@/lib/use-drag-autoscroll";
 import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo } from "react";
@@ -79,6 +80,8 @@ function QueueCard({
   onDragEnd,
   onRemove,
   onToggleExpand,
+  index,
+  grip,
 }: {
   title: string;
   rec: Recommendation | undefined;
@@ -92,6 +95,10 @@ function QueueCard({
   onDragEnd: () => void;
   onRemove: () => void;
   onToggleExpand: () => void;
+  /** Row position, for the touch drag's hit-testing. */
+  index: number;
+  /** Touch-drag handlers for the grip (useTouchReorder). */
+  grip: { onPointerDown: (e: React.PointerEvent) => void };
 }) {
   const words = rec ? formatWords(rec.words) : null;
   const next = rank === 1;
@@ -106,6 +113,7 @@ function QueueCard({
         background: isOver ? "var(--color-sage-light)" : undefined,
       }}
       draggable
+      data-reorder-idx={index}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -117,15 +125,17 @@ function QueueCard({
         onClick={onToggleExpand}
       >
         {/* Drag handle — stops propagation so dragging doesn't also toggle expand */}
-        <svg
-          className="w-4 h-4 flex-shrink-0"
-          style={{ color: "var(--color-faint)", cursor: "grab" }}
-          fill="currentColor"
-          viewBox="0 0 20 20"
+        <span
+          className="-m-2 p-2 flex-shrink-0 inline-flex"
+          style={{ color: "var(--color-faint)", cursor: "grab", touchAction: "none" }}
+          aria-label="Drag to reorder"
           onClick={(e) => e.stopPropagation()}
+          {...grip}
         >
-          <path d="M7 4a1 1 0 100-2 1 1 0 000 2zM7 8a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zM7 16a1 1 0 100-2 1 1 0 000 2zM13 4a1 1 0 100-2 1 1 0 000 2zM13 8a1 1 0 100-2 1 1 0 000 2zM13 12a1 1 0 100-2 1 1 0 000 2zM13 16a1 1 0 100-2 1 1 0 000 2z" />
-        </svg>
+          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M7 4a1 1 0 100-2 1 1 0 000 2zM7 8a1 1 0 100-2 1 1 0 000 2zM7 12a1 1 0 100-2 1 1 0 000 2zM7 16a1 1 0 100-2 1 1 0 000 2zM13 4a1 1 0 100-2 1 1 0 000 2zM13 8a1 1 0 100-2 1 1 0 000 2zM13 12a1 1 0 100-2 1 1 0 000 2zM13 16a1 1 0 100-2 1 1 0 000 2z" />
+          </svg>
+        </span>
 
         <span className={`rank-num${next ? " is-podium" : ""}`}>{rank}</span>
         {rec ? (
@@ -243,6 +253,13 @@ export default function UpNextQueue({
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   // Holding a dragged book near the top or bottom keeps the page scrolling.
   useDragAutoScroll(dragIdx !== null);
+  // Phones: drag by the grip with touch (native drag-and-drop is desktop-only).
+  const gripFor = useTouchReorder({
+    onStart: (i) => setDragIdx(i),
+    onOver: (i) => setDragOverIdx(i),
+    onDrop: (i) => handleDrop(i),
+    onCancel: () => handleDragEnd(),
+  });
   const [expandedQueueTitle, setExpandedQueueTitle] = useState<string | null>(null);
   const [seriesInput, setSeriesInput] = useState("");
   const [seriesLoading, setSeriesLoading] = useState(false);
@@ -443,6 +460,8 @@ export default function UpNextQueue({
             onDragEnd={handleDragEnd}
             onRemove={() => handleRemove(i)}
             onToggleExpand={() => setExpandedQueueTitle((t) => t === title ? null : title)}
+            index={i}
+            grip={gripFor(i)}
           />
         ))}
       </div>
