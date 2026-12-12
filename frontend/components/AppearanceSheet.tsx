@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
 import Glyph from "@/components/Glyph";
 import { ViewModeButtons } from "@/components/Switches";
-import {
-  APPEARANCE,
-  getSetting,
-  setSetting,
-  subscribeAppearance,
-  type AppearanceSetting,
-  type AppearanceValue,
-} from "@/lib/appearance";
+import { setSetting } from "@/lib/appearance";
+import { useSetting } from "@/lib/use-appearance";
 
 /**
  * APPEARANCE — one "Appearance" row in the More menu opens this sheet of
@@ -26,10 +21,6 @@ const OPEN_EVENT = "trl:open-appearance";
 
 export function openAppearance() {
   window.dispatchEvent(new Event(OPEN_EVENT));
-}
-
-function useSetting<S extends AppearanceSetting>(setting: S): AppearanceValue<S> {
-  return useSyncExternalStore(subscribeAppearance, () => getSetting(setting), () => APPEARANCE[setting].fallback);
 }
 
 const THEME_MODES = [
@@ -51,6 +42,15 @@ const MOTION_MODES = [
   { id: "reduced", label: "Reduced" },
   { id: "auto", label: "Auto" },
   { id: "more", label: "More" },
+] as const;
+const SCORE_MODES = [
+  { id: "hundredths", label: "8.74" },
+  { id: "tenths", label: "8.7" },
+] as const;
+const SHELF_MODES = [
+  { id: "auto", label: "Auto" },
+  { id: "fiction", label: "Fiction" },
+  { id: "nonfiction", label: "Nonfiction" },
 ] as const;
 const DENSITY_MODES = [
   { id: "comfortable", label: "Comfortable" },
@@ -74,6 +74,9 @@ export default function AppearanceSheet() {
   const density = useSetting("density");
   const text = useSetting("text");
   const motion = useSetting("motion");
+  const score = useSetting("score");
+  const shelf = useSetting("shelf");
+  const router = useRouter();
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -98,6 +101,22 @@ export default function AppearanceSheet() {
         </Setting>
         <Setting title="Rows" hint="Compact fits more books on screen in every list.">
           <ViewModeButtons modes={DENSITY_MODES} value={density} onChange={(v) => setSetting("density", v)} className="" ariaLabel="Rows" />
+        </Setting>
+        <Setting title="Scores" hint="How book scores show on badges, rows and highlights. Analysis pages keep two decimals.">
+          <ViewModeButtons modes={SCORE_MODES} value={score} onChange={(v) => setSetting("score", v)} className="" ariaLabel="Scores" />
+        </Setting>
+        <Setting title="Default shelf" hint="Which shelf pages open on. Auto picks the one you've read more of.">
+          <ViewModeButtons
+            modes={SHELF_MODES}
+            value={shelf}
+            onChange={(v) => {
+              setSetting("shelf", v);
+              // The shelf is picked on the server: re-render the page under the sheet.
+              router.refresh();
+            }}
+            className=""
+            ariaLabel="Default shelf"
+          />
         </Setting>
         <Setting
           title="Motion"
@@ -136,7 +155,7 @@ export function AppearanceRow({ onOpen }: { onOpen?: () => void }) {
       <span className="min-w-0 flex-1">
         <span className="nav-row-label block text-sm font-semibold leading-snug">Appearance</span>
         <span className="block text-xs leading-snug mt-0.5 truncate" style={{ color: "var(--color-faint)" }}>
-          Theme {THEME_LABEL[theme]} · text size · cover colour · rows · motion
+          Theme {THEME_LABEL[theme]} · text · covers · rows · scores · shelf · motion
         </span>
       </span>
       <span className="shrink-0" style={{ color: "var(--color-faint)" }} aria-hidden="true">

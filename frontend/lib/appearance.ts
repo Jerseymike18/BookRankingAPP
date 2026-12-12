@@ -7,6 +7,15 @@
  *   density  comfortable | compact     → data-density (list-row height)
  *   text     small | default | large   → data-text (root font size)
  *   motion   reduced | auto | more     → data-motion="reduce" | "more"
+ *   score    hundredths | tenths       → useFmtScore() (8.74 vs 8.7 on book
+ *                                        badges and rows; display only)
+ *   shelf    auto | fiction | nonfiction → the shelf two-way pages open on
+ *                                        when the URL names none. Kept in a
+ *                                        COOKIE (SHELF_COOKIE), not
+ *                                        localStorage, because those pages
+ *                                        are server-rendered and pick the
+ *                                        shelf before any script runs
+ *                                        (lib/shelf.server.ts).
  *
  * The colours and sizes live in globals.css, keyed off those attributes. This
  * module only decides which attributes <html> carries. "auto" follows the
@@ -30,11 +39,32 @@ export const APPEARANCE = {
   density: { key: "trl:density", options: ["comfortable", "compact"], fallback: "comfortable" },
   text: { key: "trl:text", options: ["small", "default", "large"], fallback: "default" },
   motion: { key: "trl:motion", options: ["reduced", "auto", "more"], fallback: "auto" },
+  score: { key: "trl:score", options: ["hundredths", "tenths"], fallback: "hundredths" },
+  shelf: { key: "trl-shelf", options: ["auto", "fiction", "nonfiction"], fallback: "auto" },
 } as const;
 
 export type AppearanceSetting = keyof typeof APPEARANCE;
 export type AppearanceValue<S extends AppearanceSetting> = (typeof APPEARANCE)[S]["options"][number];
 export type ThemePref = AppearanceValue<"theme">;
+
+/** The one setting stored as a cookie (see the header). */
+export const SHELF_COOKIE = APPEARANCE.shelf.key;
+
+function readCookie(name: string): string | null {
+  const hit = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
+  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null;
+}
+
+function writeCookie(name: string, value: string | null): void {
+  document.cookie = value == null
+    ? `${name}=; path=/; max-age=0; SameSite=Lax`
+    : `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
+/** A book score as the reader wants it shown: "8.74" or "8.7". */
+export function formatScore(v: number, format: AppearanceValue<"score">): string {
+  return v.toFixed(format === "tenths" ? 1 : 2);
+}
 
 export function parseSetting<S extends AppearanceSetting>(setting: S, raw: string | null | undefined): AppearanceValue<S> {
   const spec = APPEARANCE[setting];
@@ -90,6 +120,7 @@ export function subscribeAppearance(cb: () => void): () => void {
 
 export function getSetting<S extends AppearanceSetting>(setting: S): AppearanceValue<S> {
   try {
+    if (setting === "shelf") return parseSetting(setting, readCookie(SHELF_COOKIE));
     return parseSetting(setting, localStorage.getItem(APPEARANCE[setting].key));
   } catch {
     return APPEARANCE[setting].fallback;
@@ -99,7 +130,8 @@ export function getSetting<S extends AppearanceSetting>(setting: S): AppearanceV
 export function setSetting<S extends AppearanceSetting>(setting: S, value: AppearanceValue<S>): void {
   const spec = APPEARANCE[setting];
   try {
-    if (value === spec.fallback) localStorage.removeItem(spec.key);
+    if (setting === "shelf") writeCookie(spec.key, value === spec.fallback ? null : value);
+    else if (value === spec.fallback) localStorage.removeItem(spec.key);
     else localStorage.setItem(spec.key, value);
   } catch {
     /* private mode etc. — nothing persisted; the page keeps its current look */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPEARANCE_BOOT_SCRIPT, parseSetting, resolveMotion, resolveTheme } from "@/lib/appearance";
+import { APPEARANCE_BOOT_SCRIPT, formatScore, parseSetting, resolveMotion, resolveTheme } from "@/lib/appearance";
 
 describe("appearance settings", () => {
   it("parses stored values, falling back to each default", () => {
@@ -26,6 +26,16 @@ describe("appearance settings", () => {
     expect(resolveMotion("auto", false)).toBe(null);
     expect(resolveMotion("reduced", false)).toBe("reduce");
     expect(resolveMotion("more", true)).toBe("more");
+  });
+  it("score format: two decimals by default, one on request", () => {
+    expect(formatScore(8.744, "hundredths")).toBe("8.74");
+    expect(formatScore(8.744, "tenths")).toBe("8.7");
+    expect(parseSetting("score", "bogus")).toBe("hundredths");
+  });
+  it("default shelf parses to auto unless a shelf is named", () => {
+    expect(parseSetting("shelf", "nonfiction")).toBe("nonfiction");
+    expect(parseSetting("shelf", undefined)).toBe("auto");
+    expect(parseSetting("shelf", "all")).toBe("auto");
   });
   it("boot script is valid JS", () => {
     expect(() => new Function(APPEARANCE_BOOT_SCRIPT)).not.toThrow();

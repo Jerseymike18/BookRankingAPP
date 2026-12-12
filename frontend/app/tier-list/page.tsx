@@ -1,6 +1,7 @@
 import { fetchTiers } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { moreReadKind, parseTypeScope } from "@/lib/scope";
+import { parseTypeScope } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import TierListView from "@/components/views/TierListView";
 import { loadFictionTiers } from "@/lib/tiers-load";
 
@@ -25,7 +26,7 @@ export default async function TierListPage({
     <TierListView
       fiction={{ allData: fictionAll, byYear }}
       nonfiction={{ allData: nonfictionAll }}
-      initialType={parseTypeScope(type, moreReadKind(fictionAll.books.length, nonfictionAll.books.length), false)}
+      initialType={parseTypeScope(type, await openingShelf(fictionAll.books.length, nonfictionAll.books.length), false)}
     />
   );
 }

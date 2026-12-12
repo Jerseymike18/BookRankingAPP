@@ -1,6 +1,6 @@
 import { fetchBooks, fetchValidGenres } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { moreReadKind } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import AddBookClient from "@/app/add-book/AddBookClient";
 import BottomSheet from "@/components/BottomSheet";
 import { READONLY } from "@/lib/readonly";
@@ -26,7 +26,7 @@ export default async function AddBookSheet() {
         categoryOrder={data.category_order}
         validGenres={genres}
         showImportHint={!hasRanked}
-        initialKind={moreReadKind(data.books.length, nonfiction.books.length)}
+        initialKind={await openingShelf(data.books.length, nonfiction.books.length)}
         shelfCounts={{ fiction: data.books.length, nonfiction: nonfiction.books.length }}
       />
     </BottomSheet>

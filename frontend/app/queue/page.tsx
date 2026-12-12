@@ -6,7 +6,8 @@ import {
   readCount,
 } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { moreReadKind, parseTypeScope } from "@/lib/scope";
+import { parseTypeScope } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import { READONLY } from "@/lib/readonly";
 import ComingSoon from "@/components/ComingSoon";
 import ReadQueueTypeSwitch from "@/app/read-queue/ReadQueueTypeSwitch";
@@ -40,7 +41,7 @@ export default async function QueuePage({
     <ReadQueueTypeSwitch
       fiction={{ data: fData, initialQueue: fQueue }}
       nonfiction={{ data: nData, initialQueue: nQueue }}
-      initialType={parseTypeScope(type, moreReadKind(fRead, nRead), false)}
+      initialType={parseTypeScope(type, await openingShelf(fRead, nRead), false)}
       view="queue"
     />
   );

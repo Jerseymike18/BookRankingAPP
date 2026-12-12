@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import { useEffect, useRef, useState } from "react";
 import { knownCover, requestCover } from "@/lib/covers";
 
@@ -103,13 +104,18 @@ export function CoverScore({
   badgeStyle?: React.CSSProperties;
   className?: string;
 }) {
+  // The reader's Score format: a two-decimal score ("8.74") may show as
+  // "8.7". Anything else the caller passes ("—", a one-decimal component
+  // score) is shown as given.
+  const fmt = useFmtScore();
+  const shown = /^-?\d+\.\d\d$/.test(score) ? fmt(Number(score)) : score;
   return (
     <span className={`cover-score ${className}`}>
       <BookCover title={title} author={author} className="w-full" />
       {/* The caller's fill, but the ring shadow stays the class's (an inline
           boxShadow from tierCircleStyle would erase it). */}
       <span className="wa-badge cover-score-badge" style={{ ...badgeStyle, boxShadow: undefined }}>
-        {score}
+        {shown}
       </span>
     </span>
   );

@@ -2,7 +2,8 @@ import { fetchBooks, fetchNonfictionReadQueue, fetchReadQueue, fetchSeries, fetc
 import type { Book } from "@/lib/types";
 import type { ToReadVolumes } from "@/components/views/SeriesView";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { moreReadKind, parseTypeScope } from "@/lib/scope";
+import { parseTypeScope } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import SeriesView from "@/components/views/SeriesView";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function SeriesPage({
         seriesData: nSeries, tiersData: nTiers, volumes: volumesBySeries(nBooks.books),
         toRead: toReadBySeries(nRecs, nBooks.books),
       }}
-      initialType={parseTypeScope(type, moreReadKind(fBooks.books.length, nBooks.books.length), false)}
+      initialType={parseTypeScope(type, await openingShelf(fBooks.books.length, nBooks.books.length), false)}
     />
   );
 }

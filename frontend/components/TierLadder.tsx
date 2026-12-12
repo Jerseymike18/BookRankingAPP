@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import { reducedMotion } from "@/lib/appearance";
 import { useState, useCallback, useEffect } from "react";
 import BookCover from "@/components/BookCover";
@@ -50,11 +51,12 @@ interface HoverState {
 }
 
 function TierTip({ hover }: { hover: HoverState }) {
+  const fmt = useFmtScore();
   const { item } = hover;
   const scoreLine = [
     item.tier,
     item.rank != null ? `#${item.rank}` : null,
-    item.score != null ? `${item.scoreLabel ?? "Score"} ${item.score.toFixed(2)}` : null,
+    item.score != null ? `${item.scoreLabel ?? "Score"} ${fmt(item.score)}` : null,
   ]
     .filter(Boolean)
     .join("  ·  ");
@@ -135,6 +137,7 @@ function TierRow({
   last?: boolean;
   onOpen?: (item: TierItem, fill: string) => void;
 }) {
+  const fmt = useFmtScore();
   const color = TIER_COLORS[tier] ?? "var(--color-faint)";
   const spine = tierSpineClass(tier);
 
@@ -241,7 +244,7 @@ function TierRow({
               />
               {/* The score, fading up from the jacket's foot on hover. */}
               {item.score != null && (
-                <span className="tier-wall-score" aria-hidden="true">{item.score.toFixed(2)}</span>
+                <span className="tier-wall-score" aria-hidden="true">{fmt(item.score)}</span>
               )}
             </div>
           );

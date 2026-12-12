@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreScale from "@/components/ScoreScale";
 import EmptyState from "@/components/EmptyState";
@@ -378,6 +379,7 @@ function BookExpandedPanel({
   currentTier?: TierPos | null;
 }) {
   const ro = useReadOnly();
+  const fmt = useFmtScore();
   const [mode, setMode] = useState<CardMode>("view");
   // The scales show the book's scores and ARE the editor: moving one makes the
   // card "dirty", which brings up the live preview and Save / Reset.
@@ -586,7 +588,7 @@ function BookExpandedPanel({
               {preview && (
                 <div className="score-dock">
                   <div className="flex items-center gap-3" aria-live="polite">
-                    <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
+                    <span className="wa-badge" style={tierCircleStyle(preview)}>{fmt(preview.wa)}</span>
                     <div className="min-w-0">
                       <p className="text-sm" style={{ color: "var(--color-ink)" }}>
                         WA · would rank #{preview.rank} of {preview.of}

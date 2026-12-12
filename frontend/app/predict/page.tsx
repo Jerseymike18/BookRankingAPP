@@ -1,7 +1,7 @@
 import { fetchBooks } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import PredictClient from "./PredictClient";
-import { moreReadKind } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import ComingSoon from "@/components/ComingSoon";
 import { READONLY } from "@/lib/readonly";
 
@@ -24,7 +24,7 @@ export default async function PredictPage() {
       nonfictionCategoryOrder={nfData.category_order}
       // Title / author / WA only — for "where it would land" on a result card.
       library={data.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}
-      initialKind={moreReadKind(data.books.length, nfData.books.length)}
+      initialKind={await openingShelf(data.books.length, nfData.books.length)}
       shelfCounts={{ fiction: data.books.length, nonfiction: nfData.books.length }}
     />
   );

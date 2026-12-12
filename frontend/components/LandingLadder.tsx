@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import BookCover, { TierTag } from "@/components/BookCover";
 import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 import type { BookStanding, StandingNeighbour } from "@/lib/api";
@@ -21,6 +22,7 @@ export function LandingLadder({
   /** A prediction, not a save: "Would land around #N". */
   predicted?: boolean;
 }) {
+  const fmt = useFmtScore();
   const { above, below, rank, of, tier } = standing;
   if (!above && !below) return null;
   const cls = tier ? tierSpineClass(tier) : undefined;
@@ -65,7 +67,7 @@ export function LandingLadder({
             </span>
           </span>
           <span className="shrink-0 font-display text-base font-bold tabular-nums" style={{ color: "var(--color-sage)" }}>
-            {standing.wa.toFixed(2)}
+            {fmt(standing.wa)}
           </span>
         </li>
         {below && <Neighbour n={below} />}
@@ -75,6 +77,7 @@ export function LandingLadder({
 }
 
 function Neighbour({ n }: { n: StandingNeighbour }) {
+  const fmt = useFmtScore();
   return (
     <li className="flex items-center gap-3 px-4 py-2" style={{ borderTop: "1px solid var(--color-rule)" }}>
       <span className="ladder-rank">{n.rank}</span>
@@ -89,7 +92,7 @@ function Neighbour({ n }: { n: StandingNeighbour }) {
         <span className="block text-xs truncate" style={{ color: "var(--color-faint)" }}>{n.author}</span>
       </span>
       <span className="shrink-0 text-sm font-semibold tabular-nums" style={{ color: "var(--color-muted)" }}>
-        {n.wa.toFixed(2)}
+        {fmt(n.wa)}
       </span>
     </li>
   );

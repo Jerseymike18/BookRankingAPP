@@ -1,5 +1,5 @@
 import { fetchWeights, readCount } from "@/lib/api";
-import { moreReadKind } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import WeightsPageClient from "./WeightsPageClient";
 import ComingSoon from "@/components/ComingSoon";
@@ -25,5 +25,5 @@ export default async function WeightsPage() {
     readCount("fiction", token),
     readCount("nonfiction", token),
   ]);
-  return <WeightsPageClient fiction={fiction} nonfiction={nonfiction} initialKind={moreReadKind(fRead, nRead)} />;
+  return <WeightsPageClient fiction={fiction} nonfiction={nonfiction} initialKind={await openingShelf(fRead, nRead)} />;
 }

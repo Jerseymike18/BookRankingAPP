@@ -1,6 +1,6 @@
 import { fetchBooks } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { moreReadKind } from "@/lib/scope";
+import { openingShelf } from "@/lib/shelf.server";
 import PredictClient from "@/app/predict/PredictClient";
 import BottomSheet from "@/components/BottomSheet";
 import { READONLY } from "@/lib/readonly";
@@ -25,7 +25,7 @@ export default async function PredictSheet() {
         categoryOrder={data.category_order}
         nonfictionCategoryOrder={nfData.category_order}
         library={data.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}
-        initialKind={moreReadKind(data.books.length, nfData.books.length)}
+        initialKind={await openingShelf(data.books.length, nfData.books.length)}
         shelfCounts={{ fiction: data.books.length, nonfiction: nfData.books.length }}
       />
     </BottomSheet>

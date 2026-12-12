@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
@@ -130,6 +131,7 @@ export default function SearchOverlay() {
     else if (e.key === "Enter" && flat[active]) { e.preventDefault(); pick(flat[active]); }
   };
 
+  const fmt = useFmtScore();
   const row = (h: Hit, i: number) => (
     <li key={`${h.type}:${h.kind}:${h.title}`}>
       <button
@@ -152,7 +154,7 @@ export default function SearchOverlay() {
         </span>
         {(h.type === "read" ? h.book.wa : h.wa) != null && (
           <span className="shrink-0 text-sm font-semibold tabular-nums" style={{ color: h.type === "read" ? "var(--color-ink)" : "var(--color-muted)" }}>
-            {(h.type === "read" ? h.book.wa : (h.wa as number)).toFixed(2)}
+            {fmt(h.type === "read" ? h.book.wa : (h.wa as number))}
           </span>
         )}
       </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFmtScore } from "@/lib/use-appearance";
 import StatTile from "@/components/StatTile";
 import CountUp from "@/components/CountUp";
 import { useState, useMemo } from "react";
@@ -54,6 +55,7 @@ function HeroCard({ background, color = ON_FILL, className = "", children }: {
 }
 
 function Highlights({ data }: { data: CombinedStatsResponse }) {
+  const fmt = useFmtScore();
   const { combined_ranking, tier_distribution, totals } = data;
   const top = useMemo(
     () => [...combined_ranking].filter((r) => r.wa != null).sort((a, b) => (b.wa ?? 0) - (a.wa ?? 0))[0],
@@ -83,7 +85,7 @@ function Highlights({ data }: { data: CombinedStatsResponse }) {
             <p className="font-display text-xl sm:text-2xl font-bold leading-tight line-clamp-2">{top.title}</p>
             <p className="text-xs mt-1 truncate opacity-85">{top.author}</p>
             <p className="font-display text-3xl font-bold leading-none tabular-nums mt-2">
-              <CountUp text={top.wa!.toFixed(2)} /> <span className="text-xs font-semibold opacity-85">WA</span>
+              <CountUp text={fmt(top.wa!)} /> <span className="text-xs font-semibold opacity-85">WA</span>
             </p>
           </div>
         </HeroCard>
