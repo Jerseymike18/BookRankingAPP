@@ -74,7 +74,8 @@ export function useCoverTint(title: string, author: string): string | null {
 
 /** An absolutely-positioned wash for a card (put it first inside a
  *  `relative overflow-hidden` parent): the cover's colour fading out
- *  left-to-right, mixed into the card surface so it works in both themes. */
+ *  left-to-right across the whole row (it reaches transparent only at the
+ *  far edge), mixed into the card surface so it works in both themes. */
 export function CoverTintWash({ title, author, under = false }: {
   title: string;
   author: string;
@@ -89,7 +90,7 @@ export function CoverTintWash({ title, author, under = false }: {
       className={`cover-tint-wash${under ? " is-under" : ""}`}
       style={{
         background: tint
-          ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), transparent), transparent 70%)`
+          ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), transparent), transparent 100%)`
           : undefined,
         opacity: tint ? 1 : 0,
       }}
