@@ -7,6 +7,9 @@
  *   density  comfortable | compact     → data-density (list-row height)
  *   text     small | default | large   → data-text (root font size)
  *   motion   reduced | auto | more     → data-motion="reduce" | "more"
+ *   covers   covers | plain            → data-covers="plain": the title-initial
+ *                                        tile instead of cover art, no cover
+ *                                        lookups, and no cover tint
  *   score    hundredths | tenths       → useFmtScore() (8.74 vs 8.7 on book
  *                                        badges and rows; display only)
  *   shelf    auto | fiction | nonfiction → the shelf two-way pages open on
@@ -39,6 +42,7 @@ export const APPEARANCE = {
   density: { key: "trl:density", options: ["comfortable", "compact"], fallback: "comfortable" },
   text: { key: "trl:text", options: ["small", "default", "large"], fallback: "default" },
   motion: { key: "trl:motion", options: ["reduced", "auto", "more"], fallback: "auto" },
+  covers: { key: "trl:covers", options: ["covers", "plain"], fallback: "covers" },
   score: { key: "trl:score", options: ["hundredths", "tenths"], fallback: "hundredths" },
   shelf: { key: "trl-shelf", options: ["auto", "fiction", "nonfiction"], fallback: "auto" },
 } as const;
@@ -99,6 +103,7 @@ if(t==="dark")r.setAttribute("data-theme","dark");else r.removeAttribute("data-t
 r.style.colorScheme=t;
 var n=g("tint");if(n!==S.tint.fallback)r.setAttribute("data-tint",n);else r.removeAttribute("data-tint");
 var d=g("density");if(d!==S.density.fallback)r.setAttribute("data-density",d);else r.removeAttribute("data-density");
+var cv=g("covers");if(cv!==S.covers.fallback)r.setAttribute("data-covers",cv);else r.removeAttribute("data-covers");
 var x=g("text");if(x!==S.text.fallback)r.setAttribute("data-text",x);else r.removeAttribute("data-text");
 var o=g("motion"),v=o==="reduced"||(o==="auto"&&q.matches)?"reduce":o==="more"?"more":null;if(v)r.setAttribute("data-motion",v);else r.removeAttribute("data-motion");
 var c="";try{c=getComputedStyle(r).getPropertyValue("--color-surface").trim()}catch(e){}

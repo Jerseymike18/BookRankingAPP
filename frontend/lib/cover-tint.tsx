@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { watchCover } from "@/lib/covers";
+import { useSetting } from "@/lib/use-appearance";
 
 const cache = new Map<string, Promise<string | null>>();
 
@@ -56,7 +57,10 @@ function sample(url: string): Promise<string | null> {
 /** The cover's colour, or null until (or unless) it can be read. */
 export function useCoverTint(title: string, author: string): string | null {
   const [tint, setTint] = useState<string | null>(null);
+  // Plain cover style: no cover art, so nothing to sample (and no image fetch).
+  const plain = useSetting("covers") === "plain";
   useEffect(() => {
+    if (plain) return;
     let live = true;
     // Wait for the cover to be known (BookCover asks for it when it's on
     // screen); never queue a lookup of our own — that starved visible covers.
@@ -64,8 +68,8 @@ export function useCoverTint(title: string, author: string): string | null {
       if (u) sample(u).then((t) => live && setTint(t));
     });
     return () => { live = false; stop(); };
-  }, [title, author]);
-  return tint;
+  }, [title, author, plain]);
+  return plain ? null : tint;
 }
 
 /** An absolutely-positioned wash for a card (put it first inside a

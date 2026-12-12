@@ -164,6 +164,14 @@
 :root[data-theme="dark"][data-tint="subtle"] { --tint-row: 17%; --tint-sheet: 21%; --tint-hero: 19%; }
 :root[data-tint="off"]                      { --tint-row: 0%;  --tint-sheet: 0%;  --tint-hero: 0%; }
 
+/* ── Appearance: cover style (lib/appearance.ts, data-covers) ──────────────
+   Plain: no cover art — every jacket is its title-initial tile — and so no
+   cover tint either. !important so it beats any data-tint / theme combination.
+   BookCover also stops looking covers up; the img rule only covers the moment
+   before it hydrates. */
+:root[data-covers="plain"] { --tint-row: 0% !important; --tint-sheet: 0% !important; --tint-hero: 0% !important; }
+:root[data-covers="plain"] .book-cover img { display: none; }
+
 /* ── Appearance: text size (lib/appearance.ts, data-text) ──────────────────
    Scales the root size, so every rem — type, spacing, covers — grows or
    shrinks together, like a zoom. Default sets no attribute. */

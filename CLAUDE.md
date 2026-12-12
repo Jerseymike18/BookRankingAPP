@@ -246,8 +246,8 @@ the engine) [→ *Genre recommendation*]:
 - **Reading status is server-derived.** Fiction uses the `read_queue` order; nonfiction uses
   `nonfiction_books.status`. Never add a browser-local reading status. The only
   `localStorage` keys are the mute preference in `lib/notify.ts` and the Appearance settings
-  in `lib/appearance.ts` (theme, text size, cover-tint strength, row density, score format,
-  motion — set in `components/AppearanceSheet.tsx`, applied pre-paint by `app/layout.tsx`);
+  in `lib/appearance.ts` (theme, text size, cover style, cover-tint strength, row density,
+  score format, motion — set in `components/AppearanceSheet.tsx`, applied pre-paint by `app/layout.tsx`);
   everything else is sessionStorage. The one cookie of ours is the Appearance **Default
   shelf** (`trl-shelf`), read server-side by `lib/shelf.server.ts` so two-way pages open on
   it; with none set they fall back to `moreReadKind`.

@@ -43,6 +43,10 @@ const MOTION_MODES = [
   { id: "auto", label: "Auto" },
   { id: "more", label: "More" },
 ] as const;
+const COVER_MODES = [
+  { id: "covers", label: "Covers" },
+  { id: "plain", label: "Plain" },
+] as const;
 const SCORE_MODES = [
   { id: "hundredths", label: "8.74" },
   { id: "tenths", label: "8.7" },
@@ -74,6 +78,7 @@ export default function AppearanceSheet() {
   const density = useSetting("density");
   const text = useSetting("text");
   const motion = useSetting("motion");
+  const covers = useSetting("covers");
   const score = useSetting("score");
   const shelf = useSetting("shelf");
   const router = useRouter();
@@ -96,7 +101,13 @@ export default function AppearanceSheet() {
         <Setting title="Text size" hint="Scales the whole app: text, spacing and covers.">
           <ViewModeButtons modes={TEXT_MODES} value={text} onChange={(v) => setSetting("text", v)} className="" ariaLabel="Text size" />
         </Setting>
-        <Setting title="Cover colour" hint="How strongly each book's cover tints its card.">
+        <Setting
+          title="Cover style"
+          hint={covers === "plain" ? "No cover art: each book shows its initial, and cards aren't tinted." : "Each book's cover art, looked up as you scroll."}
+        >
+          <ViewModeButtons modes={COVER_MODES} value={covers} onChange={(v) => setSetting("covers", v)} className="" ariaLabel="Cover style" />
+        </Setting>
+        <Setting title="Cover colour" hint={covers === "plain" ? "Off while the cover style is Plain." : "How strongly each book's cover tints its card."}>
           <ViewModeButtons modes={TINT_MODES} value={tint} onChange={(v) => setSetting("tint", v)} className="" ariaLabel="Cover colour" />
         </Setting>
         <Setting title="Rows" hint="Compact fits more books on screen in every list.">

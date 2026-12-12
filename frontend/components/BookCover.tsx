@@ -1,6 +1,6 @@
 "use client";
 
-import { useFmtScore } from "@/lib/use-appearance";
+import { useFmtScore, useSetting } from "@/lib/use-appearance";
 import { useEffect, useRef, useState } from "react";
 import { knownCover, requestCover } from "@/lib/covers";
 
@@ -8,7 +8,8 @@ import { knownCover, requestCover } from "@/lib/covers";
  * A book's cover, 2:3, looked up lazily (lib/covers.ts) once it nears the
  * viewport. Until a cover arrives — or when none exists, or in the static
  * showcase — it shows a quiet placeholder with the title's first letter, so rows
- * keep their shape and never jump.
+ * keep their shape and never jump. With the Appearance "Plain" cover style it
+ * shows only that placeholder and never looks a cover up.
  */
 export default function BookCover({
   title,
@@ -24,6 +25,7 @@ export default function BookCover({
   placeholder?: React.ReactNode;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const plain = useSetting("covers") === "plain";
   const [url, setUrl] = useState<string | null | undefined>(() => knownCover(title, author));
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -40,7 +42,7 @@ export default function BookCover({
   }
 
   useEffect(() => {
-    if (url !== undefined) return;
+    if (plain || url !== undefined) return;
     const el = ref.current;
     if (!el) return;
     let live = true;
@@ -57,9 +59,9 @@ export default function BookCover({
       live = false;
       io.disconnect();
     };
-  }, [title, author, url]);
+  }, [title, author, url, plain]);
 
-  const showImg = !!url && !failed;
+  const showImg = !plain && !!url && !failed;
   return (
     <span ref={ref} className={`book-cover ${className}`} aria-hidden="true">
       {!(showImg && loaded) && (

@@ -31,6 +31,8 @@ describe("appearance settings", () => {
     expect(formatScore(8.744, "hundredths")).toBe("8.74");
     expect(formatScore(8.744, "tenths")).toBe("8.7");
     expect(parseSetting("score", "bogus")).toBe("hundredths");
+    expect(parseSetting("covers", "plain")).toBe("plain");
+    expect(parseSetting("covers", "tiles")).toBe("covers");
   });
   it("default shelf parses to auto unless a shelf is named", () => {
     expect(parseSetting("shelf", "nonfiction")).toBe("nonfiction");
