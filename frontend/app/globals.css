@@ -59,8 +59,10 @@
 /* ── Status + elevation tokens, and the dark theme ─────────────────────────
    Plain :root (not @theme) so they are always emitted — they are read only
    from inline styles, which Tailwind's theme tree-shaking can't see.
-   Dark mode follows the device (prefers-color-scheme); every colour in the app
-   reads these variables, so the whole UI flips with no per-page code. */
+   Dark mode is chosen by `data-theme="dark"` on <html>, which the pre-paint
+   script in app/layout.tsx sets from the reader's Light / Dark / Auto choice
+   (lib/theme.ts; Auto follows the device). Every colour in the app reads these
+   variables, so the whole UI flips with no per-page code. */
 :root {
   color-scheme: light;
 
@@ -96,65 +98,63 @@
   --circle-lo-spine-f: color-mix(in srgb, var(--color-spine-f) 84%, #000000);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-    --tint-row:   34%;
-    --tint-sheet: 42%;
-    --tint-hero:  38%;
+  --tint-row:   34%;
+  --tint-sheet: 42%;
+  --tint-hero:  38%;
 
-    --color-ground:      #12100E;
-    --color-surface:     #1C1916;
-    --color-surface-2:   #27231F;
-    --color-ink:         #F1ECE4;
-    --color-muted:       #A79F95;
-    --color-faint:       #7A7269;
-    --color-rule:        #34302A;
+  --color-ground:      #12100E;
+  --color-surface:     #1C1916;
+  --color-surface-2:   #27231F;
+  --color-ink:         #F1ECE4;
+  --color-muted:       #A79F95;
+  --color-faint:       #7A7269;
+  --color-rule:        #34302A;
 
-    --color-sage:        #2FA36E;
-    --color-sage-light:  #163325;
-    --color-sage-hover:  #3DBA80;
+  --color-sage:        #2FA36E;
+  --color-sage-light:  #163325;
+  --color-sage-hover:  #3DBA80;
 
-    --color-spine-sp:    #A56CD0;
-    --color-spine-s:     #2FA36E;
-    --color-spine-a:     #A3CC55;
-    --color-spine-b:     #F2B134;
-    --color-spine-c:     #EE7B4A;
-    --color-spine-d:     #6E9BF2;
-    --color-spine-f:     #7D756C;
+  --color-spine-sp:    #A56CD0;
+  --color-spine-s:     #2FA36E;
+  --color-spine-a:     #A3CC55;
+  --color-spine-b:     #F2B134;
+  --color-spine-c:     #EE7B4A;
+  --color-spine-d:     #6E9BF2;
+  --color-spine-f:     #7D756C;
 
-    --color-danger:         #F87171;
-    --color-danger-bg:      #3A1A1A;
-    --color-danger-border:  #7F2D2D;
-    --color-warning:        #FBBF24;
-    --color-warning-bg:     #33270F;
-    --color-warning-border: #7A5A16;
-    --color-info:           #93C5FD;
-    --color-info-bg:        #172437;
-    --color-info-border:    #2D4A75;
+  --color-danger:         #F87171;
+  --color-danger-bg:      #3A1A1A;
+  --color-danger-border:  #7F2D2D;
+  --color-warning:        #FBBF24;
+  --color-warning-bg:     #33270F;
+  --color-warning-border: #7A5A16;
+  --color-info:           #93C5FD;
+  --color-info-bg:        #172437;
+  --color-info-border:    #2D4A75;
 
-    --circle-hi-spine-sp: color-mix(in srgb, var(--color-spine-sp) 88%, #000000);
-    --circle-lo-spine-sp: var(--color-spine-sp);
-    --circle-hi-spine-s: color-mix(in srgb, var(--color-spine-s) 88%, #000000);
-    --circle-lo-spine-s: var(--color-spine-s);
-    --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 66%, #000000);
-    --circle-lo-spine-a: color-mix(in srgb, var(--color-spine-a) 78%, #000000);
-    --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 67%, #000000);
-    --circle-lo-spine-b: color-mix(in srgb, var(--color-spine-b) 79%, #000000);
-    --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 83%, #000000);
-    --circle-lo-spine-c: color-mix(in srgb, var(--color-spine-c) 95%, #000000);
-    --circle-hi-spine-d: color-mix(in srgb, var(--color-spine-d) 83%, #000000);
-    --circle-lo-spine-d: color-mix(in srgb, var(--color-spine-d) 95%, #000000);
-    --circle-hi-spine-f: color-mix(in srgb, var(--color-spine-f) 88%, #000000);
-    --circle-lo-spine-f: var(--color-spine-f);
+  --circle-hi-spine-sp: color-mix(in srgb, var(--color-spine-sp) 88%, #000000);
+  --circle-lo-spine-sp: var(--color-spine-sp);
+  --circle-hi-spine-s: color-mix(in srgb, var(--color-spine-s) 88%, #000000);
+  --circle-lo-spine-s: var(--color-spine-s);
+  --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 66%, #000000);
+  --circle-lo-spine-a: color-mix(in srgb, var(--color-spine-a) 78%, #000000);
+  --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 67%, #000000);
+  --circle-lo-spine-b: color-mix(in srgb, var(--color-spine-b) 79%, #000000);
+  --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 83%, #000000);
+  --circle-lo-spine-c: color-mix(in srgb, var(--color-spine-c) 95%, #000000);
+  --circle-hi-spine-d: color-mix(in srgb, var(--color-spine-d) 83%, #000000);
+  --circle-lo-spine-d: color-mix(in srgb, var(--color-spine-d) 95%, #000000);
+  --circle-hi-spine-f: color-mix(in srgb, var(--color-spine-f) 88%, #000000);
+  --circle-lo-spine-f: var(--color-spine-f);
 
-    --shadow-card:       0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.4);
-    --shadow-cover: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.5);
-    --backdrop:     rgba(0, 0, 0, 0.62);
-    --shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 -8px 30px rgba(0, 0, 0, 0.55);
-  }
+  --shadow-card:       0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-cover: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --backdrop:     rgba(0, 0, 0, 0.62);
+  --shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 -8px 30px rgba(0, 0, 0, 0.55);
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
@@ -249,10 +249,8 @@ html { background-color: var(--color-ground); }
 :root {
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%236F665E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%23A79F95' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
+:root[data-theme="dark"] {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%23A79F95' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 select:not([multiple]):not([size]) {
   -webkit-appearance: none;

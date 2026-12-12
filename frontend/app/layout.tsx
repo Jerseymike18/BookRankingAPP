@@ -7,6 +7,7 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import SearchOverlay from "@/components/SearchOverlay";
 import { PredictJobsProvider } from "@/lib/predict-jobs";
 import { PredictJobBanner } from "@/components/PredictJobStatus";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const lora = Lora({
   variable: "--font-lora",
@@ -77,7 +78,14 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${lora.variable} ${inter.variable}`}>
+    // suppressHydrationWarning: the theme script below sets data-theme /
+    // color-scheme on <html> before React hydrates.
+    <html lang="en" className={`${lora.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Light / Dark / Auto (lib/theme.ts), applied before the first paint
+            so a dark-mode reader never sees a light flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col" suppressHydrationWarning>
         <ServiceWorkerRegistrar />
         {/* A prediction run is minutes of LLM calls. Its state lives in this
