@@ -1,5 +1,6 @@
 "use client";
 
+import { useDragAutoScroll } from "@/lib/use-drag-autoscroll";
 import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo } from "react";
 import type { NonfictionRecommendation } from "@/lib/types";
@@ -177,6 +178,8 @@ export default function NonfictionUpNextQueue({ initialQueue, recommendations }:
   const [savedTitles, setSavedTitles] = useState<string[]>(initialQueue);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
+  // Holding a dragged book near the top or bottom keeps the page scrolling.
+  useDragAutoScroll(dragIdx !== null);
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
 
   const recByTitle = useMemo(() => {
