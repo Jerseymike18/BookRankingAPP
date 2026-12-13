@@ -7,12 +7,12 @@
     },
     "Character": {
       "Depth": 9.0,
-      "Emotional Impact": 8.6,
+      "Emotional Impact": 9.4,
       "Motivations": 9.2
     },
     "Story": {
       "Action": 8.7,
-      "Ending": 9.0,
+      "Ending": 9.2,
       "Entertainment": 8.8,
       "Plot": 8.5
     },
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "Knife of Dreams",
-  "wa": 8.6503
+  "wa": 8.7496
 }

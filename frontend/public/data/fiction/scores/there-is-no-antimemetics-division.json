@@ -6,27 +6,27 @@
       "Prose": 6.2
     },
     "Character": {
-      "Depth": 5.5,
+      "Depth": 5.2,
       "Emotional Impact": 7.0,
-      "Motivations": 6.8
+      "Motivations": 6.5
     },
     "Story": {
-      "Action": 6.4,
+      "Action": 5.7,
       "Ending": 6.3,
       "Entertainment": 7.7,
-      "Plot": 6.16
+      "Plot": 5.7
     },
     "Theme": {
-      "Insights": 8.0,
-      "Thought-Provokingness": 9.6
+      "Insights": 7.4,
+      "Thought-Provokingness": 8.2
     },
     "Worldbuilding": {
       "Depth2": 7.1,
-      "Integration": 8.3,
+      "Integration": 8.2,
       "Originality": 4.5
     }
   },
-  "genre": "Science Fiction (Hard)",
+  "genre": "Science Fiction (Soft)",
   "title": "There Is No Antimemetics Division",
-  "wa": 7.4714
+  "wa": 6.5657
 }

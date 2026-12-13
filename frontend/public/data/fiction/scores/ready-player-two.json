@@ -6,14 +6,14 @@
       "Prose": 3.9
     },
     "Character": {
-      "Depth": 4.0,
-      "Emotional Impact": 5.5,
+      "Depth": 3.0,
+      "Emotional Impact": 3.0,
       "Motivations": 4.3
     },
     "Story": {
       "Action": 3.8,
       "Ending": 2.0,
-      "Entertainment": 5.0,
+      "Entertainment": 4.1,
       "Plot": 3.9
     },
     "Theme": {
@@ -21,12 +21,12 @@
       "Thought-Provokingness": 5.5
     },
     "Worldbuilding": {
-      "Depth2": 4.6,
+      "Depth2": 4.2,
       "Integration": 6.4,
       "Originality": 4.0
     }
   },
   "genre": "Science Fiction (Soft)",
   "title": "Ready Player Two",
-  "wa": 4.2579
+  "wa": 3.937
 }

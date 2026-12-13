@@ -7,26 +7,26 @@
     },
     "Character": {
       "Depth": 5.5,
-      "Emotional Impact": 6.0,
-      "Motivations": 5.1
+      "Emotional Impact": 5.4,
+      "Motivations": 4.5
     },
     "Story": {
       "Action": 9.0,
-      "Ending": 7.6,
-      "Entertainment": 8.4,
-      "Plot": 7.0
+      "Ending": 7.2,
+      "Entertainment": 7.8,
+      "Plot": 6.4
     },
     "Theme": {
       "Insights": 6.8,
       "Thought-Provokingness": 6.4
     },
     "Worldbuilding": {
-      "Depth2": 6.8,
+      "Depth2": 5.8,
       "Integration": 6.2,
       "Originality": 7.0
     }
   },
   "genre": "Epic Fantasy",
   "title": "The Rage of Dragons",
-  "wa": 6.8666
+  "wa": 6.5398
 }

@@ -8,24 +8,24 @@
           "Prose": 9.6
         },
         "Character": {
-          "Depth": 9.9,
+          "Depth": 9.7,
           "Emotional Impact": 9.9,
           "Motivations": 9.6
         },
         "Story": {
-          "Action": 9.3,
-          "Ending": 10.0,
+          "Action": 9.2,
+          "Ending": 9.9,
           "Entertainment": 9.8,
-          "Plot": 9.4
+          "Plot": 9.7
         },
         "Theme": {
-          "Insights": 9.6,
+          "Insights": 9.4,
           "Thought-Provokingness": 9.9
         },
         "Worldbuilding": {
           "Depth2": 9.5,
           "Integration": 9.3,
-          "Originality": 9.2
+          "Originality": 9.6
         }
       },
       "genre": "Epic Fantasy",
@@ -34,7 +34,7 @@
       "series_number": 8,
       "tier": "S+",
       "title": "Toll the Hounds",
-      "wa": 9.7023,
+      "wa": 9.6975,
       "words": 389000,
       "year_read": 2026
     },
@@ -43,11 +43,11 @@
       "components": {
         "Aesthetics": {
           "Narration": 9.9,
-          "Prose": 9.5
+          "Prose": 9.3
         },
         "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 10.0,
+          "Depth": 9.3,
+          "Emotional Impact": 9.9,
           "Motivations": 9.9
         },
         "Story": {
@@ -72,7 +72,7 @@
       "series_number": 10,
       "tier": "S+",
       "title": "The Crippled God",
-      "wa": 9.6154,
+      "wa": 9.5425,
       "words": 385000,
       "year_read": 2026
     },
@@ -84,15 +84,15 @@
           "Prose": 9.0
         },
         "Character": {
-          "Depth": 8.9,
-          "Emotional Impact": 9.8,
-          "Motivations": 9.1
+          "Depth": 8.8,
+          "Emotional Impact": 9.6,
+          "Motivations": 9.4
         },
         "Story": {
-          "Action": 9.6,
+          "Action": 9.4,
           "Ending": 9.7,
-          "Entertainment": 9.3,
-          "Plot": 9.2
+          "Entertainment": 9.2,
+          "Plot": 9.1
         },
         "Theme": {
           "Insights": 8.7,
@@ -110,8 +110,84 @@
       "series_number": 2,
       "tier": "S",
       "title": "Deadhouse Gates",
-      "wa": 9.2544,
+      "wa": 9.196,
       "words": 267000,
+      "year_read": 2026
+    },
+    {
+      "author": "Steven Erikson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.5,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 9.0,
+          "Motivations": 9.2
+        },
+        "Story": {
+          "Action": 9.7,
+          "Ending": 9.4,
+          "Entertainment": 8.8,
+          "Plot": 9.1
+        },
+        "Theme": {
+          "Insights": 9.1,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 9.6,
+          "Integration": 9.1,
+          "Originality": 9.7
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 4,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 3,
+      "tier": "S",
+      "title": "Memories of Ice",
+      "wa": 9.1392,
+      "words": 355000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.6,
+          "Prose": 8.9
+        },
+        "Character": {
+          "Depth": 9.3,
+          "Emotional Impact": 8.5,
+          "Motivations": 9.8
+        },
+        "Story": {
+          "Action": 8.5,
+          "Ending": 8.8,
+          "Entertainment": 9.3,
+          "Plot": 9.4
+        },
+        "Theme": {
+          "Insights": 9.0,
+          "Thought-Provokingness": 9.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.5,
+          "Integration": 8.9,
+          "Originality": 8.2
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 5,
+      "series": "Discworld: City Watch",
+      "series_number": 6,
+      "tier": "S",
+      "title": "Night Watch",
+      "wa": 9.1101,
+      "words": 110000,
       "year_read": 2026
     },
     {
@@ -127,14 +203,14 @@
           "Motivations": 9.4
         },
         "Story": {
-          "Action": 9.2,
+          "Action": 8.9,
           "Ending": 9.3,
-          "Entertainment": 9.7,
-          "Plot": 9.6
+          "Entertainment": 9.4,
+          "Plot": 9.4
         },
         "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 9.2
+          "Insights": 7.8,
+          "Thought-Provokingness": 8.0
         },
         "Worldbuilding": {
           "Depth2": 9.4,
@@ -143,51 +219,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 4,
+      "rank": 6,
       "series": "A Song of Ice and Fire",
       "series_number": 3,
       "tier": "S",
       "title": "A Storm of Swords",
-      "wa": 9.2146,
+      "wa": 9.0452,
       "words": 424000,
-      "year_read": 2026
-    },
-    {
-      "author": "Steven Erikson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.5,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.5
-        },
-        "Story": {
-          "Action": 9.7,
-          "Ending": 9.4,
-          "Entertainment": 8.8,
-          "Plot": 9.1
-        },
-        "Theme": {
-          "Insights": 9.1,
-          "Thought-Provokingness": 9.5
-        },
-        "Worldbuilding": {
-          "Depth2": 9.6,
-          "Integration": 9.1,
-          "Originality": 9.7
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 5,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 3,
-      "tier": "S",
-      "title": "Memories of Ice",
-      "wa": 9.1916,
-      "words": 355000,
       "year_read": 2026
     },
     {
@@ -195,21 +233,21 @@
       "components": {
         "Aesthetics": {
           "Narration": 9.4,
-          "Prose": 9.3
+          "Prose": 9.1
         },
         "Character": {
-          "Depth": 9.3,
+          "Depth": 9.5,
           "Emotional Impact": 9.4,
-          "Motivations": 9.2
+          "Motivations": 8.8
         },
         "Story": {
           "Action": 7.2,
           "Ending": 8.5,
-          "Entertainment": 9.1,
-          "Plot": 9.2
+          "Entertainment": 9.2,
+          "Plot": 9.0
         },
         "Theme": {
-          "Insights": 9.0,
+          "Insights": 8.8,
           "Thought-Provokingness": 9.6
         },
         "Worldbuilding": {
@@ -218,13 +256,13 @@
           "Originality": 9.2
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 6,
+      "genre": "Science Fiction (Soft)",
+      "rank": 7,
       "series": "Hyperion Cantos",
       "series_number": 1,
       "tier": "S",
       "title": "Hyperion",
-      "wa": 9.1456,
+      "wa": 9.0449,
       "words": 235000,
       "year_read": 2026
     },
@@ -237,18 +275,18 @@
         },
         "Character": {
           "Depth": 8.8,
-          "Emotional Impact": 9.0,
+          "Emotional Impact": 9.4,
           "Motivations": 9.4
         },
         "Story": {
           "Action": 9.8,
-          "Ending": 9.2,
+          "Ending": 9.4,
           "Entertainment": 8.8,
           "Plot": 8.7
         },
         "Theme": {
           "Insights": 8.7,
-          "Thought-Provokingness": 8.8
+          "Thought-Provokingness": 8.4
         },
         "Worldbuilding": {
           "Depth2": 9.3,
@@ -257,13 +295,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 7,
+      "rank": 8,
       "series": "Malazan: Book of the Fallen",
       "series_number": 6,
-      "tier": "A",
+      "tier": "S",
       "title": "The Bonehunters",
-      "wa": 8.9846,
+      "wa": 9.0145,
       "words": 355000,
+      "year_read": 2026
+    },
+    {
+      "author": "Frank Herbert",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.1,
+          "Prose": 8.4
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.6,
+          "Motivations": 9.7
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 8.6,
+          "Entertainment": 8.9,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.1
+        },
+        "Worldbuilding": {
+          "Depth2": 9.4,
+          "Integration": 9.0,
+          "Originality": 9.6
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 9,
+      "series": "Dune",
+      "series_number": 1,
+      "tier": "S",
+      "title": "Dune",
+      "wa": 9.0116,
+      "words": 188000,
       "year_read": 2026
     },
     {
@@ -295,12 +371,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 8,
+      "rank": 10,
       "series": "Malazan: Book of the Fallen",
       "series_number": 5,
       "tier": "A",
       "title": "Midnight Tides",
-      "wa": 8.8798,
+      "wa": 8.8858,
       "words": 267000,
       "year_read": 2026
     },
@@ -323,8 +399,8 @@
           "Plot": 8.8
         },
         "Theme": {
-          "Insights": 9.1,
-          "Thought-Provokingness": 8.8
+          "Insights": 8.3,
+          "Thought-Provokingness": 9.1
         },
         "Worldbuilding": {
           "Depth2": 9.0,
@@ -332,128 +408,14 @@
           "Originality": 9.3
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 9,
+      "genre": "Science Fiction (Soft)",
+      "rank": 11,
       "series": "Hyperion Cantos",
       "series_number": 2,
       "tier": "A",
       "title": "The Fall of Hyperion",
-      "wa": 8.8746,
+      "wa": 8.8557,
       "words": 235000,
-      "year_read": 2026
-    },
-    {
-      "author": "Liu Cixin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.9,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 8.0,
-          "Emotional Impact": 8.9,
-          "Motivations": 9.2
-        },
-        "Story": {
-          "Action": 6.8,
-          "Ending": 8.7,
-          "Entertainment": 9.1,
-          "Plot": 8.5
-        },
-        "Theme": {
-          "Insights": 9.5,
-          "Thought-Provokingness": 9.7
-        },
-        "Worldbuilding": {
-          "Depth2": 7.7,
-          "Integration": 9.0,
-          "Originality": 8.8
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 10,
-      "series": "Remembrance of Earth's Past",
-      "series_number": 2,
-      "tier": "A",
-      "title": "The Dark Forest",
-      "wa": 8.8459,
-      "words": 120000,
-      "year_read": 2026
-    },
-    {
-      "author": "Joe Abercrombie",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 8.9,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 9.4,
-          "Ending": 8.5,
-          "Entertainment": 9.5,
-          "Plot": 9.1
-        },
-        "Theme": {
-          "Insights": 9.0,
-          "Thought-Provokingness": 8.6
-        },
-        "Worldbuilding": {
-          "Depth2": 8.3,
-          "Integration": 8.5,
-          "Originality": 8.2
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 11,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "A",
-      "title": "The Heroes",
-      "wa": 8.7766,
-      "words": 203000,
-      "year_read": 2026
-    },
-    {
-      "author": "Steven Erikson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.0,
-          "Prose": 9.4
-        },
-        "Character": {
-          "Depth": 9.1,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 8.3,
-          "Ending": 9.3,
-          "Entertainment": 8.2,
-          "Plot": 7.0
-        },
-        "Theme": {
-          "Insights": 9.4,
-          "Thought-Provokingness": 9.5
-        },
-        "Worldbuilding": {
-          "Depth2": 9.5,
-          "Integration": 9.1,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 12,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 9,
-      "tier": "A",
-      "title": "Dust of Dreams",
-      "wa": 8.7744,
-      "words": 382000,
       "year_read": 2026
     },
     {
@@ -485,13 +447,127 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 13,
+      "rank": 12,
       "series": "Malazan: Book of the Fallen",
       "series_number": 7,
       "tier": "A",
       "title": "Reaper's Gale",
-      "wa": 8.7734,
+      "wa": 8.7764,
       "words": 382000,
+      "year_read": 2026
+    },
+    {
+      "author": "Steven Erikson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.0,
+          "Prose": 9.4
+        },
+        "Character": {
+          "Depth": 9.1,
+          "Emotional Impact": 9.3,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 8.3,
+          "Ending": 9.3,
+          "Entertainment": 8.2,
+          "Plot": 7.0
+        },
+        "Theme": {
+          "Insights": 8.9,
+          "Thought-Provokingness": 9.5
+        },
+        "Worldbuilding": {
+          "Depth2": 9.5,
+          "Integration": 9.1,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 13,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 9,
+      "tier": "A",
+      "title": "Dust of Dreams",
+      "wa": 8.7446,
+      "words": 382000,
+      "year_read": 2026
+    },
+    {
+      "author": "Joe Abercrombie",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.4,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 8.9,
+          "Motivations": 8.3
+        },
+        "Story": {
+          "Action": 9.4,
+          "Ending": 8.3,
+          "Entertainment": 9.5,
+          "Plot": 8.8
+        },
+        "Theme": {
+          "Insights": 8.2,
+          "Thought-Provokingness": 9.1
+        },
+        "Worldbuilding": {
+          "Depth2": 8.3,
+          "Integration": 8.5,
+          "Originality": 8.2
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 14,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "A",
+      "title": "The Heroes",
+      "wa": 8.7427,
+      "words": 203000,
+      "year_read": 2026
+    },
+    {
+      "author": "Liu Cixin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.8,
+          "Prose": 7.3
+        },
+        "Character": {
+          "Depth": 8.0,
+          "Emotional Impact": 8.9,
+          "Motivations": 8.2
+        },
+        "Story": {
+          "Action": 6.8,
+          "Ending": 9.3,
+          "Entertainment": 8.4,
+          "Plot": 8.5
+        },
+        "Theme": {
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.7
+        },
+        "Worldbuilding": {
+          "Depth2": 7.7,
+          "Integration": 9.0,
+          "Originality": 8.8
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 15,
+      "series": "Remembrance of Earth's Past",
+      "series_number": 2,
+      "tier": "A",
+      "title": "The Dark Forest",
+      "wa": 8.644,
+      "words": 120000,
       "year_read": 2026
     },
     {
@@ -513,7 +589,7 @@
           "Plot": 8.3
         },
         "Theme": {
-          "Insights": 8.1,
+          "Insights": 7.3,
           "Thought-Provokingness": 7.9
         },
         "Worldbuilding": {
@@ -523,12 +599,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 14,
+      "rank": 16,
       "series": "Lord of the Rings",
       "series_number": 3,
       "tier": "A",
       "title": "The Return of the King",
-      "wa": 8.6817,
+      "wa": 8.6426,
       "words": 137000,
       "year_read": 2026
     },
@@ -561,12 +637,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 15,
+      "rank": 17,
       "series": "Malazan: Book of the Fallen",
       "series_number": 4,
       "tier": "A",
       "title": "House of Chains",
-      "wa": 8.6267,
+      "wa": 8.6237,
       "words": 302000,
       "year_read": 2026
     },
@@ -599,51 +675,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 16,
+      "rank": 18,
       "series": "Lord of the Rings",
       "series_number": 2,
       "tier": "A",
       "title": "The Two Towers",
-      "wa": 8.6206,
+      "wa": 8.6229,
       "words": 143000,
       "year_read": 2026
     },
     {
-      "author": "George R.R. Martin",
+      "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
-          "Narration": 8.3,
-          "Prose": 7.8
+          "Narration": 9.6,
+          "Prose": 8.5
         },
         "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.8,
+          "Depth": 8.5,
+          "Emotional Impact": 7.9,
           "Motivations": 8.3
         },
         "Story": {
-          "Action": 8.6,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 9.2
+          "Action": 8.2,
+          "Ending": 8.6,
+          "Entertainment": 9.2,
+          "Plot": 9.1
         },
         "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 8.2
+          "Insights": 8.7,
+          "Thought-Provokingness": 8.5
         },
         "Worldbuilding": {
-          "Depth2": 9.2,
+          "Depth2": 8.1,
           "Integration": 8.4,
-          "Originality": 8.0
+          "Originality": 8.4
         }
       },
-      "genre": "Epic Fantasy",
-      "rank": 17,
-      "series": "A Song of Ice and Fire",
+      "genre": "Literary Fantasy",
+      "rank": 19,
+      "series": "Discworld: City Watch",
       "series_number": 2,
       "tier": "A",
-      "title": "A Clash of Kings",
-      "wa": 8.6011,
-      "words": 326000,
+      "title": "Men at Arms",
+      "wa": 8.5933,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -675,13 +751,51 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 18,
+      "rank": 20,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
       "title": "Between Two Fires",
-      "wa": 8.5822,
+      "wa": 8.5867,
       "words": 120000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.6,
+          "Prose": 8.9
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 8.6,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 7.7,
+          "Ending": 7.2,
+          "Entertainment": 9.4,
+          "Plot": 8.9
+        },
+        "Theme": {
+          "Insights": 8.1,
+          "Thought-Provokingness": 9.1
+        },
+        "Worldbuilding": {
+          "Depth2": 8.4,
+          "Integration": 8.7,
+          "Originality": 9.5
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 21,
+      "series": "Discworld: City Watch",
+      "series_number": 1,
+      "tier": "A",
+      "title": "Guards! Guards!",
+      "wa": 8.5328,
+      "words": 95000,
       "year_read": 2026
     },
     {
@@ -698,9 +812,9 @@
         },
         "Story": {
           "Action": 8.0,
-          "Ending": 8.3,
+          "Ending": 7.5,
           "Entertainment": 8.6,
-          "Plot": 9.1
+          "Plot": 9.3
         },
         "Theme": {
           "Insights": 7.7,
@@ -709,93 +823,55 @@
         "Worldbuilding": {
           "Depth2": 8.9,
           "Integration": 8.6,
-          "Originality": 7.9
+          "Originality": 8.3
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 19,
+      "rank": 22,
       "series": "A Song of Ice and Fire",
       "series_number": 1,
-      "tier": "A",
+      "tier": "B",
       "title": "A Game of Thrones",
-      "wa": 8.5465,
+      "wa": 8.493,
       "words": 298000,
-      "year_read": 2026
-    },
-    {
-      "author": "Mary Shelley",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.6,
-          "Prose": 8.8
-        },
-        "Character": {
-          "Depth": 9.3,
-          "Emotional Impact": 8.0,
-          "Motivations": 8.1
-        },
-        "Story": {
-          "Action": 6.2,
-          "Ending": 8.4,
-          "Entertainment": 7.8,
-          "Plot": 7.8
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 8.6
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Gothic Fiction",
-      "rank": 20,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "A",
-      "title": "Frankenstein",
-      "wa": 8.5048,
-      "words": 72000,
       "year_read": 2026
     },
     {
       "author": "George R.R. Martin",
       "components": {
         "Aesthetics": {
-          "Narration": 9.2,
-          "Prose": 8.3
+          "Narration": 7.5,
+          "Prose": 7.8
         },
         "Character": {
-          "Depth": 9.3,
-          "Emotional Impact": 8.1,
-          "Motivations": 9.0
+          "Depth": 9.0,
+          "Emotional Impact": 8.8,
+          "Motivations": 8.3
         },
         "Story": {
-          "Action": 8.0,
-          "Ending": 7.2,
-          "Entertainment": 7.7,
-          "Plot": 8.6
+          "Action": 8.6,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 9.2
         },
         "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 8.2
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.7
         },
         "Worldbuilding": {
-          "Depth2": 9.5,
-          "Integration": 9.2,
-          "Originality": 8.4
+          "Depth2": 9.2,
+          "Integration": 8.4,
+          "Originality": 8.0
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 21,
+      "rank": 23,
       "series": "A Song of Ice and Fire",
-      "series_number": 5,
+      "series_number": 2,
       "tier": "B",
-      "title": "A Dance with Dragons",
-      "wa": 8.4361,
-      "words": 422000,
+      "title": "A Clash of Kings",
+      "wa": 8.4246,
+      "words": 326000,
       "year_read": 2026
     },
     {
@@ -827,13 +903,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 22,
+      "rank": 24,
       "series": "Malazan: Book of the Fallen",
       "series_number": 1,
       "tier": "B",
       "title": "Gardens of the Moon",
-      "wa": 8.408,
+      "wa": 8.4058,
       "words": 209000,
+      "year_read": 2026
+    },
+    {
+      "author": "Mary Shelley",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.4,
+          "Prose": 8.8
+        },
+        "Character": {
+          "Depth": 9.3,
+          "Emotional Impact": 8.0,
+          "Motivations": 8.1
+        },
+        "Story": {
+          "Action": 6.2,
+          "Ending": 8.4,
+          "Entertainment": 7.8,
+          "Plot": 7.8
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 8.6
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Gothic Fiction",
+      "rank": 25,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "B",
+      "title": "Frankenstein",
+      "wa": 8.3973,
+      "words": 72000,
       "year_read": 2026
     },
     {
@@ -865,13 +979,127 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 23,
+      "rank": 26,
       "series": "The Sarantine Mosaic",
       "series_number": 2,
       "tier": "B",
       "title": "Lord of Emperors",
-      "wa": 8.3673,
+      "wa": 8.368,
       "words": 175000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.2,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.7,
+          "Emotional Impact": 7.9,
+          "Motivations": 7.9
+        },
+        "Story": {
+          "Action": 7.8,
+          "Ending": 7.2,
+          "Entertainment": 8.2,
+          "Plot": 8.2
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 8.6
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.7,
+          "Originality": 8.5
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 27,
+      "series": "Discworld: City Watch",
+      "series_number": 5,
+      "tier": "B",
+      "title": "The Fifth Elephant",
+      "wa": 8.3425,
+      "words": 105000,
+      "year_read": 2026
+    },
+    {
+      "author": "Glen Cook",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 7.7
+        },
+        "Character": {
+          "Depth": 8.7,
+          "Emotional Impact": 7.9,
+          "Motivations": 8.5
+        },
+        "Story": {
+          "Action": 8.8,
+          "Ending": 8.3,
+          "Entertainment": 8.7,
+          "Plot": 9.0
+        },
+        "Theme": {
+          "Insights": 7.3,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 6.9,
+          "Integration": 7.6,
+          "Originality": 9.5
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 28,
+      "series": "The Chronicles of the Black Company",
+      "series_number": 2,
+      "tier": "B",
+      "title": "Shadows Linger",
+      "wa": 8.3268,
+      "words": 115000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.1,
+          "Prose": 8.0
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 8.2,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 7.6,
+          "Ending": 8.4,
+          "Entertainment": 8.6,
+          "Plot": 7.7
+        },
+        "Theme": {
+          "Insights": 8.7,
+          "Thought-Provokingness": 8.4
+        },
+        "Worldbuilding": {
+          "Depth2": 8.0,
+          "Integration": 8.2,
+          "Originality": 7.9
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 29,
+      "series": "Discworld: City Watch",
+      "series_number": 7,
+      "tier": "B",
+      "title": "Thud!",
+      "wa": 8.28,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -903,51 +1131,127 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 24,
+      "rank": 30,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Momo",
-      "wa": 8.269,
+      "wa": 8.2668,
       "words": 100000,
       "year_read": 2026
     },
     {
-      "author": "Leo Tolstoy",
+      "author": "George R.R. Martin",
       "components": {
         "Aesthetics": {
-          "Narration": 6.9,
-          "Prose": 6.5
+          "Narration": 9.2,
+          "Prose": 8.3
         },
         "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 7.2,
+          "Depth": 8.7,
+          "Emotional Impact": 8.1,
+          "Motivations": 8.2
+        },
+        "Story": {
+          "Action": 7.4,
+          "Ending": 7.2,
+          "Entertainment": 7.7,
+          "Plot": 8.6
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 8.2
+        },
+        "Worldbuilding": {
+          "Depth2": 9.5,
+          "Integration": 9.2,
+          "Originality": 8.4
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 31,
+      "series": "A Song of Ice and Fire",
+      "series_number": 5,
+      "tier": "B",
+      "title": "A Dance with Dragons",
+      "wa": 8.2501,
+      "words": 422000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 7.9
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 7.6,
           "Motivations": 8.8
         },
         "Story": {
-          "Action": 5.3,
-          "Ending": 9.5,
-          "Entertainment": 7.1,
+          "Action": 7.3,
+          "Ending": 7.2,
+          "Entertainment": 8.0,
+          "Plot": 8.6
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.2
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 32,
+      "series": "Discworld: City Watch",
+      "series_number": 4,
+      "tier": "B",
+      "title": "Jingo",
+      "wa": 8.2009,
+      "words": 95000,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.8,
+          "Prose": 8.0
+        },
+        "Character": {
+          "Depth": 8.7,
+          "Emotional Impact": 7.5,
+          "Motivations": 8.5
+        },
+        "Story": {
+          "Action": 6.5,
+          "Ending": 8.0,
+          "Entertainment": 8.2,
           "Plot": 8.0
         },
         "Theme": {
-          "Insights": 8.6,
-          "Thought-Provokingness": 9.4
+          "Insights": 8.0,
+          "Thought-Provokingness": 8.4
         },
         "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
+          "Depth2": 8.5,
+          "Integration": 8.3,
+          "Originality": 8.9
         }
       },
-      "genre": "Russian Literature",
-      "rank": 25,
-      "series": "Standalone",
-      "series_number": null,
+      "genre": "Literary Fantasy",
+      "rank": 33,
+      "series": "Discworld: City Watch",
+      "series_number": 3,
       "tier": "B",
-      "title": "The Death of Ivan Ilyich",
-      "wa": 8.1512,
-      "words": 34000,
+      "title": "Feet of Clay",
+      "wa": 8.1224,
+      "words": 100000,
       "year_read": 2026
     },
     {
@@ -979,12 +1283,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 26,
+      "rank": 34,
       "series": "The Kingkiller Chronicle",
       "series_number": 2,
       "tier": "B",
       "title": "The Wise Man's Fear",
-      "wa": 8.0859,
+      "wa": 8.0829,
       "words": 395000,
       "year_read": 2026
     },
@@ -1017,13 +1321,89 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 27,
+      "rank": 35,
       "series": "The First Law",
       "series_number": 3,
       "tier": "B",
       "title": "The Last Argument of Kings",
-      "wa": 8.055,
+      "wa": 8.0573,
       "words": 234100,
+      "year_read": 2026
+    },
+    {
+      "author": "Cixin Liu",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.4,
+          "Prose": 7.1
+        },
+        "Character": {
+          "Depth": 5.6,
+          "Emotional Impact": 7.8,
+          "Motivations": 6.5
+        },
+        "Story": {
+          "Action": 5.1,
+          "Ending": 5.5,
+          "Entertainment": 9.3,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 8.6,
+          "Thought-Provokingness": 9.8
+        },
+        "Worldbuilding": {
+          "Depth2": 9.3,
+          "Integration": 9.6,
+          "Originality": 9.4
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 36,
+      "series": "Remembrance of Earth's Past",
+      "series_number": 3,
+      "tier": "B",
+      "title": "Death’s End",
+      "wa": 8.0385,
+      "words": 200000,
+      "year_read": 2026
+    },
+    {
+      "author": "J.R.R. Tolkien",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.0,
+          "Prose": 8.8
+        },
+        "Character": {
+          "Depth": 7.3,
+          "Emotional Impact": 7.6,
+          "Motivations": 7.7
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 7.5,
+          "Entertainment": 7.9,
+          "Plot": 8.5
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.8
+        },
+        "Worldbuilding": {
+          "Depth2": 9.6,
+          "Integration": 9.5,
+          "Originality": 10.0
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 37,
+      "series": "Lord of the Rings",
+      "series_number": 1,
+      "tier": "B",
+      "title": "The Fellowship of the Ring",
+      "wa": 8.0243,
+      "words": 177000,
       "year_read": 2026
     },
     {
@@ -1055,7 +1435,7 @@
         }
       },
       "genre": "Russian Literature",
-      "rank": 28,
+      "rank": 38,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
@@ -1072,15 +1452,15 @@
           "Prose": 7.5
         },
         "Character": {
-          "Depth": 8.1,
-          "Emotional Impact": 8.2,
-          "Motivations": 7.6
+          "Depth": 8.7,
+          "Emotional Impact": 7.3,
+          "Motivations": 7.2
         },
         "Story": {
-          "Action": 8.6,
+          "Action": 8.2,
           "Ending": 8.8,
           "Entertainment": 8.3,
-          "Plot": 8.2
+          "Plot": 8.4
         },
         "Theme": {
           "Insights": 7.3,
@@ -1093,127 +1473,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 29,
+      "rank": 39,
       "series": "The First Law",
       "series_number": 1,
       "tier": "B",
       "title": "The Blade Itself",
-      "wa": 7.9686,
+      "wa": 7.9578,
       "words": 191200,
-      "year_read": 2026
-    },
-    {
-      "author": "J.R.R. Tolkien",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.0,
-          "Prose": 8.8
-        },
-        "Character": {
-          "Depth": 7.3,
-          "Emotional Impact": 7.6,
-          "Motivations": 7.7
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 7.5,
-          "Entertainment": 7.5,
-          "Plot": 8.0
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.8
-        },
-        "Worldbuilding": {
-          "Depth2": 9.6,
-          "Integration": 9.5,
-          "Originality": 10.0
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 30,
-      "series": "Lord of the Rings",
-      "series_number": 1,
-      "tier": "B",
-      "title": "The Fellowship of the Ring",
-      "wa": 7.9128,
-      "words": 177000,
-      "year_read": 2026
-    },
-    {
-      "author": "Matt Dinniman",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.2,
-          "Prose": 6.9
-        },
-        "Character": {
-          "Depth": 7.8,
-          "Emotional Impact": 8.4,
-          "Motivations": 7.4
-        },
-        "Story": {
-          "Action": 9.3,
-          "Ending": 9.3,
-          "Entertainment": 9.1,
-          "Plot": 7.7
-        },
-        "Theme": {
-          "Insights": 7.0,
-          "Thought-Provokingness": 7.3
-        },
-        "Worldbuilding": {
-          "Depth2": 7.5,
-          "Integration": 7.9,
-          "Originality": 8.1
-        }
-      },
-      "genre": "Science Fantasy",
-      "rank": 31,
-      "series": "Dungeon Crawler Carl",
-      "series_number": 7,
-      "tier": "B",
-      "title": "This Inevitable Ruin",
-      "wa": 7.886,
-      "words": 220000,
-      "year_read": 2026
-    },
-    {
-      "author": "Oscar Wilde",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.8,
-          "Prose": 7.4
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 8.2,
-          "Motivations": 8.6
-        },
-        "Story": {
-          "Action": 4.3,
-          "Ending": 7.5,
-          "Entertainment": 7.4,
-          "Plot": 7.7
-        },
-        "Theme": {
-          "Insights": 8.1,
-          "Thought-Provokingness": 8.8
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Gothic Fiction",
-      "rank": 32,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "B",
-      "title": "Picture of Dorian Gray",
-      "wa": 7.8718,
-      "words": 55000,
       "year_read": 2026
     },
     {
@@ -1245,12 +1511,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 33,
+      "rank": 40,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Best Served Cold",
-      "wa": 7.8299,
+      "wa": 7.8329,
       "words": 228000,
       "year_read": 2026
     },
@@ -1283,51 +1549,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 34,
+      "rank": 41,
       "series": "The First Law",
       "series_number": 2,
       "tier": "B",
       "title": "Before They Are Hanged",
-      "wa": 7.8266,
+      "wa": 7.8311,
       "words": 198300,
-      "year_read": 2026
-    },
-    {
-      "author": "Liu Cixin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 5.3,
-          "Prose": 5.9
-        },
-        "Character": {
-          "Depth": 8.2,
-          "Emotional Impact": 9.0,
-          "Motivations": 6.8
-        },
-        "Story": {
-          "Action": 5.4,
-          "Ending": 8.8,
-          "Entertainment": 7.9,
-          "Plot": 6.2
-        },
-        "Theme": {
-          "Insights": 8.4,
-          "Thought-Provokingness": 9.7
-        },
-        "Worldbuilding": {
-          "Depth2": 6.3,
-          "Integration": 8.4,
-          "Originality": 8.8
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 35,
-      "series": "Remembrance of Earth's Past",
-      "series_number": 1,
-      "tier": "B",
-      "title": "The Three-Body Problem",
-      "wa": 7.8164,
-      "words": 104000,
       "year_read": 2026
     },
     {
@@ -1359,13 +1587,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 36,
+      "rank": 42,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "The Hobbit",
-      "wa": 7.8073,
+      "wa": 7.8103,
       "words": 95000,
+      "year_read": 2026
+    },
+    {
+      "author": "Matt Dinniman",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.2,
+          "Prose": 6.9
+        },
+        "Character": {
+          "Depth": 7.4,
+          "Emotional Impact": 8.4,
+          "Motivations": 7.4
+        },
+        "Story": {
+          "Action": 9.3,
+          "Ending": 9.3,
+          "Entertainment": 9.1,
+          "Plot": 7.7
+        },
+        "Theme": {
+          "Insights": 7.0,
+          "Thought-Provokingness": 6.6
+        },
+        "Worldbuilding": {
+          "Depth2": 7.5,
+          "Integration": 7.9,
+          "Originality": 8.1
+        }
+      },
+      "genre": "Science Fantasy",
+      "rank": 43,
+      "series": "Dungeon Crawler Carl",
+      "series_number": 7,
+      "tier": "B",
+      "title": "This Inevitable Ruin",
+      "wa": 7.8073,
+      "words": 220000,
       "year_read": 2026
     },
     {
@@ -1373,18 +1639,18 @@
       "components": {
         "Aesthetics": {
           "Narration": 8.9,
-          "Prose": 8.1
+          "Prose": 8.4
         },
         "Character": {
           "Depth": 8.4,
-          "Emotional Impact": 8.2,
+          "Emotional Impact": 7.5,
           "Motivations": 6.3
         },
         "Story": {
           "Action": 6.5,
-          "Ending": 8.2,
+          "Ending": 7.3,
           "Entertainment": 8.2,
-          "Plot": 7.48
+          "Plot": 8.5
         },
         "Theme": {
           "Insights": 7.2,
@@ -1397,13 +1663,51 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 37,
+      "rank": 44,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Piranesi",
-      "wa": 7.8072,
+      "wa": 7.8059,
       "words": 90000,
+      "year_read": 2026
+    },
+    {
+      "author": "Oscar Wilde",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.8,
+          "Prose": 7.4
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 8.2,
+          "Motivations": 8.6
+        },
+        "Story": {
+          "Action": 4.3,
+          "Ending": 7.5,
+          "Entertainment": 6.4,
+          "Plot": 7.3
+        },
+        "Theme": {
+          "Insights": 8.1,
+          "Thought-Provokingness": 8.8
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Gothic Fiction",
+      "rank": 45,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "B",
+      "title": "Picture of Dorian Gray",
+      "wa": 7.7926,
+      "words": 55000,
       "year_read": 2026
     },
     {
@@ -1435,7 +1739,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 38,
+      "rank": 46,
       "series": "Dungeon Crawler Carl",
       "series_number": 5,
       "tier": "B",
@@ -1445,41 +1749,79 @@
       "year_read": 2026
     },
     {
-      "author": "Peter Watts",
+      "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.3
+          "Narration": 8.4,
+          "Prose": 6.9
         },
         "Character": {
-          "Depth": 7.1,
-          "Emotional Impact": 6.8,
-          "Motivations": 6.2
+          "Depth": 8.3,
+          "Emotional Impact": 8.5,
+          "Motivations": 7.4
         },
         "Story": {
-          "Action": 6.0,
-          "Ending": 6.5,
-          "Entertainment": 7.1,
-          "Plot": 6.4
+          "Action": 7.4,
+          "Ending": 6.8,
+          "Entertainment": 7.8,
+          "Plot": 7.2
         },
         "Theme": {
-          "Insights": 8.7,
-          "Thought-Provokingness": 9.0
+          "Insights": 8.2,
+          "Thought-Provokingness": 7.3
         },
         "Worldbuilding": {
-          "Depth2": 8.0,
-          "Integration": 8.2,
+          "Depth2": 6.9,
+          "Integration": 8.0,
           "Originality": 7.4
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 39,
+      "genre": "Literary Fantasy",
+      "rank": 47,
+      "series": "Discworld: City Watch",
+      "series_number": 8,
+      "tier": "C",
+      "title": "Snuff",
+      "wa": 7.7118,
+      "words": 100000,
+      "year_read": 2026
+    },
+    {
+      "author": "Leo Tolstoy",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.9,
+          "Prose": 6.5
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 7.2,
+          "Motivations": 7.7
+        },
+        "Story": {
+          "Action": 4.5,
+          "Ending": 8.2,
+          "Entertainment": 7.1,
+          "Plot": 7.2
+        },
+        "Theme": {
+          "Insights": 8.4,
+          "Thought-Provokingness": 8.8
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Russian Literature",
+      "rank": 48,
       "series": "Standalone",
       "series_number": null,
-      "tier": "B",
-      "title": "Blindsight",
-      "wa": 7.7503,
-      "words": 90000,
+      "tier": "C",
+      "title": "The Death of Ivan Ilyich",
+      "wa": 7.7014,
+      "words": 34000,
       "year_read": 2026
     },
     {
@@ -1511,13 +1853,51 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 40,
+      "rank": 49,
       "series": "Hyperion Cantos",
       "series_number": 4,
       "tier": "C",
       "title": "The Rise of Endymion",
-      "wa": 7.7344,
+      "wa": 7.6864,
       "words": 250000,
+      "year_read": 2026
+    },
+    {
+      "author": "Liu Cixin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 5.3,
+          "Prose": 5.9
+        },
+        "Character": {
+          "Depth": 7.7,
+          "Emotional Impact": 9.0,
+          "Motivations": 6.8
+        },
+        "Story": {
+          "Action": 5.4,
+          "Ending": 8.8,
+          "Entertainment": 7.5,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 8.4,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 6.3,
+          "Integration": 8.1,
+          "Originality": 8.5
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 50,
+      "series": "Remembrance of Earth's Past",
+      "series_number": 1,
+      "tier": "C",
+      "title": "The Three-Body Problem",
+      "wa": 7.656,
+      "words": 104000,
       "year_read": 2026
     },
     {
@@ -1549,13 +1929,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 41,
+      "rank": 51,
       "series": "A Song of Ice and Fire",
       "series_number": 4,
       "tier": "C",
       "title": "A Feast for Crows",
-      "wa": 7.6221,
+      "wa": 7.6198,
       "words": 300000,
+      "year_read": 2026
+    },
+    {
+      "author": "Peter Watts",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.3,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 6.6,
+          "Emotional Impact": 6.8,
+          "Motivations": 6.2
+        },
+        "Story": {
+          "Action": 5.4,
+          "Ending": 6.5,
+          "Entertainment": 7.1,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 8.3,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.0,
+          "Integration": 8.2,
+          "Originality": 7.4
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 52,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "C",
+      "title": "Blindsight",
+      "wa": 7.6186,
+      "words": 90000,
       "year_read": 2026
     },
     {
@@ -1563,7 +1981,7 @@
       "components": {
         "Aesthetics": {
           "Narration": 8.3,
-          "Prose": 8.6
+          "Prose": 8.3
         },
         "Character": {
           "Depth": 7.1,
@@ -1572,13 +1990,13 @@
         },
         "Story": {
           "Action": 7.3,
-          "Ending": 7.6,
+          "Ending": 7.1,
           "Entertainment": 7.9,
           "Plot": 8.1
         },
         "Theme": {
           "Insights": 7.2,
-          "Thought-Provokingness": 7.0
+          "Thought-Provokingness": 6.5
         },
         "Worldbuilding": {
           "Depth2": 6.9,
@@ -1587,89 +2005,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 42,
+      "rank": 53,
       "series": "Gentleman Bastards",
       "series_number": 1,
       "tier": "C",
       "title": "The Lies of Locke Lamora",
-      "wa": 7.6042,
+      "wa": 7.4998,
       "words": 180500,
-      "year_read": 2026
-    },
-    {
-      "author": "Joe Abercrombie",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.9,
-          "Prose": 8.1
-        },
-        "Character": {
-          "Depth": 7.5,
-          "Emotional Impact": 7.5,
-          "Motivations": 7.1
-        },
-        "Story": {
-          "Action": 8.0,
-          "Ending": 8.2,
-          "Entertainment": 7.1,
-          "Plot": 7.5
-        },
-        "Theme": {
-          "Insights": 7.4,
-          "Thought-Provokingness": 7.1
-        },
-        "Worldbuilding": {
-          "Depth2": 7.7,
-          "Integration": 7.9,
-          "Originality": 7.2
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 43,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "C",
-      "title": "Red Country",
-      "wa": 7.5829,
-      "words": 172000,
-      "year_read": 2026
-    },
-    {
-      "author": "Dan Simmons",
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.3,
-          "Prose": 7.2
-        },
-        "Character": {
-          "Depth": 7.2,
-          "Emotional Impact": 6.5,
-          "Motivations": 6.9
-        },
-        "Story": {
-          "Action": 7.9,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 8.2
-        },
-        "Theme": {
-          "Insights": 6.5,
-          "Thought-Provokingness": 7.4
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 9.6,
-          "Originality": 9.0
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 44,
-      "series": "Hyperion Cantos",
-      "series_number": 3,
-      "tier": "C",
-      "title": "Endymion",
-      "wa": 7.5731,
-      "words": 180000,
       "year_read": 2026
     },
     {
@@ -1701,7 +2043,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 45,
+      "rank": 54,
       "series": "Dungeon Crawler Carl",
       "series_number": 8,
       "tier": "C",
@@ -1711,79 +2053,41 @@
       "year_read": 2026
     },
     {
-      "author": "qntm",
+      "author": "Glen Cook",
       "components": {
         "Aesthetics": {
-          "Narration": 6.0,
+          "Narration": 8.8,
           "Prose": 6.2
         },
         "Character": {
-          "Depth": 5.5,
-          "Emotional Impact": 7.0,
-          "Motivations": 6.8
+          "Depth": 8.3,
+          "Emotional Impact": 6.5,
+          "Motivations": 5.7
         },
         "Story": {
-          "Action": 6.4,
-          "Ending": 6.3,
-          "Entertainment": 7.7,
-          "Plot": 6.16
-        },
-        "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 9.6
-        },
-        "Worldbuilding": {
-          "Depth2": 7.1,
-          "Integration": 8.3,
-          "Originality": 4.5
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 46,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "C",
-      "title": "There Is No Antimemetics Division",
-      "wa": 7.4714,
-      "words": 65000,
-      "year_read": 2026
-    },
-    {
-      "author": "Matt Dinniman",
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.3,
-          "Prose": 6.0
-        },
-        "Character": {
-          "Depth": 7.0,
-          "Emotional Impact": 7.4,
-          "Motivations": 7.1
-        },
-        "Story": {
-          "Action": 8.8,
-          "Ending": 9.0,
-          "Entertainment": 8.5,
-          "Plot": 7.0
+          "Action": 7.9,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 7.1
         },
         "Theme": {
           "Insights": 6.8,
-          "Thought-Provokingness": 7.7
+          "Thought-Provokingness": 8.2
         },
         "Worldbuilding": {
-          "Depth2": 7.9,
-          "Integration": 8.3,
-          "Originality": 7.2
+          "Depth2": 6.4,
+          "Integration": 7.3,
+          "Originality": 9.0
         }
       },
-      "genre": "Science Fantasy",
-      "rank": 47,
-      "series": "Dungeon Crawler Carl",
-      "series_number": 6,
+      "genre": "Epic Fantasy",
+      "rank": 55,
+      "series": "The Chronicles of the Black Company",
+      "series_number": 1,
       "tier": "C",
-      "title": "The Eye of the Bedlam Bride",
-      "wa": 7.4396,
-      "words": 210000,
+      "title": "The Black Company",
+      "wa": 7.4425,
+      "words": 107000,
       "year_read": 2026
     },
     {
@@ -1815,12 +2119,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 48,
+      "rank": 56,
       "series": "The Kingkiller Chronicle",
       "series_number": 1,
       "tier": "C",
       "title": "The Name of the Wind",
-      "wa": 7.4234,
+      "wa": 7.4249,
       "words": 259000,
       "year_read": 2026
     },
@@ -1828,76 +2132,152 @@
       "author": "Matt Dinniman",
       "components": {
         "Aesthetics": {
-          "Narration": 6.8,
-          "Prose": 6.4
+          "Narration": 6.3,
+          "Prose": 6.0
         },
         "Character": {
           "Depth": 7.0,
-          "Emotional Impact": 6.7,
-          "Motivations": 7.8
+          "Emotional Impact": 6.4,
+          "Motivations": 7.5
         },
         "Story": {
-          "Action": 9.1,
-          "Ending": 8.6,
-          "Entertainment": 8.4,
-          "Plot": 7.2
+          "Action": 8.8,
+          "Ending": 9.0,
+          "Entertainment": 8.5,
+          "Plot": 7.0
         },
         "Theme": {
           "Insights": 6.4,
-          "Thought-Provokingness": 6.3
+          "Thought-Provokingness": 7.0
         },
         "Worldbuilding": {
-          "Depth2": 7.2,
-          "Integration": 7.7,
-          "Originality": 8.5
+          "Depth2": 7.9,
+          "Integration": 8.3,
+          "Originality": 7.2
         }
       },
       "genre": "Science Fantasy",
-      "rank": 49,
+      "rank": 57,
       "series": "Dungeon Crawler Carl",
-      "series_number": 4,
+      "series_number": 6,
       "tier": "C",
-      "title": "The Gate of the Feral Gods",
-      "wa": 7.3239,
-      "words": 165000,
+      "title": "The Eye of the Bedlam Bride",
+      "wa": 7.309,
+      "words": 210000,
       "year_read": 2026
     },
     {
-      "author": "Evan Winter",
+      "author": "Dan Simmons",
       "components": {
         "Aesthetics": {
-          "Narration": 7.6,
-          "Prose": 7.3
+          "Narration": 6.3,
+          "Prose": 7.2
         },
         "Character": {
-          "Depth": 6.8,
+          "Depth": 7.2,
           "Emotional Impact": 6.5,
-          "Motivations": 5.6
+          "Motivations": 6.9
         },
         "Story": {
-          "Action": 9.2,
-          "Ending": 7.8,
-          "Entertainment": 8.6,
+          "Action": 7.2,
+          "Ending": 7.5,
+          "Entertainment": 7.9,
+          "Plot": 7.3
+        },
+        "Theme": {
+          "Insights": 6.5,
+          "Thought-Provokingness": 7.4
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 9.6,
+          "Originality": 9.0
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 58,
+      "series": "Hyperion Cantos",
+      "series_number": 3,
+      "tier": "C",
+      "title": "Endymion",
+      "wa": 7.3085,
+      "words": 180000,
+      "year_read": 2026
+    },
+    {
+      "author": "Douglas Adams",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 7.9
+        },
+        "Character": {
+          "Depth": 6.2,
+          "Emotional Impact": 7.2,
+          "Motivations": 5.8
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 7.4,
+          "Entertainment": 7.9,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 8.5,
+          "Thought-Provokingness": 7.6
+        },
+        "Worldbuilding": {
+          "Depth2": 8.2,
+          "Integration": 8.7,
+          "Originality": 9.7
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 59,
+      "series": "The Hitchhiker's Guide to the Galaxy",
+      "series_number": 1,
+      "tier": "C",
+      "title": "The Hitchhiker’s Guide to the Galaxy",
+      "wa": 7.3023,
+      "words": 46000,
+      "year_read": 2026
+    },
+    {
+      "author": "Joe Abercrombie",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.9,
+          "Prose": 8.1
+        },
+        "Character": {
+          "Depth": 7.5,
+          "Emotional Impact": 6.6,
+          "Motivations": 7.1
+        },
+        "Story": {
+          "Action": 7.5,
+          "Ending": 8.2,
+          "Entertainment": 7.1,
           "Plot": 6.8
         },
         "Theme": {
-          "Insights": 6.9,
-          "Thought-Provokingness": 7.1
+          "Insights": 6.4,
+          "Thought-Provokingness": 6.6
         },
         "Worldbuilding": {
-          "Depth2": 6.4,
-          "Integration": 7.3,
-          "Originality": 7.1
+          "Depth2": 7.7,
+          "Integration": 7.9,
+          "Originality": 6.8
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 50,
-      "series": "The Burning",
-      "series_number": 2,
+      "rank": 60,
+      "series": "Standalone",
+      "series_number": null,
       "tier": "C",
-      "title": "The Fires of Vengeance",
-      "wa": 7.2282,
-      "words": 130000,
+      "title": "Red Country",
+      "wa": 7.2712,
+      "words": 172000,
       "year_read": 2026
     },
     {
@@ -1929,7 +2309,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 51,
+      "rank": 61,
       "series": "Dungeon Crawler Carl",
       "series_number": 3,
       "tier": "C",
@@ -1966,13 +2346,13 @@
           "Originality": 4.4
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 52,
+      "genre": "Science Fiction (Soft)",
+      "rank": 62,
       "series": "Ender's Shadow",
       "series_number": 4,
       "tier": "C",
       "title": "Shadow of the Giant",
-      "wa": 7.1678,
+      "wa": 7.1851,
       "words": 107000,
       "year_read": 2026
     },
@@ -1980,38 +2360,38 @@
       "author": "Matt Dinniman",
       "components": {
         "Aesthetics": {
-          "Narration": 7.0,
-          "Prose": 6.2
+          "Narration": 6.8,
+          "Prose": 6.4
         },
         "Character": {
-          "Depth": 7.0,
-          "Emotional Impact": 7.3,
-          "Motivations": 6.6
+          "Depth": 7.4,
+          "Emotional Impact": 6.0,
+          "Motivations": 7.8
         },
         "Story": {
-          "Action": 8.6,
-          "Ending": 7.9,
-          "Entertainment": 8.8,
-          "Plot": 6.4
+          "Action": 9.1,
+          "Ending": 8.6,
+          "Entertainment": 7.9,
+          "Plot": 7.2
         },
         "Theme": {
-          "Insights": 6.8,
-          "Thought-Provokingness": 7.1
+          "Insights": 5.8,
+          "Thought-Provokingness": 6.3
         },
         "Worldbuilding": {
-          "Depth2": 6.4,
-          "Integration": 6.8,
-          "Originality": 8.3
+          "Depth2": 6.5,
+          "Integration": 7.7,
+          "Originality": 8.5
         }
       },
       "genre": "Science Fantasy",
-      "rank": 53,
+      "rank": 63,
       "series": "Dungeon Crawler Carl",
-      "series_number": 2,
+      "series_number": 4,
       "tier": "C",
-      "title": "Carl's Doomsday Scenario",
-      "wa": 7.1209,
-      "words": 130000,
+      "title": "The Gate of the Feral Gods",
+      "wa": 7.1423,
+      "words": 165000,
       "year_read": 2026
     },
     {
@@ -2043,13 +2423,51 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 54,
+      "rank": 64,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
       "title": "The Martian Chronicles",
       "wa": 7.1035,
       "words": 64198,
+      "year_read": 2026
+    },
+    {
+      "author": "Matt Dinniman",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.0,
+          "Prose": 6.2
+        },
+        "Character": {
+          "Depth": 6.2,
+          "Emotional Impact": 7.3,
+          "Motivations": 6.6
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 7.6,
+          "Entertainment": 8.8,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 5.8,
+          "Thought-Provokingness": 7.1
+        },
+        "Worldbuilding": {
+          "Depth2": 6.4,
+          "Integration": 6.8,
+          "Originality": 8.3
+        }
+      },
+      "genre": "Science Fantasy",
+      "rank": 65,
+      "series": "Dungeon Crawler Carl",
+      "series_number": 2,
+      "tier": "D",
+      "title": "Carl's Doomsday Scenario",
+      "wa": 6.9709,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -2081,165 +2499,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 55,
+      "rank": 66,
       "series": "The Broken Earth",
       "series_number": 1,
       "tier": "D",
       "title": "The Fifth Season",
-      "wa": 6.9027,
+      "wa": 6.8731,
       "words": 105000,
-      "year_read": 2026
-    },
-    {
-      "author": "N.K. Jemisin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.9,
-          "Prose": 6.5
-        },
-        "Character": {
-          "Depth": 7.6,
-          "Emotional Impact": 7.2,
-          "Motivations": 7.5
-        },
-        "Story": {
-          "Action": 6.5,
-          "Ending": 5.3,
-          "Entertainment": 6.0,
-          "Plot": 6.8
-        },
-        "Theme": {
-          "Insights": 6.9,
-          "Thought-Provokingness": 6.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 8.0,
-          "Originality": 7.5
-        }
-      },
-      "genre": "Science Fantasy",
-      "rank": 56,
-      "series": "The Broken Earth",
-      "series_number": 3,
-      "tier": "D",
-      "title": "The Stone Sky",
-      "wa": 6.8883,
-      "words": 110000,
-      "year_read": 2026
-    },
-    {
-      "author": "Evan Winter",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.2,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 5.5,
-          "Emotional Impact": 6.0,
-          "Motivations": 5.1
-        },
-        "Story": {
-          "Action": 9.0,
-          "Ending": 7.6,
-          "Entertainment": 8.4,
-          "Plot": 7.0
-        },
-        "Theme": {
-          "Insights": 6.8,
-          "Thought-Provokingness": 6.4
-        },
-        "Worldbuilding": {
-          "Depth2": 6.8,
-          "Integration": 6.2,
-          "Originality": 7.0
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 57,
-      "series": "The Burning",
-      "series_number": 1,
-      "tier": "D",
-      "title": "The Rage of Dragons",
-      "wa": 6.8666,
-      "words": 130000,
-      "year_read": 2026
-    },
-    {
-      "author": "Arthur C. Clarke",
-      "components": {
-        "Aesthetics": {
-          "Narration": 5.3,
-          "Prose": 6.2
-        },
-        "Character": {
-          "Depth": 5.7,
-          "Emotional Impact": 5.3,
-          "Motivations": 6.1
-        },
-        "Story": {
-          "Action": 5.7,
-          "Ending": 7.1,
-          "Entertainment": 7.8,
-          "Plot": 6.6
-        },
-        "Theme": {
-          "Insights": 6.4,
-          "Thought-Provokingness": 8.0
-        },
-        "Worldbuilding": {
-          "Depth2": 8.3,
-          "Integration": 9.4,
-          "Originality": 9.0
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 58,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "D",
-      "title": "Rendezvous with Rama",
-      "wa": 6.863,
-      "words": 80000,
-      "year_read": 2026
-    },
-    {
-      "author": "Scott Lynch",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.0,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 7.2,
-          "Emotional Impact": 6.8,
-          "Motivations": 6.2
-        },
-        "Story": {
-          "Action": 6.3,
-          "Ending": 5.9,
-          "Entertainment": 7.2,
-          "Plot": 7.1
-        },
-        "Theme": {
-          "Insights": 6.5,
-          "Thought-Provokingness": 6.2
-        },
-        "Worldbuilding": {
-          "Depth2": 6.4,
-          "Integration": 6.0,
-          "Originality": 6.0
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 59,
-      "series": "Gentleman Bastards",
-      "series_number": 3,
-      "tier": "D",
-      "title": "The Republic of Thieves",
-      "wa": 6.8177,
-      "words": 215000,
       "year_read": 2026
     },
     {
@@ -2271,13 +2537,279 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 60,
+      "rank": 67,
       "series": "Gentleman Bastards",
       "series_number": 2,
       "tier": "D",
       "title": "Red Seas Under Red Skies",
-      "wa": 6.7708,
+      "wa": 6.7731,
       "words": 210000,
+      "year_read": 2026
+    },
+    {
+      "author": "Arthur C. Clarke",
+      "components": {
+        "Aesthetics": {
+          "Narration": 5.3,
+          "Prose": 5.4
+        },
+        "Character": {
+          "Depth": 5.7,
+          "Emotional Impact": 5.3,
+          "Motivations": 6.1
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 6.1,
+          "Entertainment": 7.8,
+          "Plot": 6.6
+        },
+        "Theme": {
+          "Insights": 6.4,
+          "Thought-Provokingness": 7.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.3,
+          "Integration": 9.4,
+          "Originality": 9.0
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 68,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "D",
+      "title": "Rendezvous with Rama",
+      "wa": 6.7653,
+      "words": 80000,
+      "year_read": 2026
+    },
+    {
+      "author": "Evan Winter",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 6.6
+        },
+        "Character": {
+          "Depth": 6.0,
+          "Emotional Impact": 5.1,
+          "Motivations": 5.6
+        },
+        "Story": {
+          "Action": 9.2,
+          "Ending": 7.8,
+          "Entertainment": 8.6,
+          "Plot": 6.0
+        },
+        "Theme": {
+          "Insights": 5.9,
+          "Thought-Provokingness": 6.5
+        },
+        "Worldbuilding": {
+          "Depth2": 6.4,
+          "Integration": 7.3,
+          "Originality": 7.1
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 69,
+      "series": "The Burning",
+      "series_number": 2,
+      "tier": "D",
+      "title": "The Fires of Vengeance",
+      "wa": 6.736,
+      "words": 130000,
+      "year_read": 2026
+    },
+    {
+      "author": "qntm",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.0,
+          "Prose": 6.2
+        },
+        "Character": {
+          "Depth": 5.2,
+          "Emotional Impact": 7.0,
+          "Motivations": 6.5
+        },
+        "Story": {
+          "Action": 5.7,
+          "Ending": 6.3,
+          "Entertainment": 7.7,
+          "Plot": 5.7
+        },
+        "Theme": {
+          "Insights": 7.4,
+          "Thought-Provokingness": 8.2
+        },
+        "Worldbuilding": {
+          "Depth2": 7.1,
+          "Integration": 8.2,
+          "Originality": 4.5
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 70,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "D",
+      "title": "There Is No Antimemetics Division",
+      "wa": 6.5657,
+      "words": 65000,
+      "year_read": 2026
+    },
+    {
+      "author": "Evan Winter",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.2,
+          "Prose": 7.1
+        },
+        "Character": {
+          "Depth": 5.5,
+          "Emotional Impact": 5.4,
+          "Motivations": 4.5
+        },
+        "Story": {
+          "Action": 9.0,
+          "Ending": 7.2,
+          "Entertainment": 7.8,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 6.8,
+          "Thought-Provokingness": 6.4
+        },
+        "Worldbuilding": {
+          "Depth2": 5.8,
+          "Integration": 6.2,
+          "Originality": 7.0
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 71,
+      "series": "The Burning",
+      "series_number": 1,
+      "tier": "D",
+      "title": "The Rage of Dragons",
+      "wa": 6.5398,
+      "words": 130000,
+      "year_read": 2026
+    },
+    {
+      "author": "N.K. Jemisin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.9,
+          "Prose": 6.5
+        },
+        "Character": {
+          "Depth": 7.6,
+          "Emotional Impact": 7.2,
+          "Motivations": 6.6
+        },
+        "Story": {
+          "Action": 6.5,
+          "Ending": 4.9,
+          "Entertainment": 6.0,
+          "Plot": 5.5
+        },
+        "Theme": {
+          "Insights": 6.9,
+          "Thought-Provokingness": 6.2
+        },
+        "Worldbuilding": {
+          "Depth2": 7.7,
+          "Integration": 8.0,
+          "Originality": 7.0
+        }
+      },
+      "genre": "Science Fantasy",
+      "rank": 72,
+      "series": "The Broken Earth",
+      "series_number": 3,
+      "tier": "D",
+      "title": "The Stone Sky",
+      "wa": 6.5273,
+      "words": 110000,
+      "year_read": 2026
+    },
+    {
+      "author": "Matt Dinniman",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.7,
+          "Prose": 5.7
+        },
+        "Character": {
+          "Depth": 6.2,
+          "Emotional Impact": 6.8,
+          "Motivations": 5.5
+        },
+        "Story": {
+          "Action": 8.3,
+          "Ending": 6.4,
+          "Entertainment": 7.8,
+          "Plot": 6.1
+        },
+        "Theme": {
+          "Insights": 5.5,
+          "Thought-Provokingness": 6.4
+        },
+        "Worldbuilding": {
+          "Depth2": 6.0,
+          "Integration": 6.2,
+          "Originality": 8.1
+        }
+      },
+      "genre": "Science Fantasy",
+      "rank": 73,
+      "series": "Dungeon Crawler Carl",
+      "series_number": 1,
+      "tier": "D",
+      "title": "Dungeon Crawler Carl",
+      "wa": 6.4827,
+      "words": 100000,
+      "year_read": 2026
+    },
+    {
+      "author": "Scott Lynch",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 6.7,
+          "Emotional Impact": 6.2,
+          "Motivations": 6.2
+        },
+        "Story": {
+          "Action": 6.2,
+          "Ending": 5.5,
+          "Entertainment": 7.2,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 5.8,
+          "Thought-Provokingness": 5.6
+        },
+        "Worldbuilding": {
+          "Depth2": 6.4,
+          "Integration": 6.2,
+          "Originality": 5.7
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 74,
+      "series": "Gentleman Bastards",
+      "series_number": 3,
+      "tier": "D",
+      "title": "The Republic of Thieves",
+      "wa": 6.4416,
+      "words": 215000,
       "year_read": 2026
     },
     {
@@ -2308,52 +2840,14 @@
           "Originality": 3.0
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 61,
+      "genre": "Science Fiction (Soft)",
+      "rank": 75,
       "series": "Ender's Shadow",
       "series_number": 3,
       "tier": "D",
       "title": "Shadow Puppets",
-      "wa": 6.7512,
+      "wa": 6.3878,
       "words": 99000,
-      "year_read": 2026
-    },
-    {
-      "author": "Matt Dinniman",
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.6,
-          "Prose": 6.1
-        },
-        "Character": {
-          "Depth": 6.7,
-          "Emotional Impact": 6.8,
-          "Motivations": 6.1
-        },
-        "Story": {
-          "Action": 8.3,
-          "Ending": 6.4,
-          "Entertainment": 7.8,
-          "Plot": 6.8
-        },
-        "Theme": {
-          "Insights": 5.5,
-          "Thought-Provokingness": 6.8
-        },
-        "Worldbuilding": {
-          "Depth2": 6.0,
-          "Integration": 6.2,
-          "Originality": 8.1
-        }
-      },
-      "genre": "Science Fantasy",
-      "rank": 62,
-      "series": "Dungeon Crawler Carl",
-      "series_number": 1,
-      "tier": "D",
-      "title": "Dungeon Crawler Carl",
-      "wa": 6.6805,
-      "words": 100000,
       "year_read": 2026
     },
     {
@@ -2384,13 +2878,13 @@
           "Originality": 3.0
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 63,
+      "genre": "Science Fiction (Soft)",
+      "rank": 76,
       "series": "Ender's Shadow",
       "series_number": 2,
       "tier": "D",
       "title": "Shadow of the Hegemon",
-      "wa": 6.4013,
+      "wa": 6.3768,
       "words": 95000,
       "year_read": 2026
     },
@@ -2407,10 +2901,10 @@
           "Motivations": 5.7
         },
         "Story": {
-          "Action": 7.1,
-          "Ending": 4.3,
-          "Entertainment": 7.2,
-          "Plot": 6.6
+          "Action": 6.9,
+          "Ending": 3.9,
+          "Entertainment": 6.9,
+          "Plot": 5.9
         },
         "Theme": {
           "Insights": 6.8,
@@ -2423,12 +2917,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 64,
+      "rank": 77,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 3,
-      "tier": "D",
+      "tier": "F",
       "title": "To Green Angel Tower",
-      "wa": 6.2101,
+      "wa": 6.0286,
       "words": 520000,
       "year_read": 2026
     },
@@ -2461,7 +2955,7 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 65,
+      "rank": 78,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -2499,7 +2993,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 66,
+      "rank": 79,
       "series": "The Broken Earth",
       "series_number": 2,
       "tier": "F",
@@ -2537,12 +3031,12 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 67,
+      "rank": 80,
       "series": "Ready Player One",
       "series_number": 1,
       "tier": "F",
       "title": "Ready Player One",
-      "wa": 4.5092,
+      "wa": 4.4922,
       "words": 136500,
       "year_read": 2026
     },
@@ -2554,14 +3048,14 @@
           "Prose": 3.9
         },
         "Character": {
-          "Depth": 4.0,
-          "Emotional Impact": 5.5,
+          "Depth": 3.0,
+          "Emotional Impact": 3.0,
           "Motivations": 4.3
         },
         "Story": {
           "Action": 3.8,
           "Ending": 2.0,
-          "Entertainment": 5.0,
+          "Entertainment": 4.1,
           "Plot": 3.9
         },
         "Theme": {
@@ -2569,18 +3063,18 @@
           "Thought-Provokingness": 5.5
         },
         "Worldbuilding": {
-          "Depth2": 4.6,
+          "Depth2": 4.2,
           "Integration": 6.4,
           "Originality": 4.0
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 68,
+      "rank": 81,
       "series": "Ready Player One",
       "series_number": 2,
       "tier": "F",
       "title": "Ready Player Two",
-      "wa": 4.2579,
+      "wa": 3.937,
       "words": 117000,
       "year_read": 2026
     },
@@ -2612,13 +3106,13 @@
           "Originality": 3.7
         }
       },
-      "genre": "Science Fiction (Hard)",
-      "rank": 69,
+      "genre": "Science Fiction (Soft)",
+      "rank": 82,
       "series": "Ender's Shadow",
       "series_number": 6,
       "tier": "F",
       "title": "The Last Shadow",
-      "wa": 3.7824,
+      "wa": 3.7716,
       "words": 100000,
       "year_read": 2026
     }
@@ -2631,12 +3125,12 @@
     "Worldbuilding"
   ],
   "tier_counts": {
-    "A": 14,
-    "B": 19,
-    "C": 15,
-    "D": 10,
-    "F": 5,
-    "S": 4,
+    "A": 12,
+    "B": 25,
+    "C": 18,
+    "D": 12,
+    "F": 6,
+    "S": 7,
     "S+": 2
   },
   "tier_order": [

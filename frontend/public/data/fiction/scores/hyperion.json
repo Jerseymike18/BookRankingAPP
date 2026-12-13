@@ -3,21 +3,21 @@
   "components": {
     "Aesthetics": {
       "Narration": 9.4,
-      "Prose": 9.3
+      "Prose": 9.1
     },
     "Character": {
-      "Depth": 9.3,
+      "Depth": 9.5,
       "Emotional Impact": 9.4,
-      "Motivations": 9.2
+      "Motivations": 8.8
     },
     "Story": {
       "Action": 7.2,
       "Ending": 8.5,
-      "Entertainment": 9.1,
-      "Plot": 9.2
+      "Entertainment": 9.2,
+      "Plot": 9.0
     },
     "Theme": {
-      "Insights": 9.0,
+      "Insights": 8.8,
       "Thought-Provokingness": 9.6
     },
     "Worldbuilding": {
@@ -26,7 +26,7 @@
       "Originality": 9.2
     }
   },
-  "genre": "Science Fiction (Hard)",
+  "genre": "Science Fiction (Soft)",
   "title": "Hyperion",
-  "wa": 9.1456
+  "wa": 9.0449
 }

@@ -3,30 +3,30 @@
   "components": {
     "Aesthetics": {
       "Narration": 6.7,
-      "Prose": 6.8
+      "Prose": 6.4
     },
     "Character": {
-      "Depth": 7.5,
-      "Emotional Impact": 7.8,
-      "Motivations": 7.3
+      "Depth": 7.1,
+      "Emotional Impact": 8.2,
+      "Motivations": 6.8
     },
     "Story": {
       "Action": 7.7,
-      "Ending": 8.9,
+      "Ending": 8.5,
       "Entertainment": 6.7,
-      "Plot": 7.4
+      "Plot": 6.9
     },
     "Theme": {
-      "Insights": 7.5,
-      "Thought-Provokingness": 8.1
+      "Insights": 6.6,
+      "Thought-Provokingness": 7.4
     },
     "Worldbuilding": {
       "Depth2": 8.2,
       "Integration": 8.6,
-      "Originality": 8.5
+      "Originality": 8.8
     }
   },
   "genre": "Epic Fantasy",
   "title": "The Hero of Ages",
-  "wa": 7.6332
+  "wa": 7.3702
 }

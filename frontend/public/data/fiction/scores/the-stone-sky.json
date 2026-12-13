@@ -8,25 +8,25 @@
     "Character": {
       "Depth": 7.6,
       "Emotional Impact": 7.2,
-      "Motivations": 7.5
+      "Motivations": 6.6
     },
     "Story": {
       "Action": 6.5,
-      "Ending": 5.3,
+      "Ending": 4.9,
       "Entertainment": 6.0,
-      "Plot": 6.8
+      "Plot": 5.5
     },
     "Theme": {
       "Insights": 6.9,
       "Thought-Provokingness": 6.2
     },
     "Worldbuilding": {
-      "Depth2": 8.5,
+      "Depth2": 7.7,
       "Integration": 8.0,
-      "Originality": 7.5
+      "Originality": 7.0
     }
   },
   "genre": "Science Fantasy",
   "title": "The Stone Sky",
-  "wa": 6.8883
+  "wa": 6.5273
 }

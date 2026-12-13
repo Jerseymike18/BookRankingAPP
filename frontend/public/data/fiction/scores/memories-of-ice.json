@@ -6,9 +6,9 @@
       "Prose": 8.7
     },
     "Character": {
-      "Depth": 9.4,
-      "Emotional Impact": 9.3,
-      "Motivations": 8.5
+      "Depth": 9.2,
+      "Emotional Impact": 9.0,
+      "Motivations": 9.2
     },
     "Story": {
       "Action": 9.7,
@@ -18,7 +18,7 @@
     },
     "Theme": {
       "Insights": 9.1,
-      "Thought-Provokingness": 9.5
+      "Thought-Provokingness": 9.2
     },
     "Worldbuilding": {
       "Depth2": 9.6,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "Memories of Ice",
-  "wa": 9.1916
+  "wa": 9.1392
 }

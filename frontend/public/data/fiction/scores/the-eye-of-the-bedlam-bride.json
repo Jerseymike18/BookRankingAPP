@@ -7,8 +7,8 @@
     },
     "Character": {
       "Depth": 7.0,
-      "Emotional Impact": 7.4,
-      "Motivations": 7.1
+      "Emotional Impact": 6.4,
+      "Motivations": 7.5
     },
     "Story": {
       "Action": 8.8,
@@ -17,8 +17,8 @@
       "Plot": 7.0
     },
     "Theme": {
-      "Insights": 6.8,
-      "Thought-Provokingness": 7.7
+      "Insights": 6.4,
+      "Thought-Provokingness": 7.0
     },
     "Worldbuilding": {
       "Depth2": 7.9,
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fantasy",
   "title": "The Eye of the Bedlam Bride",
-  "wa": 7.4396
+  "wa": 7.309
 }

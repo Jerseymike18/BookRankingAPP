@@ -1,64 +1,64 @@
 {
   "currently_reading": {
-    "author": "Liu Cixin",
+    "author": "R. Scott Bakker",
     "category_avgs": {
-      "Aesthetics": 6.7,
-      "Character": 7.97,
-      "Story": 7.92,
-      "Theme": 9.69,
-      "Worldbuilding": 7.65
+      "Aesthetics": 8.22,
+      "Character": 7.87,
+      "Story": 7.26,
+      "Theme": 8.56,
+      "Worldbuilding": 8.03
     },
-    "genre": "Science Fiction (Hard)",
-    "has_prediction": true,
-    "interval_label": "some author data",
-    "interval_stale": false,
-    "rank": 38,
-    "series": "Remembrance of Earth's Past",
-    "series_number": 3,
-    "title": "Death's End",
-    "total": 143,
-    "wa": 8.5,
-    "wa_high": 9.36,
-    "wa_low": 7.63
-  },
-  "last_read": {
-    "author": "Liu Cixin",
-    "category_avgs": {
-      "Aesthetics": 8.0,
-      "Character": 8.64,
-      "Story": 8.29,
-      "Theme": 9.63,
-      "Worldbuilding": 8.18
-    },
-    "genre": "Science Fiction (Hard)",
-    "has_prediction": false,
-    "rank": 16,
-    "series": "Remembrance of Earth's Past",
-    "series_number": 2,
-    "title": "The Dark Forest",
-    "total": 143,
-    "wa": 8.85
-  },
-  "reading_next": {
-    "author": "Frank Herbert",
-    "category_avgs": {
-      "Aesthetics": 7.55,
-      "Character": 7.37,
-      "Story": 7.57,
-      "Theme": 8.71,
-      "Worldbuilding": 8.23
-    },
-    "genre": "Science Fiction (Soft)",
+    "genre": "Epic Fantasy",
     "has_prediction": true,
     "interval_label": "genre only",
     "interval_stale": false,
-    "rank": 71,
+    "rank": 80,
+    "series": "The Second Apocalypse",
+    "series_number": 1,
+    "title": "The Darkness That Comes Before",
+    "total": 156,
+    "wa": 7.76,
+    "wa_high": 9.1,
+    "wa_low": 6.43
+  },
+  "last_read": {
+    "author": "Frank Herbert",
+    "category_avgs": {
+      "Aesthetics": 8.66,
+      "Character": 9.31,
+      "Story": 8.66,
+      "Theme": 9.18,
+      "Worldbuilding": 9.31
+    },
+    "genre": "Science Fiction (Soft)",
+    "has_prediction": false,
+    "rank": 13,
     "series": "Dune",
     "series_number": 1,
     "title": "Dune",
-    "total": 143,
-    "wa": 7.79,
-    "wa_high": 9.12,
-    "wa_low": 6.45
+    "total": 156,
+    "wa": 9.01
+  },
+  "reading_next": {
+    "author": "Glen Cook",
+    "category_avgs": {
+      "Aesthetics": 7.52,
+      "Character": 8.06,
+      "Story": 8.26,
+      "Theme": 7.56,
+      "Worldbuilding": 7.63
+    },
+    "genre": "Epic Fantasy",
+    "has_prediction": true,
+    "interval_label": "some author data",
+    "interval_stale": false,
+    "rank": 66,
+    "series": "The Chronicles of the Black Company",
+    "series_number": 3,
+    "title": "The White Rose",
+    "total": 156,
+    "wa": 7.98,
+    "wa_high": 8.84,
+    "wa_low": 7.11
   }
 }

@@ -13,8 +13,8 @@
     "Story": {
       "Action": 4.3,
       "Ending": 7.5,
-      "Entertainment": 7.4,
-      "Plot": 7.7
+      "Entertainment": 6.4,
+      "Plot": 7.3
     },
     "Theme": {
       "Insights": 8.1,
@@ -28,5 +28,5 @@
   },
   "genre": "Gothic Fiction",
   "title": "Picture of Dorian Gray",
-  "wa": 7.8718
+  "wa": 7.7926
 }

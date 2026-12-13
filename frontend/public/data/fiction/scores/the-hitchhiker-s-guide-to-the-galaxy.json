@@ -1,0 +1,32 @@
+{
+  "author": "Douglas Adams",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.3,
+      "Prose": 7.9
+    },
+    "Character": {
+      "Depth": 6.2,
+      "Emotional Impact": 7.2,
+      "Motivations": 5.8
+    },
+    "Story": {
+      "Action": 7.2,
+      "Ending": 7.4,
+      "Entertainment": 7.9,
+      "Plot": 6.4
+    },
+    "Theme": {
+      "Insights": 8.5,
+      "Thought-Provokingness": 7.6
+    },
+    "Worldbuilding": {
+      "Depth2": 8.2,
+      "Integration": 8.7,
+      "Originality": 9.7
+    }
+  },
+  "genre": "Science Fiction (Soft)",
+  "title": "The Hitchhiker’s Guide to the Galaxy",
+  "wa": 7.3023
+}

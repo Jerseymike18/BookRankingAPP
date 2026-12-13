@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 8.4,
+      "Prose": 6.9
+    },
+    "Character": {
+      "Depth": 8.3,
+      "Emotional Impact": 8.5,
+      "Motivations": 7.4
+    },
+    "Story": {
+      "Action": 7.4,
+      "Ending": 6.8,
+      "Entertainment": 7.8,
+      "Plot": 7.2
+    },
+    "Theme": {
+      "Insights": 8.2,
+      "Thought-Provokingness": 7.3
+    },
+    "Worldbuilding": {
+      "Depth2": 6.9,
+      "Integration": 8.0,
+      "Originality": 7.4
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Snuff",
+  "wa": 7.7118
+}

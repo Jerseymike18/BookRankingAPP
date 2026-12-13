@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.2,
+      "Prose": 8.3
+    },
+    "Character": {
+      "Depth": 8.7,
+      "Emotional Impact": 7.9,
+      "Motivations": 7.9
+    },
+    "Story": {
+      "Action": 7.8,
+      "Ending": 7.2,
+      "Entertainment": 8.2,
+      "Plot": 8.2
+    },
+    "Theme": {
+      "Insights": 8.8,
+      "Thought-Provokingness": 8.6
+    },
+    "Worldbuilding": {
+      "Depth2": 8.9,
+      "Integration": 8.7,
+      "Originality": 8.5
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "The Fifth Elephant",
+  "wa": 8.3425
+}

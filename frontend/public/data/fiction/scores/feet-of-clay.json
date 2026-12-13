@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 8.8,
+      "Prose": 8.0
+    },
+    "Character": {
+      "Depth": 8.7,
+      "Emotional Impact": 7.5,
+      "Motivations": 8.5
+    },
+    "Story": {
+      "Action": 6.5,
+      "Ending": 8.0,
+      "Entertainment": 8.2,
+      "Plot": 8.0
+    },
+    "Theme": {
+      "Insights": 8.0,
+      "Thought-Provokingness": 8.4
+    },
+    "Worldbuilding": {
+      "Depth2": 8.5,
+      "Integration": 8.3,
+      "Originality": 8.9
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Feet of Clay",
+  "wa": 8.1224
+}

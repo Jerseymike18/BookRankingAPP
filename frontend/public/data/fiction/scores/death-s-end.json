@@ -1,0 +1,32 @@
+{
+  "author": "Cixin Liu",
+  "components": {
+    "Aesthetics": {
+      "Narration": 6.4,
+      "Prose": 7.1
+    },
+    "Character": {
+      "Depth": 5.6,
+      "Emotional Impact": 7.8,
+      "Motivations": 6.5
+    },
+    "Story": {
+      "Action": 5.1,
+      "Ending": 5.5,
+      "Entertainment": 9.3,
+      "Plot": 6.2
+    },
+    "Theme": {
+      "Insights": 8.6,
+      "Thought-Provokingness": 9.8
+    },
+    "Worldbuilding": {
+      "Depth2": 9.3,
+      "Integration": 9.6,
+      "Originality": 9.4
+    }
+  },
+  "genre": "Science Fiction (Hard)",
+  "title": "Death’s End",
+  "wa": 8.0385
+}

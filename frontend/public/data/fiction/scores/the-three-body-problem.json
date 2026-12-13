@@ -6,27 +6,27 @@
       "Prose": 5.9
     },
     "Character": {
-      "Depth": 8.2,
+      "Depth": 7.7,
       "Emotional Impact": 9.0,
       "Motivations": 6.8
     },
     "Story": {
       "Action": 5.4,
       "Ending": 8.8,
-      "Entertainment": 7.9,
+      "Entertainment": 7.5,
       "Plot": 6.2
     },
     "Theme": {
       "Insights": 8.4,
-      "Thought-Provokingness": 9.7
+      "Thought-Provokingness": 9.2
     },
     "Worldbuilding": {
       "Depth2": 6.3,
-      "Integration": 8.4,
-      "Originality": 8.8
+      "Integration": 8.1,
+      "Originality": 8.5
     }
   },
   "genre": "Science Fiction (Hard)",
   "title": "The Three-Body Problem",
-  "wa": 7.8164
+  "wa": 7.656
 }

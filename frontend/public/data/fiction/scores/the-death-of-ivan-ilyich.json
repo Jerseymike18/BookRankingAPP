@@ -8,17 +8,17 @@
     "Character": {
       "Depth": 8.5,
       "Emotional Impact": 7.2,
-      "Motivations": 8.8
+      "Motivations": 7.7
     },
     "Story": {
-      "Action": 5.3,
-      "Ending": 9.5,
+      "Action": 4.5,
+      "Ending": 8.2,
       "Entertainment": 7.1,
-      "Plot": 8.0
+      "Plot": 7.2
     },
     "Theme": {
-      "Insights": 8.6,
-      "Thought-Provokingness": 9.4
+      "Insights": 8.4,
+      "Thought-Provokingness": 8.8
     },
     "Worldbuilding": {
       "Depth2": 0.0,
@@ -28,5 +28,5 @@
   },
   "genre": "Russian Literature",
   "title": "The Death of Ivan Ilyich",
-  "wa": 8.1512
+  "wa": 7.7014
 }

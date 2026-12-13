@@ -3,11 +3,11 @@
   "components": {
     "Aesthetics": {
       "Narration": 9.9,
-      "Prose": 9.5
+      "Prose": 9.3
     },
     "Character": {
-      "Depth": 9.7,
-      "Emotional Impact": 10.0,
+      "Depth": 9.3,
+      "Emotional Impact": 9.9,
       "Motivations": 9.9
     },
     "Story": {
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Crippled God",
-  "wa": 9.6154
+  "wa": 9.5425
 }

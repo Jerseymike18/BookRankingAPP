@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.6,
+      "Prose": 8.5
+    },
+    "Character": {
+      "Depth": 8.5,
+      "Emotional Impact": 7.9,
+      "Motivations": 8.3
+    },
+    "Story": {
+      "Action": 8.2,
+      "Ending": 8.6,
+      "Entertainment": 9.2,
+      "Plot": 9.1
+    },
+    "Theme": {
+      "Insights": 8.7,
+      "Thought-Provokingness": 8.5
+    },
+    "Worldbuilding": {
+      "Depth2": 8.1,
+      "Integration": 8.4,
+      "Originality": 8.4
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Men at Arms",
+  "wa": 8.5933
+}

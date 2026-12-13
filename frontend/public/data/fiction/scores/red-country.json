@@ -7,26 +7,26 @@
     },
     "Character": {
       "Depth": 7.5,
-      "Emotional Impact": 7.5,
+      "Emotional Impact": 6.6,
       "Motivations": 7.1
     },
     "Story": {
-      "Action": 8.0,
+      "Action": 7.5,
       "Ending": 8.2,
       "Entertainment": 7.1,
-      "Plot": 7.5
+      "Plot": 6.8
     },
     "Theme": {
-      "Insights": 7.4,
-      "Thought-Provokingness": 7.1
+      "Insights": 6.4,
+      "Thought-Provokingness": 6.6
     },
     "Worldbuilding": {
       "Depth2": 7.7,
       "Integration": 7.9,
-      "Originality": 7.2
+      "Originality": 6.8
     }
   },
   "genre": "Epic Fantasy",
   "title": "Red Country",
-  "wa": 7.5829
+  "wa": 7.2712
 }

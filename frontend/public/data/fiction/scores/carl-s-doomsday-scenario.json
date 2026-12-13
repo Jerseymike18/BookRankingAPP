@@ -6,18 +6,18 @@
       "Prose": 6.2
     },
     "Character": {
-      "Depth": 7.0,
+      "Depth": 6.2,
       "Emotional Impact": 7.3,
       "Motivations": 6.6
     },
     "Story": {
       "Action": 8.6,
-      "Ending": 7.9,
+      "Ending": 7.6,
       "Entertainment": 8.8,
       "Plot": 6.4
     },
     "Theme": {
-      "Insights": 6.8,
+      "Insights": 5.8,
       "Thought-Provokingness": 7.1
     },
     "Worldbuilding": {
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fantasy",
   "title": "Carl's Doomsday Scenario",
-  "wa": 7.1209
+  "wa": 6.9709
 }

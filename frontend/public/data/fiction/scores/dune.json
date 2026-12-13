@@ -1,0 +1,32 @@
+{
+  "author": "Frank Herbert",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.1,
+      "Prose": 8.4
+    },
+    "Character": {
+      "Depth": 9.4,
+      "Emotional Impact": 8.6,
+      "Motivations": 9.7
+    },
+    "Story": {
+      "Action": 7.2,
+      "Ending": 8.6,
+      "Entertainment": 8.9,
+      "Plot": 9.3
+    },
+    "Theme": {
+      "Insights": 9.3,
+      "Thought-Provokingness": 9.1
+    },
+    "Worldbuilding": {
+      "Depth2": 9.4,
+      "Integration": 9.0,
+      "Originality": 9.6
+    }
+  },
+  "genre": "Science Fiction (Soft)",
+  "title": "Dune",
+  "wa": 9.0116
+}

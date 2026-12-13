@@ -6,18 +6,18 @@
       "Prose": 8.3
     },
     "Character": {
-      "Depth": 9.3,
+      "Depth": 8.7,
       "Emotional Impact": 8.1,
-      "Motivations": 9.0
+      "Motivations": 8.2
     },
     "Story": {
-      "Action": 8.0,
+      "Action": 7.4,
       "Ending": 7.2,
       "Entertainment": 7.7,
       "Plot": 8.6
     },
     "Theme": {
-      "Insights": 8.5,
+      "Insights": 7.7,
       "Thought-Provokingness": 8.2
     },
     "Worldbuilding": {
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "A Dance with Dragons",
-  "wa": 8.4361
+  "wa": 8.2501
 }

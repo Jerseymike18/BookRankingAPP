@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.6,
+      "Prose": 8.9
+    },
+    "Character": {
+      "Depth": 9.3,
+      "Emotional Impact": 8.5,
+      "Motivations": 9.8
+    },
+    "Story": {
+      "Action": 8.5,
+      "Ending": 8.8,
+      "Entertainment": 9.3,
+      "Plot": 9.4
+    },
+    "Theme": {
+      "Insights": 9.0,
+      "Thought-Provokingness": 9.5
+    },
+    "Worldbuilding": {
+      "Depth2": 8.5,
+      "Integration": 8.9,
+      "Originality": 8.2
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Night Watch",
+  "wa": 9.1101
+}

@@ -7,18 +7,18 @@
     },
     "Character": {
       "Depth": 8.8,
-      "Emotional Impact": 9.0,
+      "Emotional Impact": 9.4,
       "Motivations": 9.4
     },
     "Story": {
       "Action": 9.8,
-      "Ending": 9.2,
+      "Ending": 9.4,
       "Entertainment": 8.8,
       "Plot": 8.7
     },
     "Theme": {
       "Insights": 8.7,
-      "Thought-Provokingness": 8.8
+      "Thought-Provokingness": 8.4
     },
     "Worldbuilding": {
       "Depth2": 9.3,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Bonehunters",
-  "wa": 8.9846
+  "wa": 9.0145
 }

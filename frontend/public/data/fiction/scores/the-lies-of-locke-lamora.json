@@ -3,7 +3,7 @@
   "components": {
     "Aesthetics": {
       "Narration": 8.3,
-      "Prose": 8.6
+      "Prose": 8.3
     },
     "Character": {
       "Depth": 7.1,
@@ -12,13 +12,13 @@
     },
     "Story": {
       "Action": 7.3,
-      "Ending": 7.6,
+      "Ending": 7.1,
       "Entertainment": 7.9,
       "Plot": 8.1
     },
     "Theme": {
       "Insights": 7.2,
-      "Thought-Provokingness": 7.0
+      "Thought-Provokingness": 6.5
     },
     "Worldbuilding": {
       "Depth2": 6.9,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Lies of Locke Lamora",
-  "wa": 7.6042
+  "wa": 7.4998
 }

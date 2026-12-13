@@ -2,19 +2,19 @@
   "author": "Guy Gavriel Kay",
   "components": {
     "Aesthetics": {
-      "Narration": 8.7,
-      "Prose": 8.4
+      "Narration": 7.8,
+      "Prose": 8.7
     },
     "Character": {
       "Depth": 8.0,
       "Emotional Impact": 7.6,
-      "Motivations": 8.1
+      "Motivations": 7.3
     },
     "Story": {
-      "Action": 6.7,
+      "Action": 6.2,
       "Ending": 7.9,
       "Entertainment": 8.2,
-      "Plot": 7.8
+      "Plot": 7.5
     },
     "Theme": {
       "Insights": 7.4,
@@ -22,11 +22,11 @@
     },
     "Worldbuilding": {
       "Depth2": 7.1,
-      "Integration": 7.6,
-      "Originality": 6.8
+      "Integration": 7.3,
+      "Originality": 6.3
     }
   },
   "genre": "Literary Fantasy",
   "title": "Sailing to Sarantium",
-  "wa": 7.7048
+  "wa": 7.5876
 }

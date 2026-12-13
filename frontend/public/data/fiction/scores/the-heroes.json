@@ -2,7 +2,7 @@
   "author": "Joe Abercrombie",
   "components": {
     "Aesthetics": {
-      "Narration": 8.7,
+      "Narration": 9.4,
       "Prose": 8.2
     },
     "Character": {
@@ -12,13 +12,13 @@
     },
     "Story": {
       "Action": 9.4,
-      "Ending": 8.5,
+      "Ending": 8.3,
       "Entertainment": 9.5,
-      "Plot": 9.1
+      "Plot": 8.8
     },
     "Theme": {
-      "Insights": 9.0,
-      "Thought-Provokingness": 8.6
+      "Insights": 8.2,
+      "Thought-Provokingness": 9.1
     },
     "Worldbuilding": {
       "Depth2": 8.3,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Heroes",
-  "wa": 8.7766
+  "wa": 8.7427
 }

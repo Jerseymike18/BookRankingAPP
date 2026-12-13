@@ -6,19 +6,19 @@
       "Prose": 7.8
     },
     "Character": {
-      "Depth": 7.4,
-      "Emotional Impact": 7.8,
+      "Depth": 8.0,
+      "Emotional Impact": 7.0,
       "Motivations": 7.4
     },
     "Story": {
       "Action": 6.8,
       "Ending": 8.4,
       "Entertainment": 7.2,
-      "Plot": 7.8
+      "Plot": 7.4
     },
     "Theme": {
       "Insights": 8.4,
-      "Thought-Provokingness": 9.5
+      "Thought-Provokingness": 9.2
     },
     "Worldbuilding": {
       "Depth2": 8.7,
@@ -28,5 +28,5 @@
   },
   "genre": "Cyberpunk",
   "title": "Neuromancer",
-  "wa": 7.9376
+  "wa": 7.8322
 }

@@ -12,13 +12,13 @@
     },
     "Story": {
       "Action": 9.7,
-      "Ending": 10.0,
+      "Ending": 9.9,
       "Entertainment": 9.4,
       "Plot": 9.3
     },
     "Theme": {
-      "Insights": 8.8,
-      "Thought-Provokingness": 8.9
+      "Insights": 8.3,
+      "Thought-Provokingness": 9.3
     },
     "Worldbuilding": {
       "Depth2": 9.1,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "A Memory of Light",
-  "wa": 9.2644
+  "wa": 9.257
 }

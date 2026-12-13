@@ -3,30 +3,30 @@
   "components": {
     "Aesthetics": {
       "Narration": 8.1,
-      "Prose": 8.3
+      "Prose": 8.7
     },
     "Character": {
-      "Depth": 8.4,
+      "Depth": 8.6,
       "Emotional Impact": 9.1,
       "Motivations": 8.1
     },
     "Story": {
       "Action": 9.5,
       "Ending": 9.4,
-      "Entertainment": 9.4,
-      "Plot": 8.99
+      "Entertainment": 9.6,
+      "Plot": 9.0
     },
     "Theme": {
-      "Insights": 7.6,
-      "Thought-Provokingness": 7.4
+      "Insights": 7.2,
+      "Thought-Provokingness": 8.2
     },
     "Worldbuilding": {
       "Depth2": 8.5,
-      "Integration": 8.2,
-      "Originality": 8.0
+      "Integration": 9.0,
+      "Originality": 7.7
     }
   },
   "genre": "Science Fiction (Soft)",
   "title": "Golden Son",
-  "wa": 8.5478
+  "wa": 8.6333
 }

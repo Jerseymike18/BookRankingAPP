@@ -2,7 +2,7 @@
   "author": "Mary Shelley",
   "components": {
     "Aesthetics": {
-      "Narration": 9.6,
+      "Narration": 8.4,
       "Prose": 8.8
     },
     "Character": {
@@ -28,5 +28,5 @@
   },
   "genre": "Gothic Fiction",
   "title": "Frankenstein",
-  "wa": 8.5048
+  "wa": 8.3973
 }

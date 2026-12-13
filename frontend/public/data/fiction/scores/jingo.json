@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 8.6,
+      "Prose": 7.9
+    },
+    "Character": {
+      "Depth": 8.1,
+      "Emotional Impact": 7.6,
+      "Motivations": 8.8
+    },
+    "Story": {
+      "Action": 7.3,
+      "Ending": 7.2,
+      "Entertainment": 8.0,
+      "Plot": 8.6
+    },
+    "Theme": {
+      "Insights": 8.8,
+      "Thought-Provokingness": 8.5
+    },
+    "Worldbuilding": {
+      "Depth2": 8.7,
+      "Integration": 9.0,
+      "Originality": 8.2
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Jingo",
+  "wa": 8.2009
+}

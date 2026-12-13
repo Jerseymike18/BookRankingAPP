@@ -1,0 +1,32 @@
+{
+  "author": "Glen Cook",
+  "components": {
+    "Aesthetics": {
+      "Narration": 8.6,
+      "Prose": 7.7
+    },
+    "Character": {
+      "Depth": 8.7,
+      "Emotional Impact": 7.9,
+      "Motivations": 8.5
+    },
+    "Story": {
+      "Action": 8.8,
+      "Ending": 8.3,
+      "Entertainment": 8.7,
+      "Plot": 9.0
+    },
+    "Theme": {
+      "Insights": 7.3,
+      "Thought-Provokingness": 8.3
+    },
+    "Worldbuilding": {
+      "Depth2": 6.9,
+      "Integration": 7.6,
+      "Originality": 9.5
+    }
+  },
+  "genre": "Epic Fantasy",
+  "title": "Shadows Linger",
+  "wa": 8.3268
+}

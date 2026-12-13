@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.1,
+      "Prose": 8.0
+    },
+    "Character": {
+      "Depth": 8.1,
+      "Emotional Impact": 8.2,
+      "Motivations": 9.1
+    },
+    "Story": {
+      "Action": 7.6,
+      "Ending": 8.4,
+      "Entertainment": 8.6,
+      "Plot": 7.7
+    },
+    "Theme": {
+      "Insights": 8.7,
+      "Thought-Provokingness": 8.4
+    },
+    "Worldbuilding": {
+      "Depth2": 8.0,
+      "Integration": 8.2,
+      "Originality": 7.9
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Thud!",
+  "wa": 8.28
+}

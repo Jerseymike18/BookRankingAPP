@@ -2,31 +2,31 @@
   "author": "Scott Lynch",
   "components": {
     "Aesthetics": {
-      "Narration": 8.0,
-      "Prose": 8.3
+      "Narration": 7.6,
+      "Prose": 8.7
     },
     "Character": {
-      "Depth": 7.2,
-      "Emotional Impact": 6.8,
+      "Depth": 6.7,
+      "Emotional Impact": 6.2,
       "Motivations": 6.2
     },
     "Story": {
-      "Action": 6.3,
-      "Ending": 5.9,
+      "Action": 6.2,
+      "Ending": 5.5,
       "Entertainment": 7.2,
-      "Plot": 7.1
+      "Plot": 6.2
     },
     "Theme": {
-      "Insights": 6.5,
-      "Thought-Provokingness": 6.2
+      "Insights": 5.8,
+      "Thought-Provokingness": 5.6
     },
     "Worldbuilding": {
       "Depth2": 6.4,
-      "Integration": 6.0,
-      "Originality": 6.0
+      "Integration": 6.2,
+      "Originality": 5.7
     }
   },
   "genre": "Epic Fantasy",
   "title": "The Republic of Thieves",
-  "wa": 6.8177
+  "wa": 6.4416
 }

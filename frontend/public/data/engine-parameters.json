@@ -3,19 +3,19 @@
     "applied_when": "no same-author analog (same-author count = 0)",
     "author_prior": false,
     "carried_by": "components",
-    "center_words": 165566,
+    "center_words": 160695,
     "feature": "log10(word count), centered",
     "fit": "OLS on the reader's leave-one-out (actual − corrected) residuals",
     "fitted": true,
     "genre_prior": false,
     "genre_prior_source": "off",
     "min_books_to_fit": 25,
-    "n_books_fit": 142,
+    "n_books_fit": 153,
     "range_words": [
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.0433,
+    "slope_wa_per_dex": 1.0802,
     "source": "fitted"
   },
   "genre_category_weights": {
@@ -106,14 +106,14 @@
     "Science Fiction (Hard)": {
       "Aesthetics": 0.1,
       "Character": 0.15,
-      "Story": 0.3,
+      "Story": 0.2,
       "Theme": 0.4,
-      "Worldbuilding": 0.05
+      "Worldbuilding": 0.15
     },
     "Science Fiction (Soft)": {
       "Aesthetics": 0.125,
-      "Character": 0.225,
-      "Story": 0.375,
+      "Character": 0.3,
+      "Story": 0.3,
       "Theme": 0.175,
       "Worldbuilding": 0.1
     },
@@ -135,8 +135,8 @@
   "genre_component_weights": {
     "Classical Drama": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.5,
@@ -157,8 +157,8 @@
     },
     "Classical Epic": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.5,
@@ -179,8 +179,8 @@
     },
     "Cyberpunk": {
       "Aesthetics": {
-        "Narration": 0.4375,
-        "Prose": 0.5625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.333333333333333,
@@ -205,8 +205,8 @@
     },
     "Epic Fantasy": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.5,
@@ -231,8 +231,8 @@
     },
     "Existentialist Fiction": {
       "Aesthetics": {
-        "Narration": 0.4,
-        "Prose": 0.6
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.4375,
@@ -253,8 +253,8 @@
     },
     "Gothic Fiction": {
       "Aesthetics": {
-        "Narration": 0.3125,
-        "Prose": 0.6875
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.470588235294118,
@@ -275,8 +275,8 @@
     },
     "Historical Fiction": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.333333333333333,
@@ -297,8 +297,8 @@
     },
     "Literary Fantasy": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.5,
@@ -323,8 +323,8 @@
     },
     "Literary Fiction": {
       "Aesthetics": {
-        "Narration": 0.375,
-        "Prose": 0.625
+        "Narration": 0.45,
+        "Prose": 0.55
       },
       "Character": {
         "Depth": 0.5,
@@ -560,7 +560,7 @@
     "blend_weight": 1.0,
     "min_own_fit": 15,
     "model_source": "own",
-    "n_rated_books": 143
+    "n_rated_books": 156
   },
   "models": {
     "discover": "claude-sonnet-4-6",
@@ -573,8 +573,8 @@
       "Aesthetics",
       "Theme"
     ],
-    "r2": 0.9872,
-    "resid_sd": 0.1321
+    "r2": 0.9696,
+    "resid_sd": 0.2031
   },
   "schema": {
     "categories": [

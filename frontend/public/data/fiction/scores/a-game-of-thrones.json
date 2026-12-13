@@ -12,9 +12,9 @@
     },
     "Story": {
       "Action": 8.0,
-      "Ending": 8.3,
+      "Ending": 7.5,
       "Entertainment": 8.6,
-      "Plot": 9.1
+      "Plot": 9.3
     },
     "Theme": {
       "Insights": 7.7,
@@ -23,10 +23,10 @@
     "Worldbuilding": {
       "Depth2": 8.9,
       "Integration": 8.6,
-      "Originality": 7.9
+      "Originality": 8.3
     }
   },
   "genre": "Epic Fantasy",
   "title": "A Game of Thrones",
-  "wa": 8.5465
+  "wa": 8.493
 }

@@ -2,23 +2,23 @@
   "author": "Peter Watts",
   "components": {
     "Aesthetics": {
-      "Narration": 8.7,
-      "Prose": 8.3
+      "Narration": 8.3,
+      "Prose": 7.8
     },
     "Character": {
-      "Depth": 7.1,
+      "Depth": 6.6,
       "Emotional Impact": 6.8,
       "Motivations": 6.2
     },
     "Story": {
-      "Action": 6.0,
+      "Action": 5.4,
       "Ending": 6.5,
       "Entertainment": 7.1,
       "Plot": 6.4
     },
     "Theme": {
-      "Insights": 8.7,
-      "Thought-Provokingness": 9.0
+      "Insights": 8.3,
+      "Thought-Provokingness": 8.5
     },
     "Worldbuilding": {
       "Depth2": 8.0,
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fiction (Hard)",
   "title": "Blindsight",
-  "wa": 7.7503
+  "wa": 7.6186
 }

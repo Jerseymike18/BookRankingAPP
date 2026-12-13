@@ -3,7 +3,7 @@
   "components": {
     "Aesthetics": {
       "Narration": 5.3,
-      "Prose": 6.2
+      "Prose": 5.4
     },
     "Character": {
       "Depth": 5.7,
@@ -11,14 +11,14 @@
       "Motivations": 6.1
     },
     "Story": {
-      "Action": 5.7,
-      "Ending": 7.1,
+      "Action": 5.3,
+      "Ending": 6.1,
       "Entertainment": 7.8,
       "Plot": 6.6
     },
     "Theme": {
       "Insights": 6.4,
-      "Thought-Provokingness": 8.0
+      "Thought-Provokingness": 7.2
     },
     "Worldbuilding": {
       "Depth2": 8.3,
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fiction (Hard)",
   "title": "Rendezvous with Rama",
-  "wa": 6.863
+  "wa": 6.7653
 }

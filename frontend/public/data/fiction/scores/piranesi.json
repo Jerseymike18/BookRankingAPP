@@ -3,18 +3,18 @@
   "components": {
     "Aesthetics": {
       "Narration": 8.9,
-      "Prose": 8.1
+      "Prose": 8.4
     },
     "Character": {
       "Depth": 8.4,
-      "Emotional Impact": 8.2,
+      "Emotional Impact": 7.5,
       "Motivations": 6.3
     },
     "Story": {
       "Action": 6.5,
-      "Ending": 8.2,
+      "Ending": 7.3,
       "Entertainment": 8.2,
-      "Plot": 7.48
+      "Plot": 8.5
     },
     "Theme": {
       "Insights": 7.2,
@@ -28,5 +28,5 @@
   },
   "genre": "Literary Fantasy",
   "title": "Piranesi",
-  "wa": 7.8072
+  "wa": 7.8059
 }

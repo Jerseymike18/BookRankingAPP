@@ -2,31 +2,31 @@
   "author": "Christopher Ruocchio",
   "components": {
     "Aesthetics": {
-      "Narration": 7.1,
-      "Prose": 7.5
+      "Narration": 7.5,
+      "Prose": 6.9
     },
     "Character": {
       "Depth": 6.8,
-      "Emotional Impact": 7.3,
+      "Emotional Impact": 7.9,
       "Motivations": 7.2
     },
     "Story": {
-      "Action": 8.5,
-      "Ending": 9.1,
-      "Entertainment": 8.6,
-      "Plot": 8.0
+      "Action": 7.7,
+      "Ending": 8.7,
+      "Entertainment": 6.9,
+      "Plot": 7.4
     },
     "Theme": {
-      "Insights": 6.8,
-      "Thought-Provokingness": 7.1
+      "Insights": 6.4,
+      "Thought-Provokingness": 7.6
     },
     "Worldbuilding": {
-      "Depth2": 7.5,
+      "Depth2": 6.7,
       "Integration": 7.1,
-      "Originality": 7.0
+      "Originality": 7.1
     }
   },
   "genre": "Science Fiction (Soft)",
   "title": "Howling Dark",
-  "wa": 7.6313
+  "wa": 7.2789
 }

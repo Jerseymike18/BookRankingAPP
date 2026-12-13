@@ -2,22 +2,22 @@
   "author": "Liu Cixin",
   "components": {
     "Aesthetics": {
-      "Narration": 7.9,
-      "Prose": 8.2
+      "Narration": 6.8,
+      "Prose": 7.3
     },
     "Character": {
       "Depth": 8.0,
       "Emotional Impact": 8.9,
-      "Motivations": 9.2
+      "Motivations": 8.2
     },
     "Story": {
       "Action": 6.8,
-      "Ending": 8.7,
-      "Entertainment": 9.1,
+      "Ending": 9.3,
+      "Entertainment": 8.4,
       "Plot": 8.5
     },
     "Theme": {
-      "Insights": 9.5,
+      "Insights": 9.3,
       "Thought-Provokingness": 9.7
     },
     "Worldbuilding": {
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fiction (Hard)",
   "title": "The Dark Forest",
-  "wa": 8.8459
+  "wa": 8.644
 }

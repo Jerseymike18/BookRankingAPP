@@ -13,8 +13,8 @@
     "Story": {
       "Action": 7.2,
       "Ending": 7.5,
-      "Entertainment": 7.5,
-      "Plot": 8.0
+      "Entertainment": 7.9,
+      "Plot": 8.5
     },
     "Theme": {
       "Insights": 7.5,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Fellowship of the Ring",
-  "wa": 7.9128
+  "wa": 8.0243
 }
