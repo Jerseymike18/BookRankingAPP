@@ -400,6 +400,21 @@ export function YearChart({
           );
         })}
       </div>
+      {/* The tapped genre band, named: its colour, name, year and count. */}
+      {selGenre != null && genreOrder.includes(selGenre) && (() => {
+        const n = selection.year != null
+          ? byYear.get(selection.year)?.get(selGenre) ?? 0
+          : [...byYear.values()].reduce((t, m) => t + (m.get(selGenre) ?? 0), 0);
+        return (
+          <p className="flex items-center gap-2 text-sm mt-3" aria-live="polite" style={{ color: "var(--color-muted)" }}>
+            <span className="inline-block w-3 h-3 rounded-sm shrink-0" style={{ background: shadeOf(selGenre) }} />
+            <span className="font-semibold truncate" style={{ color: "var(--color-ink)" }}>{selGenre}</span>
+            <span className="tabular-nums shrink-0">
+              {selection.year ?? "All years"} · {n} book{n === 1 ? "" : "s"}
+            </span>
+          </p>
+        );
+      })()}
       {onSelect && !active && (
         <p className="text-xs mt-3" style={{ color: "var(--color-faint)" }}>
           Tap a bar, a genre band, a year or a legend swatch to show just those books below.
