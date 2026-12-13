@@ -2,8 +2,8 @@ import { PageSkeleton, Skeleton, SkeletonBookList, SkeletonReadingStatus } from 
 
 // /stats fetches its payloads (fiction + nonfiction books, combined stats,
 // tiers, reading status) before it can render, so the shell shows the page's
-// shape — the Reading panel (last / current / next), the books-per-year chart, then the Rankings it filters: type toggle,
-// the top-three podium, the sort picker and the book cards.
+// shape — the Reading panel (last / current / next), the books-per-year chart, then the Rankings it filters:
+// the top-three podium and the book cards.
 const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
 
 export default function Loading() {
@@ -15,7 +15,7 @@ export default function Loading() {
         <Skeleton h="2.75rem" w="4rem" className="mt-2 mb-4" />
         <Skeleton h="10rem" radius="0.5rem" />
       </div>
-      <SkeletonBookList rows={6} podium />
+      <SkeletonBookList rows={6} podium picker={false} />
     </PageSkeleton>
   );
 }

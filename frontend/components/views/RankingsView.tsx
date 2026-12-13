@@ -841,7 +841,11 @@ function BookMobileList<T>({
   typeLabel = false,
   tierPosOf,
   library,
+  sortable = true,
 }: {
+  /** Offer the Sort picker. Off on /stats, where the year chart's stacks are
+   *  the list's only control and it always ranks by WA. */
+  sortable?: boolean;
   /** Every rated book per track — the detail sheet's series / author shelves. */
   library?: Partial<Record<BookKind, Book[]>>;
   items: BookListItem[];
@@ -990,12 +994,14 @@ function BookMobileList<T>({
           />
         </BookDetailSheet>
       )}
-      <SortPicker
-        overall={pickerOverall}
-        categories={pickerCategories}
-        value={sortState}
-        onChange={onSetSort}
-      />
+      {sortable && (
+        <SortPicker
+          overall={pickerOverall}
+          categories={pickerCategories}
+          value={sortState}
+          onChange={onSetSort}
+        />
+      )}
       {items.length === 0 ? (
         <EmptyState compact title="No books here" body="Nothing you've rated matches this selection — try another year or type." />
       ) : (
@@ -1103,7 +1109,10 @@ function PerTypeRankings({
   kind = "fiction",
   tierIndex,
   year,
+  controls = true,
 }: {
+  /** The genre / search / sort controls. Off when the /stats chart drives the list. */
+  controls?: boolean;
   data: BooksResponse;
   kind?: BookKind;
   tierIndex?: TrackTierIndex;
@@ -1233,6 +1242,7 @@ function PerTypeRankings({
       )}
 
       {/* Controls */}
+      {controls && (
       <div className="flex flex-wrap gap-3 mb-6">
         <select
           value={genreFilter}
@@ -1294,6 +1304,7 @@ function PerTypeRankings({
           {genreFilter !== "All genres" ? `in ${genreFilter}` : "books"}
         </div>
       </div>
+      )}
 
       {/* Phones: one tappable row per book; tap opens the same panel the
           desktop table expands into. */}
@@ -1310,6 +1321,7 @@ function PerTypeRankings({
         setExpandedKey={setExpandedTitle}
         onRefresh={onRefresh}
         refreshing={refreshing}
+        sortable={controls}
       />
 
     </div>
@@ -1405,7 +1417,10 @@ function CombinedRankings({
   nonfiction,
   tierIndex,
   year = null,
+  controls = true,
 }: {
+  /** The genre / search / sort controls. Off when the /stats chart drives the list. */
+  controls?: boolean;
   /** Only books read that year (null = every year) — the /stats year chart. */
   year?: number | null;
   tierIndex?: { fiction: TierIndex; nonfiction: TierIndex };
@@ -1462,6 +1477,7 @@ function CombinedRankings({
   return (
     <div>
       {/* Controls — same as the per-type view */}
+      {controls && (
       <div className="flex flex-wrap gap-3 mb-6">
         <select
           value={genreFilter}
@@ -1498,6 +1514,7 @@ function CombinedRankings({
           {filtered.length} {genreFilter !== "All genres" ? `in ${genreFilter}` : "books"}
         </div>
       </div>
+      )}
 
       <BookMobileList
         items={sorted}
@@ -1514,6 +1531,7 @@ function CombinedRankings({
         onRefresh={onRefresh}
         refreshing={refreshing}
         typeLabel
+        sortable={controls}
       />
     </div>
   );
@@ -1534,7 +1552,9 @@ export default function RankingsView({
   selection,
 }: {
   /** Driven from outside (the /stats year chart): which track and year to show.
-   *  Replaces the Fiction / Nonfiction / All toggle and the year tabs. */
+   *  Replaces the Fiction / Nonfiction / All toggle and the year tabs, and the
+   *  stacks become the list's only control — no genre, search or sort picker;
+   *  it always ranks by WA (owner, 2026-12-13). */
   selection?: { kind: TypeScope; year: number | null };
   fiction: BooksResponse;
   nonfiction: BooksResponse;
@@ -1593,6 +1613,7 @@ export default function RankingsView({
           nonfiction={nonfiction}
           tierIndex={tierIndex && { fiction: tierIndex.fiction.all, nonfiction: tierIndex.nonfiction.all }}
           year={selection?.year ?? null}
+          controls={!selection}
         />
       ) : (
         <PerTypeRankings
@@ -1602,6 +1623,7 @@ export default function RankingsView({
           kind={isNon ? "nonfiction" : "fiction"}
           tierIndex={tierIndex?.[isNon ? "nonfiction" : "fiction"]}
           year={selection ? selection.year : undefined}
+          controls={!selection}
         />
       )}
     </div>
