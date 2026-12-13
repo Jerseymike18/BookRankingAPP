@@ -1,0 +1,62 @@
+{
+  "split": {
+    "author_layer_known_mean_abs": 0.42,
+    "corr_online_final": 0.614,
+    "layers": [
+      {
+        "key": "scale",
+        "label": "Your rating scale",
+        "mean": 0.0,
+        "mean_abs": 0.0
+      },
+      {
+        "key": "smooth",
+        "label": "How your components move together",
+        "mean": -0.052,
+        "mean_abs": 0.105
+      },
+      {
+        "key": "overall",
+        "label": "Your overall gap to the reviews",
+        "mean": -0.115,
+        "mean_abs": 0.115
+      },
+      {
+        "key": "genre",
+        "label": "Genre",
+        "mean": 0.037,
+        "mean_abs": 0.34
+      },
+      {
+        "key": "author",
+        "label": "Author",
+        "mean": 0.012,
+        "mean_abs": 0.084
+      },
+      {
+        "key": "cold",
+        "label": "Length and new-author priors",
+        "mean": -0.112,
+        "mean_abs": 0.173
+      }
+    ],
+    "n_cached": 494,
+    "n_known_author": 30,
+    "n_measured": 150,
+    "n_predictions": 594,
+    "passthrough": {
+      "bump": 0.5,
+      "known_author": 0.97,
+      "n_known_author": 16,
+      "n_new_author": 44,
+      "new_author": 0.78
+    },
+    "sd_final": 0.755,
+    "sd_online": 0.56,
+    "share_online": 0.456,
+    "share_taste": 0.544,
+    "taste_mean": -0.23,
+    "taste_mean_abs": 0.495
+  },
+  "status": "ready"
+}

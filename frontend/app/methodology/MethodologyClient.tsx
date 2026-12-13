@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { EngineParameters, EngineValidation } from "@/lib/types";
+import type { EngineParameters, EngineValidation, InfluenceSplitResponse } from "@/lib/types";
+import { InfluenceSimple, InfluenceTechnical, useInfluenceSplit } from "./InfluenceSplit";
 import { ToggleSwitch } from "@/components/Switches";
 import { componentLabel } from "@/lib/format";
 
@@ -331,9 +332,11 @@ function calibrationStatus(params: EngineParameters) {
 function SimpleView({
   params,
   validation,
+  influence,
 }: {
   params: EngineParameters;
   validation: EngineValidation | null;
+  influence: InfluenceSplitResponse | null;
 }) {
   const { schema, interval, models, library } = params;
   const cs = coldStartStatus(params);
@@ -405,6 +408,9 @@ function SimpleView({
           last
         />
       </div>
+
+      <SectionHeader id="s-influence">Reviews vs. your taste</SectionHeader>
+      <InfluenceSimple resp={influence} />
 
       <SectionHeader id="s-cold">Authors you&rsquo;ve never read</SectionHeader>
       <Body>
@@ -513,9 +519,11 @@ function SimpleView({
 function TechnicalView({
   params,
   validation,
+  influence,
 }: {
   params: EngineParameters;
   validation: EngineValidation | null;
+  influence: InfluenceSplitResponse | null;
 }) {
   const { schema, shrinkage, interval, models, library } = params;
   const ka = shrinkage.k_author;
@@ -790,6 +798,15 @@ function TechnicalView({
       </Body>
 
       {/* ── 4. Intervals ── */}
+      <SectionHeader id="influence">Reviews vs. your taste: the split</SectionHeader>
+      <Lede>
+        Write each served prediction as the research vector&rsquo;s own WA plus everything your taste adds:{" "}
+        <TeX>{`\\mathrm{WA}_{\\text{served}} = \\mathrm{WA}_{\\text{reviews}} + \\Delta_{\\text{taste}}`}</TeX>. The
+        share of the spread of served predictions each part carries is its covariance with the served WA over the
+        served WA&rsquo;s variance — the two shares sum to 100%.
+      </Lede>
+      <InfluenceTechnical resp={influence} />
+
       <SectionHeader id="intervals">Prediction intervals, done honestly (conformal)</SectionHeader>
       <Lede>
         A point estimate without an error bar is a guess wearing a lab coat. The Ledger serves a{" "}
@@ -885,7 +902,8 @@ function TechnicalView({
         (<TeX>{`K_{\\text{author}} = ${wt(ka)}`}</TeX>, <TeX>{`K_{\\text{genre}} = ${wt(kg)}`}</TeX>), the{" "}
         {pct1(interval.nominal)} interval level, your cold-start term, the models — is read live from your engine via{" "}
         <span className="font-mono">/api/engine-parameters</span>. The walk-forward validation numbers come from{" "}
-        <span className="font-mono">/api/engine-validation</span>; your personal predicted-vs-actual is on the{" "}
+        <span className="font-mono">/api/engine-validation</span>; the reviews-vs-taste split from{" "}
+        <span className="font-mono">/api/influence-split</span>; your personal predicted-vs-actual is on the{" "}
         <Link href="/track-record" className="underline" style={{ color: "var(--color-sage)" }}>Track Record</Link>{" "}
         page. The prose is written by hand; the numbers are not.
       </p>
@@ -897,11 +915,14 @@ function TechnicalView({
 export default function MethodologyClient({
   params,
   validation,
+  influence: influenceInitial,
 }: {
   params: EngineParameters;
   validation: EngineValidation | null;
+  influence: InfluenceSplitResponse | null;
 }) {
   const [view, setView] = useState<View>("simple");
+  const influence = useInfluenceSplit(influenceInitial);
   const { schema } = params;
 
   return (
@@ -920,9 +941,9 @@ export default function MethodologyClient({
       <ViewTabs active={view} onChange={setView} />
 
       {view === "simple" ? (
-        <SimpleView params={params} validation={validation} />
+        <SimpleView params={params} validation={validation} influence={influence} />
       ) : (
-        <TechnicalView params={params} validation={validation} />
+        <TechnicalView params={params} validation={validation} influence={influence} />
       )}
     </div>
   );

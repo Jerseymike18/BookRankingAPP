@@ -344,5 +344,10 @@ Pages fed from it:
   Coverage goes through `intervals.interval_for`.
 - **`/methodology`** — tenant-scoped `/api/engine-parameters` plus the global
   `/api/engine-validation`. Its numbers are read live.
+- **Reviews vs. your taste** (`/methodology`, `influence_split.py`,
+  `GET /api/influence-split`) [→ *Reviews vs. taste split*]. Display only, cache-only.
+  Its last stage must stay the served `correct_and_predict` WA and its layers must
+  telescope to served − reviews. Computed off the request path (stale-while-revalidate
+  per tenant); the static export computes it synchronously. Guard: `test_influence_split.py`.
 - **Anti-drift rule:** when engine math changes, make sure the new value surfaces through
   `/api/engine-parameters`, and re-read the hand-written prose for conceptual changes.

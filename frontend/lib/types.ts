@@ -756,6 +756,43 @@ export interface EngineValidation {
   };
 }
 
+/* ── Influence split (Methodology): reviews vs your taste ────────────────────
+   /api/influence-split — influence_split.py re-runs the served predict path one
+   layer at a time over a sample of the reader's unread predictions. */
+export interface InfluenceLayer {
+  key: "scale" | "smooth" | "overall" | "genre" | "author" | "cold";
+  label: string;
+  mean: number | null;
+  mean_abs: number | null;
+}
+
+export interface InfluenceSplit {
+  n_measured: number;
+  n_cached: number;
+  n_predictions: number;
+  share_online: number | null;
+  share_taste: number | null;
+  corr_online_final: number | null;
+  sd_online: number | null;
+  sd_final: number | null;
+  taste_mean: number | null;
+  taste_mean_abs: number | null;
+  layers: InfluenceLayer[];
+  n_known_author: number;
+  author_layer_known_mean_abs: number | null;
+  passthrough: {
+    bump: number;
+    known_author: number | null;
+    n_known_author: number;
+    new_author: number | null;
+    n_new_author: number;
+  };
+}
+
+export type InfluenceSplitResponse =
+  | { status: "ready"; split: InfluenceSplit | null }
+  | { status: "computing" };
+
 /* ── Engine parameters (the public "How the Engine Works" page) ───────────────
    Live engine facts, read from committed data by /api/engine-parameters, so the
    Methodology page interpolates them instead of hardcoding drift-prone numbers.

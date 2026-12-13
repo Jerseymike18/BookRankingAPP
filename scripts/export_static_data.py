@@ -126,6 +126,7 @@ SIMPLE_ENDPOINTS: list[tuple[str, str, bool]] = [
     # the engine modules). Always builds from the DB, so it never legitimately
     # 404s. Deterministic (no timestamps/HEAD).
     ("/api/engine-parameters", "engine-parameters.json", False),
+    ("/api/influence-split", "influence-split.json", False),
 ]
 
 

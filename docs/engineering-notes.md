@@ -1360,3 +1360,30 @@ engine features must beat, and the raw dataset for a future public track-record 
     on the page**, and the former "What it can't do" limitations section is gone (owner decision,
     2026-07-21 — the `correction` payload block was removed with them); the layer itself stays retired
     and unwired in the engine and must never be described as active anywhere.
+
+## Reviews vs. taste split (`influence_split.py`)
+
+Owner question (2026-12-13): of a predicted score, how much is what readers online say
+and how much is my taste? The served pipeline is a chain, so the answer is measured by
+re-running it one layer at a time over the reader's unread predictions and recording the
+WA after each layer: the raw research vector (reviews) → rating-scale anchors →
+correlation smoothing → overall gap → genre layer → author layer → cold-start term
+(= the served WA). Every stage calls the engine's own functions; the layer moves sum
+exactly to served − reviews.
+
+Two measures, because "influence" means two things:
+
+- **Variance split** — with served = reviews + taste, `cov(served, x) / var(served)` for
+  each part. These sum to 1 and answer "what makes one prediction higher than another".
+  Owner's library, 2026-12-13: reviews 46% / taste 54% on unread predictions (39 / 61 on
+  rated books, leave-one-out). Taste widens the spread (SD 0.57 → 0.74).
+- **Pass-through** — raise every research score by 0.5 and measure how much of the
+  online-WA change reaches the prediction. ≈0.97 for an author the correction knows (the
+  author layer is a slope-1 offset); ≈0.78 for a new author (the genre line's slope below 1
+  compresses it, even after SLOPE_LIFT). Reviews steer; taste sets level and spread.
+
+The genre layer is the largest average mover (≈0.34 WA); the author layer is small on
+average only because most unread books are by new authors (≈0.42–0.46 where it applies).
+Cost is ~50 ms per book (the reference `correct_book` is pandas-bound), so the endpoint
+measures a deterministic 150-book sample, off the request path, cached per tenant.
+

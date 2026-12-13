@@ -29,6 +29,7 @@ import type {
   TrackRecord,
   EngineValidation,
   EngineParameters,
+  InfluenceSplitResponse,
   EffectiveWeights,
   ScoreAnchors,
   Profile,
@@ -1062,6 +1063,15 @@ export async function fetchEngineValidation(token?: ServerToken): Promise<Engine
   if (STATIC) return getJSON<EngineValidation | null>("engine-validation.json");
   const res = await apiFetch(`${API}/api/engine-validation`, { cache: "no-store" }, token);
   if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return res.json();
+}
+
+/** How much of the reader's predictions comes from the reviews vs their taste.
+ * "computing" while the first measurement runs server-side — poll again. */
+export async function fetchInfluenceSplit(token?: ServerToken): Promise<InfluenceSplitResponse> {
+  if (STATIC) return getJSON<InfluenceSplitResponse>("influence-split.json");
+  const res = await apiFetch(`${API}/api/influence-split`, { cache: "no-store" }, token);
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
 }

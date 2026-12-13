@@ -318,6 +318,33 @@ def get_research_cache(cache_name, title_key):
     return json.loads(row[0]) if row else None
 
 
+def get_research_cache_many(cache_name, title_keys):
+    """Bulk read of durable research-cache entries: {title_key: entry} for the
+    caller-normalized keys that exist. Read-only and best-effort — unlike the
+    single-key reader it never creates the table (so a local SQLite read can't
+    write to books.db), and any error, including a missing table, returns {}."""
+    keys = sorted({k for k in title_keys if k})
+    out = {}
+    if not keys:
+        return out
+    try:
+        con = _connect()
+        try:
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                marks = ",".join("?" * len(chunk))
+                for k, payload in con.execute(
+                        f"SELECT title_key, payload FROM research_cache "
+                        f"WHERE cache_name=? AND title_key IN ({marks})",
+                        (cache_name, *chunk)).fetchall():
+                    out[k] = json.loads(payload)
+        finally:
+            con.close()
+    except Exception:
+        return {}
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Public profiles (opt-in cross-user browse)
 # ---------------------------------------------------------------------------

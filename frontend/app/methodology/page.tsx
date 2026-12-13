@@ -1,4 +1,4 @@
-import { fetchEngineParameters, fetchEngineValidation } from "@/lib/api";
+import { fetchEngineParameters, fetchEngineValidation, fetchInfluenceSplit } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import MethodologyClient from "./MethodologyClient";
 
@@ -17,9 +17,12 @@ export default async function MethodologyPage() {
   // until the walk-forward artifacts exist, handled in the client. This is
   // decoupled from /track-record (personal, per-user) by design — the two
   // pages describe different things and can't silently redefine each other.
-  const [params, validation] = await Promise.all([
+  // The reviews-vs-taste split may still be "computing" on a reader's first visit;
+  // the client polls until it lands. A failure just hides the section.
+  const [params, validation, influence] = await Promise.all([
     fetchEngineParameters(token),
     fetchEngineValidation(token).catch(() => null),
+    fetchInfluenceSplit(token).catch(() => null),
   ]);
-  return <MethodologyClient params={params} validation={validation} />;
+  return <MethodologyClient params={params} validation={validation} influence={influence} />;
 }

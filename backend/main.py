@@ -5841,6 +5841,126 @@ def get_engine_parameters(user_id: str = Depends(auth.get_current_user_id),
     )
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# INFLUENCE SPLIT — how much of a prediction is the reviews vs the reader's taste
+# ─────────────────────────────────────────────────────────────────────────────
+# influence_split re-runs the served predict path layer by layer over a sample of
+# the reader's unread predictions (~7s of CPU for 150 books). Too slow for a
+# request, so it is cached per tenant, stale-while-revalidate, and computed on its
+# own single worker so it never queues behind (or delays) a cold-start refit. The
+# key tracks every input: the tenant's and the seed's engine epochs (library and
+# weights), the research-cache mtime, the unread-prediction set, and the anchors.
+_influence_cache = _LRUCache(_TENANT_CACHE_MAX)        # uid -> (key, payload|None)
+_influence_running: set = set()
+_influence_mu = threading.Lock()
+_influence_executor = _ThreadPoolExecutor(max_workers=1, thread_name_prefix="influence")
+
+
+def _influence_targets(uid):
+    con = db_backend.connect(db_write.DB, readonly=True)
+    try:
+        return [tuple(r) for r in con.execute(
+            "SELECT title, author, genre, words FROM recommendations "
+            "WHERE done=0 AND user_id=? ORDER BY id", (uid,)).fetchall()]
+    finally:
+        con.close()
+
+
+def _influence_key(uid, targets, anchors):
+    return (_engine_epoch.get(uid, 0), _engine_epoch.get(SEED_USER_ID, 0),
+            _research_cache_mtime(), hash(tuple(targets)),
+            json.dumps(anchors, sort_keys=True, default=str))
+
+
+def _with_durable(file_cache, cache_name, titles):
+    """The file cache plus durable-store entries for titles it lacks (one query)."""
+    import research_layer as _rl
+    missing = [t for t in titles if _rl.cache_lookup(file_cache, t) is None]
+    if not missing:
+        return file_cache
+    found = db_write.get_research_cache_many(
+        cache_name, [_rl.normalize_title(t) for t in missing])
+    if not found:
+        return file_cache
+    merged = dict(file_cache)
+    for t in missing:
+        e = found.get(_rl.normalize_title(t))
+        if e is not None:
+            merged[t] = e
+    return merged
+
+
+def _compute_influence(uid, key, targets, cold_term, anchors):
+    try:
+        import influence_split as isp
+        books_e, gw, gcw = _get_engine(uid)[:3]
+        corr_pool = _correction_pool(uid, books_e)
+        pairs, corr_models = _corr_statics(uid, corr_pool)
+        if pairs is None:
+            raise RuntimeError("correction statics unavailable")
+        titles = [t[0] for t in targets]
+        mem = _with_durable(_rp.load_cache(), _rp.CACHE, titles)
+        web_name = "web_grounded_cache.json"
+        web = _with_durable(_rp.load_cache(web_name), web_name, titles)
+        grounded = (_hybrid.grounded_components()
+                    if _hybrid is not None and _hybrid.HYBRID_SOURCING_DEFAULT else set())
+        payload = isp.build_influence_split(
+            targets, corr_pool, books_e, gw, gcw, mem, web, corr_models, pairs,
+            cold_term, grounded, remap=lambda s: sa.remap_scores(s, anchors))
+        _influence_cache[uid] = (key, payload)
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "influence split failed for a tenant", exc_info=True)
+    finally:
+        with _influence_mu:
+            _influence_running.discard(uid)
+
+
+@app.get("/api/influence-split")
+def get_influence_split(user_id: str = Depends(auth.get_current_user_id),
+                        user_md: dict = Depends(auth.get_current_user_metadata)):
+    """How much of the reader's predictions comes from what reviews say vs their own
+    taste (influence_split.py). Tenant-scoped, read-only, zero-API (cache-only).
+
+    Returns {"status": "ready", "split": payload|null} — null when too few cached
+    predictions to measure — or {"status": "computing"} while the first measurement
+    for this reader runs in the background (the page polls). A stale value is served
+    while a fresh one is computed. The static export computes synchronously."""
+    if _rp is None:
+        raise HTTPException(status_code=503, detail="Research engine unavailable.")
+    uid = _uid(user_id)
+    try:
+        targets = _influence_targets(uid)
+        anchors = sa.load_anchors(uid)
+    except Exception as e:
+        raise _server_error(e, "Could not read predictions")
+    key = _influence_key(uid, targets, anchors)
+    hit = _influence_cache.get(uid)
+    if hit is not None and hit[0] == key:
+        return {"status": "ready", "split": hit[1]}
+    cold_term = _get_cold_term(uid, user_md.get("word_count_pref"),
+                               user_md.get("fav_authors"), user_md.get("fav_genres"),
+                               user_md.get(STAR_GENRE_OFFSETS_KEY))
+    if os.environ.get("LEDGER_STATIC_EXPORT") == "1":
+        _compute_influence(uid, key, targets, cold_term, anchors)
+        hit = _influence_cache.get(uid)
+        return {"status": "ready", "split": hit[1] if hit else None}
+    with _influence_mu:
+        start = uid not in _influence_running
+        if start:
+            _influence_running.add(uid)
+    if start:
+        try:
+            _influence_executor.submit(_compute_influence, uid, key, targets,
+                                       cold_term, anchors)
+        except Exception:
+            with _influence_mu:
+                _influence_running.discard(uid)
+    if hit is not None:
+        return {"status": "ready", "split": hit[1]}
+    return {"status": "computing"}
+
+
 @app.get("/api/delta-log")
 def get_delta_log(user_id: str = Depends(auth.get_current_user_id)):
     """Prediction-vs-actual deltas for genuinely-read books, in reading order
