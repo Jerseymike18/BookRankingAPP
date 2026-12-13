@@ -58,6 +58,9 @@ Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwin
    Delta Log rows, Timeline year cards by their best book, search results, the reading cards atop Stats)
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
+   The **genre bands** in the Stats year chart (owner, 2026-12-13) reuse palette hues
+   through the `--genre-1…6` aliases (no blue — it means nonfiction there); they are
+   not tier colours and live on that chart only.
 
 Rule of thumb: if it changes a number, it's math (read-only); if it changes how an existing
 number is shown or sorted, it's presentation (fair game).

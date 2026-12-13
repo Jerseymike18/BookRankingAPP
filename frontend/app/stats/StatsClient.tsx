@@ -181,12 +181,15 @@ export const NO_SELECTION: ChartSelection = { kind: "all", year: null, genre: nu
 /** Fiction books per genre per year, for splitting the fiction stacks. */
 export type GenreCount = { year: number; genre: string; books: number };
 
-/** A genre's shade of the fiction colour: the most-read genre is full sage,
- *  each next one a step lighter (mixed toward the surface), so every genre
- *  stays inside the fiction hue — no new colours. */
-function genreShade(i: number, n: number): string {
-  const pct = n <= 1 ? 100 : Math.round(100 - (i * 62) / (n - 1));
-  return `color-mix(in srgb, ${FICTION_COLOR} ${pct}%, var(--color-surface))`;
+/** A genre's colour in the fiction stacks: the --genre-N palette hues in
+ *  order of how much the genre is read (owner, 2026-12-13), so neighbouring
+ *  bands always differ. Past the sixth genre the hues come round again,
+ *  softened toward the surface so a repeat never reads as the same genre. */
+const GENRE_HUES = 6;
+function genreShade(i: number): string {
+  const hue = `var(--genre-${(i % GENRE_HUES) + 1})`;
+  const round = Math.floor(i / GENRE_HUES);
+  return round === 0 ? hue : `color-mix(in srgb, ${hue} ${round === 1 ? 55 : 32}%, var(--color-surface))`;
 }
 
 /** The strip under the year chart. `fiction`/`nonfiction` show only when both
@@ -215,7 +218,8 @@ export function YearChart({
   genres,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
-  /** Split each fiction stack by genre (and offer a genre key under the chart). */
+  /** Split each fiction stack into one band per genre (each band names its
+   *  genre on hover and filters to it on tap). */
   genres?: GenreCount[];
   selection?: ChartSelection;
   onSelect?: (next: ChartSelection) => void;
@@ -258,7 +262,7 @@ export function YearChart({
     }
     return m;
   }, [genres]);
-  const shadeOf = (g: string) => genreShade(genreOrder.indexOf(g), genreOrder.length);
+  const shadeOf = (g: string) => genreShade(genreOrder.indexOf(g));
   // A year's fiction stack, one band per genre (most-read at the bottom).
   const fictionStack = (r: (typeof data)[number]) => {
     const counts = byYear.get(r.year);
@@ -396,34 +400,9 @@ export function YearChart({
           );
         })}
       </div>
-      {/* Genre key: each fiction genre in its shade; tapping one picks it
-          (within the picked year, if any). */}
-      {genreOrder.length > 0 && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-3 text-xs" aria-label="Fiction genres">
-          {genreOrder.map((g) => {
-            const on = selGenre === g;
-            const swatch = <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: shadeOf(g) }} />;
-            return onSelect ? (
-              <button key={g} type="button" aria-pressed={on}
-                onClick={() => pick({ kind: "fiction", year: selection.year, genre: g })}
-                className="flex items-center gap-1.5 px-2 py-0.5 -mx-1 rounded-full"
-                style={{
-                  color: on ? "var(--color-ink)" : "var(--color-muted)",
-                  background: on ? "var(--color-surface-2)" : "transparent",
-                  fontWeight: on ? 600 : 400,
-                  opacity: selGenre == null || on ? 1 : 0.6,
-                }}>
-                {swatch}{g}
-              </button>
-            ) : (
-              <span key={g} className="flex items-center gap-1.5" style={{ color: "var(--color-muted)" }}>{swatch}{g}</span>
-            );
-          })}
-        </div>
-      )}
       {onSelect && !active && (
         <p className="text-xs mt-3" style={{ color: "var(--color-faint)" }}>
-          Tap a bar, a year, a genre or a legend swatch to show just those books below.
+          Tap a bar, a genre band, a year or a legend swatch to show just those books below.
         </p>
       )}
       {/* All time — or the selection — in one small strip. */}
