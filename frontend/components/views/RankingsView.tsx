@@ -1109,8 +1109,11 @@ function PerTypeRankings({
   kind = "fiction",
   tierIndex,
   year,
+  genre = null,
   controls = true,
 }: {
+  /** A genre picked on the /stats chart (null = every genre). */
+  genre?: string | null;
   /** The genre / search / sort controls. Off when the /stats chart drives the list. */
   controls?: boolean;
   data: BooksResponse;
@@ -1128,7 +1131,8 @@ function PerTypeRankings({
   const [ownYearTab, setYearTab] = useState<YearTab>("all");
   const controlledYear = year !== undefined;
   const yearTab: YearTab = controlledYear ? (year == null ? "all" : String(year)) : ownYearTab;
-  const [genreFilter, setGenreFilter] = useState<string>("All genres");
+  const [ownGenre, setGenreFilter] = useState<string>("All genres");
+  const genreFilter = controls ? ownGenre : genre ?? "All genres";
   const [search, setSearch] = useState("");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
   // No table columns to expand any more — the sort picker simply offers every
@@ -1417,8 +1421,11 @@ function CombinedRankings({
   nonfiction,
   tierIndex,
   year = null,
+  genre = null,
   controls = true,
 }: {
+  /** A genre picked on the /stats chart (null = every genre). */
+  genre?: string | null;
   /** The genre / search / sort controls. Off when the /stats chart drives the list. */
   controls?: boolean;
   /** Only books read that year (null = every year) — the /stats year chart. */
@@ -1431,7 +1438,8 @@ function CombinedRankings({
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const onRefresh = useCallback(() => startRefresh(() => router.refresh()), [router]);
-  const [genreFilter, setGenreFilter] = useState<string>("All genres");
+  const [ownGenre, setGenreFilter] = useState<string>("All genres");
+  const genreFilter = controls ? ownGenre : genre ?? "All genres";
   const [search, setSearch] = useState("");
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
@@ -1555,7 +1563,7 @@ export default function RankingsView({
    *  Replaces the Fiction / Nonfiction / All toggle and the year tabs, and the
    *  stacks become the list's only control — no genre, search or sort picker;
    *  it always ranks by WA (owner, 2026-12-13). */
-  selection?: { kind: TypeScope; year: number | null };
+  selection?: { kind: TypeScope; year: number | null; genre?: string | null };
   fiction: BooksResponse;
   nonfiction: BooksResponse;
   combined: CombinedRankRow[];
@@ -1613,6 +1621,7 @@ export default function RankingsView({
           nonfiction={nonfiction}
           tierIndex={tierIndex && { fiction: tierIndex.fiction.all, nonfiction: tierIndex.nonfiction.all }}
           year={selection?.year ?? null}
+          genre={selection?.genre ?? null}
           controls={!selection}
         />
       ) : (
@@ -1623,6 +1632,7 @@ export default function RankingsView({
           kind={isNon ? "nonfiction" : "fiction"}
           tierIndex={tierIndex?.[isNon ? "nonfiction" : "fiction"]}
           year={selection ? selection.year : undefined}
+          genre={selection?.genre ?? null}
           controls={!selection}
         />
       )}

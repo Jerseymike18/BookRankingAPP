@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import type { Book, BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
 import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
-import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary } from "./StatsClient";
+import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary, type GenreCount } from "./StatsClient";
 import Glyph from "@/components/Glyph";
 import ReadingGoal from "@/components/ReadingGoal";
 
@@ -31,12 +31,24 @@ export default function StatsBrowser({
   tiers: RankingsTiers;
   initialType?: TypeScope;
 }) {
-  const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null });
+  const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null, genre: null });
+  // Fiction books per genre per year — the genre bands in each fiction stack.
+  const genreCounts = useMemo<GenreCount[]>(() => {
+    const m = new Map<string, GenreCount>();
+    for (const b of fiction.books) {
+      if (b.year_read == null || !b.genre) continue;
+      const k = `${b.year_read}|${b.genre}`;
+      const c = m.get(k) ?? { year: b.year_read, genre: b.genre, books: 0 };
+      c.books += 1;
+      m.set(k, c);
+    }
+    return [...m.values()];
+  }, [fiction.books]);
   const latestYear = stats.per_year.reduce<(typeof stats.per_year)[number] | null>(
     (m, r) => (m == null || r.year > m.year ? r : m), null);
-  const active = sel.kind !== "all" || sel.year != null;
+  const active = sel.kind !== "all" || sel.year != null || sel.genre != null;
   const label = [
-    sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
+    sel.genre ? sel.genre : sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
     sel.year != null ? String(sel.year) : null,
   ].filter(Boolean).join(" · ");
 
@@ -58,7 +70,7 @@ export default function StatsBrowser({
         avgWa: was.length ? was.reduce((x, w) => x + w, 0) / was.length : null,
       };
     };
-    const f = fiction.books.filter(inYear);
+    const f = fiction.books.filter((b) => inYear(b) && (sel.genre == null || b.genre === sel.genre));
     const nf = nonfiction.books.filter(inYear);
     if (sel.kind === "fiction") return [sum(label, f, [], false)];
     if (sel.kind === "nonfiction") return [sum(label, [], nf, false)];
@@ -91,6 +103,7 @@ export default function StatsBrowser({
             selection={sel}
             onSelect={setSel}
             summary={summary}
+            genres={genreCounts}
             goal={latestYear != null && (
               <ReadingGoal
                 year={latestYear.year}
