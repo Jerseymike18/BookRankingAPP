@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet";
 import Link from "next/link";
-import type { ReadingStatusResponse, StatusSlot, BookKind } from "@/lib/types";
+import type { ReadingStatusResponse, StatusSlot, BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
+import { fetchReadQueue, fetchNonfictionReadQueue } from "@/lib/api";
+import {
+  BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyBlurb,
+} from "@/app/read-queue/queue-parts";
 import { seriesLabel } from "@/lib/format";
 import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
@@ -21,17 +25,17 @@ function SlotCard({
   predicted,
   hero = false,
   onTap,
-  tapNote,
+  actions,
 }: {
   label: string;
   slot: StatusSlot | null;
   predicted: boolean;
   /** The book in your hands right now — drawn with the sage ring. */
   hero?: boolean;
-  /** Makes the card tappable (the current read opens its check-in sheet). */
+  /** Makes the card tappable (opens the book's sheet). */
   onTap?: () => void;
-  /** A small hint under the card saying what a tap does. */
-  tapNote?: string;
+  /** A row of buttons along the card's foot (the current read's actions). */
+  actions?: React.ReactNode;
 }) {
   const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
@@ -67,7 +71,7 @@ function SlotCard({
       {...(onTap && {
         role: "button",
         tabIndex: 0,
-        "aria-label": tapNote ? `${slot.title} — check in` : `Open ${slot.title}`,
+        "aria-label": `Open ${slot.title}`,
         onClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest("a")) onTap(); },
         onKeyDown: (e: React.KeyboardEvent) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); }
@@ -104,10 +108,107 @@ function SlotCard({
           ) : null}
         </div>
       </div>
-      {onTap && tapNote && (
-        <p className="text-xs" style={{ color: "var(--color-faint)" }}>{tapNote}</p>
-      )}
+      {actions && <div className="flex flex-wrap gap-1.5 mt-auto pt-0.5">{actions}</div>}
     </div>
+  );
+}
+
+/* ── The current read's actions ──────────────────────────────────────────
+   Check in (the mid-book journal), Prediction (everything the engine said
+   about it, as the To-Read panel shows it) and Rank it (Add a Book, seeded
+   with this book, for when it's finished). */
+
+const ACTION_BTN = "btn-quiet text-xs font-semibold px-3 py-1.5 rounded-lg";
+const QUIET = { color: "var(--color-ink)" } as const;
+const PRIMARY = { background: "var(--color-sage)", color: "var(--color-on-accent)" } as const;
+
+/** Add a Book, pre-filled with this book's title, author, genre and series. */
+function rankHref(slot: StatusSlot, kind: BookKind): string {
+  const q = new URLSearchParams({ kind, title: slot.title, author: slot.author });
+  if (slot.genre) q.set("genre", slot.genre);
+  if (slot.series) q.set("series", slot.series);
+  if (slot.series_number != null) q.set("series_number", String(slot.series_number));
+  return `/add-book?${q.toString()}`;
+}
+
+type AnyRec = (Recommendation & { kind: "fiction" }) | (NonfictionRecommendation & { kind: "nonfiction" });
+
+/** The current read's full prediction: the band, blurb, why-this-score and
+ *  every predicted component — read from the To-Read payload, never re-derived. */
+function PredictionSheet({ slot, kind, onClose }: { slot: StatusSlot; kind: BookKind; onClose: () => void }) {
+  const [rec, setRec] = useState<AnyRec | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    const load: Promise<AnyRec | undefined> = kind === "fiction"
+      ? fetchReadQueue(undefined, false).then((d) => {
+          const r = d.recommendations.find((x) => x.title === slot.title);
+          return r && { ...r, kind: "fiction" as const };
+        })
+      : fetchNonfictionReadQueue().then((d) => {
+          const r = d.recommendations.find((x) => x.title === slot.title);
+          return r && { ...r, kind: "nonfiction" as const };
+        });
+    load.then((r) => { if (live) setRec(r ?? null); }).catch(() => { if (live) setRec(null); });
+    return () => { live = false; };
+  }, [kind, slot.title]);
+  const low = rec?.wa_low ?? slot.wa_low;
+  const high = rec?.wa_high ?? slot.wa_high;
+  const label = rec?.interval_label ?? slot.interval_label;
+  return (
+    <BookDetailSheet
+      kind={kind}
+      title={slot.title}
+      author={slot.author}
+      score={slot.wa != null ? slot.wa.toFixed(2) : "—"}
+      scoreLabel="Predicted WA"
+      kicker={slot.rank != null ? `Currently reading · predicted #${slot.rank} of ${slot.total}` : "Currently reading"}
+      facts={[
+        slot.genre,
+        slot.series ? seriesLabel(slot.series, slot.series_number) : null,
+        rec?.words ? `${Math.round(rec.words / 1000)}k words` : null,
+      ]}
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        {low != null && high != null && (
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+            80% likely{" "}
+            <strong className="tabular-nums" style={{ color: "var(--color-ink)" }}>
+              {low.toFixed(2)}–{high.toFixed(2)}
+            </strong>
+            {label ? ` (${label})` : ""}
+            {(rec?.kind === "fiction" ? rec.interval_stale : slot.interval_stale) ? " · stale" : ""}
+          </p>
+        )}
+        {rec === undefined && (
+          <p className="text-sm" style={{ color: "var(--color-faint)" }}>Loading the prediction…</p>
+        )}
+        {rec === null && slot.wa == null && (
+          <p className="text-sm" style={{ color: "var(--color-faint)" }}>
+            No prediction yet. <Link href="/predict" className="underline" style={{ color: "var(--color-sage)" }}>Predict it</Link>
+          </p>
+        )}
+        {rec?.kind === "fiction" && <FictionPrediction rec={rec} />}
+        {rec?.kind === "nonfiction" && (
+          <>
+            <BlurbBlock blurb={rec.blurb} />
+            <NonfictionComponentScores components={rec.components} />
+          </>
+        )}
+        <BuyLink title={slot.title} author={slot.author} />
+      </div>
+    </BookDetailSheet>
+  );
+}
+
+function FictionPrediction({ rec }: { rec: Recommendation }) {
+  const { blurb } = useLazyBlurb(rec.title, rec.blurb);
+  return (
+    <>
+      <BlurbBlock blurb={blurb} />
+      <WhyThisScore why={rec.why} genre={rec.genre} wa={rec.wa} />
+      <ComponentScores components={rec.components} genre={rec.genre} />
+    </>
   );
 }
 
@@ -116,7 +217,7 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
   const [checkIn, setCheckIn] = useState(false);
-  const [open, setOpen] = useState<"last" | "next" | null>(null);
+  const [open, setOpen] = useState<"last" | "next" | "current" | null>(null);
   const current = status.currently_reading;
   const last = status.last_read;
   const next = status.reading_next;
@@ -128,8 +229,23 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
         slot={status.currently_reading}
         predicted={true}
         hero
-        onTap={current && !readOnly ? () => setCheckIn(true) : undefined}
-        tapNote="Tap to check in · log progress and a gut score"
+        actions={current && (
+          <>
+            {!readOnly && (
+              <button type="button" onClick={() => setCheckIn(true)} className={ACTION_BTN} style={QUIET}>
+                Check in
+              </button>
+            )}
+            <button type="button" onClick={() => setOpen("current")} className={ACTION_BTN} style={QUIET}>
+              Prediction
+            </button>
+            {!readOnly && (
+              <Link href={rankHref(current, kind)} className={ACTION_BTN} style={PRIMARY}>
+                Rank it
+              </Link>
+            )}
+          </>
+        )}
       />
       <SlotCard label="Reading Next" slot={next} predicted={true} onTap={next ? () => setOpen("next") : undefined} />
       {open === "last" && last && (
@@ -153,6 +269,9 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
           onClose={() => setOpen(null)}
         />
       )}
+      {open === "current" && current && (
+        <PredictionSheet slot={current} kind={kind} onClose={() => setOpen(null)} />
+      )}
       {checkIn && current && (
         <BottomSheet label={`Check in on ${current.title}`} onClose={() => setCheckIn(false)}>
           <MidBookReviews slot={current} kind={kind} bare />
@@ -163,8 +282,8 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
 }
 
 /* ── Reading status panel ─────────────────────────────────────────────────
-   Last read / currently reading / reading next (tap the current read to check
-   in). It leads the Stats page; /reading redirects there. No Fiction /
+   Last read / currently reading / reading next (the current read carries
+   Check in / Prediction / Rank it buttons). It leads the Stats page; /reading redirects there. No Fiction /
    Nonfiction tabs: the fiction row always shows, and a nonfiction row joins
    it only while a nonfiction book is actually being read (or when nonfiction
    is the only track with anything to show). */

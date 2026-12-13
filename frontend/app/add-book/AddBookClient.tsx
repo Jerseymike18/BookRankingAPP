@@ -272,12 +272,25 @@ function ScoreGrid({
 
 /* ── Main component ─────────────────────────────────────────────────────── */
 
+export type AddBookSeed = {
+  kind: BookKind;
+  title: string;
+  author: string;
+  genre: string;
+  series: string;
+  seriesNumber: number | null;
+};
+
 export default function AddBookClient({
   validGenres,
   showImportHint = true,
   initialKind = "fiction",
   shelfCounts,
+  seed,
 }: {
+  /** A book to rank, from Stats' "Rank it" on the current read (?title=…).
+   *  Fills the details; a stored draft of the same book still wins. */
+  seed?: AddBookSeed;
   categoryOrder: string[];
   validGenres: string[];
   /** The shelf read most — the form opens on it (a restored draft still wins). */
@@ -371,7 +384,15 @@ export default function AddBookClient({
        initializer: the page is server-rendered, so reading storage during the
        first client render would make that render disagree with the server's
        markup. These run once, behind the ref guard, in one batch. */
-    if (d && !isEmptyAddBookDraft(d)) {
+    if (seed && !(d && !isEmptyAddBookDraft(d) && d.kind === seed.kind && d.title === seed.title)) {
+      setKind(seed.kind);
+      setTitle(seed.title);
+      setAuthor(seed.author);
+      if (seed.kind === "fiction" && seed.genre && validGenres.includes(seed.genre)) setGenre(seed.genre);
+      setSeries(seed.series);
+      setSeriesNumber(seed.seriesNumber);
+      setScores(defaultScores(seed.kind));
+    } else if (d && !isEmptyAddBookDraft(d)) {
       setKind(d.kind);
       setTitle(d.title);
       setAuthor(d.author);
