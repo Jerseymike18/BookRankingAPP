@@ -216,6 +216,11 @@
       "books": 1
     },
     {
+      "author": "Andy Weir",
+      "avg_wa": 7.02,
+      "books": 1
+    },
+    {
       "author": "Arthur C. Clarke",
       "avg_wa": 6.77,
       "books": 1
@@ -228,11 +233,6 @@
     {
       "author": "Theodore Dreiser",
       "avg_wa": 6.56,
-      "books": 1
-    },
-    {
-      "author": "Andy Weir",
-      "avg_wa": 6.5,
       "books": 1
     },
     {
@@ -305,6 +305,13 @@
       "genre": "Literary Fantasy"
     },
     {
+      "avg_total_average": 7.22,
+      "avg_wa": 7.5,
+      "avg_words": 113500.0,
+      "books": 6,
+      "genre": "Science Fiction (Hard)"
+    },
+    {
       "avg_total_average": 5.99,
       "avg_wa": 7.38,
       "avg_words": 40500.0,
@@ -312,17 +319,10 @@
       "genre": "Classical Drama"
     },
     {
-      "avg_total_average": 7.07,
-      "avg_wa": 7.35,
-      "avg_words": 114429.0,
-      "books": 7,
-      "genre": "Science Fiction (Hard)"
-    },
-    {
-      "avg_total_average": 7.29,
-      "avg_wa": 7.33,
-      "avg_words": 170272.0,
-      "books": 35,
+      "avg_total_average": 7.26,
+      "avg_wa": 7.32,
+      "avg_words": 168875.0,
+      "books": 36,
       "genre": "Science Fiction (Soft)"
     },
     {
@@ -350,7 +350,7 @@
   "per_year": [
     {
       "avg_total_average": 7.27,
-      "avg_wa": 7.49,
+      "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
       "year": 2025

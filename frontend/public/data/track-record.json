@@ -1015,8 +1015,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.747,
-      "actual_wa": 6.5048,
+      "abs_error": 0.2323,
+      "actual_wa": 7.0194,
       "author": "Andy Weir",
       "genre": "Science Fiction (Hard)",
       "pool_size": 73,
@@ -1024,7 +1024,7 @@
       "predicted_wa": 7.2518,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.747,
+      "signed_error": 0.2323,
       "title": "Project Hail Mary",
       "year_read": 2025
     },
@@ -2151,9 +2151,9 @@
   ],
   "headline": {
     "n_books": 153,
-    "naive_wa_mae": 0.8932,
-    "raw_wa_mae": 0.6402,
-    "wa_mae": 0.5226
+    "naive_wa_mae": 0.8893,
+    "raw_wa_mae": 0.6368,
+    "wa_mae": 0.5192
   },
   "interval_coverage": {
     "served_conformal": {
@@ -2172,9 +2172,9 @@
     },
     {
       "genre": "Science Fiction (Hard)",
-      "honest_mae": 0.7144,
+      "honest_mae": 0.6887,
       "n": 20,
-      "raw_mae": 0.6557
+      "raw_mae": 0.6299
     },
     {
       "genre": "Science Fiction (Soft)",

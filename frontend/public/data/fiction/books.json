@@ -5475,6 +5475,52 @@
       "year_read": 2025
     },
     {
+      "author": "Andy Weir",
+      "category_avgs": {
+        "Aesthetics": 7.3875,
+        "Character": 8.225,
+        "Story": 7.72,
+        "Theme": 7.5,
+        "Worldbuilding": 0.0
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.7,
+          "Prose": 7.2
+        },
+        "Character": {
+          "Depth": 8.2,
+          "Emotional Impact": 9.5,
+          "Motivations": 7.4
+        },
+        "Story": {
+          "Action": 5.4,
+          "Ending": 8.7,
+          "Entertainment": 8.1,
+          "Plot": 8.2
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.5
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 120,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "project-hail-mary",
+      "title": "Project Hail Mary",
+      "wa": 7.0194,
+      "words": 120000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
       "author": "Matt Dinniman",
       "category_avgs": {
         "Aesthetics": 6.4,
@@ -5510,7 +5556,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 120,
+      "rank": 121,
       "series": "Dungeon Crawler Carl",
       "series_number": 2,
       "slug": "carl-s-doomsday-scenario",
@@ -5556,7 +5602,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 121,
+      "rank": 122,
       "series": "Ender's Game",
       "series_number": 2,
       "slug": "ender-in-exile",
@@ -5602,7 +5648,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 122,
+      "rank": 123,
       "series": "Ender's Game",
       "series_number": 3,
       "slug": "xenocide",
@@ -5648,7 +5694,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 123,
+      "rank": 124,
       "series": "The Broken Earth",
       "series_number": 1,
       "slug": "the-fifth-season",
@@ -5694,7 +5740,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 124,
+      "rank": 125,
       "series": "Gentleman Bastards",
       "series_number": 2,
       "slug": "red-seas-under-red-skies",
@@ -5740,7 +5786,7 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 125,
+      "rank": 126,
       "series": "Standalone",
       "series_number": null,
       "slug": "rendezvous-with-rama",
@@ -5786,7 +5832,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 126,
+      "rank": 127,
       "series": "The Burning",
       "series_number": 2,
       "slug": "the-fires-of-vengeance",
@@ -5832,7 +5878,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 127,
+      "rank": 128,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 1,
       "slug": "the-dragonbone-chair",
@@ -5878,7 +5924,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 128,
+      "rank": 129,
       "series": "Standalone",
       "series_number": null,
       "slug": "there-is-no-antimemetics-division",
@@ -5924,7 +5970,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 129,
+      "rank": 130,
       "series": "Standalone",
       "series_number": null,
       "slug": "sister-carrie",
@@ -5970,7 +6016,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 130,
+      "rank": 131,
       "series": "The Burning",
       "series_number": 1,
       "slug": "the-rage-of-dragons",
@@ -6016,7 +6062,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 131,
+      "rank": 132,
       "series": "Thrawn Trilogy",
       "series_number": 2,
       "slug": "dark-force-rising",
@@ -6062,7 +6108,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 132,
+      "rank": 133,
       "series": "Ender's Shadow",
       "series_number": 5,
       "slug": "shadows-in-flight",
@@ -6108,7 +6154,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 133,
+      "rank": 134,
       "series": "The Broken Earth",
       "series_number": 3,
       "slug": "the-stone-sky",
@@ -6117,52 +6163,6 @@
       "words": 110000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "Andy Weir",
-      "category_avgs": {
-        "Aesthetics": 7.5333,
-        "Character": 8.0429,
-        "Story": 7.725,
-        "Theme": 7.5,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.7,
-          "Prose": 7.2
-        },
-        "Character": {
-          "Depth": 8.2,
-          "Emotional Impact": 9.5,
-          "Motivations": 7.4
-        },
-        "Story": {
-          "Action": 5.4,
-          "Ending": 8.7,
-          "Entertainment": 8.1,
-          "Plot": 8.2
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.5
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 134,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "project-hail-mary",
-      "title": "Project Hail Mary",
-      "wa": 6.5048,
-      "words": 120000,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Matt Dinniman",

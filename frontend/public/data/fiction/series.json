@@ -295,13 +295,13 @@
       "weakest_pct": 0.3718
     },
     {
-      "adjusted_wa": 7.759,
+      "adjusted_wa": 7.754,
       "author": "Orson Scott Card",
       "avg_total_average": 7.73,
       "avg_wa": 7.88,
       "books": 5,
       "complete": true,
-      "consistency": -0.201,
+      "consistency": -0.206,
       "evidence": 0.0,
       "finale": -0.027,
       "finale_lift": -0.18,
@@ -313,7 +313,7 @@
       "trajectory": -0.239,
       "trajectory_rise": -2.23,
       "unfinished": 0.0,
-      "weakest_pct": 0.2179
+      "weakest_pct": 0.2115
     },
     {
       "adjusted_wa": 7.726,
@@ -442,13 +442,13 @@
       "weakest_pct": 0.1282
     },
     {
-      "adjusted_wa": 6.401,
+      "adjusted_wa": 6.397,
       "author": "Evan Winter",
       "avg_total_average": 6.65,
       "avg_wa": 6.64,
       "books": 2,
       "complete": false,
-      "consistency": -0.167,
+      "consistency": -0.17,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -460,7 +460,7 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": -0.1,
-      "weakest_pct": 0.1667
+      "weakest_pct": 0.1603
     },
     {
       "adjusted_wa": 6.179,

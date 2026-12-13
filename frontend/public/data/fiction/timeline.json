@@ -82,7 +82,7 @@
       {
         "author": "Andy Weir",
         "title": "Project Hail Mary",
-        "wa": 6.5
+        "wa": 7.02
       }
     ],
     "2025-2": [
@@ -1039,11 +1039,11 @@
       "aesthetics": 7.97,
       "authors": 3,
       "avg_total_average": 7.43,
-      "avg_wa": 7.59,
+      "avg_wa": 7.66,
       "avg_words": 210714.0,
       "books": 7,
       "character": 7.45,
-      "genres": 3,
+      "genres": 2,
       "month": 12,
       "story": 8.12,
       "theme": 7.75,
@@ -1273,7 +1273,7 @@
   "rows": [
     {
       "aesthetics": 7.42,
-      "avg_wa": 7.49,
+      "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
       "character": 7.53,

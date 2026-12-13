@@ -2091,6 +2091,44 @@
       "year_read": 2025
     },
     {
+      "author": "Andy Weir",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.7,
+          "Prose": 7.2
+        },
+        "Character": {
+          "Depth": 8.2,
+          "Emotional Impact": 9.5,
+          "Motivations": 7.4
+        },
+        "Story": {
+          "Action": 5.4,
+          "Ending": 8.7,
+          "Entertainment": 8.1,
+          "Plot": 8.2
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.5
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 56,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "D",
+      "title": "Project Hail Mary",
+      "wa": 7.0194,
+      "words": 120000,
+      "year_read": 2025
+    },
+    {
       "author": "Orson Scott Card",
       "components": {
         "Aesthetics": {
@@ -2119,7 +2157,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 56,
+      "rank": 57,
       "series": "Ender's Game",
       "series_number": 2,
       "tier": "D",
@@ -2157,7 +2195,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 57,
+      "rank": 58,
       "series": "Ender's Game",
       "series_number": 3,
       "tier": "D",
@@ -2195,7 +2233,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 58,
+      "rank": 59,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 1,
       "tier": "D",
@@ -2233,7 +2271,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 59,
+      "rank": 60,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -2271,7 +2309,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 60,
+      "rank": 61,
       "series": "Thrawn Trilogy",
       "series_number": 2,
       "tier": "D",
@@ -2309,51 +2347,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 61,
+      "rank": 62,
       "series": "Ender's Shadow",
       "series_number": 5,
       "tier": "D",
       "title": "Shadows in Flight",
       "wa": 6.5276,
       "words": 43000,
-      "year_read": 2025
-    },
-    {
-      "author": "Andy Weir",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.7,
-          "Prose": 7.2
-        },
-        "Character": {
-          "Depth": 8.2,
-          "Emotional Impact": 9.5,
-          "Motivations": 7.4
-        },
-        "Story": {
-          "Action": 5.4,
-          "Ending": 8.7,
-          "Entertainment": 8.1,
-          "Plot": 8.2
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.5
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 62,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "D",
-      "title": "Project Hail Mary",
-      "wa": 6.5048,
-      "words": 120000,
       "year_read": 2025
     },
     {
