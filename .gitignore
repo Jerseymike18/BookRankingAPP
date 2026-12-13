@@ -49,3 +49,6 @@ validation/book_text.db
 # Local record of which readers' saved recs carry the folded cold-start term
 # (backend/main.py _fold_saved_recs; live keeps it in app_state).
 .cold_fold_state.json
+
+# Third-party datasets (UCSD Goodreads 2017: academic use only, never committed)
+external/
