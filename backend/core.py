@@ -1676,6 +1676,58 @@ class SetYearRequest(BaseModel):
 # TIMELINE
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── Rereads on the year views ─────────────────────────────────────────────────
+# A reread book counts in the year of every read (owner, 2026-12-14). The book's
+# own row is its latest read; each earlier read is shown as a copy of that row
+# placed in the earlier read's year and month, carrying the book's CURRENT scores
+# (the latest read's scores are the book's everywhere). The engine never sees
+# these copies: they exist only inside the timeline rollups below.
+_READ_MARK = "\u2063"   # INVISIBLE SEPARATOR — a key suffix no real title has
+
+
+def _with_earlier_reads(books, month_map: dict, kind: str, user_id: str):
+    """(frame, month_map) with one row per earlier read added, for the timeline."""
+    earlier = db_write.earlier_reads_by_title(kind, user_id=user_id)
+    if not earlier or not len(books):
+        return books, month_map
+    extra, mm = [], dict(month_map)
+    for _, row in books.iterrows():
+        for i, r in enumerate(earlier.get(row["Book"], [])):
+            if r.get("year_read") is None:
+                continue
+            copy = row.copy()
+            key = f'{row["Book"]}{_READ_MARK}{i}'
+            copy["Book"] = key
+            copy["Year"] = r["year_read"]
+            extra.append(copy)
+            if r.get("read_month"):
+                mm[key.strip().lower()] = int(r["read_month"])
+    if not extra:
+        return books, month_map
+    aug = pd.concat([books, pd.DataFrame(extra)], ignore_index=True)
+    aug.attrs = dict(books.attrs)
+    return aug, mm
+
+
+def _reread_titles(kind: str, user_id: str) -> set:
+    return set(db_write.earlier_reads_by_title(kind, user_id=user_id))
+
+
+def _unmark_reads(months: list, rereads: set) -> list:
+    """Strip the copy keys back to the title, and flag the LATEST read of a
+    reread book (`reread: true`) in the month lists."""
+    for m in months:
+        if m.get("top_book"):
+            m["top_book"] = str(m["top_book"]).split(_READ_MARK)[0]
+        for b in m.get("book_list", []):
+            t = str(b.get("title", ""))
+            if _READ_MARK in t:
+                b["title"] = t.split(_READ_MARK)[0]
+            elif t in rereads:
+                b["reread"] = True
+    return months
+
+
 def _split_month_books(months: list) -> dict:
     """Move each month row's `book_list` into {"<year>-<month>": [...]}, so the
     month rows keep their flat stat-only shape (the frontend types them with a

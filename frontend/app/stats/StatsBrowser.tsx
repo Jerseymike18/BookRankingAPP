@@ -1,5 +1,6 @@
 "use client";
 
+import { readIn, readsInYear, readYears } from "@/lib/reads";
 import EmptyState from "@/components/EmptyState";
 import { useMemo, useState } from "react";
 import type { Book, BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
@@ -36,11 +37,14 @@ export default function StatsBrowser({
   const genreCounts = useMemo<GenreCount[]>(() => {
     const m = new Map<string, GenreCount>();
     for (const b of fiction.books) {
-      if (b.year_read == null || !b.genre) continue;
-      const k = `${b.year_read}|${b.genre}`;
-      const c = m.get(k) ?? { year: b.year_read, genre: b.genre, books: 0 };
-      c.books += 1;
-      m.set(k, c);
+      if (!b.genre) continue;
+      // A reread counts in every year it was read.
+      for (const y of readYears(b)) {
+        const k = `${y}|${b.genre}`;
+        const c = m.get(k) ?? { year: y, genre: b.genre, books: 0 };
+        c.books += readsInYear(b, y);
+        m.set(k, c);
+      }
     }
     return [...m.values()];
   }, [fiction.books]);
@@ -55,11 +59,11 @@ export default function StatsBrowser({
   // The strip under the chart follows the selection: every read book when
   // nothing is picked, else just the picked track and/or year.
   const summary = useMemo<ChartSummary[]>(() => {
-    const inYear = (b: { year_read: number | null }) => sel.year == null || b.year_read === sel.year;
+    const inYear = (b: Book) => sel.year == null || readIn(b, sel.year);
     const sum = (lbl: string, f: Book[], nf: Book[], split: boolean): ChartSummary => {
       const all = [...f, ...nf];
       const was = all.map((b) => b.wa).filter((w) => Number.isFinite(w) && w > 0);
-      const years = new Set(all.map((b) => b.year_read).filter((y) => y != null));
+      const years = new Set(all.flatMap((b) => readYears(b)));
       return {
         label: lbl,
         books: all.length,
@@ -111,7 +115,7 @@ export default function StatsBrowser({
                   // The card's own count, so the goal and the big number agree.
                   books: latestYear.books,
                   words: [...fiction.books, ...nonfiction.books]
-                    .filter((b) => b.year_read === latestYear.year)
+                    .filter((b) => readIn(b, latestYear.year))
                     .reduce((n, b) => n + (b.words ?? 0), 0),
                 }}
               />

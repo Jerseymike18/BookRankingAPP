@@ -8,6 +8,7 @@ import type {
   BookKind,
   RepredictHandle,
   RepredictPoll,
+  BookRead,
 } from "../types";
 import { slugify } from "../slug";
 import { API, STATIC, type ServerToken, apiFetch, assertWritable, base, getJSON } from "./http";
@@ -311,4 +312,34 @@ export async function deleteCheckpoint(id: string): Promise<void> {
     const data = await res.json().catch(() => ({}));
     throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
   }
+}
+
+/* ── Rereads ──────────────────────────────────────────────────────────── */
+
+/** Log a reread: the current scores become an earlier read, these the book's own. */
+export async function logReread(
+  kind: BookKind,
+  title: string,
+  scores: Record<string, number | null>,
+  yearRead: number,
+  readMonth: number | null,
+): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}/reread`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scores, year_read: yearRead, read_month: readMonth }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
+}
+
+/** A book's earlier reads, oldest first. The static showcase has none. */
+export async function fetchBookReads(kind: BookKind, title: string): Promise<BookRead[]> {
+  if (STATIC) return [];
+  const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}/reads`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return (await res.json()).reads;
 }

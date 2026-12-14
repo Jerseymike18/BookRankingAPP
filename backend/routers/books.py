@@ -33,6 +33,8 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
     # Month read (1-12, or absent): display only — the Stats breakdowns' "rank when
     # you read it" cuts the library at the month each book was finished.
     month_map = core._read_month_map(user_id, "books")
+    # Earlier reads (rereads): their years, so year views count both (display only).
+    earlier = db_write.earlier_reads_by_title("fiction", user_id=user_id)
 
     # Convert to a list of dicts that JSON can handle cleanly
     result = []
@@ -47,6 +49,7 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
             "year": core._clean(row.get("Year")),
             "year_read": core._clean(row.get("Year")),
             "read_month": month_map.get((row["Book"] or "").strip().lower()),
+            "earlier_reads": earlier.get(row["Book"], []),
             "wa": round(float(row["WA"]), 4),
             "components": {},
             "category_avgs": {
@@ -582,3 +585,48 @@ def restore_book(req: RestoreBookRequest, user_id: str = Depends(auth.get_curren
         _run_write(db_write.set_status, req.title, req.status, user_id=user_id)
     core._invalidate_engine(user_id)
     return {"ok": True}
+
+
+# ── Rereads ──────────────────────────────────────────────────────────────────
+class RereadRequest(BaseModel):
+    scores: dict[str, Optional[float]]
+    year_read: int
+    read_month: Optional[int] = None
+
+
+@router.post("/api/books/{title}/reread")
+def reread_book(title: str, req: RereadRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Log a reread: the current scores, year and month become an earlier read
+    (book_reads) and the new ones become the book's own (db_write.log_reread)."""
+    _run_write(db_write.log_reread, "fiction", title, req.scores, req.year_read,
+               req.read_month, user_id=user_id)
+    core._invalidate_engine(user_id)
+    return {"ok": True}
+
+
+@router.get("/api/books/{title}/reads")
+def book_reads(title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """A book's earlier reads, oldest first, each with its scores and the WA and
+    category averages those scores give under TODAY's genre weights (the engine's
+    own roll-up, the same call as /api/books/preview). Display only."""
+    books, gw, gcw = core._get_engine(user_id)[:3]
+    match = books[books["Book"] == title]
+    if not len(match):
+        raise HTTPException(status_code=404, detail="No such book.")
+    genre = str(match.iloc[0]["Genre"])
+    cat_comps = books.attrs["category_components"]
+    out = []
+    for r in db_write.list_book_reads("fiction", title, user_id=user_id):
+        sc = {c: float(v) for c, v in r["scores"].items() if v is not None}
+        wa = core._rp._wa_from_components(sc, genre, gw, gcw) if core._rp is not None else None
+        out.append({
+            "year_read": r["year_read"], "read_month": r["read_month"], "recorded_at": r["recorded_at"],
+            "wa": core._clean(round(float(wa), 4)) if wa is not None else None,
+            "category_avgs": {
+                cat: core._clean(round(float(db_loader._weighted_cat_avg(sc, genre, cat, gcw)), 4))
+                for cat in db_loader.CATEGORY_OF_INTEREST
+            },
+            "components": {cat: {c: core._clean(r["scores"].get(c)) for c in comps}
+                           for cat, comps in cat_comps.items()},
+        })
+    return {"reads": out}

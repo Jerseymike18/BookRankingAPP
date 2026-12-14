@@ -780,6 +780,145 @@ def _ensure_checkpoints():
     _checkpoints_ensured = True
 
 
+# ---------------------------------------------------------------------------
+# REREADS — book_reads (owner-authorized schema task, 2026-12-14)
+# ---------------------------------------------------------------------------
+# One row per EARLIER read of a rated book. The book's own row (books /
+# nonfiction_books) always holds the LATEST read — its scores are the book's
+# scores everywhere (rankings, engine) — so the engine never reads this table.
+# Year-based pages also count each earlier read in its own year (display only).
+# Joined to the book by (user_id, kind, title): a rename cascades here; a delete
+# leaves the rows (so Undo of a delete brings the history straight back), and
+# every reader of this table filters to titles that still exist.
+_book_reads_ensured = False
+
+
+def _ensure_book_reads():
+    global _book_reads_ensured
+    if _book_reads_ensured:
+        return
+    con = _connect()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS book_reads (
+            id          TEXT NOT NULL PRIMARY KEY,
+            user_id     TEXT NOT NULL,
+            kind        TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            year_read   INTEGER,
+            read_month  INTEGER,
+            scores      TEXT NOT NULL,
+            recorded_at TEXT NOT NULL
+        )""")
+    con.commit()
+    con.close()
+    _book_reads_ensured = True
+
+
+def log_reread(kind, title, new_scores, year_read, read_month=None, user_id=None):
+    """Record a reread of a rated book, in ONE transaction: the book's current
+    scores, year and month move into book_reads as an earlier read, and the new
+    scores, year and month become the book's own. Reading order (read_seq) and
+    everything else on the row are kept. New scores are validated like a new
+    book's (fiction: every non-worldbuilding component; nonfiction: range only).
+    A component the new rating leaves out is cleared. Returns True on success,
+    False otherwise (reason printed with ✗)."""
+    import json as _json
+    import uuid as _uuid
+    import datetime as _dt
+    _ensure_book_reads()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = None
+    try:
+        if kind not in ("fiction", "nonfiction"):
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        table = "books" if kind == "fiction" else "nonfiction_books"
+        comps = FICTION_COMPONENTS if kind == "fiction" else NONFICTION_COMPONENTS
+        clean = {c: (float(v) if v is not None else None) for c, v in (new_scores or {}).items()}
+        if kind == "fiction":
+            _validate_scores(clean, require_all=True)
+        else:
+            _validate_nonfiction_scores(clean, require_all=False)
+            if not any(v is not None for v in clean.values()):
+                raise ValidationError("A reread needs at least one score.")
+        if year_read is None or not (1900 <= int(year_read) <= 2100):
+            raise ValidationError(f"Year {year_read} is out of range (1900-2100).")
+        if read_month is not None and not (1 <= int(read_month) <= 12):
+            raise ValidationError(f"Month {read_month} is out of range (1-12).")
+
+        con = _connect()
+        quoted = ",".join(f'"{c}"' for c in comps)
+        row = con.execute(
+            f'SELECT year_read, read_month, {quoted} FROM {table} WHERE user_id=? AND title=?',
+            (uid, title)).fetchone()
+        if not row:
+            raise ValidationError(f"No book titled '{title}' found.")
+        old_scores = {c: row[2 + i] for i, c in enumerate(comps)}
+        _backup_once()
+        con.execute(
+            "INSERT INTO book_reads (id, user_id, kind, title, year_read, read_month, scores, recorded_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (_uuid.uuid4().hex, uid, kind, title, row[0], row[1],
+             _json.dumps(old_scores), _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
+        sets = ",".join(f'"{c}"=?' for c in comps)
+        vals = [clean.get(c) for c in comps]
+        extra, extra_vals = "", []
+        if kind == "nonfiction":
+            extra, extra_vals = ', "Total Average"=?', [_nonfiction_averages(clean)["Total Average"]]
+        con.execute(
+            f"UPDATE {table} SET {sets}, year_read=?, read_month=?{extra} WHERE user_id=? AND title=?",
+            vals + [int(year_read), int(read_month) if read_month is not None else None]
+            + extra_vals + [uid, title])
+        con.commit()
+        print(f"  ✓ Logged a reread of '{title}' ({year_read}); the earlier read is kept in its history.")
+        return True
+    except (ValidationError, TypeError, ValueError) as e:
+        if con is not None:
+            con.rollback()
+        print(f"  ✗ Reread not logged — {e}")
+        return False
+    finally:
+        if con is not None:
+            con.close()
+
+
+def list_book_reads(kind, title, user_id=None):
+    """The earlier reads of one book, oldest first: [{id, year_read, read_month,
+    scores, recorded_at}]. A read, kept here beside its writer."""
+    import json as _json
+    _ensure_book_reads()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        rows = con.execute(
+            "SELECT id, year_read, read_month, scores, recorded_at FROM book_reads "
+            "WHERE user_id=? AND kind=? AND title=?", (uid, kind, title)).fetchall()
+    finally:
+        con.close()
+    out = [{"id": r[0], "year_read": r[1], "read_month": r[2],
+            "scores": _json.loads(r[3] or "{}"), "recorded_at": r[4]} for r in rows]
+    out.sort(key=lambda r: ((r["year_read"] or 0), (r["read_month"] or 13), r["recorded_at"] or ""))
+    return out
+
+
+def earlier_reads_by_title(kind, user_id=None):
+    """{title: [{year_read, read_month}]} for every book of `kind` with earlier
+    reads (oldest first), for the year-based views. Titles that no longer exist
+    are the caller's to drop."""
+    _ensure_book_reads()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        rows = con.execute(
+            "SELECT title, year_read, read_month, recorded_at FROM book_reads "
+            "WHERE user_id=? AND kind=?", (uid, kind)).fetchall()
+    finally:
+        con.close()
+    out = {}
+    for t, y, m, rec in sorted(rows, key=lambda r: ((r[1] or 0), (r[2] or 13), r[3] or "")):
+        out.setdefault(t, []).append({"year_read": y, "read_month": m})
+    return out
+
+
 def _current_read_title(con, uid, kind):
     """The reader's current book title for `kind`, or None."""
     if kind == "fiction":
@@ -1424,6 +1563,7 @@ _ensure_weight_overrides()
 _ensure_score_anchors()
 _ensure_series_meta()
 _ensure_checkpoints()
+_ensure_book_reads()
 
 
 def _valid_genres(con, uid=None):
@@ -3674,6 +3814,13 @@ def update_book_metadata(current_title, table, fields, allow_new_genre=False, us
                                   (new_title, uid, current_title))
                 if cur.rowcount:
                     cascade[ref] = cur.rowcount
+            # Reread history is shared by both kinds, so it is matched on kind too.
+            reads_kind = {"books": "fiction", "nonfiction_books": "nonfiction"}.get(table)
+            if reads_kind:
+                cur = con.execute("UPDATE book_reads SET title=? WHERE user_id=? AND kind=? AND title=?",
+                                  (new_title, uid, reads_kind, current_title))
+                if cur.rowcount:
+                    cascade["book_reads"] = cur.rowcount
 
         con.commit()
 

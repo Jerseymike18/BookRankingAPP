@@ -8,6 +8,7 @@ import BottomSheet from "@/components/BottomSheet";
 import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import CompareView from "@/components/CompareView";
+import ReadHistory from "@/components/ReadHistory";
 import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
@@ -129,6 +130,8 @@ export default function BookDetailSheet({
       </div>
 
       {children && <div className="detail-body">{children}</div>}
+
+      {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
 

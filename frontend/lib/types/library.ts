@@ -97,6 +97,8 @@ export interface TimelineMonthBook {
   title: string;
   author: string;
   wa: number | null;
+  /** The latest read of a book read more than once (its earlier reads sit in their own months). */
+  reread?: boolean;
 }
 
 export interface TimelineResponse {

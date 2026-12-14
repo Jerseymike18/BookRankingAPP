@@ -19,6 +19,9 @@ export interface Book {
   year_read: number | null;
   /** Month finished (1–12); absent/null when only the year is known. Display only. */
   read_month?: number | null;
+  /** Earlier reads of a reread book, oldest first (this row is the latest read).
+   *  Year views count the book in each of these years too. */
+  earlier_reads?: EarlierRead[];
   wa: number;
   /** Present for nonfiction (its primary ranking score); absent for fiction. */
   total_average?: number | null;
@@ -77,4 +80,19 @@ export interface LookupResult {
   blurb: string;
   // "prediction" = filled from an existing prediction (no LLM call); "llm" = freshly researched.
   source?: "prediction" | "llm";
+}
+
+/** When an earlier read of a reread book happened. */
+export interface EarlierRead {
+  year_read: number | null;
+  read_month: number | null;
+}
+
+/** One earlier read with its own scores, as GET …/books/{title}/reads returns it.
+ *  `wa` / `category_avgs` are those scores under today's genre weights. */
+export interface BookRead extends EarlierRead {
+  recorded_at: string;
+  wa: number | null;
+  category_avgs: Record<string, number | null>;
+  components: CategoryComponents;
 }

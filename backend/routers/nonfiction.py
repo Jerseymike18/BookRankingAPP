@@ -109,7 +109,7 @@ def delete_nonfiction_genre(genre: str,
 NF_CAT_ORDER = nfe.NONFICTION_CATEGORY_ORDER  # ["Quality", "Aesthetics", "Theme"]
 
 
-def _nf_book_dict(row, cat_components, snum_map, month_map=None):
+def _nf_book_dict(row, cat_components, snum_map, month_map=None, earlier=None):
     """Shape one nonfiction row like the fiction book dict, plus total_average."""
     wa = row.get("WA")
     book = {
@@ -122,6 +122,7 @@ def _nf_book_dict(row, cat_components, snum_map, month_map=None):
         "year": core._clean(row.get("Year")),
         "year_read": core._clean(row.get("Year")),
         "read_month": (month_map or {}).get((row["Book"] or "").strip().lower()),
+        "earlier_reads": (earlier or {}).get(row["Book"], []),
         "wa": core._clean(round(float(wa), 4)) if wa is not None and wa == wa else None,
         "total_average": core._clean(round(float(row["Total Average"]), 4))
         if row["Total Average"] == row["Total Average"] else None,
@@ -150,7 +151,8 @@ def get_nf_books(user_id: str = Depends(auth.get_current_user_id)):
     cat_components = books.attrs["category_components"]
     snum_map = core._series_number_map("nonfiction_books", user_id)
     month_map = core._read_month_map(user_id, "nonfiction_books")
-    result = [_nf_book_dict(row, cat_components, snum_map, month_map) for _, row in bt.iterrows()]
+    earlier = db_write.earlier_reads_by_title("nonfiction", user_id=user_id)
+    result = [_nf_book_dict(row, cat_components, snum_map, month_map, earlier) for _, row in bt.iterrows()]
     result.sort(key=lambda b: (b["total_average"] is not None,
                                b["total_average"] or 0.0), reverse=True)
     for i, b in enumerate(result):
@@ -243,6 +245,8 @@ def get_nf_timeline(user_id: str = Depends(auth.get_current_user_id)):
     cats = list(NF_CAT_ORDER)
     if len(books) == 0:  # brand-new tenant: nfe.timeline indexes 'Year'
         return {"rows": [], "months": [], "categories": cats}
+    books, month_map = core._with_earlier_reads(
+        books, core._read_month_map(user_id, "nonfiction_books"), "nonfiction", user_id)
     tl = nfe.timeline(books)
     if tl.empty:
         return {"rows": [], "months": [], "categories": cats}
@@ -259,12 +263,13 @@ def get_nf_timeline(user_id: str = Depends(auth.get_current_user_id)):
         rows.append(rec)
     months = timeline_month.by_month(
         books,
-        core._read_month_map(user_id, "nonfiction_books"),
+        month_map,
         nfe.category_average,
         nfe.total_average,
         nfe._category_components(books),
         cats,
     )
+    core._unmark_reads(months, core._reread_titles("nonfiction", user_id))
     return {"rows": rows, "months": months, "month_books": core._split_month_books(months),
             "categories": cats}
 
@@ -898,3 +903,45 @@ def update_nf_queue(req: core.UpdateQueueRequest,
     except Exception as e:
         raise core._server_error(e)
     return {"ok": True, "message": buf.getvalue().strip().replace("✓", "").strip()}
+
+
+# ── Rereads ──────────────────────────────────────────────────────────────────
+class NfRereadRequest(BaseModel):
+    scores: dict[str, Optional[float]]
+    year_read: int
+    read_month: Optional[int] = None
+
+
+@router.post("/api/nonfiction/books/{title}/reread")
+def reread_nf_book(title: str, req: NfRereadRequest,
+                   user_id: str = Depends(auth.get_current_user_id)):
+    """Nonfiction mirror of POST /api/books/{title}/reread."""
+    from backend.routers.books import _run_write
+    _run_write(db_write.log_reread, "nonfiction", title, req.scores, req.year_read,
+               req.read_month, user_id=user_id)
+    core._invalidate_nf_engine(user_id)
+    return {"ok": True}
+
+
+@router.get("/api/nonfiction/books/{title}/reads")
+def nf_book_reads(title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """Nonfiction mirror of GET /api/books/{title}/reads (WA via the nonfiction
+    engine's own wa_from_components, at today's weights)."""
+    books, gw, gcw = core._get_nf_engine(user_id)
+    match = books[books["Book"] == title]
+    if not len(match):
+        raise HTTPException(status_code=404, detail="No such book.")
+    genre = match.iloc[0]["Genre"] or "Nonfiction"
+    cat_comps = books.attrs.get("category_components", {})
+    out = []
+    for r in db_write.list_book_reads("nonfiction", title, user_id=user_id):
+        sc = {c: float(v) for c, v in r["scores"].items() if v is not None}
+        wa, cat_avgs = nfe.wa_from_components(sc, genre, gw, gcw)
+        out.append({
+            "year_read": r["year_read"], "read_month": r["read_month"], "recorded_at": r["recorded_at"],
+            "wa": core._clean(round(float(wa), 4)),
+            "category_avgs": {cat: core._clean(round(float(v), 4)) for cat, v in cat_avgs.items()},
+            "components": {cat: {c: core._clean(r["scores"].get(c)) for c in cat_comps.get(cat, [])}
+                           for cat in NF_CAT_ORDER},
+        })
+    return {"reads": out}

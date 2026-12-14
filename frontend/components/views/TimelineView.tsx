@@ -396,10 +396,10 @@ function MonthlyTable({
                     {/* Sticky to the table's left edge so the shelf stays in view
                         when the wide table is scrolled sideways. */}
                     <div className="month-shelf sticky left-3" aria-label={`Books read in ${monthLabel(r)}`}>
-                      {books.map((b) => (
+                      {books.map((b, i) => (
                         <button
                           type="button"
-                          key={b.title}
+                          key={`${b.title}:${i}`}
                           className="month-shelf-item book-tap text-left"
                           aria-label={`${b.title}, details`}
                           onClick={() => onOpen(b)}
@@ -410,6 +410,9 @@ function MonthlyTable({
                             <BookCover title={b.title} author={b.author} className="w-full" />
                           )}
                           <span className="month-shelf-title">{b.title}</span>
+                          {b.reread && (
+                            <span className="block text-[11px] font-semibold" style={{ color: "var(--color-sage)" }}>Reread</span>
+                          )}
                         </button>
                       ))}
                     </div>

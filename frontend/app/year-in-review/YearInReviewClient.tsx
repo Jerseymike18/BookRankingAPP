@@ -1,5 +1,6 @@
 "use client";
 
+import { readIn } from "@/lib/reads";
 import { useEffect, useMemo, useState } from "react";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -95,7 +96,7 @@ export default function YearInReviewClient({
           years={[...years].reverse().map((y) => ({
             id: String(y),
             label: String(y),
-            count: library.filter((b) => b.book.year_read === y).length,
+            count: library.filter((b) => readIn(b.book, y)).length,
           }))}
           value={String(year)}
           onChange={(y) => setYear(Number(y))}

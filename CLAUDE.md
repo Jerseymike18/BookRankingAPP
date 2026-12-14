@@ -44,7 +44,10 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    explicit, owner-authorized schema task through `db_write`. Authorized additions so far:
    `series_meta` (series completeness — **no row = not complete**, which is load-bearing),
    `profiles`, `score_anchors`, the weight-override tables, `reading_checkpoints`
-   (mid-book reviews — display only, the engine never reads it), and the operational
+   (mid-book reviews — display only, the engine never reads it), `book_reads` (earlier
+   reads of a reread book — the book's own row is always the LATEST read and its scores
+   are the book's everywhere; year views count every read's year; the engine never
+   reads it; guard `test_rereads.py`), and the operational
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.

@@ -455,6 +455,9 @@ def get_timeline(user_id: str = Depends(auth.get_current_user_id)):
     books = core._get_engine(user_id)[0]
     if len(books) == 0:  # brand-new tenant: views_mod.timeline indexes 'Year'
         return {"rows": [], "months": [], "categories": views_mod.CATEGORY_ORDER}
+    # A reread counts in every year it was read (see core._with_earlier_reads).
+    books, month_map = core._with_earlier_reads(
+        books, core._read_month_map(user_id, "books"), "fiction", user_id)
     tl = views_mod.timeline(books)
     if tl.empty:
         return {"rows": [], "months": [], "categories": views_mod.CATEGORY_ORDER}
@@ -471,12 +474,13 @@ def get_timeline(user_id: str = Depends(auth.get_current_user_id)):
         rows.append(rec)
     months = timeline_month.by_month(
         books,
-        core._read_month_map(user_id, "books"),
+        month_map,
         views_mod.category_average,
         views_mod.total_average,
         views_mod._category_components(books),
         views_mod.CATEGORY_ORDER,
     )
+    core._unmark_reads(months, core._reread_titles("fiction", user_id))
     return {"rows": rows, "months": months, "month_books": core._split_month_books(months),
             "categories": views_mod.CATEGORY_ORDER}
 
@@ -544,11 +548,15 @@ def get_combined_stats(user_id: str = Depends(auth.get_current_user_id)):
 
     years: dict = {}
     for bt, key in ((fbt, "fiction"), (nbt, "nonfiction")):
+        # A reread counts in every year it was read: its own year plus each
+        # earlier read's (book_reads; titles no longer in the library are dropped).
+        earlier = db_write.earlier_reads_by_title(key, user_id=user_id)
         for _, r in bt.iterrows():
-            y = r.get("Year")
-            if y is None or y != y:
-                continue
-            years.setdefault(int(y), {"fiction": 0, "nonfiction": 0})[key] += 1
+            ys = [r.get("Year")] + [e["year_read"] for e in earlier.get(r["Book"], [])]
+            for y in ys:
+                if y is None or y != y:
+                    continue
+                years.setdefault(int(y), {"fiction": 0, "nonfiction": 0})[key] += 1
     per_year = [{"year": y, "fiction": v["fiction"], "nonfiction": v["nonfiction"],
                  "books": v["fiction"] + v["nonfiction"]}
                 for y, v in sorted(years.items())]

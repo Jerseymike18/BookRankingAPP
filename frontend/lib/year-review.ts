@@ -5,6 +5,7 @@
  * averages, the delta log's predicted and actual WA). Nothing is re-scored, and
  * no WA is ever averaged here: the year's average WA is the timeline's own. */
 
+import { readIn, readYears } from "@/lib/reads";
 import type { Book, BookKind, DeltaLogEntry, TimelineMonthRow } from "./types";
 
 export type YearBook = { kind: BookKind; book: Book };
@@ -29,7 +30,7 @@ export interface YearReview {
 
 /** The years that have at least one book, newest first. */
 export function reviewYears(books: YearBook[]): number[] {
-  return [...new Set(books.map((b) => b.book.year_read).filter((y): y is number => y != null))]
+  return [...new Set(books.flatMap((b) => readYears(b.book)))]
     .sort((a, b) => b - a);
 }
 
@@ -40,7 +41,7 @@ export function buildYearReview(
   deltas: DeltaLogEntry[],
 ): YearReview {
   const books = library
-    .filter((b) => b.book.year_read === year)
+    .filter((b) => readIn(b.book, year))
     .sort((a, b) => (b.book.wa ?? 0) - (a.book.wa ?? 0));
 
   const withWords = books.filter((b) => (b.book.words ?? 0) > 0);

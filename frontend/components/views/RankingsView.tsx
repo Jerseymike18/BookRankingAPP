@@ -1,5 +1,6 @@
 "use client";
 
+import { readIn, readYears } from "@/lib/reads";
 import { offerUndo } from "@/lib/undo";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { useFmtScore } from "@/lib/use-appearance";
@@ -12,7 +13,7 @@ import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } f
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { editRating, deleteBook, restoreBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
+import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
 import type { BookMetadataPayload } from "@/lib/api";
 import type { BooksResponse, Book, CategoryComponents, BookKind, CombinedRankRow, TiersResponse } from "@/lib/types";
 import { seriesLabel, componentLabel, standingText } from "@/lib/format";
@@ -359,7 +360,7 @@ function MetadataForm({
 
 /* ── Expanded book panel ─────────────────────────────────────────────── */
 
-type CardMode = "view" | "edit-meta" | "confirm-delete";
+type CardMode = "view" | "edit-meta" | "confirm-delete" | "reread";
 
 function BookExpandedPanel({
   book,
@@ -488,6 +489,45 @@ function BookExpandedPanel({
       onRefresh();
     } catch (e: unknown) {
       setActionError(e instanceof Error ? e.message : "Could not save changes.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // ── Reread: a fresh rating of the whole book, starting from the current one.
+  const now = new Date();
+  const [rereadScores, setRereadScores] = useState<Record<string, string>>({});
+  const [rereadYear, setRereadYear] = useState(String(now.getFullYear()));
+  const [rereadMonth, setRereadMonth] = useState(String(now.getMonth() + 1));
+  function enterReread() {
+    setRereadScores(flattenComponentsToStrings(book.components));
+    setRereadYear(String(new Date().getFullYear()));
+    setRereadMonth(String(new Date().getMonth() + 1));
+    setMode("reread");
+    setActionError(null);
+    setSaveSuccess(false);
+  }
+  async function handleReread() {
+    const year = parseInt(rereadYear, 10);
+    const month = rereadMonth.trim() ? parseInt(rereadMonth, 10) : null;
+    if (!Number.isFinite(year) || year < 1900 || year > 2100) {
+      setActionError("Enter the year you finished the reread.");
+      return;
+    }
+    if (month != null && !(month >= 1 && month <= 12)) {
+      setActionError("Month must be 1–12, or blank.");
+      return;
+    }
+    setSaving(true);
+    setActionError(null);
+    try {
+      await logReread(kind, book.title, buildChangedScores(rereadScores), year, month);
+      setSavedStanding(null);
+      setSaveSuccess(true);
+      setMode("view");
+      onRefresh();
+    } catch (e: unknown) {
+      setActionError(e instanceof Error ? e.message : "Could not log the reread.");
     } finally {
       setSaving(false);
     }
@@ -650,6 +690,13 @@ function BookExpandedPanel({
               Edit details
             </button>
             <button
+              onClick={enterReread}
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              style={{ color: "var(--color-sage)" }}
+            >
+              Log a reread
+            </button>
+            <button
               onClick={() => { setMode("confirm-delete"); setActionError(null); }}
               className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
               style={{ color: "var(--color-danger)" }}
@@ -658,6 +705,62 @@ function BookExpandedPanel({
             </button>
           </div>
           )}
+        </>
+      )}
+
+      {/* ── Reread mode: rate the whole book again; the current rating is kept as an earlier read ── */}
+      {mode === "reread" && (
+        <>
+          <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
+            Rate it again as you found it this time. Your current scores
+            {book.year_read ? ` (read ${book.year_read})` : ""} are kept as an earlier read, and these become the
+            book&rsquo;s scores everywhere. It counts in both years.
+          </p>
+          <div className="grid gap-3 mb-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(8rem, 1fr))" }}>
+            <MetaField label="Year finished">
+              <input
+                type="text" inputMode="numeric" value={rereadYear}
+                onChange={(e) => /^\d{0,4}$/.test(e.target.value) && setRereadYear(e.target.value)}
+                className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+                style={inputStyle}
+              />
+            </MetaField>
+            <MetaField label="Month (1–12)">
+              <input
+                type="text" inputMode="numeric" value={rereadMonth}
+                onChange={(e) => /^\d{0,2}$/.test(e.target.value) && setRereadMonth(e.target.value)}
+                className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+                style={inputStyle}
+              />
+            </MetaField>
+          </div>
+          <ScoreGrid
+            components={book.components}
+            categoryOrder={categoryOrder}
+            scores={rereadScores}
+            kind={kind}
+            genre={book.genre}
+            onChange={(comp, val) => setRereadScores((prev) => ({ ...prev, [comp]: val }))}
+          />
+          <div className="flex gap-3 mt-5">
+            <button
+              onClick={handleReread}
+              disabled={saving}
+              className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
+              style={tierButtonStyle(currentTier)}
+            >
+              {saving ? "Saving…" : "Save reread"}
+            </button>
+            <button
+              onClick={cancelEdit}
+              disabled={saving}
+              className="btn-quiet px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
+              style={{ color: "var(--color-muted)" }}
+            >
+              Cancel
+            </button>
+          </div>
+          {saving && <ProgressBar className="mt-3" label="Saving the reread and re-ranking…" />}
         </>
       )}
 
@@ -990,7 +1093,7 @@ function BookMobileList<T>({
             genreLabel(openItem),
             openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
             openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
-            openItem.book.year_read ? `Read ${openItem.book.year_read}` : null,
+            readYears(openItem.book).length ? `Read ${[...readYears(openItem.book)].sort().join(", ")}` : null,
           ]}
           onClose={() => setExpandedKey(null)}
           related={library?.[openItem.kind]}
@@ -1195,17 +1298,17 @@ function PerTypeRankings({
   // hardcoded set. Offered only when there's more than one year to split by.
   const yearTabs = useMemo<YearTabDef[]>(() => {
     const years = [
-      ...new Set(books.map((b) => b.year_read).filter((y): y is number => y != null)),
+      ...new Set(books.flatMap((b) => readYears(b))),
     ].sort((a, b) => b - a);
     return years.length > 1
-      ? [{ id: "all", label: "All", count: books.length }, ...years.map((y) => ({ id: String(y), label: String(y), count: books.filter((b) => b.year_read === y).length }))]
+      ? [{ id: "all", label: "All", count: books.length }, ...years.map((y) => ({ id: String(y), label: String(y), count: books.filter((b) => readIn(b, y)).length }))]
       : [];
   }, [books]);
 
   const scopedBooks = useMemo(() => {
     if (yearTab === "all") return books;
     const yr = parseInt(yearTab, 10);
-    return books.filter((b) => b.year_read === yr);
+    return books.filter((b) => readIn(b, yr));
   }, [books, yearTab]);
 
   const filtered = useMemo(() => {
@@ -1482,7 +1585,7 @@ function CombinedRankings({
     const q = search.trim().toLowerCase();
     return items.filter(
       (i) =>
-        (year == null || i.book.year_read === year) &&
+        (year == null || readIn(i.book, year)) &&
         (genreFilter === "All genres" || i.book.genre === genreFilter) &&
         (!q || i.book.title.toLowerCase().includes(q) || i.book.author.toLowerCase().includes(q)),
     );

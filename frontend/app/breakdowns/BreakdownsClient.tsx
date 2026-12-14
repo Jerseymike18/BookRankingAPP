@@ -1,5 +1,6 @@
 "use client";
 
+import { readIn, readYears } from "@/lib/reads";
 import { useMemo, useState } from "react";
 import { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -53,7 +54,7 @@ export default function BreakdownsClient({
 
   const data = kind === "nonfiction" ? nonfiction : fiction;
   const years = useMemo(
-    () => [...new Set(data.books.map((b) => b.year_read).filter((y): y is number => y != null))].sort((a, b) => a - b),
+    () => [...new Set(data.books.flatMap((b) => readYears(b)))].sort((a, b) => a - b),
     [data.books],
   );
   const year = yearTab === "all" || !years.includes(Number(yearTab)) ? null : Number(yearTab);
@@ -78,7 +79,7 @@ export default function BreakdownsClient({
     });
 
   const scoped = useMemo(
-    () => data.books.filter((b) => year == null || b.year_read === year),
+    () => data.books.filter((b) => year == null || readIn(b, year)),
     [data.books, year],
   );
   const genres = useMemo(() => genreLeaderboards(scoped), [scoped]);
@@ -90,7 +91,7 @@ export default function BreakdownsClient({
   // Then-vs-now always ranks against the WHOLE library (that is what "today"
   // means); the year filter only picks which books are listed.
   const thenNow = useMemo(
-    () => rankThenAndNow(data.books).filter((r) => year == null || r.book.year_read === year),
+    () => rankThenAndNow(data.books).filter((r) => year == null || readIn(r.book, year)),
     [data.books, year],
   );
 
@@ -161,7 +162,7 @@ export default function BreakdownsClient({
       <ViewModeButtons modes={MODES} value={mode} onChange={setMode} ariaLabel="Breakdown" className="mb-4" />
       {years.length > 1 && (
         <YearBars
-          years={years.map((y) => ({ id: String(y), label: String(y), count: data.books.filter((b) => b.year_read === y).length }))}
+          years={years.map((y) => ({ id: String(y), label: String(y), count: data.books.filter((b) => readIn(b, y)).length }))}
           value={year == null ? "all" : String(year)}
           onChange={setYearTab}
           all={{ id: "all", label: "All", count: data.books.length }}
