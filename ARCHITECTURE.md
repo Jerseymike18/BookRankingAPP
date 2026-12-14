@@ -41,7 +41,9 @@ Consequences worth memorizing:
 ## Codebase map
 
 **Backend / engine (Python, repo root + `backend/`):**
-- `backend/main.py` — FastAPI app; all HTTP routes; per-tenant engine cache (`_get_engine(user_id)` → `_build_engine_for`); `Depends(auth.get_current_user_id)` on data routes.
+- `backend/main.py` — builds the FastAPI app (lifespan, docs switch, middleware) and includes the routers.
+- `backend/routers/<area>.py` — the HTTP routes, one module per area (books, tuning, to_read, predict, reading, nonfiction, engine, system, account, profiles, library_import); `Depends(auth.get_current_user_id)` on data routes. Routers read shared state as `core.<name>`.
+- `backend/core.py` — shared state and helpers: per-tenant engine cache (`_get_engine(user_id)` → `_build_engine_for`), cold-start term, rate limiting, `_server_error`.
 - **Read-only engine — DO NOT reimplement/modify the math:** `predict_engine.py`, `db_loader.py`, `views.py` (+ `nonfiction_engine.py`). WA, shrinkage, tiers, series math live here.
 - `db_write.py` — the ONLY write path (validated functions; every one takes `user_id`).
 - `db_backend.py` — SQLite⇄Postgres switch (`DB_BACKEND`); `DEFAULT_USER_ID` (Michael) is the auth-off / local / export fallback. Connection pool ceiling is **per worker process**.

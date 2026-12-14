@@ -330,13 +330,15 @@ def run():
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend"))
     import importlib
     main = importlib.import_module("backend.main")
-    src = inspect.getsource(main.discover_genres)
+    import backend.core as bcore  # noqa: E402
+    import backend.routers.predict as r_predict  # noqa: E402
+    src = inspect.getsource(r_predict.discover_genres)
 
     # Read the real dependency off the signature rather than grepping the source:
     # a grep passes as happily on a comment as on the wiring.
-    _dep = inspect.signature(main.discover_genres).parameters["user_id"].default
+    _dep = inspect.signature(r_predict.discover_genres).parameters["user_id"].default
     check("endpoint is auth-gated like every other data route",
-          getattr(_dep, "dependency", None) is main.auth.get_current_user_id,
+          getattr(_dep, "dependency", None) is bcore.auth.get_current_user_id,
           f"dependency={getattr(_dep, 'dependency', _dep)}")
     check("endpoint is rate-limited on the bucket that gates MONEY",
           '_rate_limit(request, "llm"' in src)
@@ -359,11 +361,11 @@ def run():
     canned = ('{"genres": [{"genre": "%s", "case": "c", "evidence_cited": "e", '
               '"confidence": "high", "discover_request": "some books"}], '
               '"types": [], "caution": "thin"}')
-    con_books = main._get_engine(main.db_backend.DEFAULT_USER_ID)[0]
+    con_books = bcore._get_engine(bcore.db_backend.DEFAULT_USER_ID)[0]
     a_genre = str(con_books["Genre"].iloc[0])
-    real_get_client = main._rp.get_client
+    real_get_client = bcore._rp.get_client
     stub = _StubClient(canned % a_genre)
-    main._rp.get_client = lambda *a, **k: stub
+    bcore._rp.get_client = lambda *a, **k: stub
     try:
         client = TestClient(main.app)
         r = client.post("/api/discover/genres", json={"focus": "branch out"})
@@ -383,7 +385,7 @@ def run():
         check("the prompt carries the reader's OWN library size",
               f"{body['library']['n_books']} rated books" in (stub.prompt or ""))
     finally:
-        main._rp.get_client = real_get_client
+        bcore._rp.get_client = real_get_client
 
     print("\n" + "=" * 60)
     if FAILED:

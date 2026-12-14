@@ -51,7 +51,8 @@ SCOPING NOTES (why the ERROR checks pass clean on HEAD — see also the brief):
     CLAUDE.md-sanctioned calibration DIAGNOSTIC (served as a bare `resid_sd` key /
     shown on the calibration + methodology pages). The ERROR is the reintroduced
     resid_sd-derived *interval*: a `1.645`+`resid_sd` computation, or a `resid_sd`
-    paired with 90%/95%-CI language, on backend/main.py or a frontend source file.
+    paired with 90%/95%-CI language, on a served backend file (backend/**.py:
+    main.py, core.py, routers/*) or a frontend source file.
     Comments and generated trees (frontend/public, frontend/.next) are ignored.
 
 Usage:
@@ -79,7 +80,11 @@ ROOT = Path(__file__).resolve().parent.parent
 Finding = namedtuple("Finding", "level table title message")
 
 ENGINE_FILES = {"predict_engine.py", "db_loader.py", "views.py", "nonfiction_engine.py"}
-SERVED_PY = "backend/main.py"
+
+
+def _is_served_py(path: str) -> bool:
+    """Any served backend module: main.py, core.py and backend/routers/*.py."""
+    return path.startswith("backend/") and path.endswith(".py")
 EXPORT_SCRIPT = "scripts/export_static_data.py"
 GLOBALS_CSS = "frontend/app/globals.css"
 SECRET_FILES = {"apikey.txt", "apikey.py"}
@@ -296,7 +301,7 @@ def check_write_path(results, source):
 
 def check_resid_ci(results, source, diff_mode):
     for path, records in source.items():
-        if path != SERVED_PY and not _is_frontend_src(path):
+        if not _is_served_py(path) and not _is_frontend_src(path):
             continue
         for lineno, text in records:
             if _is_full_comment(text):
@@ -329,20 +334,22 @@ def check_supabase_static(results, files):
 
 
 def check_export_coupling(results, changed_files, added):
-    if SERVED_PY not in changed_files:
+    served = [f for f in changed_files if _is_served_py(f)]
+    if not served:
         return
     if EXPORT_SCRIPT in changed_files:
         return  # the exporter moved too — assume it was handled
     new_keys = []
-    for lineno, text in added.get(SERVED_PY, []):
-        if _is_full_comment(text):
-            continue
-        for m in _NEW_KEY.finditer(text):
-            new_keys.append(m.group(0).rstrip(":").strip())
+    for path in served:
+        for lineno, text in added.get(path, []):
+            if _is_full_comment(text):
+                continue
+            for m in _NEW_KEY.finditer(text):
+                new_keys.append(m.group(0).rstrip(":").strip())
     if new_keys:
         sample = ", ".join(sorted(set(new_keys))[:6])
         results["warns"].append(Finding(
-            "WARN", "export-coupling", SERVED_PY,
+            "WARN", "export-coupling", ", ".join(served),
             f"new response key(s) added ({sample}) but {EXPORT_SCRIPT} is "
             f"untouched — a display feature that shows new data must ALSO be added "
             f"to the export, or the static showcase has nothing to render. "

@@ -79,6 +79,8 @@ def _nf_repredict_checks(bm, db_write, rpa, tmpdb, SEED, USER_B, _vec):
     correction layer, so its stored scores don't move with the library and the
     button FORCES a fresh research call. A regression to cache-first would turn
     it into a permanent no-op, so the force is asserted directly."""
+    import backend.core as bcore  # noqa: E402
+    import backend.routers.nonfiction as r_nonfiction  # noqa: E402
     import nonfiction_research as nr
     import nonfiction_engine as nfe
 
@@ -189,15 +191,15 @@ def _nf_repredict_checks(bm, db_write, rpa, tmpdb, SEED, USER_B, _vec):
               nf_scores("NFTarget", USER_B) == nfvec(3.0))
 
         # The endpoint.
-        bm._nf_engine_cache.clear()
+        bcore._nf_engine_cache.clear()
         NFRAW["scores"] = nfvec(5.5)
         with contextlib.redirect_stdout(io.StringIO()):
-            resp = bm.repredict_nf_recommendation("NFTarget", request=None, user_id=SEED)
+            resp = r_nonfiction.repredict_nf_recommendation("NFTarget", request=None, user_id=SEED)
         check("NF endpoint returns a report for the caller's own book",
               resp.get("ok") and resp["report"]["title"] == "NFTarget")
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                bm.repredict_nf_recommendation("NoSuchNFBook", request=None, user_id=SEED)
+                r_nonfiction.repredict_nf_recommendation("NoSuchNFBook", request=None, user_id=SEED)
             check("NF endpoint 404s on a title not on the reader's TBR", False, "no raise")
         except Exception as exc:
             check("NF endpoint 404s on a title not on the reader's TBR",
@@ -226,13 +228,16 @@ def main():
 
     # backend.main chdirs to PROJECT_ROOT at import; import BEFORE we redirect.
     import backend.main as bm
-    if bm._repred is None or bm._rp is None:
+    import backend.core as bcore  # noqa: E402
+    import backend.routers.nonfiction as r_nonfiction  # noqa: E402
+    import backend.routers.to_read as r_to_read  # noqa: E402
+    if bcore._repred is None or bcore._rp is None:
         print("repredict/research unavailable — cannot run granular-repredict test."); return 1
 
     orig_cwd = os.getcwd()
     orig_db = db_write.DB
-    orig_rl = bm._RATE_LIMIT_ENABLED
-    orig_cold = bm.COLD_START_TERM_ENABLED
+    orig_rl = bcore._RATE_LIMIT_ENABLED
+    orig_cold = bcore.COLD_START_TERM_ENABLED
     orig_get_client = _rp.get_client
     orig_research = _rp.research_book
     orig_load_cache = _rp.load_cache
@@ -417,22 +422,22 @@ def main():
         # must pass the reader's OWN library as rank_pool while the correction
         # borrows the seed's. Tenant B has zero rated books, so a leak shows up
         # immediately as B being ranked out of the seed's 14.
-        bm._RATE_LIMIT_ENABLED = False
-        bm._engine_cache.clear(); bm._corr_statics_cache.clear()
-        bm._cold_term_cache.clear()
+        bcore._RATE_LIMIT_ENABLED = False
+        bcore._engine_cache.clear(); bcore._corr_statics_cache.clear()
+        bcore._cold_term_cache.clear()
         RAW["scores"] = vec(9.1)
         _cache.pop("TargetBook", None)
         with contextlib.redirect_stdout(io.StringIO()):
-            resp = bm.repredict_recommendation("TargetBook", request=None, user_id=SEED,
+            resp = r_to_read.repredict_recommendation("TargetBook", request=None, user_id=SEED,
                                                user_md={})
         check("endpoint returns a report for the caller's own book",
               resp.get("ok") and resp["report"]["title"] == "TargetBook")
         check("endpoint's report ranks out of the caller's own library",
               resp["report"]["total"] == 14, f"total={resp['report']['total']}")
 
-        bm._engine_cache.clear(); bm._corr_statics_cache.clear()
+        bcore._engine_cache.clear(); bcore._corr_statics_cache.clear()
         with contextlib.redirect_stdout(io.StringIO()):
-            resp_b = bm.repredict_recommendation("TargetBook", request=None,
+            resp_b = r_to_read.repredict_recommendation("TargetBook", request=None,
                                                  user_id=USER_B, user_md={})
         check("cold-start tenant is NOT ranked against the borrowed seed corpus",
               resp_b["report"]["total"] == 0,
@@ -440,7 +445,7 @@ def main():
 
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                bm.repredict_recommendation("NoSuchBookXyzzy", request=None, user_id=SEED,
+                r_to_read.repredict_recommendation("NoSuchBookXyzzy", request=None, user_id=SEED,
                                             user_md={})
             check("endpoint 404s on a title not on the reader's TBR", False, "no raise")
         except Exception as exc:
@@ -454,20 +459,20 @@ def main():
         # "WA 8.41 → 8.37" disagreed with the 8.56 on its own row. Drive both
         # real handlers and require them to agree, on a tenant whose library
         # makes the book cold (no same-author, no same-genre analog).
-        bm._engine_cache.clear(); bm._corr_statics_cache.clear()
-        bm._cold_term_cache.clear()
-        bm.COLD_START_TERM_ENABLED = True
+        bcore._engine_cache.clear(); bcore._corr_statics_cache.clear()
+        bcore._cold_term_cache.clear()
+        bcore.COLD_START_TERM_ENABLED = True
         cold_md = {"word_count_pref": "long", "fav_authors": ["SharedAuthor"],
                    "fav_genres": [GENRE]}
         RAW["scores"] = vec(7.7)
         _cache.pop("TargetBook", None)
         with contextlib.redirect_stdout(io.StringIO()):
-            rep_c = bm.repredict_recommendation("TargetBook", request=None,
+            rep_c = r_to_read.repredict_recommendation("TargetBook", request=None,
                                                 user_id=USER_B, user_md=cold_md)
-            rq = bm.get_read_queue(user_id=USER_B, user_md=cold_md)
+            rq = r_to_read.get_read_queue(user_id=USER_B, user_md=cold_md)
         row_b = next((r for r in rq["recommendations"] if r["title"] == "TargetBook"), None)
         check("cold-start term is actually active for this check (else it proves nothing)",
-              row_b is not None and bm._get_cold_term(USER_B, "long", ["SharedAuthor"],
+              row_b is not None and bcore._get_cold_term(USER_B, "long", ["SharedAuthor"],
                                                       [GENRE], None) is not None)
         check("report WA equals the read-queue's displayed WA for the same book",
               row_b is not None
@@ -478,7 +483,7 @@ def main():
               and rep_c["report"]["new_rank"] == row_b["predicted_rank"],
               f"report=#{rep_c['report']['new_rank']} vs "
               f"read-queue=#{row_b and row_b['predicted_rank']}")
-        bm.COLD_START_TERM_ENABLED = orig_cold
+        bcore.COLD_START_TERM_ENABLED = orig_cold
 
         # ── 9c. A server error must reach the browser as a server error ──────
         # Found while debugging a "Failed to fetch" on the Re-predict button.
@@ -537,8 +542,8 @@ def main():
     finally:
         os.chdir(orig_cwd)
         db_write.DB = orig_db
-        bm._RATE_LIMIT_ENABLED = orig_rl
-        bm.COLD_START_TERM_ENABLED = orig_cold
+        bcore._RATE_LIMIT_ENABLED = orig_rl
+        bcore.COLD_START_TERM_ENABLED = orig_cold
         _rp.get_client = orig_get_client
         _rp.research_book = orig_research
         _rp.load_cache = orig_load_cache

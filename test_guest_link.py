@@ -54,6 +54,9 @@ check("guest_of ignores junk", gl.guest_of(None) == "" and gl.guest_of({"guest_o
 
 print("\nprofile resolver")
 import main  # noqa: E402  (after sys.path setup)
+import backend.routers.account as r_account  # noqa: E402
+import backend.core as bcore  # noqa: E402
+import backend.routers.profiles as r_profiles  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 PROFILES = {
@@ -61,12 +64,12 @@ PROFILES = {
     "other": {"user_id": "OTHER", "handle": "other", "is_public": False, "display_name": None},
     "open": {"user_id": "OPEN", "handle": "open", "is_public": True, "display_name": None},
 }
-main.db_write.get_profile_by_handle = lambda h: PROFILES.get(h)
+bcore.db_write.get_profile_by_handle = lambda h: PROFILES.get(h)
 
 
 def resolves(handle, guest_of=""):
     try:
-        return main._resolve_public_target(handle, guest_of=guest_of)
+        return r_profiles._resolve_public_target(handle, guest_of=guest_of)
     except HTTPException as exc:
         return exc.status_code
 
@@ -84,13 +87,13 @@ class _Req:
         self.client = None
 
 
-main._rate_limit = lambda *a, **k: True
+bcore._rate_limit = lambda *a, **k: True
 seen = []
-main.auth.app_metadata_from_header = lambda h: (seen.append(h) or {"guest_of": "OWNER"} if h == "Bearer guest" else {})
+bcore.auth.app_metadata_from_header = lambda h: (seen.append(h) or {"guest_of": "OWNER"} if h == "Bearer guest" else {})
 check("_cross_user_target grants via verified app_metadata",
-      main._cross_user_target("owner", _Req("Bearer guest"), "G1") == "OWNER" and seen == ["Bearer guest"])
+      r_profiles._cross_user_target("owner", _Req("Bearer guest"), "G1") == "OWNER" and seen == ["Bearer guest"])
 try:
-    main._cross_user_target("owner", _Req("Bearer someone"), "U1")
+    r_profiles._cross_user_target("owner", _Req("Bearer someone"), "U1")
     ok = False
 except HTTPException as exc:
     ok = exc.status_code == 404
@@ -100,20 +103,20 @@ check("user_metadata is never consulted for the grant",
 
 print("\nowner-only routes")
 try:
-    main._require_owner(main.SEED_USER_ID)
+    r_account._require_owner(bcore.SEED_USER_ID)
     ok = False
 except HTTPException as exc:
     ok = exc.status_code == 404
 check("local dev (no auth / admin / shared state) → 404 even for the owner", ok)
-main._guest_links_available = lambda: True
+r_account._guest_links_available = lambda: True
 try:
-    main._require_owner("SOMEONE-ELSE")
+    r_account._require_owner("SOMEONE-ELSE")
     ok = False
 except HTTPException as exc:
     ok = exc.status_code == 404
 check("a non-owner gets 404", ok)
 try:
-    main._require_owner(main.SEED_USER_ID)
+    r_account._require_owner(bcore.SEED_USER_ID)
     ok = True
 except HTTPException:
     ok = False

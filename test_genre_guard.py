@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib
 
 main = importlib.import_module("backend.main")
+import backend.routers.predict as r_predict  # noqa: E402
 
 FAILED = []
 
@@ -65,27 +66,27 @@ def run():
     # ── 2. The guard ────────────────────────────────────────────────────────
     allowed = ["Epic Fantasy", "Science Fiction (Hard)", "Science Fiction (Soft)"]
     check("guard accepts a genre that has weights",
-          main._genre_has_weights("Epic Fantasy", allowed))
+          r_predict._genre_has_weights("Epic Fantasy", allowed))
     check("guard rejects the plausible-but-absent name that caused this",
-          not main._genre_has_weights("Science Fiction", allowed))
+          not r_predict._genre_has_weights("Science Fiction", allowed))
     check("guard rejects a near-miss / casing variant",
-          not main._genre_has_weights("epic fantasy", allowed)
-          and not main._genre_has_weights("Epic  Fantasy", allowed))
+          not r_predict._genre_has_weights("epic fantasy", allowed)
+          and not r_predict._genre_has_weights("Epic  Fantasy", allowed))
     check("guard rejects empty and None rather than treating them as wildcards",
-          not main._genre_has_weights("", allowed)
-          and not main._genre_has_weights(None, allowed))
+          not r_predict._genre_has_weights("", allowed)
+          and not r_predict._genre_has_weights(None, allowed))
 
     # ── 3. Both endpoints actually consult it ───────────────────────────────
     # Cheap structural check: the guard is only worth anything if it is wired in,
     # and both call sites are easy to drop in a refactor without any test noticing.
     import inspect
     for fn_name in ("predict_research", "demo_predict"):
-        src = inspect.getsource(getattr(main, fn_name))
+        src = inspect.getsource(getattr(r_predict, fn_name))
         check(f"{fn_name} consults the guard", "_genre_has_weights" in src)
 
     # The authenticated endpoint must reject BEFORE spending the research call —
     # rejecting afterwards would still pay Anthropic to produce a guaranteed 0.00.
-    src = inspect.getsource(main.predict_research)
+    src = inspect.getsource(r_predict.predict_research)
     check("predict_research rejects BEFORE the research call (spends nothing)",
           src.index("_genre_has_weights") < src.index("research_book"),
           "guard must precede _rp.research_book")

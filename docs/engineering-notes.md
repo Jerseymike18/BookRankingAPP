@@ -536,7 +536,7 @@ that undoing one silently re-slows the whole site.
   GIL-bound process, that stalled *every concurrent request*, not just the one that
   needed the term. Measured: the read-queue page cost 100ms warm and **2015ms after any
   write**; it is now **324ms**.
-  `backend/main.py` now keys `_cold_term_cache` on the `_engine_epoch` the term was
+  `backend/core.py` (then `backend/main.py`) now keys `_cold_term_cache` on the `_engine_epoch` the term was
   fitted at and serves the previous fit while a refit runs on its own single-thread
   executor. **So for a second or two after a write, the served term is the one fitted on
   the library as it stood one write ago** — an OLS slope over the whole library, which a
@@ -636,7 +636,7 @@ there are load-bearing:
   resized. The Procfile overrides it. Tune with `LEDGER_WORKERS` — a name no platform
   sets — and never by setting `WEB_CONCURRENCY` in the environment, which the Procfile
   overwrites anyway.
-- **`WEB_CONCURRENCY` is then exported from that same value**, because `backend/main.py`
+- **`WEB_CONCURRENCY` is then exported from that same value**, because `backend/core.py`
   and `db_backend.py` read it to divide per-process budgets. If the number uvicorn forks
   on and the number the app divides by disagreed, those budgets would silently be several
   times too generous and the Postgres connection ceiling would be wrong.
@@ -769,7 +769,7 @@ unrelated reason, when a request lands during a Railway redeploy.)
 
 If you ever need to expose this on a network, the minimum steps are: add an auth layer
 (e.g. HTTP Basic + TLS, or a token middleware), set `ALLOWED_ORIGIN` to the real frontend
-URL, and audit every unprotected endpoint in `backend/main.py`.
+URL, and audit every unprotected endpoint in `backend/routers/`.
 
 ## Publishing
 

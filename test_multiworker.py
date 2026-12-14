@@ -165,20 +165,21 @@ def run():
         #        recursive seed blend must not deadlock ─────────────────────────
         import importlib
         main = importlib.import_module("backend.main")
+        import backend.core as bcore  # noqa: E402
         builds = {"n": 0}
-        real_build = main._build_engine_for
+        real_build = bcore._build_engine_for
 
         def counting_build(u):
             builds["n"] += 1
             time.sleep(0.3)                 # widen the window concurrent callers race in
             return real_build(u)
 
-        main._build_engine_for = counting_build
+        bcore._build_engine_for = counting_build
         try:
-            main._engine_cache.pop(main._uid(None), None)
-            main._engine_building.clear()
+            bcore._engine_cache.pop(bcore._uid(None), None)
+            bcore._engine_building.clear()
             got = []
-            th = [threading.Thread(target=lambda: got.append(main._get_engine(None)))
+            th = [threading.Thread(target=lambda: got.append(bcore._get_engine(None)))
                   for _ in range(4)]
             for t in th:
                 t.start()
@@ -193,8 +194,8 @@ def run():
             check("every concurrent caller gets the SAME engine object",
                   len(got) == 4 and all(g is got[0] for g in got))
         finally:
-            main._build_engine_for = real_build
-            main._engine_building.clear()
+            bcore._build_engine_for = real_build
+            bcore._engine_building.clear()
 
         # ── 6c. Read-only scope bookkeeping ───────────────────────────────────
         # The autocommit itself is a Postgres behaviour (ignored on SQLite), but the

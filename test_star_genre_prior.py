@@ -50,6 +50,7 @@ def main():
     import research_predict as rp
     import engine_parameters as ep
     import backend.main as bm
+    import backend.core as bcore  # noqa: E402
 
     print("\nSTAR GENRE PRIOR — offset computation")
     # 4 Epic Fantasy at 5 (well above), 4 Literary at 1 (well below), grand mean 3.
@@ -98,28 +99,28 @@ def main():
 
     print("\nSTAR GENRE PRIOR — _build_genre_prior selection")
     favs = ["Epic Fantasy", "Cyberpunk"]
-    base_favs = bm._build_genre_prior(favs)
+    base_favs = bcore._build_genre_prior(favs)
     check("DEFAULT (no offsets) is byte-identical to the favorites prior",
-          bm._build_genre_prior(favs, None) == base_favs
-          and bm._build_genre_prior(favs, {}) == base_favs,
+          bcore._build_genre_prior(favs, None) == base_favs
+          and bcore._build_genre_prior(favs, {}) == base_favs,
           f"base={base_favs['base']}, {len(base_favs['map'])} genre(s)")
     check("favorites prior is still positive-only (unchanged behaviour)",
           all(w == 1.0 for w in base_favs["map"].values()) and base_favs["base"] > 0,
           "uniform 1.0 weights")
 
-    starred = bm._build_genre_prior(favs, off)
+    starred = bcore._build_genre_prior(favs, off)
     check("with offsets, the STAR prior is used instead", starred != base_favs, "differs")
     check("REPLACE not stack: Cyberpunk (a favorite, unrated) is absent",
           rp.normalize_genre("Cyberpunk") not in starred["map"],
           f"map keys = {sorted(starred['map'])}")
 
-    orig = bm.STAR_GENRE_PRIOR_ENABLED
+    orig = bcore.STAR_GENRE_PRIOR_ENABLED
     try:
-        bm.STAR_GENRE_PRIOR_ENABLED = False
+        bcore.STAR_GENRE_PRIOR_ENABLED = False
         check("kill switch falls back to the favorites prior",
-              bm._build_genre_prior(favs, off) == base_favs, "STAR_GENRE_PRIOR=0")
+              bcore._build_genre_prior(favs, off) == base_favs, "STAR_GENRE_PRIOR=0")
     finally:
-        bm.STAR_GENRE_PRIOR_ENABLED = orig
+        bcore.STAR_GENRE_PRIOR_ENABLED = orig
 
     print("\nSTAR GENRE PRIOR — applied through the engine's cold-start term")
     term = {"genre_prior": starred}

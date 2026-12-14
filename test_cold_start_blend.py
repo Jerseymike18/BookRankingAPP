@@ -88,6 +88,7 @@ def main():
 
     # backend.main chdirs to PROJECT_ROOT at import; import BEFORE we redirect.
     import backend.main as bm
+    import backend.core as bcore  # noqa: E402
 
     orig_cwd = os.getcwd()
     orig_db = db_write.DB
@@ -126,26 +127,26 @@ def main():
                     f"— add_book likely refused the genre")
 
         def clear():
-            bm._engine_cache.clear()
-            bm._cold_term_cache.clear()
+            bcore._engine_cache.clear()
+            bcore._cold_term_cache.clear()
 
         # ── 0. the weight function itself ────────────────────────────────────
         print("\nCOLD-START BLEND — the ramp")
-        w_floor = bm._own_fit_weight(bm.OWN_FIT_FLOOR)
+        w_floor = bcore._own_fit_weight(bcore.OWN_FIT_FLOOR)
         check("ramp is continuous at the floor (w = 0, no jump)",
-              w_floor == 0.0, f"w({bm.OWN_FIT_FLOOR}) = {w_floor}")
+              w_floor == 0.0, f"w({bcore.OWN_FIT_FLOOR}) = {w_floor}")
         check("ramp is 0 for every library at or below the floor",
-              all(bm._own_fit_weight(n) == 0.0 for n in range(0, bm.OWN_FIT_FLOOR + 1)),
-              f"w(0..{bm.OWN_FIT_FLOOR}) all 0")
-        w_legacy = bm._own_fit_weight(bm.MIN_OWN_FIT)
+              all(bcore._own_fit_weight(n) == 0.0 for n in range(0, bcore.OWN_FIT_FLOOR + 1)),
+              f"w(0..{bcore.OWN_FIT_FLOOR}) all 0")
+        w_legacy = bcore._own_fit_weight(bcore.MIN_OWN_FIT)
         check("own-fit weight is exactly 1/2 at the legacy MIN_OWN_FIT threshold",
-              abs(w_legacy - 0.5) < 1e-12, f"w({bm.MIN_OWN_FIT}) = {w_legacy}")
-        ramp = [bm._own_fit_weight(n) for n in range(0, 400)]
+              abs(w_legacy - 0.5) < 1e-12, f"w({bcore.MIN_OWN_FIT}) = {w_legacy}")
+        ramp = [bcore._own_fit_weight(n) for n in range(0, 400)]
         check("ramp is monotone non-decreasing",
               all(b >= a for a, b in zip(ramp, ramp[1:])), "no inversion over n=0..399")
         check("ramp converges toward 1 (never exceeds it)",
-              max(ramp) < 1.0 and bm._own_fit_weight(2000) > 0.99,
-              f"w(2000) = {bm._own_fit_weight(2000):.4f}")
+              max(ramp) < 1.0 and bcore._own_fit_weight(2000) > 0.99,
+              f"w(2000) = {bcore._own_fit_weight(2000):.4f}")
 
         # ── 1. the seed is never blended ─────────────────────────────────────
         print("\nCOLD-START BLEND — seed invariance")
@@ -153,7 +154,7 @@ def main():
         add(SEED, 0, 20)
         add(SEED, 0, 6, genre=OTHER_GENRE, prefix="SF")
         clear()
-        s_books, _, _, s_coeffs, s_r2, s_sd, s_ginfo, s_up = bm._get_engine(SEED)
+        s_books, _, _, s_coeffs, s_r2, s_sd, s_ginfo, s_up = bcore._get_engine(SEED)
         ref_coeffs, ref_r2, ref_sd = pe.fit_regression(s_books)
         ref_ginfo = pe.genre_bias_and_trust(s_books, ref_coeffs)
         check("seed coeffs are a PURE own fit (bit-identical to fit_regression)",
@@ -169,7 +170,7 @@ def main():
         print("\nCOLD-START BLEND — below the floor (v1 borrow preserved)")
         add(USER_B, 0, 5, prefix="B")
         clear()
-        b_books, _, _, b_coeffs, b_r2, b_sd, b_ginfo, b_up = bm._get_engine(USER_B)
+        b_books, _, _, b_coeffs, b_r2, b_sd, b_ginfo, b_up = bcore._get_engine(USER_B)
         check("harness: tenant B really has its own (small) library",
               len(b_books) == 5, f"B books = {len(b_books)}")
         check("below floor: coeffs are the seed's, unmodified",
@@ -186,9 +187,9 @@ def main():
         # distinguishable from the seed's.
         add(USER_B, 5, 24, prefix="B", base_shift=2.0)
         clear()
-        b_books, _, _, b_coeffs, _, b_sd, b_ginfo, _ = bm._get_engine(USER_B)
+        b_books, _, _, b_coeffs, _, b_sd, b_ginfo, _ = bcore._get_engine(USER_B)
         n_b = len(b_books)
-        w = bm._own_fit_weight(n_b)
+        w = bcore._own_fit_weight(n_b)
         own_coeffs, own_r2, own_sd = pe.fit_regression(b_books)
         expect = w * np.asarray(own_coeffs) + (1 - w) * np.asarray(s_coeffs)
         check("above floor: coeffs are exactly w*own + (1-w)*seed",
@@ -206,7 +207,7 @@ def main():
               f"{OTHER_GENRE}: bias {b_ginfo.get(OTHER_GENRE, {}).get('bias')}")
         own_ginfo = pe.genre_bias_and_trust(b_books, np.asarray(b_coeffs))
         n_g = own_ginfo[GENRE]["n"]
-        wg = n_g / (n_g + bm.K_GENRE)
+        wg = n_g / (n_g + bcore.K_GENRE)
         expect_bias = wg * own_ginfo[GENRE]["bias"] + (1 - wg) * s_ginfo[GENRE]["bias"]
         check("genre WITH books shrinks on its OWN count, not the library count",
               abs(b_ginfo[GENRE]["bias"] - expect_bias) < 1e-12,
@@ -222,15 +223,15 @@ def main():
         add(SEED, 0, 20)
         add(USER_B, 0, 4, prefix="B")          # below the floor -> rides the prior whole
         clear()
-        before = np.asarray(bm._get_engine(USER_B)[3]).copy()
-        seed_before = np.asarray(bm._get_engine(SEED)[3]).copy()
+        before = np.asarray(bcore._get_engine(USER_B)[3]).copy()
+        seed_before = np.asarray(bcore._get_engine(SEED)[3]).copy()
         check("harness: B (below floor) starts on the seed's coeffs",
               np.array_equal(before, seed_before), "matched at t0")
 
         add(SEED, 20, 40, base_shift=2.0)      # seed's model genuinely moves
-        bm._invalidate_engine(SEED)            # ONLY the seed is invalidated
-        after = np.asarray(bm._get_engine(USER_B)[3])
-        seed_after = np.asarray(bm._get_engine(SEED)[3])
+        bcore._invalidate_engine(SEED)            # ONLY the seed is invalidated
+        after = np.asarray(bcore._get_engine(USER_B)[3])
+        seed_after = np.asarray(bcore._get_engine(SEED)[3])
         check("seed's own model actually moved (harness sanity)",
               not np.allclose(seed_before, seed_after),
               f"max|d| = {np.max(np.abs(seed_after - seed_before)):.4f}")

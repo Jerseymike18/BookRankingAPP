@@ -82,13 +82,15 @@ def main():
 
     # backend.main chdirs to PROJECT_ROOT at import; import BEFORE we redirect.
     import backend.main as bm
-    if bm._rp is None:
+    import backend.core as bcore  # noqa: E402
+    import backend.routers.predict as r_predict  # noqa: E402
+    if bcore._rp is None:
         print("research_predict unavailable — cannot run tenant-scope test."); return 1
 
     orig_cwd = os.getcwd()
     orig_db = db_write.DB
-    orig_cold = bm.COLD_START_TERM_ENABLED
-    orig_rl = bm._RATE_LIMIT_ENABLED
+    orig_cold = bcore.COLD_START_TERM_ENABLED
+    orig_rl = bcore._RATE_LIMIT_ENABLED
     orig_get_client = _rp.get_client
     orig_research = _rp.research_book
     orig_load_cache = _rp.load_cache
@@ -113,8 +115,8 @@ def main():
         _rp.research_book = (lambda title, author, genre, client, cache,
                              allowed_genres=None, **kw:
                              (dict(SCORES), "test", "", "", genre, 100000, True))
-        bm.COLD_START_TERM_ENABLED = False   # isolate the scope fix from the cold term
-        bm._RATE_LIMIT_ENABLED = False       # scope test drives the handler directly (no Request)
+        bcore.COLD_START_TERM_ENABLED = False   # isolate the scope fix from the cold term
+        bcore._RATE_LIMIT_ENABLED = False       # scope test drives the handler directly (no Request)
 
         def wipe():
             con = sqlite3.connect(tmpdb)
@@ -131,15 +133,15 @@ def main():
                     _cache[t] = {"scores": vec(6 + i % 3), "conf": "test"}
 
         def clear_caches():
-            bm._engine_cache.clear(); bm._nf_engine_cache.clear()
-            bm._cold_term_cache.clear(); bm._author_prior_cache.clear()
+            bcore._engine_cache.clear(); bcore._nf_engine_cache.clear()
+            bcore._cold_term_cache.clear(); bcore._author_prior_cache.clear()
 
         def predict_as(uid, title="ZZScopeProbe", author="NobodyAuthor"):
             clear_caches()
-            req = bm.ResearchRequest(title=title, author=author, genre=GENRE)
+            req = r_predict.ResearchRequest(title=title, author=author, genre=GENRE)
             # request=None is safe: rate limiting is disabled above, so the handler
             # never dereferences the FastAPI Request on this path.
-            return bm.predict_research(req, request=None, user_id=uid, user_md={})
+            return r_predict.predict_research(req, request=None, user_id=uid, user_md={})
 
         # ── Scenario ────────────────────────────────────────────────────────
         wipe()
@@ -148,7 +150,7 @@ def main():
 
         # Harness sanity: the seed corpus is real and detectable (guards against a
         # misrouted DB path silently making every library look empty).
-        seed_own = len(bm._get_engine(SEED)[0])
+        seed_own = len(bcore._get_engine(SEED)[0])
         check("harness: seed corpus is populated (not misrouted)", seed_own == 12,
               f"seed _get_engine books = {seed_own}")
 
@@ -176,8 +178,8 @@ def main():
     finally:
         os.chdir(orig_cwd)
         db_write.DB = orig_db
-        bm.COLD_START_TERM_ENABLED = orig_cold
-        bm._RATE_LIMIT_ENABLED = orig_rl
+        bcore.COLD_START_TERM_ENABLED = orig_cold
+        bcore._RATE_LIMIT_ENABLED = orig_rl
         _rp.get_client = orig_get_client
         _rp.research_book = orig_research
         _rp.load_cache = orig_load_cache

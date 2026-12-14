@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import importlib
 
 main = importlib.import_module("backend.main")
+import backend.core as bcore  # noqa: E402
 
 FAILED = []
 
@@ -48,14 +49,14 @@ def check(name, ok, detail=""):
 
 
 def _reset():
-    with main._cold_term_cv:
-        main._cold_term_cache.clear()
-        main._cold_term_refitting.clear()
+    with bcore._cold_term_cv:
+        bcore._cold_term_cache.clear()
+        bcore._cold_term_refitting.clear()
 
 
 def run():
-    uid = main._uid(None)
-    real_fit = main._fit_cold_term_for
+    uid = bcore._uid(None)
+    real_fit = bcore._fit_cold_term_for
     fits = {"n": 0}
 
     def stub_fit(_uid):
@@ -65,7 +66,7 @@ def run():
         return {"intercept": float(fits["n"]), "slopes": [0.1], "mu": [5.2],
                 "use_series": 0, "n": 100}
 
-    main._fit_cold_term_for = stub_fit
+    bcore._fit_cold_term_for = stub_fit
     try:
         print("\n" + "=" * 60)
         print("  COLD-START TERM CACHE (stale-while-revalidate)")
@@ -75,7 +76,7 @@ def run():
         _reset()
         fits["n"] = 0
         got = []
-        threads = [threading.Thread(target=lambda: got.append(main._fitted_cold_term(uid)))
+        threads = [threading.Thread(target=lambda: got.append(bcore._fitted_cold_term(uid)))
                    for _ in range(5)]
         t0 = time.perf_counter()
         for t in threads:
@@ -90,13 +91,13 @@ def run():
 
         # 2 — a fresh read does not refit.
         before = fits["n"]
-        main._fitted_cold_term(uid)
+        bcore._fitted_cold_term(uid)
         check("a fresh cache hit does not refit", fits["n"] == before)
 
         # 3 — after a write the stale value is served WITHOUT blocking.
-        main._invalidate_engine(None)
+        bcore._invalidate_engine(None)
         t0 = time.perf_counter()
-        served = main._fitted_cold_term(uid)
+        served = bcore._fitted_cold_term(uid)
         elapsed = time.perf_counter() - t0
         check("a stale read returns immediately (never blocks on the refit)",
               elapsed < 0.1, f"{elapsed * 1000:.1f}ms")
@@ -106,10 +107,10 @@ def run():
 
         # 4 — a burst of stale reads for one epoch schedules exactly one refit.
         time.sleep(1.0)                       # let step 3's refit finish
-        main._invalidate_engine(None)
+        bcore._invalidate_engine(None)
         before = fits["n"]
         for _ in range(10):
-            main._fitted_cold_term(uid)
+            bcore._fitted_cold_term(uid)
         time.sleep(0.1)                       # let the executor pick the refit up
         check("a burst of 10 stale reads schedules ONE refit",
               fits["n"] - before == 1, f"{fits['n'] - before} refit(s)")
@@ -117,7 +118,7 @@ def run():
         # 5 — the refit lands, and subsequent reads are fresh.
         time.sleep(1.0)
         before = fits["n"]
-        served = main._fitted_cold_term(uid)
+        served = bcore._fitted_cold_term(uid)
         check("the refit lands and its value is served",
               served is not None and served["intercept"] == 3.0,
               f"intercept={served and served['intercept']}")
@@ -127,23 +128,23 @@ def run():
         def boom(_uid):
             raise RuntimeError("simulated fit failure")
 
-        main._fit_cold_term_for = boom
-        main._invalidate_engine(None)
-        main._fitted_cold_term(uid)
+        bcore._fit_cold_term_for = boom
+        bcore._invalidate_engine(None)
+        bcore._fitted_cold_term(uid)
         time.sleep(0.5)
-        cached = main._cold_term_cache.get(uid)
+        cached = bcore._cold_term_cache.get(uid)
         check("a FAILED refit keeps the last good value",
               cached is not None and cached[1] is not None and cached[1]["intercept"] == 3.0,
               f"cached={cached}")
 
         # 7 — a legitimate None fit is cached as None, not refitted forever.
-        main._fit_cold_term_for = lambda _uid: None
+        bcore._fit_cold_term_for = lambda _uid: None
         _reset()
-        check("a 'too few books to fit' result is None", main._fitted_cold_term(uid) is None)
+        check("a 'too few books to fit' result is None", bcore._fitted_cold_term(uid) is None)
         check("and None is CACHED (absence and None stay distinguishable)",
-              uid in main._cold_term_cache and main._cold_term_cache[uid][1] is None)
+              uid in bcore._cold_term_cache and bcore._cold_term_cache[uid][1] is None)
     finally:
-        main._fit_cold_term_for = real_fit
+        bcore._fit_cold_term_for = real_fit
         _reset()
 
     print("\n" + "=" * 60)

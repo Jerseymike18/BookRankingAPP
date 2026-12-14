@@ -19,6 +19,8 @@ import httpx
 from fastapi import HTTPException
 
 import backend.main as bm
+import backend.core as bcore  # noqa: E402
+import backend.routers.predict as r_predict  # noqa: E402
 
 passed = failed = 0
 
@@ -42,36 +44,36 @@ def status_of(fn, *a):
 
 
 # 1. a normal result passes straight through
-check("result passes through", bm._with_discover_deadline(lambda x: x * 2, 21) == 42)
+check("result passes through", bcore._with_discover_deadline(lambda x: x * 2, 21) == 42)
 
 # 2. the overall deadline turns a hung generator into a readable 504
-orig = bm._DISCOVER_DEADLINE_S
-bm._DISCOVER_DEADLINE_S = 0.2
+orig = bcore._DISCOVER_DEADLINE_S
+bcore._DISCOVER_DEADLINE_S = 0.2
 t = time.time()
-st = status_of(bm._with_discover_deadline, time.sleep, 2)
+st = status_of(bcore._with_discover_deadline, time.sleep, 2)
 check("deadline -> 504 with a readable message",
       st is not None and st[0] == 504 and "too long" in st[1], str(st))
 check("the request returns at the deadline, not when the call ends", time.time() - t < 1.5)
-bm._DISCOVER_DEADLINE_S = orig
+bcore._DISCOVER_DEADLINE_S = orig
 
 # 3. one call's own timeout is also a readable 504, not a 500
 def times_out():
     raise anthropic.APITimeoutError(request=httpx.Request("POST", "https://api.anthropic.com"))
-st = status_of(bm._with_discover_deadline, times_out)
+st = status_of(bcore._with_discover_deadline, times_out)
 check("an SDK timeout -> 504", st is not None and st[0] == 504, str(st))
 
 # 4. other errors are left for the endpoint's existing handling
 def boom():
     raise ValueError("x")
 try:
-    bm._with_discover_deadline(boom)
+    bcore._with_discover_deadline(boom)
     check("other errors propagate unchanged", False)
 except ValueError:
     check("other errors propagate unchanged", True)
 
 # 5. the client handed to the generators is bounded
-c = bm._discover_client(anthropic.Anthropic(api_key="test"))
-check("per-call timeout set", c.timeout == bm._DISCOVER_CALL_TIMEOUT_S, str(c.timeout))
+c = bcore._discover_client(anthropic.Anthropic(api_key="test"))
+check("per-call timeout set", c.timeout == bcore._DISCOVER_CALL_TIMEOUT_S, str(c.timeout))
 check("at most one retry", c.max_retries == 1, str(c.max_retries))
 
 # 6. the memory-only fallback (discover_fallback.generate_from_memory)
@@ -119,10 +121,10 @@ check("unreadable reply -> empty list, still noted",
 
 # 7. end to end: a hung Goodreads search falls back instead of failing
 from fastapi.testclient import TestClient
-orig = (bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S, bm._rp.generate_candidates, bm._rp.get_client)
-bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S = 1.5, 1.0
-bm._rp.generate_candidates = lambda *a, **k: time.sleep(5)
-bm._rp.get_client = lambda *a, **k: FakeClient(payload)
+orig = (bcore._DISCOVER_DEADLINE_S, r_predict._DISCOVER_FALLBACK_S, bcore._rp.generate_candidates, bcore._rp.get_client)
+bcore._DISCOVER_DEADLINE_S, r_predict._DISCOVER_FALLBACK_S = 1.5, 1.0
+bcore._rp.generate_candidates = lambda *a, **k: time.sleep(5)
+bcore._rp.get_client = lambda *a, **k: FakeClient(payload)
 try:
     with TestClient(bm.app) as tc:
         t = time.time()
@@ -134,7 +136,7 @@ try:
         check("the fallback note reaches the client", body.get("note") == dfb.FALLBACK_NOTE)
         check("answered within the deadline", time.time() - t < 4)
 finally:
-    bm._DISCOVER_DEADLINE_S, bm._DISCOVER_FALLBACK_S, bm._rp.generate_candidates, bm._rp.get_client = orig
+    bcore._DISCOVER_DEADLINE_S, r_predict._DISCOVER_FALLBACK_S, bcore._rp.generate_candidates, bcore._rp.get_client = orig
 
 print(f"\n{passed}/{passed + failed} passed")
 raise SystemExit(1 if failed else 0)

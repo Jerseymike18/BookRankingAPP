@@ -56,6 +56,7 @@ def main():
     shutil.copy2(src, tmpdb)
 
     import backend.main as bm
+    import backend.core as bcore  # noqa: E402
     import auth
 
     orig_cwd = os.getcwd()
@@ -160,7 +161,7 @@ def main():
             st = c.get("/api/reading/status").json()["currently_reading"]
             if st.get("has_prediction"):
                 has = "wa_low" in st and "wa_high" in st
-                if bm._RESIDUALS:
+                if bcore._RESIDUALS:
                     check("status slot: carries the conformal band around WA",
                           has and st["wa_low"] <= st["wa"] <= st["wa_high"],
                           f"{st.get('wa_low')} ≤ {st['wa']} ≤ {st.get('wa_high')}")

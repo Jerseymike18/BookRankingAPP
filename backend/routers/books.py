@@ -1,0 +1,502 @@
+"""
+backend/routers/books.py — Read fiction books: list, genres, add / preview / edit / delete, metadata and tiers.
+
+Split out of backend/main.py. Shared state and helpers are read as
+`core.<name>` so a rebinding in backend.core is seen here.
+"""
+
+from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import io
+import contextlib
+import json
+import datetime
+import logging
+import db_backend
+import uuid
+from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
+from pydantic import BaseModel
+from typing import Optional
+import db_loader
+import db_write
+import views as views_mod
+import auth
+
+router = APIRouter()
+
+
+@router.get("/api/books")
+def get_books(user_id: str = Depends(auth.get_current_user_id)):
+    """Return all rated books with their WA, metadata, and component scores."""
+    books, gw, gcw = core._get_engine(user_id)[:3]
+    category_components = books.attrs["category_components"]
+    snum_map = core._series_number_map("books", user_id)
+
+    # Convert to a list of dicts that JSON can handle cleanly
+    result = []
+    for _, row in books.iterrows():
+        book = {
+            "title": row["Book"],
+            "author": row["Author"],
+            "genre": row["Genre"],
+            "series": row.get("Series") or "",
+            "series_number": snum_map.get((row["Book"] or "").strip().lower()),
+            "words": core._clean(row.get("Words")),
+            "year": core._clean(row.get("Year")),
+            "year_read": core._clean(row.get("Year")),
+            "wa": round(float(row["WA"]), 4),
+            "components": {},
+            "category_avgs": {
+                cat: round(float(row.get("W" + cat, 0) or 0), 4)
+                for cat in db_loader.CATEGORY_OF_INTEREST
+            },
+        }
+        for cat, comps in category_components.items():
+            book["components"][cat] = {}
+            for comp in comps:
+                v = row.get(comp)
+                book["components"][cat][comp] = core._clean(
+                    round(float(v), 2) if v is not None else None
+                )
+        result.append(book)
+
+    # Sort by WA descending — client can re-sort, but default is the ranking
+    result.sort(key=lambda b: b["wa"], reverse=True)
+    for i, b in enumerate(result):
+        b["rank"] = i + 1
+
+    return {
+        "books": result,
+        "genres": sorted(set(b["genre"] for b in result)),
+        "category_order": list(category_components.keys()),
+    }
+
+
+@router.get("/api/genres")
+def get_genres(user_id: str = Depends(auth.get_current_user_id)):
+    """Distinct genres in the CALLER's rated library. Auth-gated + tenant-scoped
+    (S2): it was unauthenticated and served the seed library's genres to anyone."""
+    books = core._get_engine(user_id)[0]
+    return sorted(books["Genre"].dropna().unique().tolist())
+
+
+@router.get("/api/valid-genres")
+def get_valid_genres(user_id: str = Depends(auth.get_current_user_id)):
+    """Genres valid for adding a book: the global genre_weights set PLUS the
+    caller's own private genres."""
+    con = db_backend.connect(db_write.DB, readonly=True)
+    genres = {r[0] for r in con.execute("SELECT genre FROM genre_weights")}
+    genres |= {r[0] for r in con.execute(
+        "SELECT DISTINCT genre FROM genre_weight_overrides WHERE user_id=?", (user_id,))}
+    con.close()
+    return sorted(genres)
+
+
+@router.get("/api/worldbuilding-genres")
+def get_worldbuilding_genres(user_id: str = Depends(auth.get_current_user_id)):
+    """The fiction genres that HAVE worldbuilding for this reader: a non-zero
+    Worldbuilding category weight in their EFFECTIVE weights (overrides overlaid).
+    The same rule research_predict.mask_worldbuilding applies, so the UI hides the
+    three worldbuilding components — from detail cards and from rating forms —
+    exactly where the predictor masks them. A genre not listed (including an
+    unknown one) has none: fail-closed, like the mask."""
+    gw = core._get_engine(user_id)[1]
+    applies = (core._rp.worldbuilding_applies if core._rp is not None
+               else lambda g, w: float((w.get(g) or {}).get("Worldbuilding") or 0) > 0)
+    return {"genres": sorted(g for g in gw if applies(g, gw))}
+
+
+@router.get("/api/books/{title}/scores")
+def get_book_scores(title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """Return component scores for a single rated book (for Edit Ratings)."""
+    books = core._get_engine(user_id)[0]
+    row = books[books["Book"] == title]
+    if row.empty:
+        raise HTTPException(status_code=404, detail=f"Book '{title}' not found")
+    row = row.iloc[0]
+    cat_comps = books.attrs["category_components"]
+    components: dict = {}
+    for cat, comps in cat_comps.items():
+        components[cat] = {}
+        for comp in comps:
+            v = row.get(comp)
+            components[cat][comp] = core._clean(round(float(v), 2) if v is not None else None)
+    return {
+        "title": row["Book"],
+        "author": row["Author"],
+        "genre": row["Genre"],
+        "wa": round(float(row["WA"]), 4),
+        "components": components,
+    }
+
+
+class AddBookRequest(BaseModel):
+    title: str
+    genre: str
+    author: str
+    scores: dict[str, float]
+    series: Optional[str] = None
+    series_number: Optional[int] = None
+    words: Optional[int] = None
+    year_read: Optional[int] = None
+    read_month: Optional[int] = None  # 1-12; defaults to the current month
+
+
+@router.post("/api/books")
+def add_book(req: AddBookRequest, background_tasks: BackgroundTasks,
+             user_id: str = Depends(auth.get_current_user_id),
+             user_md: dict = Depends(auth.get_current_user_metadata)):
+    """Add a newly-rated book via db_write.add_book, then dequeue it."""
+    # Default the read month to "now" so a freshly-logged book flows straight into
+    # the by-month Timeline (the client normally sends it, defaulted to this month,
+    # but an API caller may omit it). read_seq is auto-assigned in db_write.
+    read_month = req.read_month if req.read_month is not None else datetime.date.today().month
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            db_write.add_book(
+                req.title, req.genre, req.author, req.scores,
+                series=req.series or None,
+                series_number=req.series_number or None,
+                words=req.words or None,
+                year_read=req.year_read,
+                read_month=read_month,
+                user_id=user_id,
+            )
+    except db_write.ValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise core._server_error(e)
+    out = buf.getvalue().strip()
+    if "✗" in out:
+        msg = out.replace("✗", "").strip()
+        raise HTTPException(status_code=422, detail=msg or "Could not add book.")
+
+    # Remove the finished book from the queue so slots advance automatically.
+    try:
+        con = db_backend.connect(db_write.DB, readonly=True)
+        current_queue = [t for (t,) in con.execute(
+            "SELECT title FROM read_queue WHERE user_id=? ORDER BY position",
+            (user_id,))]
+        con.close()
+        title_lower = req.title.strip().lower()
+        new_queue = [t for t in current_queue
+                     if t.strip().lower() != title_lower]
+        if len(new_queue) < len(current_queue):
+            db_write.update_queue(new_queue, user_id=user_id)
+    except Exception:
+        pass  # dequeue failure is non-fatal; book was still added
+
+    # Mark the matching TBR recommendation done. A finished book that stays done=0
+    # in recommendations is a data-lint ERROR (see scripts/lint_data.py), which
+    # blocks the publish — so a finish must always flip its prediction row. The
+    # case-insensitive lookup mirrors _maybe_log_delta so it finds the same row;
+    # set_done is then called with that row's exact title. Non-fatal: a failure
+    # here never rolls back the successful add.
+    try:
+        con = db_backend.connect(db_write.DB, readonly=True)
+        rec = con.execute(
+            "SELECT title FROM recommendations "
+            "WHERE LOWER(title)=LOWER(?) AND done=0 AND user_id=? ORDER BY id DESC LIMIT 1",
+            (req.title, user_id)).fetchone()
+        con.close()
+        if rec:
+            with contextlib.redirect_stdout(io.StringIO()):
+                db_write.set_done(rec[0], True, user_id=user_id)
+    except Exception:
+        pass  # marking done is best-effort; the book was still added
+
+    core._invalidate_engine(user_id)
+
+    # If this title had a stored prediction, record the delta automatically.
+    # Non-fatal: a failure here never rolls back the successful add_book. But it is
+    # not cosmetic either — the delta_log row IS the reader's predicted-vs-actual
+    # record for this book, so losing one silently drops it from the Delta Log and
+    # the Track Record with nothing anywhere saying so. Logged, like the background
+    # repredict below.
+    try:
+        _maybe_log_delta(req.title, req.scores, user_id)
+    except Exception:
+        core.log.exception("delta_log row not written for %r (the add itself succeeded)",
+                      req.title)
+
+    # Auto re-predict the unread books whose baseline this book just moved (same
+    # author always; same genre only if the genre-tier baseline shifted past the
+    # gate). Runs in the BACKGROUND (after this response is sent) so the add
+    # returns instantly even when a thin genre or an uncached trigger makes the
+    # pass slow; the client polls GET /api/repredict/recent?token=... for the
+    # report. Fires AFTER the commit + _invalidate_engine() above, so the engine
+    # and correction pool already reflect n=1.
+    repredict = None
+    if core._repred is not None and core._rp is not None:
+        token = uuid.uuid4().hex
+        background_tasks.add_task(
+            _run_repredict, token, req.title, req.author, req.genre, req.scores, user_id,
+            user_md)
+        repredict = {"status": "running", "token": token, "trigger": req.title}
+
+    return {"ok": True, "message": out.replace("✓", "").strip(), "repredict": repredict,
+            "standing": core._saved_standing("fiction", req.title, user_id)}
+
+
+@router.post("/api/books/preview")
+def preview_book_wa(req: core.PreviewWARequest, user_id: str = Depends(auth.get_current_user_id)):
+    """WA so far for an in-progress fiction rating + where it would rank today.
+    Read-only; nothing is saved."""
+    if core._rp is None:
+        raise HTTPException(status_code=503, detail="Preview unavailable.")
+    books, gw, gcw = core._get_engine(user_id)[:3]
+    scores = core._preview_scores(req.scores, list(db_write.FICTION_COMPONENTS))
+    wa = core._rp._wa_from_components(scores, (req.genre or "").strip(), gw, gcw)
+    out = core._rank_against(wa, books, exclude_title=req.title)
+    out.update(core._preview_tier(books, "WA", wa, views_mod.tier_bands, req.title))
+    return out
+
+
+def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict,
+                   user_id: str, user_md: Optional[dict] = None) -> None:
+    """Background worker: run the scoped baseline re-prediction and stash the
+    report under `token` for the client to poll. Serialized against other adds so
+    the SQLite writer never contends. Always records a terminal report (even on
+    failure) so the poller never hangs. Scoped to the adding tenant: the engine is
+    built for user_id and only that tenant's recommendations are re-predicted."""
+    report = None
+    try:
+        with core._repred_lock:
+            report = core._repred.on_book_added(
+                title, author, genre, scores,
+                get_engine=lambda: core._get_engine(user_id), user_id=user_id,
+                cold_term=core._user_cold_term(user_id, user_md))
+    except Exception as exc:
+        report = None
+        print(f"  (background repredict failed for '{title}': {exc})")
+    if report is None:
+        report = {"trigger": {"title": title, "author": author, "genre": genre},
+                  "affected": [], "suppressed_genre_peers": [],
+                  "capped_genre_peers": [], "cohort_mean_d_wa": None,
+                  "note": "no changes"}
+    _record_repredict_report(token, user_id, report)
+
+
+# The add-book panel polls for its background re-prediction report by token. The
+# report used to live in a module-level dict in repredict_on_add, which under
+# `--workers` is per PROCESS: the POST that started the work and the GET that polls
+# for it land on whichever worker the load balancer picks, so the poll would miss
+# roughly (N-1)/N of the time and the panel would silently time out.
+#
+# So the report is written to the shared `app_state` table, keyed by the token AND
+# the tenant — the token alone would let anyone who guessed one read another
+# reader's report. The in-process store is still written as a fallback, which is
+# what serves local dev and any deployment where the shared write fails.
+#
+# 15 minutes is far longer than the client polls (it gives up in well under a
+# minute) and short enough that these rows never accumulate; the sweeper in
+# cache_sync clears expired ones.
+_REPREDICT_REPORT_TTL_S = 900
+
+
+def _record_repredict_report(token: str, user_id: str, report: dict) -> None:
+    """Stash a finished report where ANY worker can serve it. Best-effort on the
+    shared write — the local store always gets it, so a DB hiccup costs the panel
+    only when the poll lands on a different worker."""
+    core._repred.record_report(token, report)
+    if not core._shared_state():
+        return                      # one process: the local store IS the store
+    try:
+        db_write.app_state_put(core._repredict_report_key(token, user_id),
+                               json.dumps(report), ttl_s=_REPREDICT_REPORT_TTL_S)
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "could not share a re-prediction report across workers", exc_info=True)
+
+
+def _maybe_log_delta(title: str, act_scores: dict, user_id: str) -> None:
+    """Check recommendations for a stored prediction and log delta if found.
+    Tenant-scoped: only the caller's own prediction row is matched and logged."""
+    con = db_backend.connect(db_write.DB, readonly=True)
+    row = con.execute(
+        "SELECT genre, author, words, "
+        + ", ".join(f'"{c}"' for c in db_write.FICTION_COMPONENTS)
+        + ' FROM recommendations WHERE LOWER(title)=LOWER(?) AND user_id=?'
+        + ' ORDER BY id DESC LIMIT 1',
+        (title, user_id)
+    ).fetchone()
+    con.close()
+    if row is None:
+        return  # no prediction on record
+
+    genre, author, words = row[0], row[1], row[2]
+    pred_scores = dict(zip(db_write.FICTION_COMPONENTS, row[3:]))
+    if not any(v is not None for v in pred_scores.values()):
+        return  # recommendation exists but has no component scores
+
+    # Compute pred_wa by running the same WA formula as db_loader
+    engine = core._get_engine(user_id)
+    books, gw, gcw, resid_sd = engine[0], engine[1], engine[2], engine[5]
+    wcats = {
+        cat: db_loader._weighted_cat_avg(pred_scores, genre, cat, gcw)
+        for cat in db_loader.CATEGORY_OF_INTEREST
+    }
+    pred_wa = sum(wcats[cat] * (gw.get(genre, {}).get(cat) or 0)
+                  for cat in db_loader.CATEGORY_OF_INTEREST)
+
+    # act_wa: pull the just-inserted book from the freshly-rebuilt engine
+    match = books[books["Book"].str.lower() == title.lower()]
+    if match.empty:
+        return
+    act_wa = float(match.iloc[0]["WA"])
+
+    # Reconstruct the prediction-mechanism metadata (genre/author/words, analog
+    # counts = blend weights, correction split, CI, confidence) from the SAME
+    # persisted inputs and reference functions the prediction used — read-only,
+    # no engine math reimplemented. Best-effort: partial or None on any failure,
+    # and log_delta writes whatever survives (missing fields stay NULL).
+    meta = None
+    if core._rp is not None:
+        try:
+            cache = core._rp.load_cache()
+            try:
+                corr_models = core._rp.build_corr_models(books, cache)
+            except Exception:
+                corr_models = None
+            meta = core._rp.build_prediction_meta(
+                title, author, genre, words, pred_wa, resid_sd,
+                books, gw, gcw, cache, corr_models=corr_models)
+        except Exception:
+            meta = None
+
+    # Tag the delta with the current research model (Opus pipeline) so
+    # Opus-era predicted-vs-actual pairs accrue under their own label for a
+    # later clean recalibration. Pre-Opus rows stay NULL (not relabeled).
+    db_write.log_delta(title, pred_scores, pred_wa, act_scores, act_wa,
+                       pred_model=db_write.RESEARCH_MODEL, meta=meta, user_id=user_id)
+
+
+class EditRatingRequest(BaseModel):
+    scores: dict[str, float]
+
+
+@router.post("/api/books/{title}/scores")
+def edit_rating(title: str, req: EditRatingRequest,
+                user_id: str = Depends(auth.get_current_user_id)):
+    """Update component scores for an existing book via db_write.change_rating."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            db_write.change_rating(title, req.scores, user_id=user_id)
+    except db_write.ValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise core._server_error(e)
+    out = buf.getvalue().strip()
+    if "✗" in out:
+        msg = out.replace("✗", "").strip()
+        raise HTTPException(status_code=422, detail=msg or "Could not update rating.")
+    core._invalidate_engine(user_id)
+    return {"ok": True, "message": out.replace("✓", "").strip()}
+
+
+@router.post("/api/books/{title}/metadata")
+def edit_book_metadata(title: str, req: core.BookMetadataRequest,
+                       user_id: str = Depends(auth.get_current_user_id)):
+    """Edit a fiction book's metadata (author/genre/series/series_number/words/
+    year_read/title) via db_write.update_book_metadata. A genre change re-weights
+    WA on the next read; a title change cascades the rename across all tables
+    that reference the book by title."""
+    report = core._update_metadata(title, "books", req, user_id)
+    core._invalidate_engine(user_id)
+    return {"ok": True, "renamed_to": report["renamed_to"],
+            "cascade": report["cascade"],
+            "message": f"Updated metadata for “{report['renamed_to'] or title}”."}
+
+
+@router.get("/api/tiers")
+def get_tiers(year: Optional[int] = None, years: Optional[str] = None,
+              user_id: str = Depends(auth.get_current_user_id)):
+    """Books with tier assignments (S+/S/A/B/C/D/F), optionally filtered by year_read.
+
+    `years=all` additionally returns a `by_year` map holding the same payload for
+    every year the reader has. Tier bands are computed within a year's cohort, so
+    the Tier List page needs one payload per year — and it could only learn WHICH
+    years exist from this response, making the per-year fetches a second, dependent
+    round trip to a database ~50ms away. One call now answers both questions.
+
+    Omitted by default, so the static snapshot and every other caller keep the exact
+    response they had; the static build has per-year files and reads them off local
+    disk, where a second hop costs nothing."""
+    books = core._get_engine(user_id)[0]
+    category_components = books.attrs["category_components"]
+    snum_map = core._series_number_map("books", user_id)
+
+    payload = _tier_payload(books, category_components, snum_map, year)
+    if year is None and (years or "").strip().lower() == "all":
+        present = sorted({int(y) for y in books["Year"].dropna().unique()}, reverse=True)
+        payload["by_year"] = {
+            str(y): _tier_payload(books, category_components, snum_map, y)
+            for y in present
+        }
+    return payload
+
+
+def _tier_payload(books, category_components, snum_map, year=None):
+    """One tier-banded cohort. Extracted from the endpoint so `years=all` can build
+    several without re-reading the engine or re-deriving the series map."""
+    if year is not None:
+        books = books[books["Year"] == year]
+
+    # The engine's own banding (views.tier_bands), sorted best-first — this route
+    # used to carry its own copy of the band logic.
+    books = views_mod.tier_bands(books, "WA", 9.5)
+    tiers = list(books["Tier"])
+    TIER_ORDER = views_mod.TIER_ORDER
+
+    result = []
+    for i, ((_, row), tier) in enumerate(zip(books.iterrows(), tiers)):
+        book = {
+            "title": row["Book"],
+            "author": row["Author"],
+            "genre": row["Genre"],
+            "series": row.get("Series") or "",
+            "series_number": snum_map.get((row["Book"] or "").strip().lower()),
+            "words": core._clean(row.get("Words")),
+            "year_read": core._clean(row.get("Year")),
+            "wa": round(float(row["WA"]), 4),
+            "rank": i + 1,
+            "tier": tier,
+            "components": {},
+        }
+        for cat, comps in category_components.items():
+            book["components"][cat] = {}
+            for comp in comps:
+                v = row.get(comp)
+                book["components"][cat][comp] = core._clean(
+                    round(float(v), 2) if v is not None else None
+                )
+        result.append(book)
+
+    counts = {t: sum(1 for b in result if b["tier"] == t) for t in TIER_ORDER}
+
+    return {
+        "books": result,
+        "tier_counts": counts,
+        "tier_order": TIER_ORDER,
+        "category_order": list(category_components.keys()),
+    }
+
+
+@router.delete("/api/books/{title}")
+def delete_book(title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """Permanently delete a rated book via db_write.delete_book (backup-protected)."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            db_write.delete_book(title, user_id=user_id)
+    except db_write.ValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise core._server_error(e)
+    out = buf.getvalue().strip()
+    if "✗" in out:
+        msg = out.replace("✗", "").strip()
+        raise HTTPException(status_code=422, detail=msg or "Could not delete book.")
+    core._invalidate_engine(user_id)
+    return {"ok": True, "message": out.replace("✓", "").strip()}

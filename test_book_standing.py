@@ -43,15 +43,16 @@ def main():
     shutil.copy2(src, tmpdb)
 
     import backend.main as bm
+    import backend.core as bcore  # noqa: E402
 
-    orig_cwd, orig_db, orig_repred = os.getcwd(), db_write.DB, bm._repred
+    orig_cwd, orig_db, orig_repred = os.getcwd(), db_write.DB, bcore._repred
     try:
         os.chdir(tmpd)
         db_write.DB = tmpdb
         db_write._backed_up_this_session = True   # never touch the real books.db
-        bm._repred = None                          # no background re-predict (no API)
-        bm._invalidate_engine(None)
-        bm._invalidate_nf_engine(None)
+        bcore._repred = None                          # no background re-predict (no API)
+        bcore._invalidate_engine(None)
+        bcore._invalidate_nf_engine(None)
 
         with TestClient(bm.app) as c:
             for kind, base in (("fiction", "/api"), ("nonfiction", "/api/nonfiction")):
@@ -159,10 +160,10 @@ def main():
             for path, kind in (("/api/read-queue?blurbs=0", "fiction"), ("/api/nonfiction/read-queue", "nonfiction")):
                 recs = c.get(path).json()["recommendations"]
                 if kind == "fiction":
-                    lib, col, band = bm._get_engine(None)[0], "WA", views_mod.tier_bands
+                    lib, col, band = bcore._get_engine(None)[0], "WA", views_mod.tier_bands
                     score = lambda r: r["wa"]
                 else:
-                    nb = bm._get_nf_engine(None)[0]
+                    nb = bcore._get_nf_engine(None)[0]
                     lib, col, band = nfe.add_total_average(nb), "Total Average", nfe.tier_bands
                     cc = nb.attrs.get("category_components", {})
                     score = lambda r, cc=cc: nfe.total_average(r["components"], cc)
@@ -171,7 +172,7 @@ def main():
                            and not (abs(vals - score(r)) < 1e-4).any()]   # skip 4-dp ties
                 bad = [r["title"] for r in checked
                        if {k: r[k] for k in ("tier", "tier_index", "tier_count")}
-                       != bm._preview_tier(lib, col, score(r), band, None)]
+                       != bcore._preview_tier(lib, col, score(r), band, None)]
                 check(f"{kind} read queue: every book carries a tier",
                       all(r.get("tier") for r in recs if r.get("wa") is not None))
                 check(f"{kind} read queue: tier + slot = a fresh banding of that book",
@@ -179,7 +180,7 @@ def main():
     finally:
         os.chdir(orig_cwd)
         db_write.DB = orig_db
-        bm._repred = orig_repred
+        bcore._repred = orig_repred
         shutil.rmtree(tmpd, ignore_errors=True)
 
     n_pass = sum(_results); n = len(_results)

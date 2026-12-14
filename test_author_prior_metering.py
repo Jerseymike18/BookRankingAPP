@@ -45,6 +45,7 @@ def check(name, ok, detail=""):
 def run():
     os.environ.setdefault("AUTH_ENABLED", "0")
     import backend.main as bm
+    import backend.core as bcore  # noqa: E402
 
     print("\n" + "=" * 60)
     print("  AUTHOR-PRIOR METERING (a paid call on a free-looking path)")
@@ -68,29 +69,29 @@ def run():
             calls["n"] += 1
             return {f: [f"analog of {f}"] for f in favs}
 
-    prev_rp, prev_enabled = bm._rp, bm._RATE_LIMIT_ENABLED
-    prev_shared = bm._SHARED_BUCKETS
-    bm._rp = _StubRP
+    prev_rp, prev_enabled = bcore._rp, bcore._RATE_LIMIT_ENABLED
+    prev_shared = bcore._SHARED_BUCKETS
+    bcore._rp = _StubRP
     # In-process bucket only: the shared (database) path is test_multiworker's job,
     # and this file must not need a database at all.
-    bm._SHARED_BUCKETS = frozenset()
-    bm._RATE_LIMIT_ENABLED = True
+    bcore._SHARED_BUCKETS = frozenset()
+    bcore._RATE_LIMIT_ENABLED = True
     try:
         # ── 1. A miss makes the paid call, and a hit does not ──────────────────
-        bm._author_prior_cache = bm._LRUCache(bm._TENANT_CACHE_MAX)
-        bm._rl_hits.clear()
+        bcore._author_prior_cache = bcore._LRUCache(bcore._TENANT_CACHE_MAX)
+        bcore._rl_hits.clear()
         calls["n"] = 0
-        p1 = bm._build_author_prior(["Guy Gavriel Kay"], "u1")
+        p1 = bcore._build_author_prior(["Guy Gavriel Kay"], "u1")
         check("a cache miss widens with the paid analog call",
               calls["n"] == 1 and "analog of guy gavriel kay" in (p1 or {}).get("map", {}),
               f"calls={calls['n']}")
-        p2 = bm._build_author_prior(["Guy Gavriel Kay"], "u1")
+        p2 = bcore._build_author_prior(["Guy Gavriel Kay"], "u1")
         check("a second identical build is served from cache (no second call)",
               calls["n"] == 1 and p2 == p1, f"calls={calls['n']}")
 
         # ── 2. The bucket is consulted, and it is the `llm` one ────────────────
         seen = {}
-        real_rl = bm._rate_limit
+        real_rl = bcore._rate_limit
 
         def _spy(request, bucket, *a, **k):
             seen["bucket"] = bucket
@@ -98,75 +99,75 @@ def run():
             seen["raise_on_limit"] = k.get("raise_on_limit")
             return real_rl(request, bucket, *a, **k)
 
-        bm._rate_limit = _spy
-        bm._author_prior_cache = bm._LRUCache(bm._TENANT_CACHE_MAX)
-        bm._rl_hits.clear()
-        bm._build_author_prior(["Ursula K. Le Guin"], "u2")
+        bcore._rate_limit = _spy
+        bcore._author_prior_cache = bcore._LRUCache(bcore._TENANT_CACHE_MAX)
+        bcore._rl_hits.clear()
+        bcore._build_author_prior(["Ursula K. Le Guin"], "u2")
         check("the paid widening is metered on the shared money bucket",
               seen.get("bucket") == "llm", f"bucket={seen.get('bucket')!r}")
         check("it is metered per reader, not globally",
               seen.get("user_id") == "u2", f"principal={seen.get('user_id')!r}")
         check("it asks GRACEFULLY — a throttled read must not 429",
               seen.get("raise_on_limit") is False)
-        bm._rate_limit = real_rl
+        bcore._rate_limit = real_rl
 
         # ── 3. Over budget degrades, never errors ─────────────────────────────
-        bm._author_prior_cache = bm._LRUCache(bm._TENANT_CACHE_MAX)
-        bm._rl_hits.clear()
+        bcore._author_prior_cache = bcore._LRUCache(bcore._TENANT_CACHE_MAX)
+        bcore._rl_hits.clear()
         calls["n"] = 0
-        budget = bm._local_budget("llm", bm._RL_LLM["max_calls"])
+        budget = bcore._local_budget("llm", bcore._RL_LLM["max_calls"])
         for i in range(budget):           # spend the window
-            bm._build_author_prior([f"Author {i}"], "u3")
+            bcore._build_author_prior([f"Author {i}"], "u3")
         spent = calls["n"]
-        over = bm._build_author_prior(["Someone New"], "u3")
+        over = bcore._build_author_prior(["Someone New"], "u3")
         check("over budget makes NO further paid call",
               calls["n"] == spent, f"calls={calls['n']} (was {spent})")
         check("over budget still returns a usable prior, not an error",
               over is not None and over["map"] == {"someone new": 1.0},
               f"{over}")
         check("the degraded prior keeps the direct favourite at full weight",
-              over["base"] == bm._AUTHOR_OFFSET_BASE and over["map"]["someone new"] == 1.0)
+              over["base"] == bcore._AUTHOR_OFFSET_BASE and over["map"]["someone new"] == 1.0)
 
         # ── 4. The degraded prior is not cached ───────────────────────────────
-        bm._rl_hits.clear()               # window reopens
+        bcore._rl_hits.clear()               # window reopens
         calls["n"] = 0
-        again = bm._build_author_prior(["Someone New"], "u3")
+        again = bcore._build_author_prior(["Someone New"], "u3")
         check("a throttled reader is not stuck with the weaker prior forever",
               calls["n"] == 1 and "analog of someone new" in again["map"],
               f"calls={calls['n']}")
 
         # ── 5. Neither prior cache can grow without bound ─────────────────────
         check("the author-prior cache is bounded",
-              isinstance(bm._author_prior_cache, bm._LRUCache))
+              isinstance(bcore._author_prior_cache, bcore._LRUCache))
         check("the genre-prior cache is bounded",
-              isinstance(bm._genre_prior_cache, bm._LRUCache))
-        cap = bm._TENANT_CACHE_MAX
-        bm._author_prior_cache = bm._LRUCache(cap)
-        bm._rl_hits.clear()
+              isinstance(bcore._genre_prior_cache, bcore._LRUCache))
+        cap = bcore._TENANT_CACHE_MAX
+        bcore._author_prior_cache = bcore._LRUCache(cap)
+        bcore._rl_hits.clear()
         for i in range(cap + 25):
-            bm._rl_hits.clear()           # keep every build inside budget
-            bm._build_author_prior([f"Filler {i}"], "u4")
+            bcore._rl_hits.clear()           # keep every build inside budget
+            bcore._build_author_prior([f"Filler {i}"], "u4")
         check("it evicts rather than growing past its cap",
-              len(bm._author_prior_cache) <= cap,
-              f"len={len(bm._author_prior_cache)} cap={cap}")
+              len(bcore._author_prior_cache) <= cap,
+              f"len={len(bcore._author_prior_cache)} cap={cap}")
 
         # ── 6. No principal at all is denied, never silently allowed ──────────
         check("a metered call with neither principal nor request is refused",
-              bm._rate_limit(None, "llm", max_calls=1, window_s=60.0,
+              bcore._rate_limit(None, "llm", max_calls=1, window_s=60.0,
                              user_id=None, raise_on_limit=False) is False)
 
         # ── 7. Empty favourites still cost nothing ────────────────────────────
         calls["n"] = 0
         check("no favourites → no prior and no call",
-              bm._build_author_prior([], "u5") is None
-              and bm._build_author_prior(["  "], "u5") is None
+              bcore._build_author_prior([], "u5") is None
+              and bcore._build_author_prior(["  "], "u5") is None
               and calls["n"] == 0)
     finally:
-        bm._rp = prev_rp
-        bm._SHARED_BUCKETS = prev_shared
-        bm._RATE_LIMIT_ENABLED = prev_enabled
-        bm._rl_hits.clear()
-        bm._author_prior_cache = bm._LRUCache(bm._TENANT_CACHE_MAX)
+        bcore._rp = prev_rp
+        bcore._SHARED_BUCKETS = prev_shared
+        bcore._RATE_LIMIT_ENABLED = prev_enabled
+        bcore._rl_hits.clear()
+        bcore._author_prior_cache = bcore._LRUCache(bcore._TENANT_CACHE_MAX)
 
     print("\n" + "=" * 60)
     if FAILED:

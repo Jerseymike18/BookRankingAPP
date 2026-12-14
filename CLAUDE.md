@@ -17,7 +17,8 @@ run-modes, both live sites building from **`main`**:
   `NEXT_PUBLIC_READONLY=1`) on Vercel, built by the export + git-hook pipeline.
 - **Hosted app** — `www.thereadingledger.com`, multi-tenant, Supabase auth + Railway + Postgres.
 
-Stack: FastAPI/uvicorn backend (`backend/main.py`), Next.js App Router + Tailwind v4
+Stack: FastAPI/uvicorn backend (`backend/main.py` app, routes in `backend/routers/`,
+shared state in `backend/core.py`), Next.js App Router + Tailwind v4
 (`frontend/`), pure-Python engine (`db_loader.py`, `predict_engine.py`, `views.py`,
 `db_write.py`), Anthropic Claude for research. The API key loads from `apikey.txt` (via
 `research_layer.load_key`; `apikey.py` is the alternate) — both untracked.
