@@ -993,6 +993,7 @@ function BookMobileList<T>({
           onClose={() => setExpandedKey(null)}
           related={library?.[openItem.kind]}
           onOpenRelated={openRelated(openItem.kind)}
+          compare={library?.[openItem.kind] ? { book: openItem.book, library: library[openItem.kind]! } : undefined}
         >
           <BookExpandedPanel
             key={openItem.key}

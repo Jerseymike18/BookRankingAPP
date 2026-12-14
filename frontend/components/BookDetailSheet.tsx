@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
+import CompareView from "@/components/CompareView";
 import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
@@ -40,6 +41,7 @@ export default function BookDetailSheet({
   children,
   related,
   onOpenRelated,
+  compare,
 }: {
   kind: BookKind;
   title: string;
@@ -61,8 +63,15 @@ export default function BookDetailSheet({
   related?: RelatedBook[];
   /** Open another book from a shelf in this same sheet. */
   onOpenRelated?: (b: RelatedBook) => void;
+  /** This book's full record and its shelf: shows a Compare button that swaps
+   *  the sheet's body for a head-to-head with another book on that shelf. */
+  compare?: { book: Book; library: Book[] };
 }) {
   const tint = useCoverTint(title, author);
+  // Which book the head-to-head is open for — a shelf swap to another book
+  // drops back to that book's own page.
+  const [comparingFor, setComparingFor] = useState<string | null>(null);
+  const comparing = compare != null && comparingFor === title;
   // Switching to a book from a shelf keeps the sheet open; bring its top back.
   const heroRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -70,6 +79,10 @@ export default function BookDetailSheet({
   }, [title]);
   return (
     <BottomSheet label={title} onClose={onClose}>
+      {comparing ? (
+        <CompareView book={compare.book} kind={kind} library={compare.library} onBack={() => setComparingFor(null)} />
+      ) : (
+      <>
       <div
         ref={heroRef}
         className="detail-hero detail-hero-tinted"
@@ -103,6 +116,15 @@ export default function BookDetailSheet({
               <span key={f} className="genre-chip">{f}</span>
             ))}
           </div>
+          {compare && compare.library.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setComparingFor(title)}
+              className="btn-quiet text-xs px-2 py-1 rounded-lg mt-3 -ml-2"
+            >
+              Compare with another book
+            </button>
+          )}
         </div>
       </div>
 
@@ -112,6 +134,8 @@ export default function BookDetailSheet({
 
       {/* Keyed by book so a switch never shows the previous book's check-ins. */}
       <CheckIns key={`${kind}:${title}`} kind={kind} title={title} />
+      </>
+      )}
     </BottomSheet>
   );
 }
@@ -358,6 +382,10 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       onClose={onClose}
       related={library ?? undefined}
       onOpenRelated={openRelated}
+      compare={(() => {
+        const self = library?.find((x) => x.title === b.title);
+        return library && self ? { book: self, library } : undefined;
+      })()}
     >
       <div className="px-4 py-4" style={{ background: "var(--color-surface)" }}>
         {components ? (
