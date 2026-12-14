@@ -30,6 +30,9 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
     books, gw, gcw = core._get_engine(user_id)[:3]
     category_components = books.attrs["category_components"]
     snum_map = core._series_number_map("books", user_id)
+    # Month read (1-12, or absent): display only — the Stats breakdowns' "rank when
+    # you read it" cuts the library at the month each book was finished.
+    month_map = core._read_month_map(user_id, "books")
 
     # Convert to a list of dicts that JSON can handle cleanly
     result = []
@@ -43,6 +46,7 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
             "words": core._clean(row.get("Words")),
             "year": core._clean(row.get("Year")),
             "year_read": core._clean(row.get("Year")),
+            "read_month": month_map.get((row["Book"] or "").strip().lower()),
             "wa": round(float(row["WA"]), 4),
             "components": {},
             "category_avgs": {

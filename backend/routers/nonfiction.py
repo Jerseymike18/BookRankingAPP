@@ -109,7 +109,7 @@ def delete_nonfiction_genre(genre: str,
 NF_CAT_ORDER = nfe.NONFICTION_CATEGORY_ORDER  # ["Quality", "Aesthetics", "Theme"]
 
 
-def _nf_book_dict(row, cat_components, snum_map):
+def _nf_book_dict(row, cat_components, snum_map, month_map=None):
     """Shape one nonfiction row like the fiction book dict, plus total_average."""
     wa = row.get("WA")
     book = {
@@ -121,6 +121,7 @@ def _nf_book_dict(row, cat_components, snum_map):
         "words": core._clean(row.get("Words")),
         "year": core._clean(row.get("Year")),
         "year_read": core._clean(row.get("Year")),
+        "read_month": (month_map or {}).get((row["Book"] or "").strip().lower()),
         "wa": core._clean(round(float(wa), 4)) if wa is not None and wa == wa else None,
         "total_average": core._clean(round(float(row["Total Average"]), 4))
         if row["Total Average"] == row["Total Average"] else None,
@@ -148,7 +149,8 @@ def get_nf_books(user_id: str = Depends(auth.get_current_user_id)):
     bt = nfe.add_total_average(books)
     cat_components = books.attrs["category_components"]
     snum_map = core._series_number_map("nonfiction_books", user_id)
-    result = [_nf_book_dict(row, cat_components, snum_map) for _, row in bt.iterrows()]
+    month_map = core._read_month_map(user_id, "nonfiction_books")
+    result = [_nf_book_dict(row, cat_components, snum_map, month_map) for _, row in bt.iterrows()]
     result.sort(key=lambda b: (b["total_average"] is not None,
                                b["total_average"] or 0.0), reverse=True)
     for i, b in enumerate(result):

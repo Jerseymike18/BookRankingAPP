@@ -17,6 +17,8 @@ export interface Book {
   words: number | null;
   year: number | null;
   year_read: number | null;
+  /** Month finished (1–12); absent/null when only the year is known. Display only. */
+  read_month?: number | null;
   wa: number;
   /** Present for nonfiction (its primary ranking score); absent for fiction. */
   total_average?: number | null;
