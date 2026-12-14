@@ -7,9 +7,10 @@ import { KindSwitchProvider } from "@/components/Switches";
 import ReadQueueClient from "./ReadQueueClient";
 import NonfictionReadQueueClient from "./NonfictionReadQueueClient";
 
-/** The single Read Queue route. Fiction and nonfiction have genuinely separate
- * queue clients (different recommendation shapes), so this mounts one or the
- * other behind the title's Fiction / Nonfiction switch — no "All" (a queue is per-track).
+/** The single Read Queue route. Both kinds render the shared ToReadList / UpNextQueue;
+ * each kind's client supplies only its moods, bands, wording and detail panel. This
+ * mounts one or the other behind the title's Fiction / Nonfiction switch — no "All"
+ * (a queue is per-track).
  * Replaces the old duplicate `/nonfiction/read-queue` entry point. */
 export default function ReadQueueTypeSwitch({
   fiction,

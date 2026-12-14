@@ -2,12 +2,8 @@
 
 import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
-import { SeriesQueueList } from "@/components/SeriesQueueList";
-import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
-import { KindTitle, ViewModeButtons } from "@/components/Switches";
-import { MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
-import EmptyState from "@/components/EmptyState";
-import React, { useState, useMemo, useCallback, useEffect, useRef, useTransition } from "react";
+import ToReadList, { type LengthOptions } from "./ToReadList";
+import React, { useState, useCallback, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ReadQueueResponse, Recommendation } from "@/lib/types";
 import { generateRecommendationMeta, deleteRecommendation, updateRecommendationMetadata } from "@/lib/api";
@@ -17,7 +13,6 @@ import type { RecommendationMetadataPayload } from "@/lib/api";
 import { seriesLabel, componentLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
-import { QueueMobileList } from "@/components/QueueMobileList";
 import type { SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, compSortKey } from "@/lib/component-schema";
 
@@ -30,41 +25,11 @@ const MOOD_COMPONENTS: Record<string, string[]> = {
   "Story-Heavy":     ["Plot", "Ending", "Entertainment"],
   "Character-Heavy": ["Depth", "Motivations"],
 };
-const MOOD_NAMES = Object.keys(MOOD_COMPONENTS);
 
-/* ── Helpers ──────────────────────────────────────────────────────────── */
-
-function moodScoreFor(rec: Recommendation, active: Record<string, number>): number | null {
-  let num = 0;
-  let den = 0;
-  for (const [comp, wt] of Object.entries(active)) {
-    const v = rec.components[comp];
-    if (v !== null && v !== undefined && !Number.isNaN(v)) {
-      num += v * wt;
-      den += wt;
-    }
-  }
-  return den > 0 ? num / den : null;
-}
-
-/* ── Sort types ───────────────────────────────────────────────────────── */
-
-/** "mood" | "wa" | "upside", a category name, or "comp:<Component>". */
-type RecSortField = string;
-type RecSortDir = "desc" | "asc";
-
-
-function getRecSortValue(rec: Recommendation, moodScore: number | null, field: RecSortField): number {
-  if (field === "mood") return moodScore ?? -Infinity;
-  if (field === "wa") return rec.wa;
-  // Upside = a good outcome (~76th percentile), not the interval ceiling. The
-  // point estimate under-rates the top (regression to the mean), so ranking by
-  // upside surfaces under-predicted candidates — at a result you'd beat ~1 in 4,
-  // not the ~1-in-10 best case. Falls back to the point.
-  if (field === "upside") return rec.upside ?? rec.wa;
-  if (field.startsWith("comp:")) return rec.components?.[field.slice(5)] ?? 0;
-  return (rec.category_avgs ?? {})[field] ?? 0;
-}
+/** Book-length filter bands (fiction runs longer than nonfiction). */
+const FICTION_LENGTHS: LengthOptions = {
+  short: "Short (<150K)", medium: "Medium (150–300K)", long: "Long (>300K)", lo: 150_000, hi: 300_000,
+};
 
 /** The sort picker's categories, each with its components (fiction schema). */
 const FICTION_SORT_CATEGORIES: SortCategory[] = Object.entries(COMPONENT_CATEGORIES_BY_KIND.fiction).map(
@@ -557,302 +522,24 @@ export default function ReadQueueClient({
   /** Which page this is: "list" = To-Read (mood scores), "queue" = Up Next. */
   view?: "list" | "queue";
 }) {
-  const ro = useReadOnly();
   const { recommendations, genres } = data;
-
-  const [deletedTitles, setDeletedTitles] = useState<Set<string>>(new Set());
-
-  /* Mood weights */
-  const [moodWeights, setMoodWeights] = useState<Record<string, number>>(
-    () => Object.fromEntries(MOOD_NAMES.map((m) => [m, 0]))
-  );
-
-  const setMood = useCallback((name: string, v: number) => {
-    setMoodWeights((prev) => ({ ...prev, [name]: v }));
-  }, []);
-
-  /* Filters */
-  const [fQuery, setFQuery] = useState("");
-  const [fGenre, setFGenre] = useState("All genres");
-  const [fLength, setFLength] = useState("Any");
-  const [fType, setFType] = useState("Any");
-  /* Books or whole series — the same filters apply to either. */
-  const [mode, setMode] = useState<"books" | "series">("books");
-  const [fCount, setFCount] = useState<string>("Any");
-  const [fSeriesLen, setFSeriesLen] = useState<string>("Any");
-  const [seriesSort, setSeriesSort] = useState<{ key: SeriesSortField; dir: "asc" | "desc" }>({ key: "mood", dir: "desc" });
-
-  /* Derived: component-level weight aggregation */
-  const active = useMemo(() => {
-    const impl: Record<string, number> = {};
-    for (const [mood, comps] of Object.entries(MOOD_COMPONENTS)) {
-      const w = moodWeights[mood] ?? 0;
-      if (w <= 0) continue;
-      for (const c of comps) {
-        impl[c] = (impl[c] ?? 0) + w;
-      }
-    }
-    return impl;
-  }, [moodWeights]);
-
-  const hasMoods = Object.keys(active).length > 0;
-
-  /* Filtered + scored + sorted list */
-  const results = useMemo(() => {
-    let list = recommendations.filter((r) => !deletedTitles.has(r.title));
-
-    // The search box — title, series, author or keyword tag. Also answers "is
-    // this book already on my to-read list?".
-    if (fQuery.trim()) list = list.filter((r) => matchesQuery(r, fQuery));
-    if (fGenre !== "All genres") {
-      list = list.filter((r) => r.genre === fGenre);
-    }
-    if (fLength !== "Any") {
-      if (fLength === "Short (<150K)") {
-        list = list.filter((r) => r.words !== null && r.words < 150_000);
-      } else if (fLength === "Medium (150–300K)") {
-        list = list.filter((r) => r.words !== null && r.words >= 150_000 && r.words <= 300_000);
-      } else {
-        list = list.filter((r) => r.words !== null && r.words > 300_000);
-      }
-    }
-    if (fType !== "Any") {
-      list = list.filter((r) =>
-        fType === "Series" ? r.series.length > 0 : r.series.length === 0
-      );
-    }
-    // Score (sort happens separately so it can be client-controlled)
-    return list.map((r) => ({
-      rec: r,
-      moodScore: hasMoods ? moodScoreFor(r, active) : null,
-    }));
-  }, [recommendations, deletedTitles, fQuery, fGenre, fLength, fType, hasMoods, active]);
-
-  const seriesGroups = useMemo(() => {
-    const all = recommendations
-      .filter((r) => !deletedTitles.has(r.title))
-      .map((r) => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
-    const len = SERIES_LENGTH_BANDS.fiction.find((b) => b.id === fSeriesLen) ?? SERIES_LENGTH_BANDS.fiction[0];
-    const groups = filterSeries(groupSeries(all), {
-      text: fQuery, genre: fGenre, count: fCount, length: len,
-    });
-    // Mood sort needs a mood; without one it falls back to the average.
-    const key = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
-    return sortSeries(groups, key, seriesSort.dir);
-  }, [recommendations, deletedTitles, hasMoods, active, fQuery, fGenre, fCount, fSeriesLen, seriesSort]);
-  const seriesSortKey: SeriesSortField = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
-
-  // Whether anything other than the title lookup is narrowing the list — a
-  // lookup miss only means "not on your to-read list" when nothing else filters.
-  const activeFilterCount =
-    (fGenre !== "All genres" ? 1 : 0) +
-    (mode === "series"
-      ? (fSeriesLen !== "Any" ? 1 : 0) + (fCount !== "Any" ? 1 : 0)
-      : (fLength !== "Any" ? 1 : 0) + (fType !== "Any" ? 1 : 0));
-  const otherFiltersActive = activeFilterCount > 0;
-  const clearFilters = () => {
-    setFGenre("All genres"); setFLength("Any"); setFType("Any"); setFSeriesLen("Any"); setFCount("Any");
-  };
-
-  const resetMoods = useCallback(() => {
-    setMoodWeights(Object.fromEntries(MOOD_NAMES.map((m) => [m, 0])));
-  }, []);
-
-  const tab: "mood" | "queue" = view === "queue" ? "queue" : "mood";
-  const [sortField, setSortField] = useState<RecSortField>("mood");
-  const [sortDir, setSortDir] = useState<RecSortDir>("desc");
-  const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
-
-  function handleSortClick(field: RecSortField) {
-    if (field === sortField) {
-      setSortDir((d) => (d === "desc" ? "asc" : "desc"));
-    } else {
-      setSortField(field);
-      setSortDir("desc");
-    }
-  }
-
-  const sortedResults = useMemo(() => {
-    const mult = sortDir === "desc" ? -1 : 1;
-    return [...results].sort((a, b) => {
-      if (sortField === "mood" && !hasMoods) {
-        return a.rec.predicted_rank - b.rec.predicted_rank;
-      }
-      return mult * (getRecSortValue(a.rec, a.moodScore, sortField) - getRecSortValue(b.rec, b.moodScore, sortField));
-    });
-  }, [results, sortField, sortDir, hasMoods]);
-
   return (
-    <div>
-      {/* Page header */}
-      <div className="mb-6">
-        <KindTitle className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          {tab === "queue" ? "Up Next" : "To-Read"}
-        </KindTitle>
-        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
-          {tab === "queue"
-            ? "The order you'll read in — drag to reorder."
-            : "Everything you've predicted, scored for your mood."}
-        </p>
-      </div>
-
-      {!ro && tab === "queue" && <UpNextQueue initialQueue={initialQueue} recommendations={recommendations} />}
-
-      {tab === "mood" && recommendations.length === 0 ? (
-        <EmptyState
-          title="Nothing on your to-read list yet"
-          body="Predict a book and it's saved here, ranked by how much you'll likely enjoy it."
-          action={ro ? undefined : { label: "Predict a book", href: "/predict" }}
-        />
-      ) : tab === "mood" ? (
-        <>
-          <MoodPanel moods={MOOD_COMPONENTS} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
-
-          <ViewModeButtons
-            ariaLabel="Show"
-            className="mb-3"
-            modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
-            value={mode}
-            onChange={setMode}
-          />
-          <QueueFilterBar query={fQuery} onQuery={setFQuery} activeCount={activeFilterCount} onClear={clearFilters}>
-            <FilterSelect label="Genre" value={fGenre} onChange={setFGenre}>
-              <option value="All genres">All genres</option>
-              {genres.map((g) => (
-                <option key={g} value={g}>{g}</option>
-              ))}
-            </FilterSelect>
-            {mode === "series" ? (
-              <>
-                <FilterSelect label="Series length" value={fSeriesLen} onChange={setFSeriesLen}>
-                  {SERIES_LENGTH_BANDS.fiction.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
-                </FilterSelect>
-                <FilterSelect label="Books" value={fCount} onChange={setFCount}>
-                  {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
-                </FilterSelect>
-              </>
-            ) : (
-              <>
-                <FilterSelect label="Length" value={fLength} onChange={setFLength}>
-                  <option value="Any">Any length</option>
-                  <option value="Short (<150K)">Short (&lt;150K)</option>
-                  <option value="Medium (150–300K)">Medium (150–300K)</option>
-                  <option value="Long (>300K)">Long (&gt;300K)</option>
-                </FilterSelect>
-                <FilterSelect label="Type" value={fType} onChange={setFType}>
-                  <option value="Any">Any type</option>
-                  <option value="Series">Series</option>
-                  <option value="Standalone">Standalone</option>
-                </FilterSelect>
-              </>
-            )}
-          </QueueFilterBar>
-
-          {/* ── Results ──────────────────────────────────────────────────── */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <h2
-                  className="section-title"
-                  style={{ color: "var(--color-ink)" }}
-                >
-                  Results
-                </h2>
-                <div
-                  className="px-3 py-1 rounded-full text-sm font-medium"
-                  style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}
-                >
-                  {mode === "series" ? seriesGroups.length : results.length}
-                </div>
-              </div>
-              {mode === "books" && sortField === "upside" && (
-                <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                  Upside ≈ a 76th-percentile outcome, one you’d beat about 1 in 4 reads
-                </span>
-              )}
-            </div>
-
-            {mode === "series" ? (
-              seriesGroups.length === 0 ? (
-                <EmptyState
-                  compact
-                  title="No series match"
-                  body="Loosen a filter, or switch to Books to see standalones too."
-                />
-              ) : (
-                <SeriesQueueList
-                  kind="fiction"
-                  groups={seriesGroups}
-                  hasMoods={hasMoods}
-                  sortField={seriesSortKey}
-                  sortDir={seriesSort.dir}
-                  onSetSort={setSeriesSort}
-                  interval={({ rec }) => formatInterval(rec)}
-                  renderPanel={({ rec, moodScore }, close) => (
-                    <RecExpandedPanel
-                      rec={rec}
-                      moodScore={moodScore}
-                      hasMoods={hasMoods}
-                      genres={genres}
-                      onDelete={() => {
-                        setDeletedTitles((prev) => new Set([...prev, rec.title]));
-                        close();
-                      }}
-                    />
-                  )}
-                />
-              )
-            ) : results.length === 0 ? (
-              <EmptyState
-                compact
-                title={fQuery.trim() && !otherFiltersActive ? `No “${fQuery.trim()}” on your list` : "No books match"}
-                body={fQuery.trim() && !otherFiltersActive
-                  ? "Predict it and it's saved here, scored for your mood."
-                  : "Loosen a filter to see more of your to-read list."}
-                action={fQuery.trim() && !otherFiltersActive
-                  ? { label: "Predict it", href: `/predict?title=${encodeURIComponent(fQuery.trim())}` }
-                  : undefined}
-              />
-            ) : (
-              <>
-              <QueueMobileList
-                items={sortedResults}
-                sortOptions={[
-                  ...(hasMoods ? [{ id: "mood" as RecSortField, label: "Mood" }] : []),
-                  { id: "wa" as RecSortField, label: "Pred WA" },
-                  { id: "upside" as RecSortField, label: "Upside" },
-                ]}
-                sortCategories={FICTION_SORT_CATEGORIES}
-                onSetSort={({ key, dir }) => { setSortField(key); setSortDir(dir); }}
-                sortField={sortField}
-                sortDir={sortDir}
-                onSort={handleSortClick}
-                sortValue={({ rec, moodScore }, f) =>
-                  f === "mood" ? moodScore : f === "wa" ? rec.wa : f === "upside" ? rec.upside ?? null
-                    : f.startsWith("comp:") ? rec.components?.[f.slice(5)] ?? null
-                    : (rec.category_avgs ?? {})[f] ?? null
-                }
-                expandedTitle={expandedTitle}
-                onToggle={(t) => setExpandedTitle(expandedTitle === t ? null : t)}
-                interval={({ rec }) => formatInterval(rec)}
-                renderPanel={({ rec, moodScore }) => (
-                  <RecExpandedPanel
-                    rec={rec}
-                    moodScore={moodScore}
-                    hasMoods={hasMoods}
-                    genres={genres}
-                    onDelete={() => {
-                      setDeletedTitles((prev) => new Set([...prev, rec.title]));
-                      setExpandedTitle(null);
-                    }}
-                  />
-                )}
-              />
-              </>
-            )}
-          </section>
-        </>
-      ) : null}
-    </div>
+    <ToReadList
+      kind="fiction"
+      recommendations={recommendations}
+      view={view}
+      upNext={<UpNextQueue kind="fiction" initialQueue={initialQueue} recommendations={recommendations} />}
+      moods={MOOD_COMPONENTS}
+      sortCategories={FICTION_SORT_CATEGORIES}
+      lengths={FICTION_LENGTHS}
+      genres={genres}
+      listSubtitle="Everything you've predicted, scored for your mood."
+      emptyTitle="Nothing on your to-read list yet"
+      emptyBody="Predict a book and it's saved here, ranked by how much you'll likely enjoy it."
+      interval={(rec) => formatInterval(rec)}
+      renderPanel={({ rec, moodScore }, hasMoods, onDelete) => (
+        <RecExpandedPanel rec={rec} moodScore={moodScore} hasMoods={hasMoods} genres={genres} onDelete={onDelete} />
+      )}
+    />
   );
 }

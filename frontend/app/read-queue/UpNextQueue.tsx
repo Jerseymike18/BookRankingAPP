@@ -4,21 +4,24 @@ import { useTouchReorder } from "@/lib/use-touch-reorder";
 import { useDragAutoScroll } from "@/lib/use-drag-autoscroll";
 import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo } from "react";
-import type { Recommendation } from "@/lib/types";
-import { saveQueue, addSeriesToQueue } from "@/lib/api";
+import type { BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
+import { saveQueue, saveNonfictionQueue, addSeriesToQueue } from "@/lib/api";
 import { seriesLabel } from "@/lib/format";
 import { ProgressBar } from "@/components/ProgressBar";
 import Glyph from "@/components/Glyph";
 import { CoverTintWash } from "@/lib/cover-tint";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
-import { formatWords, useLazyBlurb, BlurbBlock, ComponentScores } from "./queue-parts";
+import { formatWords, formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, NonfictionComponentScores } from "./queue-parts";
 
 /**
- * UP NEXT (fiction) — the ordered reading queue on /queue: drag to reorder, type
- * or paste titles, or add a whole series. Mounted by the fiction To-Read client
- * when `view="queue"`; writes go through the queue API. Not on the read-only build.
+ * UP NEXT — the ordered reading queue on /queue, for either library: drag to
+ * reorder, type or paste titles, or (fiction) add a whole series. Mounted by the
+ * kind's To-Read client when `view="queue"`; writes go through that kind's queue
+ * API. Not on the read-only build.
  */
+
+type QueueRecAny = Recommendation | NonfictionRecommendation;
 
 function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
   const { blurb, loading } = useLazyBlurb(rec.title, rec.blurb);
@@ -67,7 +70,43 @@ function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
   );
 }
 
+function NonfictionQueueExpandedPanel({ rec }: { rec: NonfictionRecommendation }) {
+  return (
+    <div className="px-5 py-4 space-y-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
+      <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
+        {rec.wa != null && (
+          <span>Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong></span>
+        )}
+        {formatInterval(rec) && (
+          <span>Range: <strong style={{ color: "var(--color-ink)" }}>{formatInterval(rec)}</strong></span>
+        )}
+        {rec.predicted_rank != null && (
+          <span>Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
+        )}
+        <span className="genre-chip">{rec.genre}</span>
+        {rec.words && (
+          <span>Words: <strong style={{ color: "var(--color-ink)" }}>{rec.words.toLocaleString()}</strong></span>
+        )}
+        {rec.series && (
+          <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
+        )}
+      </div>
+      {/* Nonfiction ships blurbs inline with the list, so no fetch is needed. */}
+      {rec.blurb ? (
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--color-muted)" }}>Blurb</p>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--color-ink)" }}>{rec.blurb}</p>
+        </div>
+      ) : (
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>No blurb yet.</p>
+      )}
+      <NonfictionComponentScores components={rec.components} />
+    </div>
+  );
+}
+
 function QueueCard({
+  kind,
   title,
   rec,
   rank,
@@ -83,8 +122,9 @@ function QueueCard({
   index,
   grip,
 }: {
+  kind: BookKind;
   title: string;
-  rec: Recommendation | undefined;
+  rec: QueueRecAny | undefined;
   rank: number;
   isDragging: boolean;
   isOver: boolean;
@@ -138,7 +178,7 @@ function QueueCard({
         </span>
 
         <span className={`rank-num${next ? " is-podium" : ""}`}>{rank}</span>
-        {rec ? (
+        {rec && rec.wa != null ? (
           <CoverScore
             title={title}
             author={rec.author}
@@ -147,7 +187,7 @@ function QueueCard({
             className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"}
           />
         ) : (
-          <BookCover title={title} author="" className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
+          <BookCover title={title} author={rec?.author ?? ""} className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
         )}
 
         {/* Title / author / series */}
@@ -211,7 +251,13 @@ function QueueCard({
       {/* Expanded prediction panel */}
       {isExpanded && (
         rec ? (
-          <QueueExpandedPanel rec={rec} />
+          kind === "fiction"
+            ? <QueueExpandedPanel rec={rec as Recommendation} />
+            : <NonfictionQueueExpandedPanel rec={rec as NonfictionRecommendation} />
+        ) : kind === "nonfiction" ? (
+          <div className="px-5 py-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
+            <p className="text-sm" style={{ color: "var(--color-muted)" }}>No prediction yet for this title.</p>
+          </div>
         ) : (
           <div
             className="px-5 py-4"
@@ -231,12 +277,15 @@ function QueueCard({
 }
 
 export default function UpNextQueue({
+  kind,
   initialQueue,
   recommendations,
 }: {
   initialQueue: string[];
-  recommendations: Recommendation[];
-}) {
+} & (
+  | { kind: "fiction"; recommendations: Recommendation[] }
+  | { kind: "nonfiction"; recommendations: NonfictionRecommendation[] }
+)) {
   const [items, setItems] = useState<string[]>(initialQueue);
   const [textMode, setTextMode] = useState(false);
   const [text, setText] = useState(() => initialQueue.join("\n"));
@@ -266,7 +315,7 @@ export default function UpNextQueue({
   const [seriesStatus, setSeriesStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const recByTitle = useMemo(() => {
-    const m = new Map<string, Recommendation>();
+    const m = new Map<string, QueueRecAny>();
     for (const r of recommendations) m.set(r.title, r);
     return m;
   }, [recommendations]);
@@ -278,7 +327,7 @@ export default function UpNextQueue({
     setStatus(null);
     try {
       const titles = overrideTitles ?? items;
-      const res = await saveQueue(titles);
+      const res = await (kind === "fiction" ? saveQueue : saveNonfictionQueue)(titles);
       setSavedTitles(titles);
       setItems(titles);
       setText(titles.join("\n"));
@@ -443,10 +492,17 @@ export default function UpNextQueue({
       {/* Card list */}
       <div className="space-y-2">
         {items.length === 0 && (
-          <EmptyState compact title="Your queue is empty" body="Add a book or a whole series below to line up what you'll read next." />
+          <EmptyState
+            compact
+            title="Your queue is empty"
+            body={kind === "fiction"
+              ? "Add a book or a whole series below to line up what you'll read next."
+              : "Add a book below to line up what you'll read next."}
+          />
         )}
         {items.map((title, i) => (
           <QueueCard
+            kind={kind}
             key={title}
             title={title}
             rec={recByTitle.get(title)}
@@ -513,8 +569,8 @@ export default function UpNextQueue({
         )}
       </div>
 
-      {/* Add series */}
-      <div
+      {/* Add series (fiction only: series resolution researches missing books) */}
+      {kind === "fiction" && <div
         className="rounded-xl p-4 space-y-3 mt-2"
         style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
       >
@@ -562,8 +618,7 @@ export default function UpNextQueue({
             {seriesStatus.ok ? "✓ " : "✗ "}{seriesStatus.msg}
           </p>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
-
