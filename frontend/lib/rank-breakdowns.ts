@@ -136,3 +136,21 @@ export function asOfLabel(key: number): string {
   const y = Math.floor(key / 100), m = key % 100;
   return m >= 1 && m <= 12 ? `${MONTHS[m - 1]} ${y}` : String(y);
 }
+
+export type GenreStanding = { genre: string; rank: number; of: number };
+
+/** Every book's place within its genre, keyed by title — one pass over the
+ *  library, for the "#n in genre" tag on book rows and sheets. */
+export function genreRankIndex<B extends RankableBook>(books: B[]): Map<string, GenreStanding> {
+  const out = new Map<string, GenreStanding>();
+  for (const g of genreLeaderboards(books)) {
+    for (const x of g.books) out.set(x.book.title, { genre: g.genre, rank: x.rank, of: g.books.length });
+  }
+  return out;
+}
+
+/** The genre chip's text: "#3 in Epic Fantasy"; the bare genre when the genre
+ *  has a single book (a "#1 of 1" says nothing). */
+export function genreChipLabel(genre: string, s: GenreStanding | undefined): string {
+  return s && s.of > 1 ? `#${s.rank} in ${genre}` : genre;
+}

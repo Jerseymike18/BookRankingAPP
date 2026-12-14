@@ -1,8 +1,9 @@
 "use client";
 
+import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useCoverTint } from "@/lib/cover-tint";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
@@ -334,6 +335,7 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
   }, [book.kind, book.title, book.components]);
 
   const b = { ...(found ?? {}), ...stripUndefined(book) } as SheetBook;
+  const genreRank = useMemo(() => genreRankIndex(library ?? []), [library]);
   const components = book.components ?? found?.components;
   const wa = b.wa ?? null;
   return (
@@ -348,7 +350,7 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       tier={b.tier}
       tierFill={b.tierFill}
       facts={[
-        b.genre,
+        b.genre ? genreChipLabel(b.genre, genreRank.get(b.title)) : null,
         b.series ? seriesLabel(b.series, b.series_number ?? null) : null,
         b.words ? `${Math.round(b.words / 1000)}k words` : null,
         b.year_read ? `Read ${b.year_read}` : null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { useFmtScore } from "@/lib/use-appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreScale from "@/components/ScoreScale";
@@ -907,6 +908,17 @@ function BookMobileList<T>({
   // Open short; the reader expands into the full library on request.
   const { visible, ...limit } = useRowLimit(listItems);
   const openItem = expandedKey ? items.find((it) => it.key === expandedKey) : undefined;
+  // Each book's place within its genre across the WHOLE library (not the
+  // filtered list), for the "#n in genre" chip and the sheet's genre fact.
+  const genreRank = useMemo(
+    () => ({
+      fiction: genreRankIndex(library?.fiction ?? []),
+      nonfiction: genreRankIndex(library?.nonfiction ?? []),
+    }),
+    [library],
+  );
+  const genreLabel = (it: { kind: BookKind; book: Book }) =>
+    genreChipLabel(it.book.genre, genreRank[it.kind].get(it.book.title));
   // A shelf book that isn't in the current (filtered) list opens view-only.
   const [shelfBook, setShelfBook] = useState<SheetBook | null>(null);
   const openRelated = (kind: BookKind) => (b: RelatedBook) => {
@@ -973,7 +985,7 @@ function BookMobileList<T>({
           tier={openTier?.tier}
           tierFill={openTier ? fillOf(openItem) : undefined}
           facts={[
-            openItem.book.genre,
+            genreLabel(openItem),
             openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
             openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
             openItem.book.year_read ? `Read ${openItem.book.year_read}` : null,
@@ -1061,13 +1073,13 @@ function BookMobileList<T>({
                         ` · ${seriesLabel(book.series, book.series_number)}`
                       ) : (
                         // Wider screens show the genre chip at the row's end; don't say it twice.
-                        <span className="sm:hidden">{` · ${book.genre}`}</span>
+                        <span className="sm:hidden">{` · ${genreLabel(item)}`}</span>
                       )}
                     </span>
                   </span>
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own
                     display would beat a `hidden` utility on the same element. */}
-                <span className="hidden sm:inline-flex shrink-0"><span className="genre-chip">{book.genre}</span></span>
+                <span className="hidden sm:inline-flex shrink-0"><span className="genre-chip">{genreLabel(item)}</span></span>
                   {showSortVal && (
                     <span className="shrink-0 text-right">
                       <span className="block text-sm font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>

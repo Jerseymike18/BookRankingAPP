@@ -8,6 +8,8 @@ import {
   asOfLabel,
   categoryChampions,
   genreLeaderboards,
+  genreChipLabel,
+  genreRankIndex,
   genreStanding,
   rankThenAndNow,
   type RankableBook,
@@ -87,5 +89,19 @@ describe("rankThenAndNow", () => {
   });
   it("labels months", () => {
     expect(asOfLabel(by.Second.asOf)).toBe("Mar 2025");
+  });
+});
+
+describe("genreRankIndex / genreChipLabel", () => {
+  const lib = [bk("A", "Fantasy", 9.1, 2025), bk("B", "Fantasy", 9.4, 2025), bk("C", "Solo", 8, 2025)];
+  const idx = genreRankIndex(lib);
+  it("indexes each book's place in its genre", () => {
+    expect(idx.get("A")).toEqual({ genre: "Fantasy", rank: 2, of: 2 });
+    expect(idx.get("B")?.rank).toBe(1);
+  });
+  it("labels '#n in genre', and leaves a one-book genre bare", () => {
+    expect(genreChipLabel("Fantasy", idx.get("A"))).toBe("#2 in Fantasy");
+    expect(genreChipLabel("Solo", idx.get("C"))).toBe("Solo");
+    expect(genreChipLabel("Fantasy", undefined)).toBe("Fantasy");
   });
 });
