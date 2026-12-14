@@ -313,6 +313,12 @@ The public site is a static snapshot, so **a data commit IS a publish.** Hooks l
 
 - One feature per commit. Verify the affected page still works and `test_engine.py` is
   clean, then commit with a descriptive message.
+- **Backend tests:** `python3 scripts/run_backend_tests.py` (`-j 4` to parallelise, or name
+  words to filter) runs every `test_*.py` and prints one table. CI runs it in
+  `.github/workflows/backend-tests.yml` (no `paths:` filter — it skips inside the job only
+  when every change is frontend source or Markdown, and falls back to running). Tests must
+  pass on a clean checkout: no `apikey.txt`, no untracked local state, and never write the
+  repo's `.cold_fold_state.json` (point `core._COLD_FOLD_SIDECAR` at a temp file).
 - **Frontend tests:** `cd frontend && npm test` (vitest, node env, pure logic only — no
   jsdom until a component genuinely needs it).
   - CI runs in `.github/workflows/frontend-tests.yml`. It is a required check alongside

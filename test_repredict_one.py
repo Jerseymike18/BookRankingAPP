@@ -34,6 +34,7 @@ Zero API spend: the LLM research call is mocked and the web layer is disabled
 Run:  python3 test_repredict_one.py     (exit 0 = pass, 1 = fail)
 """
 
+import json
 import os
 import sys
 import io
@@ -231,6 +232,14 @@ def main():
     import backend.core as bcore  # noqa: E402
     import backend.routers.nonfiction as r_nonfiction  # noqa: E402
     import backend.routers.to_read as r_to_read  # noqa: E402
+    # Keep the cold-fold "done" flags in a temp file, never the repo's real
+    # .cold_fold_state.json (a test reader written there leaked into later runs).
+    # Both readers count as already folded: their recs are written by today's
+    # predict core, which folds the cold term into the components itself, so a
+    # first read must not fold it in a second time.
+    bcore._COLD_FOLD_SIDECAR = os.path.join(tmpd, ".cold_fold_state.json")
+    with open(bcore._COLD_FOLD_SIDECAR, "w") as f:
+        json.dump({"folded": [SEED, USER_B]}, f)
     if bcore._repred is None or bcore._rp is None:
         print("repredict/research unavailable — cannot run granular-repredict test."); return 1
 

@@ -44,6 +44,11 @@ def main():
 
     import backend.main as bm
     import backend.core as bcore  # noqa: E402
+    # Keep the cold-fold "done" flags in a temp file, never the repo's real
+    # .cold_fold_state.json: a test reader written there leaked into later runs,
+    # and marking the owner's id there would skip their real library's fold.
+    import tempfile as _tf  # noqa: E402
+    bcore._COLD_FOLD_SIDECAR = os.path.join(_tf.mkdtemp(prefix="coldfold_"), ".cold_fold_state.json")
 
     orig_cwd, orig_db, orig_repred = os.getcwd(), db_write.DB, bcore._repred
     try:

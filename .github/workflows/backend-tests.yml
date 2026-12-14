@@ -1,0 +1,97 @@
+name: backend-tests
+
+# Every backend test (the top-level test_*.py scripts) via
+# scripts/run_backend_tests.py: the engine (test_engine.py, 38 checks), the
+# series score, tenant scope, the cold-start cache, rate-limit metering, the
+# worldbuilding mask and the rest of the guards CLAUDE.md names.
+#
+# A SEPARATE workflow from constraints.yml on purpose: that file holds the
+# required `lint-constraints` job, which must never be renamed or gain a
+# trigger filter. Nothing here can touch it.
+#
+# NO `paths:` FILTER, AND IT MUST NOT GAIN ONE. If this is ever made a required
+# check, a workflow skipped by `paths:` never reports and blocks every PR that
+# doesn't match. So the job always runs and always reports; the skip decision
+# lives INSIDE it and fails safe toward running the tests.
+#
+# It skips only when EVERY changed file is frontend source or Markdown. Data
+# publishes (books.db, the snapshot, validation/, calibration/) DO run it:
+# test_engine.py checks the stored WAs against the database itself.
+#
+# No secrets: the tests stub every Anthropic call, and the clean-checkout run
+# (no apikey.txt, no local caches) is exactly what they are written to pass.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Enough history to diff this push against its base; without the base
+          # the scope check below falls back to RUNNING the tests.
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Does this change touch the backend?
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          have() { git cat-file -e "$1^{commit}" 2>/dev/null; }
+          base=""
+          if [ "$EVENT" = "pull_request" ] && [ -n "${BASE_SHA:-}" ] && have "$BASE_SHA"; then
+            base="$BASE_SHA"
+          elif [ -n "${BEFORE:-}" ] && [ -n "${BEFORE//0/}" ] && have "$BEFORE"; then
+            base="$BEFORE"
+          fi
+
+          # A manual dispatch, a new branch or a force-push with its base gone:
+          # "I cannot tell what changed" means run the tests, never a blind green.
+          if [ -z "$base" ]; then
+            echo "No usable diff base — running the tests."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Everything EXCEPT frontend source and Markdown. The generated snapshot
+          # (frontend/public/data/) is re-included: it moves with books.db.
+          changed="$(git diff --name-only "$base" "$HEAD_SHA" -- . \
+                     ':(exclude)frontend/**' ':(exclude)*.md' || true)"
+          snapshot="$(git diff --name-only "$base" "$HEAD_SHA" -- 'frontend/public/data/**' || true)"
+          if [ -n "$changed$snapshot" ]; then
+            echo "Backend / data files changed:"
+            printf '%s\n' $changed $snapshot | sed 's/^/  /'
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only frontend source or Markdown changed in $base..$HEAD_SHA — nothing to test."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.run == 'true'
+        with:
+          # Same interpreter as the Railway deploy (runtime.txt: python-3.11.9).
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install
+        if: steps.scope.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Backend tests
+        if: steps.scope.outputs.run == 'true'
+        run: python scripts/run_backend_tests.py --jobs 4
