@@ -457,10 +457,37 @@ def get_nf_valid_genres(user_id: str = Depends(auth.get_current_user_id)):
     return sorted(genres)
 
 
+_NF_META = ("title", "genre", "author", "series", "series_number", "words",
+            "year_read", "read_month", "read_seq", "status")
+
+
+def _nf_book_snapshot(user_id: str, title: str):
+    """The `nonfiction_books` row delete_nonfiction_book removes, read first so
+    the client can offer Undo. Only the stored inputs: the category averages,
+    Total Average and WA are recomputed by add_nonfiction_book on restore."""
+    cols = list(_NF_META) + list(db_write.NONFICTION_COMPONENTS)
+    con = db_backend.connect(db_write.DB, readonly=True)
+    try:
+        row = con.execute(
+            "SELECT " + ", ".join(f'"{c}"' for c in cols)
+            + " FROM nonfiction_books WHERE user_id=? AND title=?", (user_id, title),
+        ).fetchone()
+    finally:
+        con.close()
+    if not row:
+        return None
+    vals = dict(zip(cols, row))
+    snap = {k: core._clean(vals[k]) for k in _NF_META}
+    snap["scores"] = {c: core._clean(vals[c]) for c in db_write.NONFICTION_COMPONENTS}
+    return snap
+
+
 @router.delete("/api/nonfiction/books/{title}")
 def delete_nf_book(title: str,
                    user_id: str = Depends(auth.get_current_user_id)):
-    """Permanently delete a nonfiction book via db_write.delete_nonfiction_book."""
+    """Permanently delete a nonfiction book via db_write.delete_nonfiction_book.
+    Returns the deleted row as `restore`, for POST /api/nonfiction/books/restore."""
+    snapshot = _nf_book_snapshot(user_id, title)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -471,7 +498,40 @@ def delete_nf_book(title: str,
     if not ok or "✗" in out:
         raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not delete book.")
     core._invalidate_nf_engine(user_id)
-    return {"ok": True, "message": out.replace("✓", "").strip()}
+    return {"ok": True, "message": out.replace("✓", "").strip(), "restore": snapshot}
+
+
+class RestoreNfBookRequest(BaseModel):
+    title: str
+    genre: Optional[str] = None
+    author: Optional[str] = None
+    scores: dict[str, Optional[float]]
+    series: Optional[str] = None
+    series_number: Optional[float] = None
+    words: Optional[int] = None
+    year_read: Optional[int] = None
+    read_month: Optional[int] = None
+    read_seq: Optional[int] = None
+    status: Optional[str] = None
+
+
+@router.post("/api/nonfiction/books/restore")
+def restore_nf_book(req: RestoreNfBookRequest,
+                    user_id: str = Depends(auth.get_current_user_id)):
+    """Undo a nonfiction delete: add_nonfiction_book with the deleted row's
+    inputs, then set_nonfiction_read_seq. Nothing else is touched."""
+    from backend.routers.books import _run_write
+    scores = {c: v for c, v in req.scores.items() if v is not None}
+    _run_write(
+        db_write.add_nonfiction_book, req.title, author=req.author, genre=req.genre,
+        scores=scores, series=req.series or None, series_number=req.series_number,
+        words=req.words, year_read=req.year_read, read_month=req.read_month,
+        status=req.status or "finished", require_scores=False, user_id=user_id,
+    )
+    if req.read_seq is not None:
+        _run_write(db_write.set_nonfiction_read_seq, req.title, req.read_seq, user_id=user_id)
+    core._invalidate_nf_engine(user_id)
+    return {"ok": True}
 
 
 @router.post("/api/nonfiction/reading/set-year")

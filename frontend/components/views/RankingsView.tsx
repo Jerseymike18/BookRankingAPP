@@ -1,5 +1,6 @@
 "use client";
 
+import { offerUndo } from "@/lib/undo";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { useFmtScore } from "@/lib/use-appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
@@ -11,7 +12,7 @@ import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } f
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { editRating, deleteBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
+import { editRating, deleteBook, restoreBook, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
 import type { BookMetadataPayload } from "@/lib/api";
 import type { BooksResponse, Book, CategoryComponents, BookKind, CombinedRankRow, TiersResponse } from "@/lib/types";
 import { seriesLabel, componentLabel, standingText } from "@/lib/format";
@@ -496,9 +497,10 @@ function BookExpandedPanel({
     setDeleting(true);
     setActionError(null);
     try {
-      await deleteBook(book.title, kind);
+      const { restore } = await deleteBook(book.title, kind);
       onRefresh();
       onClose();
+      if (restore) offerUndo(`Deleted “${book.title}”`, () => restoreBook(restore, kind));
     } catch (e: unknown) {
       setActionError(e instanceof Error ? e.message : "Could not delete book.");
       setDeleting(false);
@@ -521,7 +523,7 @@ function BookExpandedPanel({
             Delete &ldquo;{book.title}&rdquo;?
           </p>
           <p className="text-sm mb-4" style={{ color: "var(--color-danger)" }}>
-            This permanently removes it from your library and all stats and rankings.
+            This removes it from your library and all stats and rankings. You can undo it for a few seconds afterwards.
           </p>
           <div className="flex gap-3">
             <button

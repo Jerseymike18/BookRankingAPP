@@ -8,6 +8,7 @@ import SearchOverlay from "@/components/SearchOverlay";
 import AppearanceSheet from "@/components/AppearanceSheet";
 import { PredictJobsProvider } from "@/lib/predict-jobs";
 import { PredictJobBanner } from "@/components/PredictJobStatus";
+import UndoToast from "@/components/UndoToast";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 
 const lora = Lora({
@@ -113,6 +114,7 @@ export default function RootLayout({
           <AppearanceSheet />
           {modal}
           <PredictJobBanner />
+          <UndoToast />
         </PredictJobsProvider>
       </body>
     </html>

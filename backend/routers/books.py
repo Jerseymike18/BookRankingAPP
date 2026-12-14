@@ -487,9 +487,35 @@ def _tier_payload(books, category_components, snum_map, year=None):
     }
 
 
+_BOOK_META = ("title", "genre", "author", "series", "series_number", "words",
+              "year_read", "read_month", "read_seq", "status")
+
+
+def _book_snapshot(user_id: str, title: str):
+    """Everything db_write.delete_book removes (the one `books` row), read before
+    deleting, so the client can offer Undo. A read, not a write."""
+    cols = list(_BOOK_META) + list(db_write.FICTION_COMPONENTS)
+    con = db_backend.connect(db_write.DB, readonly=True)
+    try:
+        row = con.execute(
+            "SELECT " + ", ".join(f'"{c}"' for c in cols)
+            + " FROM books WHERE user_id=? AND title=?", (user_id, title),
+        ).fetchone()
+    finally:
+        con.close()
+    if not row:
+        return None
+    vals = dict(zip(cols, row))
+    snap = {k: core._clean(vals[k]) for k in _BOOK_META}
+    snap["scores"] = {c: core._clean(vals[c]) for c in db_write.FICTION_COMPONENTS}
+    return snap
+
+
 @router.delete("/api/books/{title}")
 def delete_book(title: str, user_id: str = Depends(auth.get_current_user_id)):
-    """Permanently delete a rated book via db_write.delete_book (backup-protected)."""
+    """Permanently delete a rated book via db_write.delete_book (backup-protected).
+    Returns the deleted row as `restore`, for POST /api/books/restore (Undo)."""
+    snapshot = _book_snapshot(user_id, title)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -503,4 +529,56 @@ def delete_book(title: str, user_id: str = Depends(auth.get_current_user_id)):
         msg = out.replace("✗", "").strip()
         raise HTTPException(status_code=422, detail=msg or "Could not delete book.")
     core._invalidate_engine(user_id)
-    return {"ok": True, "message": out.replace("✓", "").strip()}
+    return {"ok": True, "message": out.replace("✓", "").strip(), "restore": snapshot}
+
+
+class RestoreBookRequest(BaseModel):
+    title: str
+    genre: str
+    author: str
+    scores: dict[str, Optional[float]]
+    series: Optional[str] = None
+    series_number: Optional[float] = None
+    words: Optional[int] = None
+    year_read: Optional[int] = None
+    read_month: Optional[int] = None
+    read_seq: Optional[int] = None
+    status: Optional[str] = None
+
+
+def _run_write(fn, *args, **kwargs):
+    """Call a db_write function, turning its printed ✗ / False into a 422."""
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            ok = fn(*args, **kwargs)
+    except db_write.ValidationError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise core._server_error(e)
+    out = buf.getvalue().strip()
+    if ok is False or "✗" in out:
+        raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not restore the book.")
+
+
+@router.post("/api/books/restore")
+def restore_book(req: RestoreBookRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Undo a delete: put the row DELETE /api/books/{title} returned back exactly
+    — scores, metadata, month, reading-order rank and status — through the
+    existing validated writers (add_book, then set_read_seq / set_status).
+    Unlike POST /api/books it touches nothing else (no dequeue, no rec marked
+    done, no re-prediction): the delete changed nothing else either."""
+    scores = {c: v for c, v in req.scores.items() if v is not None}
+    _run_write(
+        db_write.add_book, req.title, req.genre, req.author, scores,
+        series=req.series or None,
+        series_number=req.series_number,
+        words=req.words, year_read=req.year_read, read_month=req.read_month,
+        user_id=user_id,
+    )
+    if req.read_seq is not None:
+        _run_write(db_write.set_read_seq, req.title, req.read_seq, user_id=user_id)
+    if req.status and req.status != "finished":
+        _run_write(db_write.set_status, req.title, req.status, user_id=user_id)
+    core._invalidate_engine(user_id)
+    return {"ok": True}

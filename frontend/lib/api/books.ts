@@ -235,10 +235,14 @@ export async function editRating(
   return data;
 }
 
+/** The deleted row, exactly as stored, as DELETE returns it for Undo. Opaque
+ *  to the client: it is only ever handed back to restoreBook. */
+export type DeletedBook = Record<string, unknown> & { title: string };
+
 export async function deleteBook(
   title: string,
   kind: BookKind = "fiction"
-): Promise<{ ok: boolean; message: string }> {
+): Promise<{ ok: boolean; message: string; restore?: DeletedBook | null }> {
   assertWritable();
   const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}`, {
     method: "DELETE",
@@ -246,6 +250,20 @@ export async function deleteBook(
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail ?? `API error ${res.status}`);
   return data;
+}
+
+/** Undo a delete: put the row deleteBook returned back exactly. */
+export async function restoreBook(snapshot: DeletedBook, kind: BookKind = "fiction"): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(`${base(kind)}/books/restore`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(snapshot),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
 }
 
 /* ── Mid-book reviews (reading checkpoints) ─────────────────────────────── */
