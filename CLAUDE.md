@@ -47,7 +47,10 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    (mid-book reviews — display only, the engine never reads it), `book_reads` (earlier
    reads of a reread book — the book's own row is always the LATEST read and its scores
    are the book's everywhere; year views count every read's year; the engine never
-   reads it; guard `test_rereads.py`), and the operational
+   reads it; guard `test_rereads.py`), `book_notes` (the reader's PRIVATE notes, one per
+   read — never on a public profile, guest link or the showcase, only in the reader's OWN
+   export; on local SQLite they live in the gitignored `private.db`, **never in
+   `books.db`**, which is committed to a public repo; guard `test_notes.py`), and the operational
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.

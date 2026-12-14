@@ -91,8 +91,15 @@ export interface EarlierRead {
 /** One earlier read with its own scores, as GET …/books/{title}/reads returns it.
  *  `wa` / `category_avgs` are those scores under today's genre weights. */
 export interface BookRead extends EarlierRead {
+  id: string;
   recorded_at: string;
   wa: number | null;
   category_avgs: Record<string, number | null>;
   components: CategoryComponents;
+}
+
+/** A reader's PRIVATE notes on one book: the current read's, and each earlier read's by id. */
+export interface BookNotes {
+  note: string | null;
+  reads: Record<string, string>;
 }

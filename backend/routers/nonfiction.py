@@ -938,6 +938,7 @@ def nf_book_reads(title: str, user_id: str = Depends(auth.get_current_user_id)):
         sc = {c: float(v) for c, v in r["scores"].items() if v is not None}
         wa, cat_avgs = nfe.wa_from_components(sc, genre, gw, gcw)
         out.append({
+            "id": r["id"],
             "year_read": r["year_read"], "read_month": r["read_month"], "recorded_at": r["recorded_at"],
             "wa": core._clean(round(float(wa), 4)),
             "category_avgs": {cat: core._clean(round(float(v), 4)) for cat, v in cat_avgs.items()},

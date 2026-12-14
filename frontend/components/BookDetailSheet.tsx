@@ -9,6 +9,7 @@ import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import CompareView from "@/components/CompareView";
 import ReadHistory from "@/components/ReadHistory";
+import NotesEditor from "@/components/NotesEditor";
 import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
@@ -69,6 +70,7 @@ export default function BookDetailSheet({
   compare?: { book: Book; library: Book[] };
 }) {
   const tint = useCoverTint(title, author);
+  const readOnly = useReadOnly();
   // Which book the head-to-head is open for — a shelf swap to another book
   // drops back to that book's own page.
   const [comparingFor, setComparingFor] = useState<string | null>(null);
@@ -131,6 +133,8 @@ export default function BookDetailSheet({
 
       {children && <div className="detail-body">{children}</div>}
 
+      {/* Own library only (compare is set only there), and never on a read-only view. */}
+      {compare && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
       {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}

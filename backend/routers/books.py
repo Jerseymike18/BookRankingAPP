@@ -620,6 +620,7 @@ def book_reads(title: str, user_id: str = Depends(auth.get_current_user_id)):
         sc = {c: float(v) for c, v in r["scores"].items() if v is not None}
         wa = core._rp._wa_from_components(sc, genre, gw, gcw) if core._rp is not None else None
         out.append({
+            "id": r["id"],
             "year_read": r["year_read"], "read_month": r["read_month"], "recorded_at": r["recorded_at"],
             "wa": core._clean(round(float(wa), 4)) if wa is not None else None,
             "category_avgs": {
@@ -630,3 +631,29 @@ def book_reads(title: str, user_id: str = Depends(auth.get_current_user_id)):
                            for cat, comps in cat_comps.items()},
         })
     return {"reads": out}
+
+
+# ── Notes (PRIVATE — see db_write's book_notes block) ───────────────────────
+# Tenant-scoped like every route, and deliberately NOT delegated by the public
+# profile routes (profiles.py): a reader's notes reach only that reader.
+class NoteRequest(BaseModel):
+    kind: str
+    title: str
+    note: str
+    read_id: Optional[str] = None
+
+
+@router.get("/api/notes")
+def get_notes(kind: str, title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """The reader's notes on one book: {note (current read), reads: {read_id: note}}."""
+    if kind not in ("fiction", "nonfiction"):
+        raise HTTPException(status_code=422, detail="Unknown kind.")
+    return db_write.get_book_notes(kind, title, user_id=user_id)
+
+
+@router.put("/api/notes")
+def put_note(req: NoteRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Save (or, blank, clear) a note on a book's current read or one earlier read."""
+    _run_write(db_write.set_book_note, req.kind, req.title, req.note,
+               read_id=req.read_id, user_id=user_id)
+    return {"ok": True}

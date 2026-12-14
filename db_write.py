@@ -854,10 +854,11 @@ def log_reread(kind, title, new_scores, year_read, read_month=None, user_id=None
             raise ValidationError(f"No book titled '{title}' found.")
         old_scores = {c: row[2 + i] for i, c in enumerate(comps)}
         _backup_once()
+        read_id = _uuid.uuid4().hex
         con.execute(
             "INSERT INTO book_reads (id, user_id, kind, title, year_read, read_month, scores, recorded_at) "
             "VALUES (?,?,?,?,?,?,?,?)",
-            (_uuid.uuid4().hex, uid, kind, title, row[0], row[1],
+            (read_id, uid, kind, title, row[0], row[1],
              _json.dumps(old_scores), _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
         sets = ",".join(f'"{c}"=?' for c in comps)
         vals = [clean.get(c) for c in comps]
@@ -869,6 +870,8 @@ def log_reread(kind, title, new_scores, year_read, read_month=None, user_id=None
             vals + [int(year_read), int(read_month) if read_month is not None else None]
             + extra_vals + [uid, title])
         con.commit()
+        # The current read's note belongs to the read that just became "earlier".
+        _notes_follow(kind, uid, title, read_id=read_id)
         print(f"  ✓ Logged a reread of '{title}' ({year_read}); the earlier read is kept in its history.")
         return True
     except (ValidationError, TypeError, ValueError) as e:
@@ -917,6 +920,153 @@ def earlier_reads_by_title(kind, user_id=None):
     for t, y, m, rec in sorted(rows, key=lambda r: ((r[1] or 0), (r[2] or 13), r[3] or "")):
         out.setdefault(t, []).append({"year_read": y, "read_month": m})
     return out
+
+
+# ---------------------------------------------------------------------------
+# NOTES — book_notes (owner-authorized schema task, 2026-12-14). PRIVATE.
+# ---------------------------------------------------------------------------
+# A reader's own words about a book, one per READ: read_id NULL = the current
+# (latest) read; a book_reads id = that earlier read. Private to the reader: no
+# public profile, guest link or static showcase ever carries them, and they
+# reach the export only in the reader's OWN Private Notes.
+#
+# WHERE THEY LIVE. On Postgres, a table in the app database. On local SQLite,
+# NOT in books.db: that file is committed to a PUBLIC repo and refreshed from
+# live (scripts/refresh_from_live.py copies every books.db table), so notes go
+# in a separate, gitignored private.db beside it. Never move them into books.db.
+# Joined by (user_id, kind, title) like book_reads: a rename cascades; a delete
+# keeps them (Undo brings them back).
+NOTE_MAX_CHARS = 10_000
+_notes_ensured: set = set()
+
+
+def _private_db_path():
+    return os.path.join(os.path.dirname(os.path.abspath(DB)), "private.db")
+
+
+def _notes_connect(readonly=False):
+    path = _private_db_path()
+    con = db_backend.connect(path, readonly=readonly)
+    if path not in _notes_ensured:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS book_notes (
+                id         TEXT NOT NULL PRIMARY KEY,
+                user_id    TEXT NOT NULL,
+                kind       TEXT NOT NULL,
+                title      TEXT NOT NULL,
+                read_id    TEXT,
+                note       TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )""")
+        con.commit()
+        _notes_ensured.add(path)
+    return con
+
+
+def get_book_notes(kind, title, user_id=None):
+    """{"note": current read's note or None, "reads": {read_id: note}}."""
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = _notes_connect()
+    try:
+        rows = con.execute(
+            "SELECT read_id, note FROM book_notes WHERE user_id=? AND kind=? AND title=?",
+            (uid, kind, title)).fetchall()
+    finally:
+        con.close()
+    out = {"note": None, "reads": {}}
+    for rid, note in rows:
+        if rid is None:
+            out["note"] = note
+        else:
+            out["reads"][rid] = note
+    return out
+
+
+def current_notes_by_title(kind, user_id=None):
+    """{title: note} of every current-read note for `kind` (the reader's own export)."""
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = _notes_connect()
+    try:
+        rows = con.execute(
+            "SELECT title, note FROM book_notes WHERE user_id=? AND kind=? AND read_id IS NULL",
+            (uid, kind)).fetchall()
+    finally:
+        con.close()
+    return {t: n for t, n in rows}
+
+
+def set_book_note(kind, title, note, read_id=None, user_id=None):
+    """Set (or, with a blank note, clear) the note on a book's current read, or on
+    one earlier read (`read_id`). The book (or that read) must exist. Returns
+    True on success, False otherwise (reason printed with ✗)."""
+    import uuid as _uuid
+    import datetime as _dt
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    try:
+        if kind not in ("fiction", "nonfiction"):
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        text = (note or "").strip()
+        if len(text) > NOTE_MAX_CHARS:
+            raise ValidationError(f"Notes are limited to {NOTE_MAX_CHARS:,} characters.")
+        table = "books" if kind == "fiction" else "nonfiction_books"
+        con = db_backend.connect(DB, readonly=True)
+        try:
+            if read_id is None:
+                ok = con.execute(f"SELECT 1 FROM {table} WHERE user_id=? AND title=?", (uid, title)).fetchone()
+            else:
+                _ensure_book_reads()
+                ok = con.execute("SELECT 1 FROM book_reads WHERE user_id=? AND kind=? AND title=? AND id=?",
+                                 (uid, kind, title, read_id)).fetchone()
+        finally:
+            con.close()
+        if not ok:
+            raise ValidationError(f"No {'such read of ' if read_id else 'book titled '}'{title}' found.")
+        ncon = _notes_connect()
+        try:
+            if read_id is None:
+                ncon.execute("DELETE FROM book_notes WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL",
+                             (uid, kind, title))
+            else:
+                ncon.execute("DELETE FROM book_notes WHERE user_id=? AND kind=? AND title=? AND read_id=?",
+                             (uid, kind, title, read_id))
+            if text:
+                ncon.execute(
+                    "INSERT INTO book_notes (id, user_id, kind, title, read_id, note, updated_at) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (_uuid.uuid4().hex, uid, kind, title, read_id, text,
+                     _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
+            ncon.commit()
+        except Exception:
+            ncon.rollback()
+            raise
+        finally:
+            ncon.close()
+        print(f"  ✓ {'Saved' if text else 'Cleared'} the note on '{title}'.")
+        return True
+    except ValidationError as e:
+        print(f"  ✗ Note not saved — {e}")
+        return False
+
+
+def _notes_follow(kind, uid, title, *, new_title=None, read_id=None):
+    """Keep notes joined to their book: a rename moves them to `new_title`; a
+    reread moves the current read's note onto the new earlier read `read_id`.
+    Best-effort (a separate store on SQLite); a failure leaves the note where it
+    was rather than failing the write it follows."""
+    try:
+        con = _notes_connect()
+        try:
+            if new_title is not None:
+                con.execute("UPDATE book_notes SET title=? WHERE user_id=? AND kind=? AND title=?",
+                            (new_title, uid, kind, title))
+            if read_id is not None:
+                con.execute("UPDATE book_notes SET read_id=? WHERE user_id=? AND kind=? AND title=? "
+                            "AND read_id IS NULL", (read_id, uid, kind, title))
+            con.commit()
+        finally:
+            con.close()
+    except Exception as e:      # pragma: no cover — logged, never fatal
+        print(f"  ! notes not moved for '{title}': {e}")
 
 
 def _current_read_title(con, uid, kind):
@@ -3663,6 +3813,11 @@ _TABLE_METADATA_FIELDS = {
 # above), so it has no cascade targets of its own. The Excel year sheets are NOT
 # here — they live only in the import-only workbook, never in books.db, so
 # they're outside the DB cascade (and the DB is the source of truth).
+def reads_kind_for(table):
+    """'books' → 'fiction', 'nonfiction_books' → 'nonfiction', else None."""
+    return {"books": "fiction", "nonfiction_books": "nonfiction"}.get(table)
+
+
 _TITLE_REF_TABLES = {
     "books": ["recommendations", "read_queue", "delta_log"],
     "nonfiction_books": ["nonfiction_recommendations", "nonfiction_read_queue"],
@@ -3823,6 +3978,8 @@ def update_book_metadata(current_title, table, fields, allow_new_genre=False, us
                     cascade["book_reads"] = cur.rowcount
 
         con.commit()
+        if new_title is not None and reads_kind_for(table):
+            _notes_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
 
         shown = {k: v for k, v in updates.items() if k != "title"}
         changed = ", ".join(f"{k}={v!r}" for k, v in shown.items()) or "(title only)"

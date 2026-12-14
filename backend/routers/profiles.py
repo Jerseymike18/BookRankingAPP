@@ -204,7 +204,7 @@ def _tbr_export_rows(table: str, user_id: str) -> list:
             for (t, a, s, n) in rows]
 
 
-def _library_export(user_id: str, slug: str) -> dict:
+def _library_export(user_id: str, slug: str, include_notes: bool = False) -> dict:
     """Build one reader's full export: fiction + nonfiction, read + to-read.
 
     Fiction's star comes from WA (the genre-weighted ranking score); nonfiction's
@@ -224,6 +224,10 @@ def _library_export(user_id: str, slug: str) -> dict:
             (fiction, "books", "wa", "WA"),
             (nonfiction, "nonfiction_books", "total_average", "Total Average")):
         meta = _status_month_map(table, user_id)
+        # The reader's own notes ride in their OWN export only (include_notes is
+        # never set on the cross-user /api/users/{handle}/export route).
+        notes = (db_write.current_notes_by_title(db_write.reads_kind_for(table), user_id=user_id)
+                 if include_notes else {})
         read = []
         for b in books:
             status, month = meta.get((b["title"] or "").strip().lower(),
@@ -240,6 +244,7 @@ def _library_export(user_id: str, slug: str) -> dict:
                 "series": b.get("series"), "series_number": b.get("series_number"),
                 "score": b.get(score_key), "rank": b.get("rank"),
                 "year_read": b.get("year_read"), "read_month": month,
+                "note": notes.get(b["title"]),
             })
         tbr_table = ("recommendations" if table == "books"
                      else "nonfiction_recommendations")
@@ -275,7 +280,8 @@ def export_my_library(request: Request,
     not both at speed."""
     core._rate_limit(request, "import", **core._RL_IMPORT, user_id=user_id)
     prof = db_write.get_profile_by_user(user_id)
-    return _library_export(user_id, _export_slug((prof or {}).get("handle") or "library"))
+    return _library_export(user_id, _export_slug((prof or {}).get("handle") or "library"),
+                           include_notes=True)
 
 
 @router.get("/api/users/{handle}/export/library")

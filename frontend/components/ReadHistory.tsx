@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { fetchBookReads } from "@/lib/api";
+import { fetchBookReads, fetchNotes } from "@/lib/api";
+import { useReadOnly } from "@/lib/readonly-context";
 import { compareBooks, EVEN } from "@/lib/compare";
 import { componentLabel } from "@/lib/format";
 import { asOfLabel } from "@/lib/rank-breakdowns";
@@ -17,13 +18,19 @@ const when = (r: { year_read: number | null; read_month: number | null }) =>
  */
 export default function ReadHistory({ kind, book }: { kind: BookKind; book: Book }) {
   const [reads, setReads] = useState<BookRead[] | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const ro = useReadOnly();
   const count = book.earlier_reads?.length ?? 0;
   useEffect(() => {
-    if (!count) return;
+    // Read-only views (a public profile, the guest link, the showcase) show
+    // someone else's library: these endpoints return the VIEWER's, so skip them.
+    if (!count || ro) return;
     let live = true;
     fetchBookReads(kind, book.title).then((r) => live && setReads(r)).catch(() => live && setReads([]));
+    // Each earlier read's own (private) note.
+    fetchNotes(kind, book.title).then((n) => live && setNotes(n.reads)).catch(() => {});
     return () => { live = false; };
-  }, [kind, book.title, count]);
+  }, [kind, book.title, count, ro]);
   const order = useMemo(() => Object.keys(book.components ?? {}), [book.components]);
   if (!count || !reads || reads.length === 0) return null;
 
@@ -54,6 +61,9 @@ export default function ReadHistory({ kind, book }: { kind: BookKind; book: Book
                   )}
                 </span>
               </div>
+              {notes[r.id] && (
+                <p className="text-xs mt-1 whitespace-pre-line" style={{ color: "var(--color-ink)" }}>{notes[r.id]}</p>
+              )}
               {c.biggest.length > 0 && (
                 <p className="text-xs mt-0.5" style={{ color: "var(--color-muted)" }}>
                   Biggest changes since:{" "}

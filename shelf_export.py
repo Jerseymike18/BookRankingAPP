@@ -245,6 +245,11 @@ def _row(shelf, book, score_label, rated):
     row["Bookshelves"] = shelf
     row["Private Notes"] = (_private_note(score, score_label, book.get("rank"))
                             if rated else "")
+    # The reader's own note on the book (their OWN export only — the caller
+    # leaves `note` out of a public profile's). Private Notes, never My Review.
+    own = (book.get("note") or "").strip() if rated else ""
+    if own:
+        row["Private Notes"] = (row["Private Notes"] + "\n\n" + own).strip()
     return row
 
 
@@ -252,7 +257,7 @@ def build_rows(read=(), to_read=(), score_label="WA"):
     """Ledger books -> CSV row dicts, ready for `to_csv`.
 
     Each input item is a dict with: title, author, series, series_number,
-    score, rank, year_read, read_month (all optional but `title`).
+    score, rank, year_read, read_month, note (all optional but `title`; `note` is the reader's own text, for their own export only).
 
     `read` rows carry a star; `to_read` rows never do — the second argument is a
     different SHELF and a different claim, not the same list with a flag. A book

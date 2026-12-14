@@ -9,6 +9,7 @@ import type {
   RepredictHandle,
   RepredictPoll,
   BookRead,
+  BookNotes,
 } from "../types";
 import { slugify } from "../slug";
 import { API, STATIC, type ServerToken, apiFetch, assertWritable, base, getJSON } from "./http";
@@ -342,4 +343,28 @@ export async function fetchBookReads(kind: BookKind, title: string): Promise<Boo
   const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}/reads`, { cache: "no-store" });
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return (await res.json()).reads;
+}
+
+/* ── Notes (private: only ever the signed-in reader's own) ─────────────── */
+
+export async function fetchNotes(kind: BookKind, title: string): Promise<BookNotes> {
+  if (STATIC) return { note: null, reads: {} };
+  const q = new URLSearchParams({ kind, title });
+  const res = await apiFetch(`${API}/api/notes?${q}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return res.json();
+}
+
+/** Save a note on the current read (or an earlier read); a blank note clears it. */
+export async function saveNote(kind: BookKind, title: string, note: string, readId: string | null = null): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(`${API}/api/notes`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, title, note, read_id: readId }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
 }

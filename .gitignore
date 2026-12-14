@@ -54,3 +54,6 @@ validation/book_text.db
 
 # Third-party datasets (UCSD Goodreads 2017: academic use only, never committed)
 external/
+
+# Private notes (db_write book_notes) on local SQLite. books.db is PUBLIC — never put notes there.
+private.db
