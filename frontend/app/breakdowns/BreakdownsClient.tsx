@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
-import { ViewModeButtons } from "@/components/Switches";
+import { KindTitle, ViewModeButtons, YearBars } from "@/components/Switches";
 import { tierSpineClass } from "@/lib/tier-tint";
 import { genreHasWorldbuilding, useWorldbuildingGenres, WB_CATEGORY } from "@/lib/worldbuilding";
 import {
@@ -15,7 +15,6 @@ import {
 } from "@/lib/rank-breakdowns";
 import type { Book, BookKind, BooksResponse } from "@/lib/types";
 import type { RankingsTiers } from "@/components/views/RankingsView";
-import type { ChartSelection } from "./StatsClient";
 
 type Mode = "genre" | "category" | "then";
 const MODES = [
@@ -27,34 +26,37 @@ const MODES = [
 const SHORT = 5;
 
 /**
- * BREAKDOWNS — three other cuts of the ranked library, under Rankings on /stats:
- * a leaderboard per genre, the best books in each category, and where each book
- * ranked when you finished it vs. today. Follows the chart's selection (track,
- * year, genre). Presentation only: lib/rank-breakdowns groups and orders the
- * server's scores; nothing is re-scored.
+ * BREAKDOWNS (/breakdowns, under Explore) — three other cuts of the ranked
+ * library: a leaderboard per genre, the best books in each category, and where
+ * each book ranked when you finished it vs. today. In-page Fiction / Nonfiction
+ * toggle (no "All": the tracks' genre weights and categories differ) and a year
+ * filter. Presentation only: lib/rank-breakdowns groups and orders the server's
+ * scores; nothing is re-scored.
  */
-export default function RankBreakdowns({
+export default function BreakdownsClient({
   fiction,
   nonfiction,
   tiers,
-  selection,
+  initialKind,
 }: {
   fiction: BooksResponse;
   nonfiction: BooksResponse;
   tiers: RankingsTiers;
-  selection: ChartSelection;
+  initialKind: BookKind;
 }) {
   const [mode, setMode] = useState<Mode>("genre");
+  const [kind, setKind] = useState<BookKind>(initialKind);
+  const [yearTab, setYearTab] = useState<string>("all");
   const [openKeys, setOpenKeys] = useState<Set<string>>(new Set());
   const [sheet, setSheet] = useState<SheetBook | null>(null);
   const wb = useWorldbuildingGenres();
 
-  // "All" shows fiction: genre weights and categories differ between the tracks,
-  // so the two never share a leaderboard.
-  const kind: BookKind = selection.kind === "nonfiction" ? "nonfiction" : "fiction";
   const data = kind === "nonfiction" ? nonfiction : fiction;
-  const inYear = (b: Book) => selection.year == null || b.year_read === selection.year;
-  const inGenre = (b: Book) => selection.genre == null || b.genre === selection.genre;
+  const years = useMemo(
+    () => [...new Set(data.books.map((b) => b.year_read).filter((y): y is number => y != null))].sort((a, b) => a - b),
+    [data.books],
+  );
+  const year = yearTab === "all" || !years.includes(Number(yearTab)) ? null : Number(yearTab);
 
   const tierOf = useMemo(() => {
     const src = kind === "fiction" ? tiers.fiction.allData : tiers.nonfiction.allData;
@@ -76,9 +78,8 @@ export default function RankBreakdowns({
     });
 
   const scoped = useMemo(
-    () => data.books.filter((b) => inYear(b) && inGenre(b)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.books, selection.year, selection.genre],
+    () => data.books.filter((b) => year == null || b.year_read === year),
+    [data.books, year],
   );
   const genres = useMemo(() => genreLeaderboards(scoped), [scoped]);
   const champions = useMemo(
@@ -87,11 +88,10 @@ export default function RankBreakdowns({
     [scoped, data.category_order, wb, kind],
   );
   // Then-vs-now always ranks against the WHOLE library (that is what "today"
-  // means); the selection only picks which books are listed.
+  // means); the year filter only picks which books are listed.
   const thenNow = useMemo(
-    () => rankThenAndNow(data.books).filter((r) => inYear(r.book) && inGenre(r.book)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.books, selection.year, selection.genre],
+    () => rankThenAndNow(data.books).filter((r) => year == null || r.book.year_read === year),
+    [data.books, year],
   );
 
   const toggle = (k: string) =>
@@ -140,20 +140,34 @@ export default function RankBreakdowns({
   const empty = (text: string) => <p className="text-sm" style={{ color: "var(--color-muted)" }}>{text}</p>;
 
   return (
-    <section id="breakdowns" className="scroll-mt-24 mt-10">
-      <div className="mb-3">
-        <h2 className="section-title">Breakdowns</h2>
+    <div>
+      <div className="mb-4">
+        <KindTitle
+          className="font-display text-3xl font-bold leading-tight"
+          style={{ color: "var(--color-ink)" }}
+          value={kind}
+          onChange={(k) => { setKind(k as BookKind); setOpenKeys(new Set()); }}
+          options={["fiction", "nonfiction"]}
+          counts={{ fiction: fiction.books.length, nonfiction: nonfiction.books.length }}
+        >
+          Breakdowns
+        </KindTitle>
         <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>
-          {kind === "fiction" ? "Fiction" : "Nonfiction"}
-          {selection.year != null ? ` · ${selection.year}` : ""}
-          {selection.genre ? ` · ${selection.genre}` : ""}
-          {" — "}
-          {mode === "genre" && "each genre ranked on its own, since every genre weighs the categories differently."}
-          {mode === "category" && "the top books by each category's average score."}
-          {mode === "then" && "where each book ranked among the books you'd read by the month you finished it, and where it ranks today."}
+          {mode === "genre" && "Each genre ranked on its own, since every genre weighs the categories differently."}
+          {mode === "category" && "The top books by each category's average score."}
+          {mode === "then" && "Where each book ranked among the books you'd read by the month you finished it, and where it ranks today."}
         </p>
       </div>
-      <ViewModeButtons modes={MODES} value={mode} onChange={setMode} ariaLabel="Breakdown" className="mb-5" />
+      <ViewModeButtons modes={MODES} value={mode} onChange={setMode} ariaLabel="Breakdown" className="mb-4" />
+      {years.length > 1 && (
+        <YearBars
+          years={years.map((y) => ({ id: String(y), label: String(y), count: data.books.filter((b) => b.year_read === y).length }))}
+          value={year == null ? "all" : String(year)}
+          onChange={setYearTab}
+          all={{ id: "all", label: "All", count: data.books.length }}
+          className="mb-6"
+        />
+      )}
 
       {mode === "genre" && (genres.length === 0 ? empty("No rated books here yet.") : (
         <div className="grid gap-6 md:grid-cols-2">
@@ -207,6 +221,6 @@ export default function RankBreakdowns({
       ))}
 
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
-    </section>
+    </div>
   );
 }

@@ -284,7 +284,7 @@ the engine) [→ *Genre recommendation*]:
 ## Pages (frontend/app/)
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
-`stats` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
+`stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.

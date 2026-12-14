@@ -8,7 +8,6 @@ import RankingsView, { type RankingsTiers } from "@/components/views/RankingsVie
 import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary, type GenreCount } from "./StatsClient";
 import Glyph from "@/components/Glyph";
 import ReadingGoal from "@/components/ReadingGoal";
-import RankBreakdowns from "./RankBreakdowns";
 
 /**
  * The /stats page body: the books-per-year chart on top, and the Rankings list
@@ -146,8 +145,6 @@ export default function StatsBrowser({
           selection={sel}
         />
       </section>
-
-      <RankBreakdowns fiction={fiction} nonfiction={nonfiction} tiers={tiers} selection={sel} />
     </div>
   );
 }

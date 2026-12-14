@@ -45,13 +45,14 @@ const READING_ITEMS: NavItem[] = [
 // sheet from any page (components/Nav.tsx PredictFab), like Add a Book.
 
 // Explore — analytical views (each with its own in-page Fiction / Nonfiction
-// toggle), Taste Lab (patterns in the reader's own ratings), plus Genre
+// toggle; Breakdowns = genre leaderboards, category champions, then vs now), Taste Lab (patterns in the reader's own ratings), plus Genre
 // Prediction, which spends tokens and so is dropped on the read-only build.
 const EXPLORE_ITEMS: NavItem[] = [
   { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
   { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
   { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
   { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
+  { href: "/breakdowns", label: "Breakdowns", blurb: "Rankings by genre, category and over time" },
   { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
   ...(READONLY
     ? []

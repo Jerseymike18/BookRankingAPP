@@ -23,6 +23,7 @@ describe("activeGroup", () => {
     ["/tier-list", "explore"],
     ["/methodology", "nerds"],
     ["/analytics", "explore"],
+    ["/breakdowns", "explore"],
   ])("%s → %s", (path, id) => {
     expect(groupOf(path)).toBe(id);
   });
