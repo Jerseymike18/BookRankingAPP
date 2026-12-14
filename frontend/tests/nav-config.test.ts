@@ -22,6 +22,7 @@ describe("activeGroup", () => {
     ["/read-queue", "reading"],
     ["/tier-list", "explore"],
     ["/methodology", "nerds"],
+    ["/analytics", "explore"],
   ])("%s → %s", (path, id) => {
     expect(groupOf(path)).toBe(id);
   });
@@ -30,6 +31,13 @@ describe("activeGroup", () => {
     // Community is dropped on the read-only build, so only assert when present.
     if (NAV_GROUPS.some((g) => g.id === "community")) {
       expect(groupOf("/u/someone")).toBe("community");
+    }
+  });
+
+  it("Import, Genre Weights and Tutorial live under Your Library", () => {
+    // Your Library is dropped on the read-only build, so only assert when present.
+    if (NAV_GROUPS.some((g) => g.id === "library")) {
+      for (const p of ["/import", "/weights", "/welcome"]) expect(groupOf(p)).toBe("library");
     }
   });
 

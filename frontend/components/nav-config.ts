@@ -26,34 +26,33 @@ export type NavGroup = {
   icon: IconName;
 };
 
-export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "nerds" | "more";
+export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "library" | "nerds" | "more";
 
 // Stats — the merged Rankings + Stats page, the home screen (/ redirects here).
 const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats", blurb: "Rankings, reading and totals" }];
 
-// Reading — To-Read (the mood-scored list), Up Next (the ordered queue) and
-// (write-only) Import. Currently Reading lives at the top of Stats (/reading
+// Reading — To-Read (the mood-scored list) and (write-only) Up Next (the
+// ordered queue). Import lives under Your Library. Currently Reading lives at the top of Stats (/reading
 // redirects there). Add a Book is not a nav item: the floating "+" opens it
-// as a sheet from any page (components/Nav.tsx AddBookFab). Import is dropped
-// on the read-only build (the page also self-guards).
+// as a sheet from any page (components/Nav.tsx AddBookFab).
 const READING_ITEMS: NavItem[] = [
   { href: "/read-queue", label: "To-Read", blurb: "Ranked by how much you'll like them" },
   // The ordered queue is an editor, so the read-only build leaves it out.
   ...(READONLY ? [] : [{ href: "/queue", label: "Up Next", blurb: "The order you'll read them in" }]),
-  ...(READONLY ? [] : [{ href: "/import", label: "Import", blurb: "Bring in your Goodreads library" }]),
 ];
 
 // Book prediction is not a nav item: the floating Predict button opens it as a
 // sheet from any page (components/Nav.tsx PredictFab), like Add a Book.
 
 // Explore — analytical views (each with its own in-page Fiction / Nonfiction
-// toggle), plus Genre Prediction, which spends tokens and so is dropped on the
-// read-only build.
+// toggle), Taste Lab (patterns in the reader's own ratings), plus Genre
+// Prediction, which spends tokens and so is dropped on the read-only build.
 const EXPLORE_ITEMS: NavItem[] = [
   { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
   { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
   { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
   { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
+  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
   ...(READONLY
     ? []
     : [{ href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy" }]),
@@ -65,21 +64,22 @@ const COMMUNITY_ITEMS: NavItem[] = [
   { href: "/profile", label: "My Profile", short: "Profile", blurb: "What others see of you" },
 ];
 
-// For Nerds — how-it-works + diagnostics. Genre Weights + Tutorial are per-user
-// and dropped on the read-only build. Delta Log is intentionally absent (the
-// DeltaTracker layer is retired).
+// Your Library — set-up and tuning of the reader's own data: Import, Genre
+// Weights and the Tutorial. All per-user, so the whole group is dropped on the
+// read-only build (each page also self-guards).
+const LIBRARY_ITEMS: NavItem[] = [
+  { href: "/import", label: "Import", blurb: "Bring in your Goodreads library" },
+  { href: "/weights", label: "Genre Weights", short: "Weights", blurb: "What matters in each genre" },
+  { href: "/welcome", label: "Tutorial", blurb: "Set up your taste from scratch" },
+];
+
+// For Nerds — how the engine works + diagnostics. Delta Log is intentionally
+// absent (the DeltaTracker layer is retired).
 const NERD_ITEMS: NavItem[] = [
   { href: "/methodology", label: "Methodology", blurb: "How predictions are made" },
   { href: "/track-record", label: "Track Record", blurb: "How past predictions did" },
   { href: "/series-breakdown", label: "Series Breakdown", short: "Series Math", blurb: "The series score, step by step" },
   { href: "/calibration", label: "Calibration", blurb: "How well-tuned the engine is" },
-  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
-  ...(READONLY
-    ? []
-    : [
-        { href: "/weights", label: "Genre Weights", short: "Weights", blurb: "What matters in each genre" },
-        { href: "/welcome", label: "Tutorial", blurb: "Set up your taste from scratch" },
-      ]),
 ];
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -88,7 +88,10 @@ export const NAV_GROUPS: NavGroup[] = [
   { id: "explore", label: "Explore", items: EXPLORE_ITEMS, tab: true, icon: "explore" },
   ...(READONLY
     ? []
-    : [{ id: "community", label: "Community", items: COMMUNITY_ITEMS, icon: "community" as const }]),
+    : [
+        { id: "community", label: "Community", items: COMMUNITY_ITEMS, icon: "community" as const },
+        { id: "library", label: "Your Library", items: LIBRARY_ITEMS, icon: "library" as const },
+      ]),
   { id: "nerds", label: "For Nerds", items: NERD_ITEMS, icon: "nerds" },
 ];
 
