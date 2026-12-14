@@ -1,0 +1,78 @@
+/** Core book shapes shared everywhere (kinds, books, tiers, lookups).
+ *  Part of lib/types — import from "@/lib/types", not this file. */
+
+export type CategoryComponents = Record<string, Record<string, number | null>>;
+
+/** Which library a view is scoped to. Drives the API prefix and the primary
+ *  ranking score (fiction → WA, nonfiction → Total Average). */
+export type BookKind = "fiction" | "nonfiction";
+
+export interface Book {
+  rank: number;
+  title: string;
+  author: string;
+  genre: string;
+  series: string;
+  series_number: number | null;
+  words: number | null;
+  year: number | null;
+  year_read: number | null;
+  wa: number;
+  /** Present for nonfiction (its primary ranking score); absent for fiction. */
+  total_average?: number | null;
+  components: CategoryComponents;
+  category_avgs: Record<string, number>;
+}
+
+export interface TierBook {
+  title: string;
+  author: string;
+  genre: string;
+  series: string;
+  series_number: number | null;
+  words: number | null;
+  year_read: number | null;
+  wa: number;
+  total_average?: number | null;
+  rank: number;
+  tier: string;
+  components: CategoryComponents;
+}
+
+export interface TiersResponse {
+  books: TierBook[];
+  tier_counts: Record<string, number>;
+  tier_order: string[];
+  category_order: string[];
+  /** Present only when fetched with `years=all` (the Tier List page): the same
+   *  payload per year the reader has. Tier bands are computed within a year's
+   *  cohort, so the page needs one per year — this saves a second, dependent
+   *  round trip. Absent from the static snapshot, which keeps per-year files. */
+  by_year?: Record<string, TiersResponse>;
+}
+
+export interface BooksResponse {
+  books: Book[];
+  genres: string[];
+  category_order: string[];
+}
+
+export interface BookScoresResponse {
+  title: string;
+  author: string;
+  genre: string;
+  wa: number;
+  components: CategoryComponents;
+}
+
+export interface LookupResult {
+  title: string;
+  author: string;
+  genre: string | null;
+  words: number | null;
+  series: string;
+  series_number: number | null;
+  blurb: string;
+  // "prediction" = filled from an existing prediction (no LLM call); "llm" = freshly researched.
+  source?: "prediction" | "llm";
+}
