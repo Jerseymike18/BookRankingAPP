@@ -26,7 +26,7 @@ WHY THIS IS SAFER THAN THE SPREADSHEET
 BACKUP DISCIPLINE (important)
 -----------------------------
 These functions MODIFY books.db. Before the first write each session, the
-module makes a timestamped backup copy (books.db.backup-YYYYMMDD-HHMMSS) so a
+module makes a timestamped backup copy (backups/books.db.backup-YYYYMMDD-HHMMSS) so a
 mistake is always recoverable. Your original spreadsheet also remains untouched.
 
 HOW TO USE (Thonny): edit the examples at the bottom and Run, or import these
@@ -243,7 +243,10 @@ def _backup_once():
         return
     if not _backed_up_this_session and os.path.exists(DB):
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        dst = f"{DB}.backup-{stamp}"
+        # Backups live in backups/ beside the DB, not loose in the project root.
+        bdir = os.path.join(os.path.dirname(DB), "backups")
+        os.makedirs(bdir, exist_ok=True)
+        dst = os.path.join(bdir, f"{os.path.basename(DB)}.backup-{stamp}")
         shutil.copy2(DB, dst)
         print(f"  (backup saved: {dst})")
         _backed_up_this_session = True

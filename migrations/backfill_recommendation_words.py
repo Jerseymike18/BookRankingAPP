@@ -18,17 +18,22 @@ It respects the configured DB backend, so to fix the hosted app run it against t
 live Postgres, e.g.:
 
     DB_BACKEND=postgres DATABASE_URL="<supabase session-pooler URL>" \
-        python3 backfill_recommendation_words.py --user <supabase-user-id>
+        python3 migrations/backfill_recommendation_words.py --user <supabase-user-id>
 
 Idempotent — only touches rows where words IS NULL. Start with --dry-run (no writes,
 no estimate spend) to see the scope.
 
 Usage:
-    python3 backfill_recommendation_words.py --dry-run           # plan only, all users
-    python3 backfill_recommendation_words.py --user <uid>        # backfill one tenant
-    python3 backfill_recommendation_words.py --limit 50          # cap the writes
-    python3 backfill_recommendation_words.py                     # backfill all users
+    python3 migrations/backfill_recommendation_words.py --dry-run           # plan only, all users
+    python3 migrations/backfill_recommendation_words.py --user <uid>        # backfill one tenant
+    python3 migrations/backfill_recommendation_words.py --limit 50          # cap the writes
+    python3 migrations/backfill_recommendation_words.py                     # backfill all users
 """
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)  # run from migrations/; modules live at the root
+_os.chdir(_ROOT)  # relative paths (books.db, .env) resolve against the root
 import argparse
 
 import db_backend

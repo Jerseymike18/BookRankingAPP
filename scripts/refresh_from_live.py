@@ -224,7 +224,10 @@ def main():
         pg.close(); con.close()
         return 0
 
-    backup = f"{args.sqlite}.bak.{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    bdir = os.path.join(os.path.dirname(os.path.abspath(args.sqlite)), "backups")
+    os.makedirs(bdir, exist_ok=True)
+    backup = os.path.join(
+        bdir, f"{os.path.basename(args.sqlite)}.bak.{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}")
     shutil.copy2(args.sqlite, backup)
     print(f"\nbackup: {backup}")
 

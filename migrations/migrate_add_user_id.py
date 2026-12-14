@@ -6,9 +6,9 @@ with DEFAULT_USER_ID (Michael's placeholder), and index (user_id). Idempotent.
 Runs against whichever backend DB_BACKEND selects — run once per backend:
 
     # local SQLite (books.db)
-    .venv/bin/python migrate_add_user_id.py
+    .venv/bin/python migrations/migrate_add_user_id.py
     # Supabase Postgres
-    set -a; . ./.env; set +a; DB_BACKEND=postgres .venv/bin/python migrate_add_user_id.py
+    set -a; . ./.env; set +a; DB_BACKEND=postgres .venv/bin/python migrations/migrate_add_user_id.py
 
 approach (a): user_id is NULLABLE, no FK, no NOT NULL yet. Phase 3 swaps the
 placeholder for Michael's real auth.users.id, then adds NOT NULL + FK. The
@@ -18,6 +18,11 @@ composite (user_id, position) PK is a Phase-3 task (before a 2nd user has a queu
 Global (NOT scoped — this IS the shared cold-start prior): genre_weights,
 gcomp_weights, nonfiction_{genre,gcomp}_weights, component_corrections.
 """
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)  # run from migrations/; modules live at the root
+_os.chdir(_ROOT)  # relative paths (books.db, .env) resolve against the root
 import db_backend
 
 PER_USER_TABLES = [

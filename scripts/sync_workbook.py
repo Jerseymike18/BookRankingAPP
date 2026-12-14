@@ -49,7 +49,7 @@ SAFETY
   * Dry run by default: prints what would change, touches nothing.
   * `--write` refuses if the workbook is already open in Excel (so unsaved
     edits of yours can't be overwritten), then copies the file to
-    BookRankingsNew.xlsx.backup-<timestamp> (gitignored) before editing.
+    backups/BookRankingsNew.xlsx.backup-<timestamp> (gitignored) before editing.
 
 USAGE
     python3 scripts/sync_workbook.py              # dry run against the LIVE app
@@ -512,7 +512,9 @@ def apply(plan, st, path):
                          "re-run (so unsaved edits can't be overwritten).")
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup = f"{path}.backup-{stamp}"
+    bdir = os.path.join(os.path.dirname(os.path.abspath(path)), "backups")
+    os.makedirs(bdir, exist_ok=True)
+    backup = os.path.join(bdir, f"{os.path.basename(path)}.backup-{stamp}")
     shutil.copy2(path, backup)
     print(f"Backup: {os.path.basename(backup)}")
 

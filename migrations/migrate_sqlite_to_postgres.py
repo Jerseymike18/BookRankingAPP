@@ -24,17 +24,22 @@ Primary keys:
     tables with no PK               -> no PK (e.g. gcomp_weights).
 
 Usage:
-    DATABASE_URL=postgres://...  python3 migrate_sqlite_to_postgres.py        # migrate
-    python3 migrate_sqlite_to_postgres.py --check      # PREVIEW the DDL + source
+    DATABASE_URL=postgres://...  python3 migrations/migrate_sqlite_to_postgres.py        # migrate
+    python3 migrations/migrate_sqlite_to_postgres.py --check      # PREVIEW the DDL + source
                                                        # row counts; no Postgres
                                                        # connection, no writes.
-    DATABASE_URL=...  python3 migrate_sqlite_to_postgres.py --drop            # drop+recreate
-    DATABASE_URL=...  python3 migrate_sqlite_to_postgres.py --verify-only     # counts only
+    DATABASE_URL=...  python3 migrations/migrate_sqlite_to_postgres.py --drop            # drop+recreate
+    DATABASE_URL=...  python3 migrations/migrate_sqlite_to_postgres.py --verify-only     # counts only
 
 DATABASE_URL is read from the environment (never hardcoded). psycopg2 is imported
 lazily, so `--check` runs with only the standard library.
 """
 
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)  # run from migrations/; modules live at the root
+_os.chdir(_ROOT)  # relative paths (books.db, .env) resolve against the root
 import argparse
 import os
 import sqlite3

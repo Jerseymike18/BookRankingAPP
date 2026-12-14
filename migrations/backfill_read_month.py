@@ -18,11 +18,11 @@ backend is selected, so this also creates them on first run.
 Usage
 -----
 Local SQLite (already done during development):
-    python3 backfill_read_month.py --commit
+    python3 migrations/backfill_read_month.py --commit
 
 Live Postgres (run once against the hosted DB — a production write):
     DB_BACKEND=postgres DATABASE_URL='<supabase-session-pooler-dsn>' \
-        python3 backfill_read_month.py --commit
+        python3 migrations/backfill_read_month.py --commit
 
 Flags:
     (no flag)         dry run — prints what it WOULD set, writes nothing.
@@ -33,6 +33,11 @@ Flags:
 A book already carrying the right month is simply re-set to the same value, so
 re-running is harmless. A title with no month in the log is left NULL and logged.
 """
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)  # run from migrations/; modules live at the root
+_os.chdir(_ROOT)  # relative paths (books.db, .env) resolve against the root
 import sys
 import re
 import db_write

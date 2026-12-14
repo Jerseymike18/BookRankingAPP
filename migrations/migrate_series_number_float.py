@@ -27,14 +27,14 @@ Postgres only. SQLite needs no change — its declared type is advisory and it
 already stores floats in this column.
 
 Usage:
-    python3 migrate_series_number_float.py            # PREVIEW: types + plan
-    python3 migrate_series_number_float.py --apply    # run the ALTERs
+    python3 migrations/migrate_series_number_float.py            # PREVIEW: types + plan
+    python3 migrations/migrate_series_number_float.py --apply    # run the ALTERs
 """
 
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 

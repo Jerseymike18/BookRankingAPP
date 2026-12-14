@@ -9,7 +9,9 @@ node_modules/
 out/
 .DS_Store
 
-# Local DB backups created by db_write._backup_once() — keep on disk, don't track
+# All local backups (db_write._backup_once, refresh_from_live --write, sync_workbook)
+# go in backups/ — keep on disk, don't track. Old root-level patterns kept below.
+backups/
 books.db.backup-*
 # Local workbook backups (made before manual xlsx edits) — keep on disk, don't track
 BookRankingsNew.xlsx.backup-*

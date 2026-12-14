@@ -6,14 +6,19 @@ Postgres only) harden: user_id NOT NULL, FK → auth.users(id) ON DELETE CASCADE
 and the read-queue composite PK (user_id, position). Idempotent. Run per backend:
 
     # local SQLite (books.db) — swap only (no auth schema / FKs)
-    MICHAEL_USER_ID=<uuid> .venv/bin/python migrate_finalize_tenancy.py
+    MICHAEL_USER_ID=<uuid> .venv/bin/python migrations/migrate_finalize_tenancy.py
     # Supabase Postgres — swap + NOT NULL + FK + PK
     set -a; . ./.env; set +a
-    MICHAEL_USER_ID=<uuid> DB_BACKEND=postgres .venv/bin/python migrate_finalize_tenancy.py
+    MICHAEL_USER_ID=<uuid> DB_BACKEND=postgres .venv/bin/python migrations/migrate_finalize_tenancy.py
 
 After this, db_backend.DEFAULT_USER_ID (the local single-user fallback) must be
 Michael's real id — updated in code alongside this migration.
 """
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)  # run from migrations/; modules live at the root
+_os.chdir(_ROOT)  # relative paths (books.db, .env) resolve against the root
 import os
 import db_backend
 
