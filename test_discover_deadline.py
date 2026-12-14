@@ -119,19 +119,28 @@ check("fallback makes one tool-free call", len(fc.calls) == 1 and "tools" not in
 check("unreadable reply -> empty list, still noted",
       dfb.generate_from_memory("x", ["Fantasy"], [], FakeClient("not json"), "m")["candidates"] == [])
 
-# 7. end to end: a hung Goodreads search falls back instead of failing
+# 7. end to end: a hung Goodreads search falls back instead of failing.
+# The route drops titles the reader has read or saved, and it reads the real
+# library (books.db). So this payload uses made-up titles: real ones (Dawn,
+# Ambition) were silently filtered once they were saved to the To-Read list.
 from fastapi.testclient import TestClient
+e2e_payload = _json.dumps({"candidates": [
+    {"title": "Zzyqx Ascendant", "author": "Test Author", "series": "The Zzyqx Cycle",
+     "series_number": 2, "genre": "Science Fiction (Soft)"},
+    {"title": "Zzyqx Rising", "author": "Test Author", "series": "The Zzyqx Cycle",
+     "series_number": 1, "genre": "Science Fiction (Soft)"},
+]})
 orig = (bcore._DISCOVER_DEADLINE_S, r_predict._DISCOVER_FALLBACK_S, bcore._rp.generate_candidates, bcore._rp.get_client)
 bcore._DISCOVER_DEADLINE_S, r_predict._DISCOVER_FALLBACK_S = 1.5, 1.0
 bcore._rp.generate_candidates = lambda *a, **k: time.sleep(5)
-bcore._rp.get_client = lambda *a, **k: FakeClient(payload)
+bcore._rp.get_client = lambda *a, **k: FakeClient(e2e_payload)
 try:
     with TestClient(bm.app) as tc:
         t = time.time()
-        resp = tc.post("/api/discover/candidates", json={"request": "Legend of the Galactic Heroes"})
+        resp = tc.post("/api/discover/candidates", json={"request": "The Zzyqx Cycle"})
         body = resp.json()
         check("slow search -> 200 with the fallback list",
-              resp.status_code == 200 and [c["title"] for c in body.get("candidates", [])][:1] == ["Dawn"],
+              resp.status_code == 200 and [c["title"] for c in body.get("candidates", [])] == ["Zzyqx Rising", "Zzyqx Ascendant"],
               f"{resp.status_code} {str(body)[:160]}")
         check("the fallback note reaches the client", body.get("note") == dfb.FALLBACK_NOTE)
         check("answered within the deadline", time.time() - t < 4)
