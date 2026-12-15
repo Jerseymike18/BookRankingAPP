@@ -36,7 +36,16 @@ const QUIET = { background: "var(--color-surface-2)", color: "var(--color-muted)
  * starting one puts it on Reading now (Stats' Reading panel) with today as its
  * start day and takes it out of Up Next. Finishing is Add a Book, as always.
  */
-export default function ReadingNowButton({ kind, title }: { kind: BookKind; title: string }) {
+export default function ReadingNowButton({
+  kind,
+  title,
+  onStarted,
+}: {
+  kind: BookKind;
+  title: string;
+  /** Called after a successful start (Up Next drops the card: the server took it out of the queue). */
+  onStarted?: () => void;
+}) {
   const ro = useReadOnly();
   const router = useRouter();
   const [since, setSince] = useState<string | null | undefined>(undefined);
@@ -63,6 +72,7 @@ export default function ReadingNowButton({ kind, title }: { kind: BookKind; titl
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       update(kind, title, start ? today : null);
+      if (start) onStarted?.();
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save.");

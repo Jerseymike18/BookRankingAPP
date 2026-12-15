@@ -10,6 +10,7 @@ import { seriesLabel } from "@/lib/format";
 import { ProgressBar } from "@/components/ProgressBar";
 import Glyph from "@/components/Glyph";
 import { CoverTintWash } from "@/lib/cover-tint";
+import ReadingNowButton from "@/components/ReadingNowButton";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
 import { formatWords, formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, NonfictionComponentScores } from "./queue-parts";
@@ -118,6 +119,7 @@ function QueueCard({
   onDrop,
   onDragEnd,
   onRemove,
+  onStarted,
   onToggleExpand,
   index,
   grip,
@@ -134,6 +136,8 @@ function QueueCard({
   onDrop: () => void;
   onDragEnd: () => void;
   onRemove: () => void;
+  /** Start reading succeeded — the server took the book out of the queue. */
+  onStarted: () => void;
   onToggleExpand: () => void;
   /** Row position, for the touch drag's hit-testing. */
   index: number;
@@ -247,6 +251,14 @@ function QueueCard({
           <Glyph name="close" size={12} />
         </button>
       </div>
+
+      {/* Start reading — always on the next book, on any other once opened.
+          Only for a book on the To-Read list (the server needs its rec). */}
+      {rec && (next || isExpanded) && (
+        <div className="px-4 pb-3 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <ReadingNowButton kind={kind} title={title} onStarted={onStarted} />
+        </div>
+      )}
 
       {/* Expanded prediction panel */}
       {isExpanded && (
@@ -515,6 +527,12 @@ export default function UpNextQueue({
             onDrop={() => handleDrop(i)}
             onDragEnd={handleDragEnd}
             onRemove={() => handleRemove(i)}
+            onStarted={() => {
+              // The server already took it out of the saved queue.
+              setItems((prev) => prev.filter((t) => t !== title));
+              setSavedTitles((prev) => prev.filter((t) => t !== title));
+              setText((prev) => prev.split("\n").filter((t) => t.trim() !== title).join("\n"));
+            }}
             onToggleExpand={() => setExpandedQueueTitle((t) => t === title ? null : title)}
             index={i}
             grip={gripFor(i)}
