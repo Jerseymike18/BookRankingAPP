@@ -480,7 +480,8 @@ def get_timeline(user_id: str = Depends(auth.get_current_user_id)):
         views_mod._category_components(books),
         views_mod.CATEGORY_ORDER,
     )
-    core._unmark_reads(months, core._reread_titles("fiction", user_id))
+    core._unmark_reads(months, core._reread_titles("fiction", user_id),
+                       db_write.reading_dates_by_title("fiction", user_id=user_id))
     return {"rows": rows, "months": months, "month_books": core._split_month_books(months),
             "categories": views_mod.CATEGORY_ORDER}
 

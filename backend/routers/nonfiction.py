@@ -109,7 +109,7 @@ def delete_nonfiction_genre(genre: str,
 NF_CAT_ORDER = nfe.NONFICTION_CATEGORY_ORDER  # ["Quality", "Aesthetics", "Theme"]
 
 
-def _nf_book_dict(row, cat_components, snum_map, month_map=None, earlier=None):
+def _nf_book_dict(row, cat_components, snum_map, month_map=None, earlier=None, dates=None):
     """Shape one nonfiction row like the fiction book dict, plus total_average."""
     wa = row.get("WA")
     book = {
@@ -123,6 +123,7 @@ def _nf_book_dict(row, cat_components, snum_map, month_map=None, earlier=None):
         "year_read": core._clean(row.get("Year")),
         "read_month": (month_map or {}).get((row["Book"] or "").strip().lower()),
         "earlier_reads": (earlier or {}).get(row["Book"], []),
+        **core._dates_fields(dates or {}, row["Book"]),
         "wa": core._clean(round(float(wa), 4)) if wa is not None and wa == wa else None,
         "total_average": core._clean(round(float(row["Total Average"]), 4))
         if row["Total Average"] == row["Total Average"] else None,
@@ -152,7 +153,9 @@ def get_nf_books(user_id: str = Depends(auth.get_current_user_id)):
     snum_map = core._series_number_map("nonfiction_books", user_id)
     month_map = core._read_month_map(user_id, "nonfiction_books")
     earlier = db_write.earlier_reads_by_title("nonfiction", user_id=user_id)
-    result = [_nf_book_dict(row, cat_components, snum_map, month_map, earlier) for _, row in bt.iterrows()]
+    dates = db_write.reading_dates_by_title("nonfiction", user_id=user_id)
+    result = [_nf_book_dict(row, cat_components, snum_map, month_map, earlier, dates)
+              for _, row in bt.iterrows()]
     result.sort(key=lambda b: (b["total_average"] is not None,
                                b["total_average"] or 0.0), reverse=True)
     for i, b in enumerate(result):
@@ -269,7 +272,8 @@ def get_nf_timeline(user_id: str = Depends(auth.get_current_user_id)):
         nfe._category_components(books),
         cats,
     )
-    core._unmark_reads(months, core._reread_titles("nonfiction", user_id))
+    core._unmark_reads(months, core._reread_titles("nonfiction", user_id),
+                       db_write.reading_dates_by_title("nonfiction", user_id=user_id))
     return {"rows": rows, "months": months, "month_books": core._split_month_books(months),
             "categories": cats}
 
@@ -394,6 +398,7 @@ def add_nf_book(req: NonfictionAddRequest,
     out = buf.getvalue().strip()
     if not ok or "✗" in out:
         raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not add book.")
+    db_write.finish_reading_dates("nonfiction", req.title, req.year_read, read_month, user_id=user_id)
     core._invalidate_nf_engine(user_id)
     return {"ok": True, "message": out.replace("✓", "").strip(),
             "standing": core._saved_standing("nonfiction", req.title, user_id)}

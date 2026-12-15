@@ -1,5 +1,6 @@
 "use client";
 
+import ReadingPaceTiles from "@/components/ReadingPaceTiles";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn } from "@/lib/reads";
 import { useEffect, useMemo, useState } from "react";
@@ -126,6 +127,8 @@ export default function YearInReviewClient({
           note={r.longest?.book.title}
         />
       </div>
+
+      <ReadingPaceTiles books={library.map((x) => x.book)} year={year} className="-mt-4 mb-10" />
 
       {/* Every cover */}
       <Section title="Every book, best first" note="Tap a cover for its scores.">

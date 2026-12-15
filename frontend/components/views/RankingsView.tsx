@@ -1,5 +1,6 @@
 "use client";
 
+import { readingTimeLabel } from "@/lib/reading-pace";
 import { readIn, readYears } from "@/lib/reads";
 import { offerUndo } from "@/lib/undo";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
@@ -1094,6 +1095,7 @@ function BookMobileList<T>({
             openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
             openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
             readYears(openItem.book).length ? `Read ${[...readYears(openItem.book)].sort().join(", ")}` : null,
+            readingTimeLabel(openItem.book.reading_days),
           ]}
           onClose={() => setExpandedKey(null)}
           related={library?.[openItem.kind]}

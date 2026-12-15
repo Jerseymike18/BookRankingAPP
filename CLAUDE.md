@@ -54,7 +54,11 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    (did-not-finish: an unrated to-read book abandoned — its recommendation row and
    prediction are untouched, it leaves To-Read / Up Next / the to-read export, never
    counts as read, and the engine never reads it; the optional reason is private and
-   lives in the notes store, not this table; guard `test_dnf.py`), and the operational
+   lives in the notes store, not this table; guard `test_dnf.py`), `reading_dates`
+   (exact start / finish days per read, display only — auto-stamped: start when a book
+   becomes the head of Up Next, cleared if it leaves the head unfinished; finish when it
+   is added as read in the current month; year_read / read_month stay the source of
+   truth for every year and month view; guard `test_reading_dates.py`), and the operational
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.

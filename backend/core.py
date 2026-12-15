@@ -1713,9 +1713,11 @@ def _reread_titles(kind: str, user_id: str) -> set:
     return set(db_write.earlier_reads_by_title(kind, user_id=user_id))
 
 
-def _unmark_reads(months: list, rereads: set) -> list:
+def _unmark_reads(months: list, rereads: set, dates: dict = None) -> list:
     """Strip the copy keys back to the title, and flag the LATEST read of a
-    reread book (`reread: true`) in the month lists."""
+    reread book (`reread: true`) in the month lists. With `dates` (from
+    db_write.reading_dates_by_title), the latest read also carries its
+    `reading_days` when both days are known."""
     for m in months:
         if m.get("top_book"):
             m["top_book"] = str(m["top_book"]).split(_READ_MARK)[0]
@@ -1723,8 +1725,12 @@ def _unmark_reads(months: list, rereads: set) -> list:
             t = str(b.get("title", ""))
             if _READ_MARK in t:
                 b["title"] = t.split(_READ_MARK)[0]
-            elif t in rereads:
-                b["reread"] = True
+            else:
+                if t in rereads:
+                    b["reread"] = True
+                days = _dates_fields(dates or {}, t)["reading_days"]
+                if days is not None:
+                    b["reading_days"] = days
     return months
 
 
@@ -1736,3 +1742,11 @@ def _split_month_books(months: list) -> dict:
     for m in months:
         out[f'{m["year"]}-{m["month"]}'] = m.pop("book_list", [])
     return out
+
+
+def _dates_fields(dates_map: dict, title: str) -> dict:
+    """A book's exact reading days for /api/books (display only; see db_write's
+    reading_dates block). All None when the days are unknown."""
+    d = dates_map.get(title) or {}
+    s, f = d.get("started_on"), d.get("finished_on")
+    return {"started_on": s, "finished_on": f, "reading_days": db_write.reading_days(s, f)}

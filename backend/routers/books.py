@@ -35,6 +35,7 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
     month_map = core._read_month_map(user_id, "books")
     # Earlier reads (rereads): their years, so year views count both (display only).
     earlier = db_write.earlier_reads_by_title("fiction", user_id=user_id)
+    dates = db_write.reading_dates_by_title("fiction", user_id=user_id)
 
     # Convert to a list of dicts that JSON can handle cleanly
     result = []
@@ -50,6 +51,7 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
             "year_read": core._clean(row.get("Year")),
             "read_month": month_map.get((row["Book"] or "").strip().lower()),
             "earlier_reads": earlier.get(row["Book"], []),
+            **core._dates_fields(dates, row["Book"]),
             "wa": round(float(row["WA"]), 4),
             "components": {},
             "category_avgs": {
@@ -177,6 +179,7 @@ def add_book(req: AddBookRequest, background_tasks: BackgroundTasks,
     if "✗" in out:
         msg = out.replace("✗", "").strip()
         raise HTTPException(status_code=422, detail=msg or "Could not add book.")
+    db_write.finish_reading_dates("fiction", req.title, req.year_read, read_month, user_id=user_id)
 
     # Remove the finished book from the queue so slots advance automatically.
     try:

@@ -22,6 +22,11 @@ export interface Book {
   /** Earlier reads of a reread book, oldest first (this row is the latest read).
    *  Year views count the book in each of these years too. */
   earlier_reads?: EarlierRead[];
+  /** Exact start / finish days of the latest read (ISO dates), when known. Display only. */
+  started_on?: string | null;
+  finished_on?: string | null;
+  /** Inclusive days from start to finish, when both are known. */
+  reading_days?: number | null;
   wa: number;
   /** Present for nonfiction (its primary ranking score); absent for fiction. */
   total_average?: number | null;

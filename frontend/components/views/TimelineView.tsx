@@ -413,6 +413,11 @@ function MonthlyTable({
                           {b.reread && (
                             <span className="block text-[11px] font-semibold" style={{ color: "var(--color-sage)" }}>Reread</span>
                           )}
+                          {b.reading_days != null && (
+                            <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>
+                              {b.reading_days} {b.reading_days === 1 ? "day" : "days"}
+                            </span>
+                          )}
                         </button>
                       ))}
                     </div>

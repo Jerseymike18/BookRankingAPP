@@ -1,0 +1,140 @@
+"""
+test_reading_dates.py — exact start / finish days (reading_dates, 2026-12-14)
+============================================================================
+  * a book reaching the head of Up Next gets today as its start;
+  * a book that leaves the head unfinished loses its pending start;
+  * adding it as read this month stamps today as its finish, and /api/books
+    and the Timeline carry the reading time;
+  * a book logged for an earlier month gets no finish day;
+  * a reread moves the dates onto the earlier read; a rename moves them;
+  * reading_days is inclusive and refuses a backwards span.
+
+Throwaway copy of books.db; zero API spend.
+Run:  python3 test_reading_dates.py     (exit 0 = pass, 1 = fail)
+"""
+
+import datetime
+import os
+import shutil
+import sqlite3
+import sys
+import tempfile
+
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+_results = []
+
+
+def check(name, condition, detail=""):
+    _results.append(bool(condition))
+    print(f"  [{'PASS' if condition else 'FAIL'}] {name}" + (f"  — {detail}" if detail else ""))
+    return bool(condition)
+
+
+def main():
+    import db_backend
+    import db_write
+    from fastapi.testclient import TestClient
+
+    SEED = db_backend.DEFAULT_USER_ID
+    src = os.path.join(PROJECT_ROOT, "books.db")
+    if not os.path.exists(src):
+        print("books.db not present — cannot run."); return 1
+    tmpd = tempfile.mkdtemp(prefix="dates_")
+    tmpdb = os.path.join(tmpd, "books.db")
+    shutil.copy2(src, tmpdb)
+
+    import backend.main as bm
+    import backend.core as bcore
+    bcore._COLD_FOLD_SIDECAR = os.path.join(tempfile.mkdtemp(prefix="coldfold_"), ".cold_fold_state.json")
+
+    check("reading_days is inclusive", db_write.reading_days("2026-12-03", "2026-12-11") == 9)
+    check("same-day read = 1 day", db_write.reading_days("2026-12-03", "2026-12-03") == 1)
+    check("a backwards span is refused", db_write.reading_days("2026-12-11", "2026-12-03") is None)
+    check("a missing day gives None", db_write.reading_days("2026-12-03", None) is None)
+
+    today = datetime.date.today()
+    orig_cwd, orig_db = os.getcwd(), db_write.DB
+    try:
+        os.chdir(tmpd)
+        db_write.DB = tmpdb
+        db_write._backed_up_this_session = True
+        con = sqlite3.connect(tmpdb)
+        recs = [r[0] for r in con.execute(
+            "SELECT title FROM recommendations WHERE user_id=? AND done=0 ORDER BY id LIMIT 3", (SEED,))]
+        con.close()
+        a, b, c3 = recs
+
+        def start_of(t):
+            return db_write.reading_dates_by_title("fiction", user_id=SEED).get(t, {}).get("started_on")
+
+        db_write.update_queue([a, b], user_id=SEED)
+        check("the head of Up Next gets today as its start", start_of(a) == today.isoformat())
+        check("the next book does not", start_of(b) is None)
+        db_write.update_queue([b, a], user_id=SEED)
+        check("moving it down clears its pending start", start_of(a) is None)
+        check("…and the new head starts today", start_of(b) == today.isoformat())
+
+        with TestClient(bm.app) as cl:
+            rec = cl.get("/api/read-queue").json()["recommendations"]
+            r0 = next(x for x in rec if x["title"] == b)
+            genre = r0["genre"]
+            scores = {k: (v if v else 7.0) for k, v in r0["components"].items()}
+            r = cl.post("/api/books", json={"title": b, "genre": genre, "author": r0.get("author") or "X",
+                                            "scores": scores, "year_read": today.year,
+                                            "read_month": today.month})
+            check("adding it as read → 200", r.status_code == 200, r.text[:200])
+            book = next((x for x in cl.get("/api/books").json()["books"] if x["title"] == b), None)
+            check("/api/books carries start and finish",
+                  book and book["started_on"] == today.isoformat() and book["finished_on"] == today.isoformat(),
+                  str({k: book.get(k) for k in ("started_on", "finished_on", "reading_days")} if book else None))
+            check("…and the reading time", book and book["reading_days"] == 1)
+            check("the dequeue started the next book", start_of(a) == today.isoformat())
+
+            tl = cl.get("/api/timeline").json()
+            found = [x for lst in (tl.get("month_books") or {}).values()
+                     for x in lst if x.get("title") == b]
+            check("the Timeline carries the reading time", any(x.get("reading_days") == 1 for x in found),
+                  str(found)[:160])
+
+            # Earlier-month read: no finish day.
+            db_write.update_queue([c3], user_id=SEED)
+            r1 = next(x for x in rec if x["title"] == c3)
+            scores = {k: (v if v else 7.0) for k, v in r1["components"].items()}
+            cl.post("/api/books", json={"title": c3, "genre": r1["genre"], "author": r1.get("author") or "X",
+                                        "scores": scores, "year_read": today.year - 1, "read_month": 1})
+            d = db_write.reading_dates_by_title("fiction", user_id=SEED).get(c3, {})
+            check("a book logged for an earlier month gets no finish day", d.get("finished_on") is None)
+
+            # Reread moves the dates onto the earlier read.
+            sc = {comp: v for cat in book["components"].values() for comp, v in cat.items()}
+            cl.post(f"/api/books/{b}/reread", json={"scores": sc, "year_read": today.year, "read_month": today.month})
+            d = db_write.reading_dates_by_title("fiction", user_id=SEED).get(b)
+            check("a reread starts undated", d is None)
+            con = sqlite3.connect(tmpdb)
+            moved = con.execute("SELECT read_id FROM reading_dates WHERE user_id=? AND title=?", (SEED, b)).fetchone()
+            con.close()
+            check("…and the old dates sit on the earlier read", moved and moved[0] is not None)
+
+            cl.post(f"/api/books/{b}/metadata", json={"title": b + " (R)"})
+            con = sqlite3.connect(tmpdb)
+            n = con.execute("SELECT COUNT(*) FROM reading_dates WHERE user_id=? AND title=?",
+                            (SEED, b + " (R)")).fetchone()[0]
+            con.close()
+            check("a rename moves the dates", n == 1)
+    finally:
+        os.chdir(orig_cwd)
+        db_write.DB = orig_db
+        shutil.rmtree(tmpd, ignore_errors=True)
+
+    n_pass = sum(_results); n = len(_results)
+    print("\n" + "=" * 60)
+    print(f"  ALL {n} READING-DATES CHECKS PASSED" if n_pass == n else f"  {n - n_pass}/{n} FAILED")
+    print("=" * 60)
+    return 0 if n_pass == n else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

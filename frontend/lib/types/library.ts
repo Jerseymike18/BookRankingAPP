@@ -99,6 +99,8 @@ export interface TimelineMonthBook {
   wa: number | null;
   /** The latest read of a book read more than once (its earlier reads sit in their own months). */
   reread?: boolean;
+  /** Days from start to finish, when both exact days are known. */
+  reading_days?: number;
 }
 
 export interface TimelineResponse {

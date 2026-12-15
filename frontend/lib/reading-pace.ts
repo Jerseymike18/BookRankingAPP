@@ -1,0 +1,42 @@
+import type { Book } from "./types";
+
+/** "Read in 9 days" — only when both exact days are known. */
+export function readingTimeLabel(days: number | null | undefined): string | null {
+  if (days == null || !Number.isFinite(days) || days < 1) return null;
+  return `Read in ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+type Timed = Pick<Book, "title" | "author" | "words" | "finished_on" | "reading_days">;
+
+export interface ReadingPace {
+  /** Books with both exact days in the period. */
+  books: number;
+  avgDays: number;
+  /** Words per reading day over the books that have a word count, or null. */
+  wordsPerDay: number | null;
+  fastest: Timed;
+  slowest: Timed;
+}
+
+/** Reading pace over the books finished in `year` (every year when null) that
+ *  have exact start and finish days. Null when there are none. Pace is counted
+ *  by the year the finish day falls in. */
+export function readingPace<T extends Timed>(books: T[], year: number | null): ReadingPace | null {
+  const timed = books.filter(
+    (b) => b.reading_days != null && b.reading_days >= 1 && !!b.finished_on &&
+      (year == null || Number(b.finished_on.slice(0, 4)) === year),
+  );
+  if (!timed.length) return null;
+  const days = (b: Timed) => b.reading_days as number;
+  const total = timed.reduce((n, b) => n + days(b), 0);
+  const worded = timed.filter((b) => (b.words ?? 0) > 0);
+  const wordDays = worded.reduce((n, b) => n + days(b), 0);
+  const sorted = [...timed].sort((a, b) => days(a) - days(b) || a.title.localeCompare(b.title));
+  return {
+    books: timed.length,
+    avgDays: total / timed.length,
+    wordsPerDay: wordDays > 0 ? worded.reduce((n, b) => n + (b.words as number), 0) / wordDays : null,
+    fastest: sorted[0],
+    slowest: sorted[sorted.length - 1],
+  };
+}

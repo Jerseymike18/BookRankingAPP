@@ -1,5 +1,6 @@
 "use client";
 
+import { readingTimeLabel } from "@/lib/reading-pace";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useCoverTint } from "@/lib/cover-tint";
@@ -312,6 +313,7 @@ export type SheetBook = {
   series_number?: number | null;
   words?: number | null;
   year_read?: number | null;
+  reading_days?: number | null;
   components?: CategoryComponents;
   tier?: string;
   tierFill?: string;
@@ -385,6 +387,7 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
         b.series ? seriesLabel(b.series, b.series_number ?? null) : null,
         b.words ? `${Math.round(b.words / 1000)}k words` : null,
         b.year_read ? `Read ${b.year_read}` : null,
+        readingTimeLabel(b.reading_days),
       ]}
       onClose={onClose}
       related={library ?? undefined}

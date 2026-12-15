@@ -1,5 +1,6 @@
 "use client";
 
+import ReadingPaceTiles from "@/components/ReadingPaceTiles";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
 import EmptyState from "@/components/EmptyState";
@@ -123,6 +124,11 @@ export default function StatsBrowser({
             )}
           />
           <DnfYearCount year={sel.year} className="mt-3" />
+          <ReadingPaceTiles
+            books={sel.kind === "fiction" ? fiction.books : sel.kind === "nonfiction" ? nonfiction.books : [...fiction.books, ...nonfiction.books]}
+            year={sel.year}
+            className="mt-6"
+          />
         </div>
       )}
 

@@ -872,6 +872,7 @@ def log_reread(kind, title, new_scores, year_read, read_month=None, user_id=None
         con.commit()
         # The current read's note belongs to the read that just became "earlier".
         _notes_follow(kind, uid, title, read_id=read_id)
+        _dates_follow(kind, uid, title, read_id=read_id)
         print(f"  ✓ Logged a reread of '{title}' ({year_read}); the earlier read is kept in its history.")
         return True
     except (ValidationError, TypeError, ValueError) as e:
@@ -1152,6 +1153,7 @@ def mark_dnf(kind, title, year, month=None, progress_pct=None, reason=None, user
             (_uuid.uuid4().hex, uid, kind, title, year, month, progress_pct,
              _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
         con.execute(f"DELETE FROM {_QUEUE_TABLE[kind]} WHERE user_id=? AND title=?", (uid, title))
+        _sync_reading_start(con, uid, kind)
         con.commit()
     except ValidationError as e:
         if con is not None:
@@ -1255,6 +1257,154 @@ def dnf_reasons(user_id=None):
     finally:
         con.close()
     return {(k, t): n for k, t, n in rows}
+
+
+# ---------------------------------------------------------------------------
+# READING DATES — reading_dates (owner-authorized schema task, 2026-12-14).
+# ---------------------------------------------------------------------------
+# Exact start / finish days, one row per READ (read_id NULL = the current read,
+# a book_reads id = an earlier one), joined by (user_id, kind, title) like
+# book_reads and the notes. Display only: the engine never reads it, and the
+# month-level year_read / read_month on the book row stay the source of truth
+# for every year and month view.
+# Stamped automatically (owner's choice — no date fields to fill in):
+#   * START: the day a book becomes the head of its Up Next queue (fiction's
+#     head is "Currently reading"; nonfiction's queue works the same way).
+#     A start stays only while the book is still being read: one that leaves
+#     the head without being finished (reordered down, removed) is cleared.
+#   * FINISH: the day the book is added as read, when its read month is the
+#     current month (a book logged for an earlier month gets no finish day,
+#     since the exact day is unknown).
+# Reading time = finished_on - started_on + 1 days (started and finished the
+# same day = 1 day).
+_reading_dates_ensured = False
+_LIB_TABLE = {"fiction": "books", "nonfiction": "nonfiction_books"}
+
+
+def _ensure_reading_dates():
+    global _reading_dates_ensured
+    if _reading_dates_ensured:
+        return
+    con = _connect()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS reading_dates (
+            id          TEXT NOT NULL PRIMARY KEY,
+            user_id     TEXT NOT NULL,
+            kind        TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            read_id     TEXT,
+            started_on  TEXT,
+            finished_on TEXT
+        )""")
+    con.commit()
+    con.close()
+    _reading_dates_ensured = True
+
+
+def _today():
+    import datetime as _dt
+    return _dt.date.today()
+
+
+def _sync_reading_start(con, uid, kind):
+    """Inside a queue write's transaction: stamp today as the start of the
+    queue head if it has none, and clear the pending start of any title that
+    is neither the head nor in the library (it stopped being read)."""
+    import uuid as _uuid
+    _ensure_reading_dates()
+    head = con.execute(f"SELECT title FROM {_QUEUE_TABLE[kind]} WHERE user_id=? "
+                       f"ORDER BY position LIMIT 1", (uid,)).fetchone()
+    head = head[0] if head else None
+    pending = [t for (t,) in con.execute(
+        "SELECT title FROM reading_dates WHERE user_id=? AND kind=? AND read_id IS NULL "
+        "AND finished_on IS NULL AND started_on IS NOT NULL", (uid, kind))]
+    lib = _LIB_TABLE[kind]
+    for t in pending:
+        if t == head:
+            continue
+        if con.execute(f"SELECT 1 FROM {lib} WHERE user_id=? AND title=?", (uid, t)).fetchone():
+            continue
+        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? "
+                    "AND read_id IS NULL AND finished_on IS NULL", (uid, kind, t))
+    if head and not con.execute(
+            "SELECT 1 FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL",
+            (uid, kind, head)).fetchone():
+        con.execute("INSERT INTO reading_dates (id, user_id, kind, title, read_id, started_on, finished_on) "
+                    "VALUES (?,?,?,?,NULL,?,NULL)",
+                    (_uuid.uuid4().hex, uid, kind, head, _today().isoformat()))
+
+
+def finish_reading_dates(kind, title, year_read, read_month, user_id=None):
+    """Stamp today as the finish day of a just-added book's current read, when
+    it has a pending start and its read month is this month. Returns True when
+    a finish day was stamped (never fails the add it follows)."""
+    _ensure_reading_dates()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    today = _today()
+    try:
+        if year_read is None or int(year_read) != today.year:
+            return False
+        if read_month is not None and int(read_month) != today.month:
+            return False
+    except (TypeError, ValueError):
+        return False
+    con = _connect()
+    try:
+        row = con.execute("SELECT id, started_on FROM reading_dates WHERE user_id=? AND kind=? "
+                          "AND title=? AND read_id IS NULL AND finished_on IS NULL",
+                          (uid, kind, title)).fetchone()
+        if not row or not row[1] or row[1] > today.isoformat():
+            return False
+        con.execute("UPDATE reading_dates SET finished_on=? WHERE id=?", (today.isoformat(), row[0]))
+        con.commit()
+        return True
+    finally:
+        con.close()
+
+
+def _dates_follow(kind, uid, title, *, new_title=None, read_id=None):
+    """Keep reading dates joined to their book (rename; a reread moves the
+    current read's dates onto the new earlier read). Best-effort."""
+    try:
+        _ensure_reading_dates()
+        con = _connect()
+        try:
+            if new_title is not None:
+                con.execute("UPDATE reading_dates SET title=? WHERE user_id=? AND kind=? AND title=?",
+                            (new_title, uid, kind, title))
+            if read_id is not None:
+                con.execute("UPDATE reading_dates SET read_id=? WHERE user_id=? AND kind=? AND title=? "
+                            "AND read_id IS NULL", (read_id, uid, kind, title))
+            con.commit()
+        finally:
+            con.close()
+    except Exception as e:      # pragma: no cover
+        print(f"  ! reading dates not moved for '{title}': {e}")
+
+
+def reading_dates_by_title(kind, user_id=None):
+    """{title: {"started_on", "finished_on"}} of every current read (read helper)."""
+    _ensure_reading_dates()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        rows = con.execute("SELECT title, started_on, finished_on FROM reading_dates "
+                           "WHERE user_id=? AND kind=? AND read_id IS NULL", (uid, kind)).fetchall()
+    finally:
+        con.close()
+    return {t: {"started_on": s, "finished_on": f} for t, s, f in rows}
+
+
+def reading_days(started_on, finished_on):
+    """Whole days spent reading (inclusive), or None without both days."""
+    import datetime as _dt
+    if not started_on or not finished_on:
+        return None
+    try:
+        d = (_dt.date.fromisoformat(finished_on) - _dt.date.fromisoformat(started_on)).days + 1
+    except ValueError:
+        return None
+    return d if d >= 1 else None
 
 
 def _current_read_title(con, uid, kind):
@@ -1903,6 +2053,7 @@ _ensure_series_meta()
 _ensure_checkpoints()
 _ensure_book_reads()
 _ensure_book_dnf()
+_ensure_reading_dates()
 
 
 def _valid_genres(con, uid=None):
@@ -2750,6 +2901,7 @@ def update_queue(titles, user_id=None):
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO read_queue (position,title,user_id) VALUES (?,?,?)",
                         (pos, t, uid))
+        _sync_reading_start(con, uid, "fiction")
         con.commit()
         print(f"  ✓ Queue updated ({len(titles)} books).")
     finally:
@@ -3963,6 +4115,7 @@ def update_nonfiction_queue(titles, user_id=None):
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO nonfiction_read_queue (position,title,user_id) "
                         "VALUES (?,?,?)", (pos, t, uid))
+        _sync_reading_start(con, uid, "nonfiction")
         con.commit()
         print(f"  ✓ Nonfiction queue updated ({len(titles)} books).")
     finally:
@@ -4169,6 +4322,7 @@ def update_book_metadata(current_title, table, fields, allow_new_genre=False, us
         con.commit()
         if new_title is not None and reads_kind_for(table):
             _notes_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
+            _dates_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
 
         shown = {k: v for k, v in updates.items() if k != "title"}
         changed = ", ".join(f"{k}={v!r}" for k, v in shown.items()) or "(title only)"
