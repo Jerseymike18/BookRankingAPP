@@ -276,7 +276,8 @@ def get_nf_timeline(user_id: str = Depends(auth.get_current_user_id)):
     )
     core._unmark_reads(months, core._reread_titles("nonfiction", user_id),
                        db_write.reading_dates_by_title("nonfiction", user_id=user_id))
-    return {"rows": rows, "months": months, "month_books": core._split_month_books(months),
+    return {"rows": rows, "months": months,
+            "month_books": core._with_month_pages(core._split_month_books(months), "nonfiction", user_id),
             "categories": cats}
 
 

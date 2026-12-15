@@ -49,7 +49,7 @@ function byYear(books: (Book & { kind?: BookKind })[], kind?: BookKind): Record<
   const out: Record<number, YearBook[]> = {};
   for (const b of books) {
     if (b.year_read == null) continue;
-    (out[b.year_read] ??= []).push({ title: b.title, author: b.author, wa: b.wa, kind: b.kind ?? kind });
+    (out[b.year_read] ??= []).push({ title: b.title, author: b.author, wa: b.wa, kind: b.kind ?? kind, pages: b.pages });
   }
   for (const list of Object.values(out)) list.sort((a, b) => b.wa - a.wa);
   return out;

@@ -1107,7 +1107,7 @@ function BookMobileList<T>({
     setExpandedKey(null);
     setShelfBook({
       kind, title: b.title, author: b.author, wa: b.wa, rank: full?.rank, genre: full?.genre,
-      series: full?.series, series_number: full?.series_number, words: full?.words,
+      series: full?.series, series_number: full?.series_number, words: full?.words, pages: full?.pages,
       year_read: full?.year_read, components: full?.components,
     });
   };

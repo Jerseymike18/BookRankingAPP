@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import BookCover from "@/components/BookCover";
 import { fetchShareBook, SHARE_NOT_FOUND } from "@/lib/api";
-import { seriesLabel } from "@/lib/format";
+import { pagesLabel, seriesLabel } from "@/lib/format";
 import { readingTimeLabel } from "@/lib/reading-pace";
 import { ScoreBadge, ShareFooter, kindOf, who } from "../../ShareParts";
 
@@ -36,6 +36,7 @@ export default async function ShareBookPage(props: Props) {
     book.genre,
     book.series ? seriesLabel(book.series, book.series_number) : null,
     book.words ? `${Math.round(book.words / 1000)}k words` : null,
+    pagesLabel(book.pages),
     book.years.length ? `Read ${book.years.join(", ")}` : null,
     readingTimeLabel(book.reading_days),
   ].filter(Boolean);

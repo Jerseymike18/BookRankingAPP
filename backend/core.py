@@ -1760,3 +1760,12 @@ def _reading_now_fields(started_on) -> dict:
     except (TypeError, ValueError):
         days = None
     return {"started_on": started_on, "days_reading": days}
+
+
+def _with_month_pages(month_books: dict, kind: str, user_id: str) -> dict:
+    """Give every Timeline month-shelf book its page count (display only)."""
+    pages = db_write.pages_by_title(kind, user_id=user_id)
+    for lst in month_books.values():
+        for b in lst:
+            b["pages"] = pages.get(b.get("title"))
+    return month_books

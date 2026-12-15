@@ -101,6 +101,8 @@ export interface TimelineMonthBook {
   reread?: boolean;
   /** Days from start to finish, when both exact days are known. */
   reading_days?: number;
+  /** Page count, when the book has one. */
+  pages?: number | null;
 }
 
 export interface TimelineResponse {

@@ -21,7 +21,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 _results = []
-SLIM = {"kind", "title", "author", "genre", "series", "series_number", "words", "year_read",
+SLIM = {"kind", "title", "author", "genre", "series", "series_number", "words", "pages", "year_read",
         "years", "score", "rank", "tier", "reading_days"}
 
 

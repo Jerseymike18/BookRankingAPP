@@ -14,6 +14,7 @@ export type SeriesBook = {
   series: string;
   series_number?: number | null;
   words: number | null;
+  pages?: number | null;
   wa: number | null;
   keywords?: string;
 };
@@ -27,6 +28,8 @@ export type SeriesGroup<I> = {
   count: number;
   /** Total words of the books with a known length (null when none is known). */
   words: number | null;
+  /** Total pages of the books with a page count (null when none has one). */
+  pages: number | null;
   avgWa: number | null;
   bestWa: number | null;
   /** Mean mood score of the books (null when no mood is set). */
@@ -63,6 +66,7 @@ export function groupSeries<R extends SeriesBook, I extends { rec: R; moodScore:
     const sorted = [...its].sort((a, b) => bySeriesNumber(a.rec, b.rec));
     const was = sorted.map((i) => i.rec.wa).filter((w): w is number => w != null);
     const lens = sorted.map((i) => i.rec.words).filter((w): w is number => w != null && w > 0);
+    const pgs = sorted.map((i) => i.rec.pages ?? 0).filter((p) => p > 0);
     const moods = sorted.map((i) => i.moodScore).filter((m): m is number => m != null);
     return {
       name,
@@ -71,6 +75,7 @@ export function groupSeries<R extends SeriesBook, I extends { rec: R; moodScore:
       items: sorted,
       count: sorted.length,
       words: lens.length ? lens.reduce((a, b) => a + b, 0) : null,
+      pages: pgs.length ? pgs.reduce((a, b) => a + b, 0) : null,
       avgWa: mean(was),
       bestWa: was.length ? Math.max(...was) : null,
       mood: mean(moods),

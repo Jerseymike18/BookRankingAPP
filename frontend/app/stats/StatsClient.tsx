@@ -200,6 +200,8 @@ export type ChartSummary = {
   fiction: number | null;
   nonfiction: number | null;
   words: number;
+  /** Summed over books with a page count; 0 when none has one. */
+  pages?: number;
   years: number | null;
   avgWa: number | null;
 };
@@ -441,6 +443,11 @@ export function YearChart({
           <span className="chart-totals-item">
             <strong>{fmtWords(summary.words)}</strong> words
           </span>
+          {!!summary.pages && (
+            <span className="chart-totals-item">
+              <strong>{summary.pages.toLocaleString()}</strong> pages
+            </span>
+          )}
           {summary.years != null && (
             <span className="chart-totals-item">
               <strong>{summary.years}</strong> year{summary.years === 1 ? "" : "s"}

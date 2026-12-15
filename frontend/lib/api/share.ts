@@ -11,6 +11,7 @@ export interface ShareRow {
   series: string;
   series_number: number | null;
   words: number | null;
+  pages?: number | null;
   year_read: number | null;
   years: number[];
   score: number | null;

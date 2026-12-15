@@ -1,5 +1,6 @@
 "use client";
 
+import { pagesLabel } from "@/lib/format";
 import { useState } from "react";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore } from "@/components/BookCover";
@@ -76,7 +77,7 @@ export function SeriesQueueList<R extends QueueRec, I extends { rec: R }>({
           const first = g.items[0].rec;
           const open = openSeries === g.name;
           const v = showSortVal ? seriesSortValue(g, sortField) : null;
-          const facts = [g.genre, `${g.count} book${g.count === 1 ? "" : "s"}`, fmtWords(g.words)].filter(Boolean).join(" · ");
+          const facts = [g.genre, `${g.count} book${g.count === 1 ? "" : "s"}`, fmtWords(g.words), pagesLabel(g.pages)].filter(Boolean).join(" · ");
           return (
             <li
               key={g.name}

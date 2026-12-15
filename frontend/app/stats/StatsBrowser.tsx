@@ -74,6 +74,7 @@ export default function StatsBrowser({
         fiction: split ? f.length : null,
         nonfiction: split ? nf.length : null,
         words: all.reduce((n, b) => n + (b.words ?? 0), 0),
+        pages: all.reduce((n, b) => n + (b.pages ?? 0), 0),
         years: sel.year == null ? years.size : null,
         avgWa: was.length ? was.reduce((x, w) => x + w, 0) / was.length : null,
       };

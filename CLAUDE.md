@@ -258,7 +258,7 @@ the engine) [→ *Genre recommendation*]:
   one SIGNED-OUT read of a reader's data. `GET /api/share/<handle>/…` needs no token, is
   rate-limited per IP (`share` bucket), resolves through `_resolve_public_target` WITHOUT
   the guest exception (a private profile 404s), and returns only the slim `_share_row`
-  (titles, scores, tiers, years, reading time — never components, notes, DNF reasons,
+  (titles, scores, tiers, years, reading time, words and pages — never components, notes, DNF reasons,
   the to-read list or predictions). `proxy.ts` exempts `/share/` and nothing else new.
   Guard: `test_share.py`.
 - **Guest link** (`guest_link.py`, `/guest#<token>`, owner = `SEED_USER_ID` only). It

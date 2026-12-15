@@ -74,7 +74,7 @@ export default function BreakdownsClient({
   const open = (b: Book) =>
     setSheet({
       kind, title: b.title, author: b.author, wa: b.wa, rank: b.rank, genre: b.genre,
-      series: b.series, series_number: b.series_number, words: b.words, year_read: b.year_read,
+      series: b.series, series_number: b.series_number, words: b.words, pages: b.pages, year_read: b.year_read,
       components: b.components, tier: tierOf.get(b.title), tierFill: fillOf(b),
     });
 

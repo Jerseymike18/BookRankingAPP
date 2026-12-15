@@ -1,5 +1,6 @@
 "use client";
 
+import { pagesLabel } from "@/lib/format";
 import EmptyState from "@/components/EmptyState";
 import { Fragment, useMemo, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
@@ -12,7 +13,7 @@ import { CoverTintWash } from "@/lib/cover-tint";
 
 /** One book in a year card's strip (title + author for the cover, its WA, and
  *  its track — the All books shelf mixes both). */
-export type YearBook = { title: string; author: string; wa: number; kind?: BookKind };
+export type YearBook = { title: string; author: string; wa: number; kind?: BookKind; pages?: number | null };
 
 /** Open a book's detail sheet (TimelineSingle owns the sheet). */
 type OpenBook = (b: { title: string; author: string; wa?: number | null; kind?: BookKind }) => void;
@@ -242,9 +243,16 @@ function LineChart({
 
 /* ── Table view ───────────────────────────────────────────────────────────── */
 
-function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: string[] }) {
+function TimelineTable({ rows, categories, booksByYear = {} }: {
+  rows: TimelineRow[]; categories: string[]; booksByYear?: Record<number, YearBook[]>;
+}) {
   // Books + avg WA live on the year cards above; the table carries the rest.
-  const headers = ["Year", ...categories, "Avg Words"];
+  const headers = ["Year", ...categories, "Avg Words", "Avg Pages"];
+  // Average over the year's books that have a page count (display only).
+  const avgPages = (year: number) => {
+    const ps = (booksByYear[year] ?? []).map((b) => b.pages ?? 0).filter((p) => p > 0);
+    return ps.length ? Math.round(ps.reduce((n, p) => n + p, 0) / ps.length).toLocaleString() : "—";
+  };
   return (
     <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
       <div style={{ overflowX: "auto" }}>
@@ -282,6 +290,7 @@ function TimelineTable({ rows, categories }: { rows: TimelineRow[]; categories: 
                     <td key={j} className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{v}</td>
                   ))}
                   <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{avgWords}</td>
+                  <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{avgPages(r.year)}</td>
                 </tr>
               );
             })}
@@ -317,7 +326,7 @@ function MonthlyTable({
   onOpen: OpenBook;
 }) {
   const headers = [
-    "Month", "Books", "Total Words", "Avg Words", "Avg WA", "Total Avg",
+    "Month", "Books", "Total Words", "Pages", "Avg Words", "Avg WA", "Total Avg",
     ...categories, "Standout",
   ];
   // Newest month first (data arrives oldest→newest).
@@ -374,6 +383,9 @@ function MonthlyTable({
                 </td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{r.books}</td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{fmtWords(r.total_words)}</td>
+                <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>
+                  {books.some((b) => b.pages) ? books.reduce((n, b) => n + (b.pages ?? 0), 0).toLocaleString() : "—"}
+                </td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{fmtWords(r.avg_words)}</td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-sage)", fontWeight: 600 }}>{num(r.avg_wa)}</td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-muted)" }}>{num(r.avg_total_average)}</td>
@@ -415,6 +427,11 @@ function MonthlyTable({
                           {b.reread && (
                             <span className="block text-[11px] font-semibold" style={{ color: "var(--color-sage)" }}>Reread</span>
                           )}
+                          {b.pages ? (
+                            <span className="block text-[11px] tabular-nums" style={{ color: "var(--color-faint)" }}>
+                              {pagesLabel(b.pages)}
+                            </span>
+                          ) : null}
                           {b.reading_days != null && (
                             <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>
                               {b.reading_days} {b.reading_days === 1 ? "day" : "days"}
@@ -501,7 +518,7 @@ function TimelineSingle({
           </h2>
           {/* The table carries the exact figures (category averages, words);
               the line chart is the one picture of how the categories trend. */}
-          <TimelineTable rows={data.rows} categories={data.categories} />
+          <TimelineTable rows={data.rows} categories={data.categories} booksByYear={booksByYear} />
           <LineChart
             points={data.rows.map((r) => ({ ...r, label: String(r.year) }))}
             categories={data.categories}

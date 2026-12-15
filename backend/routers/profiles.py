@@ -335,7 +335,7 @@ def _share_row(kind: str, b: dict, tier: Optional[str]) -> dict:
         "kind": kind, "title": b["title"], "author": b.get("author") or "",
         "genre": b.get("genre") or "", "series": b.get("series") or "",
         "series_number": b.get("series_number"), "words": b.get("words"),
-        "year_read": b.get("year_read"), "years": years,
+        "pages": b.get("pages"), "year_read": b.get("year_read"), "years": years,
         "score": b.get("wa"), "rank": b.get("rank"), "tier": tier,
         "reading_days": b.get("reading_days"),
     }
