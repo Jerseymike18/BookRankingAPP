@@ -579,7 +579,7 @@ select:not([multiple]):not([size]) {
 /* Reading Wrapped (app/wrapped): a year as a run of cards. Each card takes one
    palette hue (--w-hue: sage or a tier spine, set inline) as a soft wash over
    the surface; text stays ink/muted so contrast never depends on the hue. */
-.wrapped-boot { min-height: 60vh; }
+.wrapped-boot { min-height: 100vh; }
 .wrapped-card {
   --w-hue: var(--color-sage);
   position: relative;
@@ -594,8 +594,6 @@ select:not([multiple]):not([size]) {
   box-shadow: var(--shadow-card);
 }
 @media (min-width: 640px) { .wrapped-card { padding: 2rem 2rem 1.75rem; } }
-.wrapped-card.will-reveal { opacity: 0; transform: translateY(18px); transition: opacity 500ms ease-out, transform 500ms ease-out; }
-.wrapped-card.will-reveal.is-in { opacity: 1; transform: none; }
 .wrapped-kicker {
   font-size: 0.72rem;
   font-weight: 700;
@@ -697,24 +695,6 @@ select:not([multiple]):not([size]) {
 .wrapped-summary span { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-faint); }
 .wrapped-summary strong { display: block; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.25; color: var(--color-ink); }
 .wrapped-countdown .wrapped-big { font-size: clamp(3rem, 12vw, 4.5rem); }
-:root[data-motion="reduce"] .wrapped-card.will-reveal { opacity: 1; transform: none; transition: none; }
-
-/* The play button that (re)opens the full-screen story. */
-.wrapped-play {
-  --w-hue: var(--color-spine-sp);
-  display: flex; align-items: center; gap: 0.9rem; width: 100%;
-  border-radius: 1.25rem; padding: 0.9rem 1.1rem;
-  color: var(--color-ink);
-  background:
-    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--w-hue) 28%, transparent), transparent 70%),
-    var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.wrapped-play-icon {
-  display: grid; place-items: center; flex: none;
-  width: 2.75rem; height: 2.75rem; border-radius: 999px; padding-left: 0.15rem;
-  background: var(--color-spine-sp); color: var(--color-on-accent); font-size: 0.95rem;
-}
 
 /* THE STORY (Spotify-Wrapped style): one card at a time over the whole app.
    z-index sits above the phone tab bar (56) and below sheets (70), so a book
@@ -794,18 +774,33 @@ select:not([multiple]):not([size]) {
   background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ground) 70%, transparent), transparent);
   pointer-events: none;
 }
-.wrapped-story-progress { display: flex; gap: 0.25rem; max-width: 40rem; margin: 0 auto; }
-.wrapped-story-progress > span {
-  flex: 1; height: 3px; border-radius: 999px; overflow: hidden;
+.wrapped-story-progress { display: flex; gap: 0.25rem; max-width: 40rem; margin: 0 auto; pointer-events: auto; }
+/* Each segment is a tab: a tall, invisible hit area around a 3px bar. */
+.wrapped-story-progress > button { flex: 1; min-width: 0; padding: 0.45rem 0; cursor: pointer; }
+.wrapped-story-seg {
+  display: block; height: 3px; border-radius: 999px; overflow: hidden;
   background: color-mix(in srgb, var(--color-ink) 18%, transparent);
 }
-.wrapped-story-progress > span > span { display: block; height: 100%; width: 0; background: var(--color-ink); border-radius: inherit; }
-.wrapped-story-progress > span.is-done > span { width: 100%; }
-.wrapped-story-progress > span.is-now > span { animation: wrapped-fill linear forwards; }
+.wrapped-story-progress > button:hover .wrapped-story-seg { background: color-mix(in srgb, var(--color-ink) 32%, transparent); }
+.wrapped-story-seg > span { display: block; height: 100%; width: 0; background: var(--color-ink); border-radius: inherit; }
+.wrapped-story-progress > .is-done .wrapped-story-seg > span { width: 100%; }
+.wrapped-story-progress > .is-now .wrapped-story-seg > span { animation: wrapped-fill linear forwards; }
+.wrapped-story-years { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; pointer-events: auto; }
+.wrapped-story-years > span { margin-right: 0.35rem; }
+.wrapped-story-years > button {
+  border-radius: 999px; padding: 0.2rem 0.6rem;
+  font: inherit; letter-spacing: inherit; color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+.wrapped-story-years > button.is-on { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+.wrapped-cta {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 0.7rem 1.3rem;
+  font-weight: 700; background: var(--color-sage); color: var(--color-on-accent);
+}
 @keyframes wrapped-fill { from { width: 0; } to { width: 100%; } }
 .wrapped-story-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  max-width: 40rem; margin: 0.5rem auto 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  max-width: 40rem; margin: 0.15rem auto 0;
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--color-muted);
 }

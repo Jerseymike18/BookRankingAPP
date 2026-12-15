@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import CountUp from "@/components/CountUp";
-import EmptyState from "@/components/EmptyState";
 import { Podium } from "@/components/Podium";
 import ShareLinkButton from "@/components/ShareLinkButton";
-import { YearBars } from "@/components/Switches";
 import { fetchDeltaLog, fetchDnf, sharePath } from "@/lib/api";
 import { reducedMotion } from "@/lib/appearance";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -26,7 +25,8 @@ import {
 import type { DeltaLogEntry, DnfBook, TimelineRow } from "@/lib/types";
 
 /**
- * READING WRAPPED — a year of reading as a run of cards, Spotify-Wrapped style.
+ * READING WRAPPED — a year of reading as a full-screen story, Spotify-Wrapped
+ * style: one card per screen, one progress tab per card.
  * A finished year is always open; the current year opens on December 31.
  * Presentation only: every figure is counted, summed or picked by
  * lib/wrapped.ts from values the server already computed.
@@ -48,6 +48,7 @@ export default function WrappedClient({
   initialYear?: number;
 }) {
   const ro = useReadOnly();
+  const router = useRouter();
   // The lock is the reader's own calendar: decide it after mount so the server's
   // clock (and time zone) never picks for them.
   const today = useToday();
@@ -68,9 +69,6 @@ export default function WrappedClient({
   }, [ro]);
 
   const [sheet, setSheet] = useState<SheetBook | null>(null);
-  // The full-screen story. It plays on arrival (like Spotify's); closing it
-  // leaves the same cards as a scrolling page, with a button to play again.
-  const [playing, setPlaying] = useState<"auto" | boolean>("auto");
 
   const w = useMemo(
     () => (year == null ? null : buildWrapped(year, library, {
@@ -104,73 +102,54 @@ export default function WrappedClient({
     });
   const byTitle = new Map((w?.books ?? []).map((b) => [b.book.title, b]));
 
+  const cards: React.ReactNode[] = [];
+  if (locked && soFar > 0) {
+    cards.push(
+      <Card key="countdown" kicker={`${thisYear} is still being written`} style={hue("spine-sp")}>
+        <p className="wrapped-big"><CountUp text={String(daysUntilWrapped(today))} /></p>
+        <p className="wrapped-lede">
+          {daysUntilWrapped(today) === 1 ? "day" : "days"} until your {thisYear} Wrapped opens on December 31.
+          {" "}{soFar} {soFar === 1 ? "book" : "books"} so far — keep going.
+          {w && w.books.length > 0 ? ` Until then, here's ${w.year}.` : ""}
+        </p>
+      </Card>,
+    );
+  }
+  if (w && w.books.length > 0) {
+    cards.push(...slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length }));
+  } else if (!cards.length) {
+    cards.push(
+      <Card key="empty" kicker="Reading Wrapped" style={hue("sage")}>
+        <p className="wrapped-head">{locked ? "Your first Wrapped opens December 31." : "Nothing to wrap yet."}</p>
+        <p className="wrapped-lede">Rate the books you finish with the year you read them, and each year gets its own Wrapped.</p>
+        <Link href="/add-book" className="wrapped-cta mt-6">Add a book</Link>
+      </Card>,
+    );
+  }
+
+  // Wrapped is the story and nothing else: closing it (× / Esc / past the
+  // last card) goes back to wherever the reader came from.
+  const close = () => {
+    if (window.history.length > 1) router.back();
+    else router.push("/stats");
+  };
+
   return (
-    <div className="wrapped">
-      <div className="mb-5">
-        <p className="detail-kicker">Reading Wrapped</p>
-        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          {w ? `Your ${w.year}, wrapped` : "Wrapped"}
-        </h1>
-      </div>
-
-      {locked && soFar > 0 && (
-        <div className="wrapped-card wrapped-countdown mb-6" style={hue("spine-sp")}>
-          <p className="wrapped-kicker">{thisYear} is still being written</p>
-          <p className="wrapped-big"><CountUp text={String(daysUntilWrapped(today))} /></p>
-          <p className="wrapped-lede">
-            {daysUntilWrapped(today) === 1 ? "day" : "days"} until your {thisYear} Wrapped opens on December 31.
-            {" "}{soFar} {soFar === 1 ? "book" : "books"} so far — keep going.
-          </p>
-        </div>
-      )}
-
-      {years.length > 1 && year != null && (
-        <YearBars
-          years={[...years].reverse().map((y) => ({
-            id: String(y), label: String(y), count: library.filter((b) => readIn(b.book, y)).length,
-          }))}
-          value={String(year)}
-          onChange={(y) => setPicked(Number(y))}
-          className="mb-6"
-          ariaLabel="Wrapped year"
-        />
-      )}
-
-      {w && w.books.length > 0 && (
-        <button type="button" className="wrapped-play mb-6" style={hue("spine-sp")} onClick={() => setPlaying(true)}>
-          <span className="wrapped-play-icon" aria-hidden="true">▶</span>
-          <span className="text-left">
-            <span className="block font-display text-lg font-bold leading-tight">Play your {w.year} Wrapped</span>
-            <span className="block text-sm" style={{ color: "var(--color-muted)" }}>Full screen · tap to move on</span>
-          </span>
-        </button>
-      )}
-
-      {!w || !w.books.length ? (
-        <EmptyState
-          title={locked ? `Your first Wrapped opens December 31` : "Nothing to wrap yet"}
-          body="Rate the books you finish with the year you read them, and each year gets its own Wrapped."
-          action={{ label: "Add a book", href: "/add-book" }}
-        />
-      ) : (
-        <CardList year={w.year}>
-          {slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length })}
-        </CardList>
-      )}
-
-      {w && w.books.length > 0 && (playing === true || (playing === "auto" && picked == null)) && (
-        <Story
-          key={w.year}
-          year={w.year}
-          hold={sheet != null}
-          onClose={() => setPlaying(false)}
-        >
-          {slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length })}
-        </Story>
-      )}
-
+    <>
+      <div className="wrapped-boot" aria-hidden="true" />
+      <Story
+        key={year ?? 0}
+        label={year != null ? String(year) : null}
+        years={years}
+        year={year}
+        onPickYear={setPicked}
+        hold={sheet != null}
+        onClose={close}
+      >
+        {cards}
+      </Story>
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
-    </div>
+    </>
   );
 }
 
@@ -184,10 +163,11 @@ type SlideProps = {
   byTitle: Map<string, YearBook>; dnf: number;
 };
 
-/** Every card of the year, in order — the same cards for the full-screen story
- *  and the scrolling list. */
+/** Every card of the year, in order — one full-screen story card each. */
 function slides(p: SlideProps): React.ReactNode[] {
-  return Children.toArray(slideTree(p));
+  // slideTree returns ONE fragment; its children are the cards (falsy ones dropped).
+  const tree = slideTree(p) as React.ReactElement<{ children: React.ReactNode }>;
+  return Children.toArray(tree.props.children);
 }
 
 function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
@@ -553,12 +533,6 @@ function Card({ kicker, style, className = "", children }: {
   );
 }
 
-/** The cards as a scrolling page (after the story, or for a quick look). */
-function CardList({ year, children }: { year: number; children: React.ReactNode }) {
-  const ref = useReveal(year);
-  return <div ref={ref} className="flex flex-col gap-4">{children}</div>;
-}
-
 /** How long a card stays up before the story moves on by itself. */
 const SLIDE_MS = 8000;
 
@@ -570,8 +544,13 @@ const SLIDE_MS = 8000;
  * Each card moves on by itself after SLIDE_MS, unless the reader asked for
  * reduced motion. Portalled to <body> so it sits over the tab bar.
  */
-function Story({ year, hold, onClose, children }: {
-  year: number;
+function Story({ label, years, year, onPickYear, hold, onClose, children }: {
+  /** The year shown ("2025"), or null when there is no open year. */
+  label: string | null;
+  /** Every open year, newest first — chips in the top bar when there are two or more. */
+  years: number[];
+  year: number | null;
+  onPickYear: (y: number) => void;
   /** Something is open over the story (a book sheet): pause and ignore keys. */
   hold: boolean;
   onClose: () => void;
@@ -603,12 +582,12 @@ function Story({ year, hold, onClose, children }: {
   const nav = useRef({ next, prev, onClose });
   useLayoutEffect(() => { nav.current = { next, prev, onClose }; });
 
-  // Auto-advance.
+  // Auto-advance — never off the last card (that waits for the reader).
   useEffect(() => {
-    if (paused) return;
+    if (paused || i + 1 >= n) return;
     const t = window.setTimeout(() => nav.current.next(), SLIDE_MS);
     return () => window.clearTimeout(t);
-  }, [i, paused]);
+  }, [i, n, paused]);
 
   // Keys, page visibility, scroll lock, focus.
   useEffect(() => {
@@ -704,7 +683,7 @@ function Story({ year, hold, onClose, children }: {
       className="wrapped-story"
       role="dialog"
       aria-modal="true"
-      aria-label={`Your ${year} Wrapped, card ${i + 1} of ${n}`}
+      aria-label={`Your ${label ?? ""} Wrapped, card ${i + 1} of ${n}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -716,22 +695,36 @@ function Story({ year, hold, onClose, children }: {
     >
       <div key={i} ref={stage} className={`wrapped-story-stage${dir ? ` from-${dir}` : ""}`}>{items[i]}</div>
       <div className="wrapped-story-top">
-        <div className="wrapped-story-progress" aria-hidden="true">
+        <div className="wrapped-story-progress" role="tablist" aria-label="Cards">
           {items.map((_, k) => (
-            <span key={k} className={k < i ? "is-done" : k === i ? "is-now" : ""}>
-              <span
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={k === i}
+              aria-label={`Card ${k + 1} of ${n}`}
+              className={k < i ? "is-done" : k === i ? "is-now" : ""}
+              onClick={() => { if (k !== i) { setDir(k > i ? "next" : "prev"); setI(k); } }}
+            >
+              <span className="wrapped-story-seg"><span
                 key={k === i ? `now-${i}` : k}
                 style={k === i ? {
                   animationDuration: `${SLIDE_MS}ms`,
                   animationPlayState: paused && !still ? "paused" : "running",
                   ...(still ? { animation: "none", width: "100%" } : {}),
                 } : undefined}
-              />
-            </span>
+              /></span>
+            </button>
           ))}
         </div>
         <div className="wrapped-story-bar">
-          <span>Reading Wrapped · {year}</span>
+          <span className="wrapped-story-years">
+            <span>Reading Wrapped{years.length <= 1 && label ? ` · ${label}` : ""}</span>
+            {years.length > 1 && years.map((y) => (
+              <button key={y} type="button" className={y === year ? "is-on" : ""} aria-pressed={y === year}
+                onClick={() => y !== year && onPickYear(y)}>{y}</button>
+            ))}
+          </span>
           <button type="button" className="wrapped-story-close" onClick={onClose} aria-label="Close Wrapped">✕</button>
         </div>
       </div>
@@ -803,20 +796,4 @@ function lengthLoveLine(r: number): string {
   if (r >= 0.3) return "the longer the book, the more you liked it (length vs WA correlation)";
   if (r <= -0.3) return "the shorter the book, the more you liked it (length vs WA correlation)";
   return "length made little difference to how much you liked a book (length vs WA correlation)";
-}
-
-/** Cards fade up as they scroll in (not for readers who ask for less motion). */
-function useReveal(key: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root || reducedMotion()) return;
-    const cards = [...root.querySelectorAll<HTMLElement>(".wrapped-card")];
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    for (const c of cards) { c.classList.add("will-reveal"); io.observe(c); }
-    return () => io.disconnect();
-  }, [key]);
-  return ref;
 }
