@@ -13,7 +13,7 @@ import { pagesLabel, seriesLabel } from "@/lib/format";
 import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
 import BookCover, { CoverScore } from "@/components/BookCover";
-import { CoverTintWash } from "@/lib/cover-tint";
+import { useCoverTint } from "@/lib/cover-tint";
 
 /* ── Status cards ─────────────────────────────────────────────────────────
    Compact on purpose: cover, title, author · genre, series, rank. Each card
@@ -37,9 +37,11 @@ function SlotCard({
   /** A row of buttons along the card's foot (the current read's actions). */
   actions?: React.ReactNode;
 }) {
-  const wash = slot && <CoverTintWash title={slot.title} author={slot.author} under />;
+  const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
-    background: "var(--color-surface)",
+    background: tint
+      ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
+      : "var(--color-surface)",
     boxShadow: hero ? "0 0 0 1.5px var(--color-sage), var(--shadow-card)" : "var(--shadow-card)",
   };
   const kicker = (
@@ -55,7 +57,7 @@ function SlotCard({
 
   if (!slot) {
     return (
-      <div className="rounded-xl p-4 flex flex-col gap-1.5 relative isolate overflow-hidden" style={cardStyle}>
+      <div className="rounded-xl p-4 flex flex-col gap-1.5" style={cardStyle}>
         {kicker}
         <p className="text-sm" style={{ color: "var(--color-faint)" }}>—</p>
       </div>
@@ -64,7 +66,7 @@ function SlotCard({
 
   return (
     <div
-      className={`rounded-xl p-4 flex flex-col gap-2.5 min-w-0 relative isolate overflow-hidden${onTap ? " book-tap-card" : ""}`}
+      className={`rounded-xl p-4 flex flex-col gap-2.5 min-w-0${onTap ? " book-tap-card" : ""}`}
       style={cardStyle}
       {...(onTap && {
         role: "button",
@@ -76,7 +78,6 @@ function SlotCard({
         },
       })}
     >
-      {wash}
       {kicker}
       <div className="flex items-start gap-3">
         {slot.wa != null ? (
@@ -129,12 +130,17 @@ function SplitCurrentCard({
 }) {
   const [picked, setPicked] = useState(0);
   const sel = books[Math.min(picked, books.length - 1)];
+  const tint = useCoverTint(sel.title, sel.author);
   return (
     <div
-      className="rounded-xl p-4 flex flex-col gap-2.5 min-w-0 relative isolate overflow-hidden"
-      style={{ background: "var(--color-surface)", boxShadow: "0 0 0 1.5px var(--color-sage), var(--shadow-card)" }}
+      className="rounded-xl p-4 flex flex-col gap-2.5 min-w-0"
+      style={{
+        background: tint
+          ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
+          : "var(--color-surface)",
+        boxShadow: "0 0 0 1.5px var(--color-sage), var(--shadow-card)",
+      }}
     >
-      <CoverTintWash key={sel.title} title={sel.title} author={sel.author} under />
       <div className="flex items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
           Currently Reading

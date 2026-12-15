@@ -88,13 +88,42 @@ export function useCoverUrl(title: string, author: string): string | null {
   return plain ? null : url;
 }
 
-/** An absolutely-positioned backdrop for a card (put it first inside a
- *  `relative overflow-hidden` parent): the book's own cover, softly blurred
- *  and faded out across the card — left to right for a row, top to bottom
- *  for a sheet's header (owner, 2026-12-14; it replaced the flat colour wash).
- *  Strength is the --tint-row token, so Appearance's cover-tint setting and
- *  the plain-cover style still apply. */
-export function CoverTintWash({ title, author, under = false, fade = "right" }: {
+/** An absolutely-positioned wash for a card (put it first inside a
+ *  `relative overflow-hidden` parent): the cover's colour fading out
+ *  left-to-right across the row, mixed into the card surface so it works in
+ *  both themes. With `image`, it is instead the book's own cover, softly
+ *  blurred and fading out — only for near-cover-shaped cards (the top-3
+ *  podium, owner 2026-12-14); on a wide row an image is a cropped or smeared
+ *  slice, so rows keep the colour. Strength is the --tint-row token. */
+export function CoverTintWash({ image = false, ...rest }: {
+  title: string;
+  author: string;
+  under?: boolean;
+  fade?: "right" | "down";
+  image?: boolean;
+}) {
+  return image ? <CoverArtWash {...rest} /> : <CoverColourWash {...rest} />;
+}
+
+function CoverColourWash({ title, author, under = false, fade = "right" }: {
+  title: string; author: string; under?: boolean; fade?: "right" | "down";
+}) {
+  const tint = useCoverTint(title, author);
+  return (
+    <span
+      aria-hidden="true"
+      className={`cover-tint-wash${under ? " is-under" : ""}`}
+      style={{
+        background: tint
+          ? `linear-gradient(${fade === "down" ? 180 : 90}deg, color-mix(in srgb, ${tint} var(--tint-row), transparent), transparent 100%)`
+          : undefined,
+        opacity: tint ? 1 : 0,
+      }}
+    />
+  );
+}
+
+function CoverArtWash({ title, author, under = false, fade = "right" }: {
   title: string;
   author: string;
   /** Paint beneath the card's content (parent: `relative isolate`) instead of
