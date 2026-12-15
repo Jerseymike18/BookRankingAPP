@@ -6,6 +6,8 @@ import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
 import { SearchButton } from "@/components/SearchOverlay";
 import ReadingStatusPanel from "@/components/views/ReadingView";
+import WrappedBanner from "@/components/WrappedBanner";
+import { readYears } from "@/lib/reads";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,9 @@ export default async function StatsPage({
         {/* Phones have no top-bar search; desktop does (⌘K too). */}
         <SearchButton className="md:hidden" />
       </div>
+      <WrappedBanner
+        years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
+      />
       <ReadingStatusPanel fiction={fStatus} nonfiction={nStatus} />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}

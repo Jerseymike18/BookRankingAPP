@@ -53,6 +53,7 @@ const EXPLORE_ITEMS: NavItem[] = [
   { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
   { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
   { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
+  { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31" },
   { href: "/breakdowns", label: "Breakdowns", blurb: "Rankings by genre, category and over time" },
   { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
   ...(READONLY
