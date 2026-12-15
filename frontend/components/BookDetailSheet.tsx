@@ -7,7 +7,7 @@ import { sharePath } from "@/lib/api";
 import { readingTimeLabel } from "@/lib/reading-pace";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
-import { useCoverTint } from "@/lib/cover-tint";
+import { CoverTintWash } from "@/lib/cover-tint";
 import { useEffect, useMemo, useRef, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookCover, { CoverScore, TierTag } from "@/components/BookCover";
@@ -74,7 +74,6 @@ export default function BookDetailSheet({
    *  the sheet's body for a head-to-head with another book on that shelf. */
   compare?: { book: Book; library: Book[] };
 }) {
-  const tint = useCoverTint(title, author);
   const readOnly = useReadOnly();
   // Which book the head-to-head is open for — a shelf swap to another book
   // drops back to that book's own page.
@@ -94,12 +93,8 @@ export default function BookDetailSheet({
       <div
         ref={heroRef}
         className="detail-hero detail-hero-tinted"
-        style={{
-          background: tint
-            ? `linear-gradient(180deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-ground)), var(--color-ground))`
-            : undefined,
-        }}
       >
+        <CoverTintWash title={title} author={author} under fade="down" />
         <BookCover title={title} author={author} className="detail-hero-cover" />
         <div className="min-w-0 flex-1 detail-hero-text">
           {kicker && <p className="detail-kicker">{kicker}</p>}

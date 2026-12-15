@@ -406,10 +406,23 @@ select:not([multiple]):not([size]) {
 .cover-tint-wash { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease; }
 .cover-tint-wash + * { position: relative; }
 .cover-tint-wash.is-under { z-index: -1; }
+/* The faded cover backdrop (owner, 2026-12-14): the book's own cover, blurred
+   a little, at the --tint-row strength (Appearance's cover-tint setting and
+   plain covers still govern it), fading out across the card. */
+.cover-art-wash { overflow: hidden; }
+.cover-art-wash.is-right { -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%); }
+.cover-art-wash.is-down  { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%); }
+.cover-art-wash-img {
+  position: absolute; inset: -16px;
+  background-size: cover; background-position: center 35%;
+  filter: blur(6px) saturate(1.15);
+  opacity: calc(var(--tint-row) * 1.4);
+}
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
 .detail-hero-tinted {
   margin: -0.5rem -1rem 0.75rem; padding: 1rem 1rem 1.25rem;
   transition: background 400ms ease;
+  position: relative; isolation: isolate; overflow: hidden;
 }
 @media (min-width: 640px) { .detail-hero-tinted { margin: -0.5rem -1.5rem 0.75rem; padding: 1.25rem 1.5rem 1.5rem; } }
 
