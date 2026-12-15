@@ -245,6 +245,10 @@ the engine) [→ *Genre recommendation*]:
   `test_guest_link.py`.
 - **Secrets:** `apikey.txt` / `apikey.py` stay untracked. Never commit, print or echo a key.
   Check staged new files before committing.
+- **The GitHub repo is public and tracks `books.db`.** No reader's own words may sit in
+  it: `refresh_from_live.py` copies check-in notes as NULL (`PRIVATE_COLUMNS`), the data
+  lint ERRORs if any appear, and book notes never live there at all (`private.db`
+  locally). Guard: `test_public_db_privacy.py`.
 - **`books.db` drifts from live** (hosted Postgres is the source of truth). Run
   `python3 scripts/refresh_from_live.py` (dry run) before analysing the owner's library,
   and `--write` before any claim about what they've rated, own or are missing. An

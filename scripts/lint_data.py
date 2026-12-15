@@ -254,6 +254,31 @@ def _check_author_spellings(con, warns):
 
 
 # ── driver ──────────────────────────────────────────────────────────────────────
+# Columns that hold a reader's own words. books.db is committed to a PUBLIC
+# repo, so none of them may carry text there (refresh_from_live copies them as
+# NULL — keep the two lists in step).
+PRIVATE_COLUMNS = {"reading_checkpoints": ("note",)}
+
+
+def _check_private_text(con, errors):
+    """ERROR: private text (a check-in note) in books.db, which is published.
+    Never names the text itself — the finding only counts the rows."""
+    for tbl, cols in PRIVATE_COLUMNS.items():
+        have = {r[1] for r in con.execute(f'PRAGMA table_info("{tbl}")')}
+        for col in cols:
+            if col not in have:
+                continue
+            n = con.execute(
+                f'SELECT COUNT(*) FROM "{tbl}" WHERE "{col}" IS NOT NULL AND TRIM("{col}") <> \'\''
+            ).fetchone()[0]
+            if n:
+                errors.append(Finding(
+                    "ERROR", tbl, f"{n} row(s)",
+                    f"{col} holds private text, and books.db is published to a public "
+                    f"repo — clear it (scripts/refresh_from_live.py --write copies it as "
+                    f"NULL) before committing"))
+
+
 def lint(db_path=DEFAULT_DB, allowlist_path=DEFAULT_ALLOWLIST) -> dict:
     """Run every check against db_path. Returns {'errors': [...], 'warns': [...]}
     of Finding tuples. Read-only; opens the DB in a way that never writes."""
@@ -270,6 +295,7 @@ def lint(db_path=DEFAULT_DB, allowlist_path=DEFAULT_ALLOWLIST) -> dict:
         _check_whitespace(con, warns)
         _check_author_spellings(con, warns)
         _check_worldbuilding_convention(con, warns)
+        _check_private_text(con, errors)
     finally:
         con.close()
     return {"errors": errors, "warns": warns}

@@ -58,6 +58,32 @@ if ROOT not in sys.path:
 
 SQLITE = os.path.join(ROOT, "books.db")
 
+# PRIVATE TEXT NEVER ENTERS books.db. The repo is public and books.db is tracked,
+# so a reader's own words must not be copied here even for the owner's tenant.
+# These columns are copied as NULL (the rows still come across — a check-in's
+# progress and gut score are not private prose). Keep in step with
+# scripts/lint_data.py's PRIVATE_COLUMNS, which refuses a commit that holds any.
+# (Book notes are not here at all: they live in book_notes, a table that never
+# exists in books.db — see db_write's notes block.)
+PRIVATE_COLUMNS = {"reading_checkpoints": {"note"}}
+
+
+def scrub_private(table, cols, rows):
+    """Rows with every PRIVATE_COLUMNS value for `table` set to None."""
+    private = PRIVATE_COLUMNS.get(table)
+    if not private:
+        return rows
+    idx = [i for i, c in enumerate(cols) if c in private]
+    if not idx:
+        return rows
+    out = []
+    for r in rows:
+        r = list(r)
+        for i in idx:
+            r[i] = None
+        out.append(tuple(r))
+    return out
+
 
 def load_database_url():
     """DATABASE_URL from the environment, else parsed out of the project `.env`.
@@ -190,7 +216,7 @@ def main():
             cur.execute(f'SELECT {qcols} FROM "{table}" WHERE user_id = %s', (uid,))
         else:
             cur.execute(f'SELECT {qcols} FROM "{table}"')
-        rows = [tuple(_clean(v) for v in r) for r in cur.fetchall()]
+        rows = scrub_private(table, common, [tuple(_clean(v) for v in r) for r in cur.fetchall()])
         cur.close()
         if tenant:
             n_local = con.execute(
