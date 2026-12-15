@@ -62,6 +62,15 @@ function isAbort(e: unknown, signal?: AbortSignal | null): boolean {
   return !!e && typeof e === "object" && (e as { name?: string }).name === "AbortError";
 }
 
+// Browser-side caches of server data (e.g. the book sheet's library list)
+// subscribe here and are dropped after any successful write, so a sheet opened
+// after an edit shows the edit.
+const writeListeners = new Set<() => void>();
+export function onApiWrite(cb: () => void): () => void {
+  writeListeners.add(cb);
+  return () => writeListeners.delete(cb);
+}
+
 /** fetch() for every LIVE-backend call. Attaches the Supabase bearer token —
  * `serverToken` when rendering on the server, otherwise the browser session —
  * and, in the browser, bounces to /login on a 401. In static mode it is never
@@ -103,6 +112,8 @@ export async function apiFetch(
     const next = encodeURIComponent(window.location.pathname + window.location.search);
     window.location.assign(`/login?next=${next}`);
   }
+  const method = (init.method ?? "GET").toUpperCase();
+  if (res.ok && method !== "GET" && method !== "HEAD") writeListeners.forEach((f) => f());
   return res;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { onApiWrite } from "@/lib/api/http";
 import ReadingDatesEditor from "@/components/ReadingDatesEditor";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
@@ -141,10 +142,12 @@ export default function BookDetailSheet({
         </div>
       </div>
 
+      {/* Own library only (compare is set only there), and never on a read-only view.
+          Above the scores, so the dates are in view when the sheet opens. */}
+      {compare && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
+
       {children && <div className="detail-body">{children}</div>}
 
-      {/* Own library only (compare is set only there), and never on a read-only view. */}
-      {compare && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
       {compare && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
       {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
 
@@ -329,8 +332,10 @@ export type SheetBook = {
   tierFill?: string;
 };
 
-// One library fetch per kind per page visit, shared by every sheet opened.
+// One library fetch per kind, shared by every sheet opened — dropped after any
+// write (onApiWrite), so a sheet opened after an edit shows it.
 const libraryCache = new Map<BookKind, Promise<Book[]>>();
+if (typeof window !== "undefined") onApiWrite(() => libraryCache.clear());
 export function libraryBooks(kind: BookKind): Promise<Book[]> {
   let p = libraryCache.get(kind);
   if (!p) {
