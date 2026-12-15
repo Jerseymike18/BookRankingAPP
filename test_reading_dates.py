@@ -1,8 +1,9 @@
 """
 test_reading_dates.py — exact start / finish days (reading_dates, 2026-12-14)
 ============================================================================
-  * a book reaching the head of Up Next gets today as its start;
-  * a book that leaves the head unfinished loses its pending start;
+  * "Start reading" stamps today as the start (several books at once), takes
+    the book out of Up Next, and "Stop reading" drops it; the head of Up Next
+    no longer starts anything by itself;
   * adding it as read this month stamps today as its finish, and /api/books
     and the Timeline carry the reading time;
   * a book logged for an earlier month gets no finish day;
@@ -70,13 +71,21 @@ def main():
         def start_of(t):
             return db_write.reading_dates_by_title("fiction", user_id=SEED).get(t, {}).get("started_on")
 
-        db_write.update_queue([a, b], user_id=SEED)
-        check("the head of Up Next gets today as its start", start_of(a) == today.isoformat())
-        check("the next book does not", start_of(b) is None)
-        db_write.update_queue([b, a], user_id=SEED)
-        check("moving it down clears its pending start", start_of(a) is None)
-        check("…and the new head starts today", start_of(b) == today.isoformat())
-
+        # Reading now: Start reading stamps the start; several at once.
+        db_write.update_queue([a, b, c3], user_id=SEED)
+        check("the top of Up Next no longer starts a book by itself", start_of(a) is None)
+        check("start_reading stamps today", db_write.start_reading("fiction", a, user_id=SEED)
+              and start_of(a) == today.isoformat())
+        check("…and takes the book out of Up Next", a not in [t for (t,) in sqlite3.connect(tmpdb).execute(
+            "SELECT title FROM read_queue WHERE user_id=?", (SEED,))])
+        check("a second book can be read at the same time",
+              db_write.start_reading("fiction", b, user_id=SEED)
+              and {t for t, _ in db_write.reading_now("fiction", user_id=SEED)} == {a, b})
+        check("starting a book twice is refused", not db_write.start_reading("fiction", a, user_id=SEED))
+        check("stop_reading drops the start", db_write.stop_reading("fiction", a, user_id=SEED)
+              and start_of(a) is None)
+        check("stopping a book not being read is refused", not db_write.stop_reading("fiction", a, user_id=SEED))
+        db_write.start_reading("fiction", a, user_id=SEED)
         with TestClient(bm.app) as cl:
             rec = cl.get("/api/read-queue").json()["recommendations"]
             r0 = next(x for x in rec if x["title"] == b)
@@ -91,7 +100,8 @@ def main():
                   book and book["started_on"] == today.isoformat() and book["finished_on"] == today.isoformat(),
                   str({k: book.get(k) for k in ("started_on", "finished_on", "reading_days")} if book else None))
             check("…and the reading time", book and book["reading_days"] == 1)
-            check("the dequeue started the next book", start_of(a) == today.isoformat())
+            check("finishing one leaves the other on Reading now",
+                  [t for t, _ in db_write.reading_now("fiction", user_id=SEED)] == [a])
 
             tl = cl.get("/api/timeline").json()
             found = [x for lst in (tl.get("month_books") or {}).values()
@@ -100,7 +110,7 @@ def main():
                   str(found)[:160])
 
             # Earlier-month read: no finish day.
-            db_write.update_queue([c3], user_id=SEED)
+            db_write.start_reading("fiction", c3, user_id=SEED)
             r1 = next(x for x in rec if x["title"] == c3)
             scores = {k: (v if v else 7.0) for k, v in r1["components"].items()}
             cl.post("/api/books", json={"title": c3, "genre": r1["genre"], "author": r1.get("author") or "X",

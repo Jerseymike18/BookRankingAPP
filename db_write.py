@@ -1153,7 +1153,9 @@ def mark_dnf(kind, title, year, month=None, progress_pct=None, reason=None, user
             (_uuid.uuid4().hex, uid, kind, title, year, month, progress_pct,
              _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
         con.execute(f"DELETE FROM {_QUEUE_TABLE[kind]} WHERE user_id=? AND title=?", (uid, title))
-        _sync_reading_start(con, uid, kind)
+        # A DNF book is no longer being read.
+        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
+                    "AND finished_on IS NULL", (uid, kind, title))
         con.commit()
     except ValidationError as e:
         if con is not None:
@@ -1267,11 +1269,10 @@ def dnf_reasons(user_id=None):
 # book_reads and the notes. Display only: the engine never reads it, and the
 # month-level year_read / read_month on the book row stay the source of truth
 # for every year and month view.
-# Stamped automatically (owner's choice — no date fields to fill in):
-#   * START: the day a book becomes the head of its Up Next queue (fiction's
-#     head is "Currently reading"; nonfiction's queue works the same way).
-#     A start stays only while the book is still being read: one that leaves
-#     the head without being finished (reordered down, removed) is cleared.
+# Stamped (and editable by hand via set_reading_dates):
+#   * START: the day the reader presses "Start reading" (start_reading, below
+#     — several books can be read at once; see READING NOW). Stopping or
+#     marking the book DNF drops the pending start.
 #   * FINISH: the day the book is added as read, when its read month is the
 #     current month (a book logged for an earlier month gets no finish day,
 #     since the exact day is unknown).
@@ -1306,32 +1307,97 @@ def _today():
     return _dt.date.today()
 
 
-def _sync_reading_start(con, uid, kind):
-    """Inside a queue write's transaction: stamp today as the start of the
-    queue head if it has none, and clear the pending start of any title that
-    is neither the head nor in the library (it stopped being read)."""
+# READING NOW (owner, 2026-12-14): several books can be read at once. A book is
+# "being read" while it is an active recommendation (done=0, not DNF) with a
+# PENDING start — a current-read reading_dates row with started_on set and no
+# finished_on. No table of its own: the start day IS the flag. Set by the
+# "Start reading" button (start_reading), dropped by stop_reading or by
+# marking the book DNF; adding the book as read ends it (finish_reading_dates
+# stamps the finish day and the title joins the library). Up Next stays the
+# reader's plan: starting a book takes it out of the queue, and the queue's
+# head no longer starts anything by itself.
+
+
+def start_reading(kind, title, user_id=None):
+    """Put an unread to-read book on Reading now, starting today. Returns True/False."""
     import uuid as _uuid
     _ensure_reading_dates()
-    head = con.execute(f"SELECT title FROM {_QUEUE_TABLE[kind]} WHERE user_id=? "
-                       f"ORDER BY position LIMIT 1", (uid,)).fetchone()
-    head = head[0] if head else None
-    pending = [t for (t,) in con.execute(
-        "SELECT title FROM reading_dates WHERE user_id=? AND kind=? AND read_id IS NULL "
-        "AND finished_on IS NULL AND started_on IS NOT NULL", (uid, kind))]
-    lib = _LIB_TABLE[kind]
-    for t in pending:
-        if t == head:
-            continue
-        if con.execute(f"SELECT 1 FROM {lib} WHERE user_id=? AND title=?", (uid, t)).fetchone():
-            continue
-        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? "
-                    "AND read_id IS NULL AND finished_on IS NULL", (uid, kind, t))
-    if head and not con.execute(
-            "SELECT 1 FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL",
-            (uid, kind, head)).fetchone():
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = None
+    try:
+        if kind not in _REC_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        con = _connect()
+        if not con.execute(f"SELECT 1 FROM {_REC_TABLE[kind]} WHERE user_id=? AND title=? AND done=0",
+                           (uid, title)).fetchone():
+            raise ValidationError(f"'{title}' is not on your To-Read list.")
+        if con.execute("SELECT 1 FROM book_dnf WHERE user_id=? AND kind=? AND title=?",
+                       (uid, kind, title)).fetchone():
+            raise ValidationError(f"'{title}' is marked did-not-finish; move it back to To-Read first.")
+        if con.execute("SELECT 1 FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
+                       "AND started_on IS NOT NULL AND finished_on IS NULL", (uid, kind, title)).fetchone():
+            raise ValidationError(f"You're already reading '{title}'.")
+        _backup_once()
+        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL",
+                    (uid, kind, title))
         con.execute("INSERT INTO reading_dates (id, user_id, kind, title, read_id, started_on, finished_on) "
                     "VALUES (?,?,?,?,NULL,?,NULL)",
-                    (_uuid.uuid4().hex, uid, kind, head, _today().isoformat()))
+                    (_uuid.uuid4().hex, uid, kind, title, _today().isoformat()))
+        con.execute(f"DELETE FROM {_QUEUE_TABLE[kind]} WHERE user_id=? AND title=?", (uid, title))
+        con.commit()
+    except ValidationError as e:
+        if con is not None:
+            con.rollback()
+        print(f"  ✗ Not started — {e}")
+        return False
+    finally:
+        if con is not None:
+            con.close()
+    print(f"  ✓ Started reading '{title}'.")
+    return True
+
+
+def stop_reading(kind, title, user_id=None):
+    """Take a book off Reading now (back to plain To-Read), dropping its start day."""
+    _ensure_reading_dates()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = _connect()
+    try:
+        if kind not in _REC_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        cur = con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
+                          "AND finished_on IS NULL", (uid, kind, title))
+        if not cur.rowcount:
+            raise ValidationError(f"You're not reading '{title}'.")
+        con.commit()
+    except ValidationError as e:
+        con.rollback()
+        print(f"  ✗ Not stopped — {e}")
+        return False
+    finally:
+        con.close()
+    print(f"  ✓ Stopped reading '{title}'.")
+    return True
+
+
+def reading_now(kind, user_id=None):
+    """[(title, started_on)] of the books being read, earliest start first (read helper)."""
+    _ensure_reading_dates()
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    rt = _REC_TABLE[kind]
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        rows = con.execute(
+            f"SELECT d.title, d.started_on FROM reading_dates d WHERE d.user_id=? AND d.kind=? "
+            f"AND d.read_id IS NULL AND d.started_on IS NOT NULL AND d.finished_on IS NULL "
+            f"AND EXISTS (SELECT 1 FROM {rt} r WHERE r.user_id=d.user_id AND r.title=d.title AND r.done=0) "
+            f"AND NOT EXISTS (SELECT 1 FROM book_dnf x WHERE x.user_id=d.user_id AND x.kind=d.kind "
+            f"AND x.title=d.title)", (uid, kind)).fetchall()
+    finally:
+        con.close()
+    return sorted(((t, s) for t, s in rows), key=lambda r: (r[1], r[0]))
 
 
 def finish_reading_dates(kind, title, year_read, read_month, user_id=None):
@@ -1476,8 +1542,13 @@ def reading_days(started_on, finished_on):
     return d if d >= 1 else None
 
 
-def _current_read_title(con, uid, kind):
-    """The reader's current book title for `kind`, or None."""
+def _current_read_titles(con, uid, kind):
+    """{lower-cased title: stored title} of the reader's current books for `kind`: every book
+    on Reading now, plus the legacy current read (fiction: the head of Up Next,
+    from before several books could be read at once; nonfiction: a library row
+    with status currently-reading), so a check-in history started either way
+    keeps working."""
+    out = {t.strip().lower(): t.strip() for t, _ in reading_now(kind, user_id=uid)}
     if kind == "fiction":
         row = con.execute(
             "SELECT title FROM read_queue WHERE user_id=? ORDER BY position LIMIT 1",
@@ -1487,7 +1558,9 @@ def _current_read_title(con, uid, kind):
             "SELECT title FROM nonfiction_books "
             "WHERE status='currently-reading' AND user_id=? LIMIT 1",
             (uid,)).fetchone()
-    return (row[0] or "").strip() if row else None
+    if row and row[0]:
+        out.setdefault(row[0].strip().lower(), row[0].strip())
+    return out
 
 
 def add_checkpoint(kind, title, progress_pct, gut_score, note=None, user_id=None):
@@ -1522,8 +1595,8 @@ def add_checkpoint(kind, title, progress_pct, gut_score, note=None, user_id=None
         n = (str(note).strip() if note is not None else "") or None
         if n and len(n) > CHECKPOINT_NOTE_MAX:
             raise ValidationError(f"Note is too long (max {CHECKPOINT_NOTE_MAX} characters).")
-        current = _current_read_title(con, uid, kind)
-        if not current or current.lower() != t.lower():
+        current = _current_read_titles(con, uid, kind).get(t.lower())
+        if not current:
             raise ValidationError(f"'{t}' is not your current {kind} read.")
         _backup_once()
         cid = uuid.uuid4().hex
@@ -2970,7 +3043,6 @@ def update_queue(titles, user_id=None):
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO read_queue (position,title,user_id) VALUES (?,?,?)",
                         (pos, t, uid))
-        _sync_reading_start(con, uid, "fiction")
         con.commit()
         print(f"  ✓ Queue updated ({len(titles)} books).")
     finally:
@@ -4184,7 +4256,6 @@ def update_nonfiction_queue(titles, user_id=None):
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO nonfiction_read_queue (position,title,user_id) "
                         "VALUES (?,?,?)", (pos, t, uid))
-        _sync_reading_start(con, uid, "nonfiction")
         con.commit()
         print(f"  ✓ Nonfiction queue updated ({len(titles)} books).")
     finally:

@@ -748,3 +748,31 @@ def put_reading_dates(req: ReadingDatesRequest, user_id: str = Depends(auth.get_
                user_id=user_id)
     return {"ok": True,
             "reading_days": db_write.reading_days(req.started_on or None, req.finished_on or None)}
+
+
+# ── Reading now (several books at once; see db_write's READING NOW block) ──
+class ReadingNowRequest(BaseModel):
+    kind: str
+    title: str
+
+
+@router.post("/api/reading-now")
+def start_reading(req: ReadingNowRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Start reading a to-read book today (takes it out of Up Next)."""
+    _run_write(db_write.start_reading, req.kind, req.title, user_id=user_id)
+    return {"ok": True}
+
+
+@router.delete("/api/reading-now")
+def stop_reading(kind: str, title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """Stop reading a book (it stays on To-Read)."""
+    _run_write(db_write.stop_reading, kind, title, user_id=user_id)
+    return {"ok": True}
+
+
+@router.get("/api/reading-now")
+def list_reading_now(user_id: str = Depends(auth.get_current_user_id)):
+    """The caller's books being read, per track: [{title, started_on}]. Own
+    account only (not delegated by the public profile routes)."""
+    return {k: [{"title": t, "started_on": s} for t, s in db_write.reading_now(k, user_id=user_id)]
+            for k in ("fiction", "nonfiction")}

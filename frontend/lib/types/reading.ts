@@ -158,7 +158,10 @@ export interface FinishedCheckpointBook {
 
 export interface ReadingStatusResponse {
   last_read: StatusSlot | null;
+  /** The first book being read (kept for older payloads); see reading_now. */
   currently_reading: StatusSlot | null;
+  /** Every book being read now, earliest start first. Absent on old snapshots. */
+  reading_now?: (StatusSlot & { started_on?: string | null; days_reading?: number | null })[];
   reading_next: StatusSlot | null;
 }
 

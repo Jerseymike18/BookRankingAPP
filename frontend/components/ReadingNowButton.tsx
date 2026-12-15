@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { fetchReadingNow, startReading, stopReading, type ReadingNowList } from "@/lib/api";
+import { useReadOnly } from "@/lib/readonly-context";
+import type { BookKind } from "@/lib/types";
+
+// One fetch of the reader's Reading-now list per page visit, shared by every
+// card; writes update it in place so the other cards stay in step.
+let cache: Promise<ReadingNowList> | null = null;
+const listeners = new Set<() => void>();
+let current: ReadingNowList | null = null;
+function load(): Promise<ReadingNowList> {
+  if (!cache) {
+    cache = fetchReadingNow().then((l) => { current = l; return l; }).catch(() => {
+      cache = null;
+      return { fiction: [], nonfiction: [] };
+    });
+  }
+  return cache;
+}
+function update(kind: BookKind, title: string, startedOn: string | null) {
+  const base = current ?? { fiction: [], nonfiction: [] };
+  const rest = base[kind].filter((x) => x.title !== title);
+  current = { ...base, [kind]: startedOn ? [...rest, { title, started_on: startedOn }] : rest };
+  cache = Promise.resolve(current);
+  listeners.forEach((f) => f());
+}
+
+const BTN = "text-xs px-3 py-1.5 rounded-lg transition-colors";
+const QUIET = { background: "var(--color-surface-2)", color: "var(--color-muted)", border: "1px solid var(--color-rule)" };
+
+/**
+ * START / STOP READING on a To-Read card. Several books can be read at once:
+ * starting one puts it on Reading now (Stats' Reading panel) with today as its
+ * start day and takes it out of Up Next. Finishing is Add a Book, as always.
+ */
+export default function ReadingNowButton({ kind, title }: { kind: BookKind; title: string }) {
+  const ro = useReadOnly();
+  const router = useRouter();
+  const [since, setSince] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (ro) return;
+    let live = true;
+    const sync = () => { if (live && current) setSince(current[kind].find((x) => x.title === title)?.started_on ?? null); };
+    listeners.add(sync);
+    load().then(sync);
+    return () => { live = false; listeners.delete(sync); };
+  }, [ro, kind, title]);
+
+  if (ro || since === undefined) return null;
+
+  const run = async (start: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      if (start) await startReading(kind, title);
+      else await stopReading(kind, title);
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      update(kind, title, start ? today : null);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const when = since
+    ? new Date(`${since}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : null;
+  return (
+    <>
+      {since ? (
+        <>
+          <span className="text-xs font-semibold" style={{ color: "var(--color-sage)" }}>Reading since {when}</span>
+          <button type="button" onClick={() => run(false)} disabled={busy} className={`${BTN} disabled:opacity-40`} style={QUIET}>
+            {busy ? "Stopping…" : "Stop reading"}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => run(true)}
+          disabled={busy}
+          className={`${BTN} font-semibold disabled:opacity-40`}
+          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+        >
+          {busy ? "Starting…" : "Start reading"}
+        </button>
+      )}
+      {error && <span className="text-xs" style={{ color: "var(--color-danger)" }} role="alert">{error}</span>}
+    </>
+  );
+}

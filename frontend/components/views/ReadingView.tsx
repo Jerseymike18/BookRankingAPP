@@ -216,37 +216,51 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   // Checkpoints are a private journal: hidden on read-only deploys and on
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
-  const [checkIn, setCheckIn] = useState(false);
-  const [open, setOpen] = useState<"last" | "next" | "current" | null>(null);
-  const current = status.currently_reading;
+  // Several books can be read at once: one hero card per book on Reading now
+  // (older payloads carry just currently_reading).
+  const [checkIn, setCheckIn] = useState<string | null>(null);
+  const [open, setOpen] = useState<"last" | "next" | null>(null);
+  const [openCurrent, setOpenCurrent] = useState<string | null>(null);
+  const currents = status.reading_now ?? (status.currently_reading ? [status.currently_reading] : []);
   const last = status.last_read;
   const next = status.reading_next;
+  const many = currents.length > 1;
+  const checkInSlot = currents.find((c) => c.title === checkIn);
+  const predSlot = currents.find((c) => c.title === openCurrent);
   return (
-    <div className="grid sm:grid-cols-3 gap-3">
+    <div
+      className={many ? "grid gap-3" : "grid sm:grid-cols-3 gap-3"}
+      style={many ? { gridTemplateColumns: "repeat(auto-fill, minmax(15rem, 1fr))" } : undefined}
+    >
       <SlotCard label="Last Read" slot={last} predicted={false} onTap={last ? () => setOpen("last") : undefined} />
-      <SlotCard
-        label="Currently Reading"
-        slot={status.currently_reading}
-        predicted={true}
-        hero
-        actions={current && (
-          <>
-            {!readOnly && (
-              <button type="button" onClick={() => setCheckIn(true)} className={ACTION_BTN} style={QUIET}>
-                Check in
+      {(currents.length ? currents : [null]).map((current, i) => (
+        <SlotCard
+          key={current?.title ?? `none-${i}`}
+          label={current && "days_reading" in current && current.days_reading
+            ? `Currently Reading · day ${current.days_reading}`
+            : "Currently Reading"}
+          slot={current}
+          predicted={true}
+          hero
+          actions={current && (
+            <>
+              {!readOnly && (
+                <button type="button" onClick={() => setCheckIn(current.title)} className={ACTION_BTN} style={QUIET}>
+                  Check in
+                </button>
+              )}
+              <button type="button" onClick={() => setOpenCurrent(current.title)} className={ACTION_BTN} style={QUIET}>
+                Prediction
               </button>
-            )}
-            <button type="button" onClick={() => setOpen("current")} className={ACTION_BTN} style={QUIET}>
-              Prediction
-            </button>
-            {!readOnly && (
-              <Link href={rankHref(current, kind)} className={ACTION_BTN} style={PRIMARY}>
-                Rank it
-              </Link>
-            )}
-          </>
-        )}
-      />
+              {!readOnly && (
+                <Link href={rankHref(current, kind)} className={ACTION_BTN} style={PRIMARY}>
+                  Rank it
+                </Link>
+              )}
+            </>
+          )}
+        />
+      ))}
       <SlotCard label="Reading Next" slot={next} predicted={true} onTap={next ? () => setOpen("next") : undefined} />
       {open === "last" && last && (
         <LibraryBookSheet
@@ -269,12 +283,12 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
           onClose={() => setOpen(null)}
         />
       )}
-      {open === "current" && current && (
-        <PredictionSheet slot={current} kind={kind} onClose={() => setOpen(null)} />
+      {predSlot && (
+        <PredictionSheet slot={predSlot} kind={kind} onClose={() => setOpenCurrent(null)} />
       )}
-      {checkIn && current && (
-        <BottomSheet label={`Check in on ${current.title}`} onClose={() => setCheckIn(false)}>
-          <MidBookReviews slot={current} kind={kind} bare />
+      {checkInSlot && (
+        <BottomSheet label={`Check in on ${checkInSlot.title}`} onClose={() => setCheckIn(null)}>
+          <MidBookReviews slot={checkInSlot} kind={kind} bare />
         </BottomSheet>
       )}
     </div>
@@ -289,7 +303,7 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
    is the only track with anything to show). */
 
 const hasAny = (s: ReadingStatusResponse | null) =>
-  !!s && !!(s.last_read || s.currently_reading || s.reading_next);
+  !!s && !!(s.last_read || s.currently_reading || s.reading_next || s.reading_now?.length);
 
 export default function ReadingStatusPanel({
   fiction,
@@ -299,7 +313,8 @@ export default function ReadingStatusPanel({
   nonfiction: ReadingStatusResponse | null;
 }) {
   const showFiction = hasAny(fiction);
-  const showNon = !!nonfiction?.currently_reading || (!showFiction && hasAny(nonfiction));
+  const showNon = !!nonfiction?.currently_reading || !!nonfiction?.reading_now?.length
+    || (!showFiction && hasAny(nonfiction));
   if (!showFiction && !showNon) return null;
   return (
     <section aria-label="Reading" className="mb-8 flex flex-col gap-4">

@@ -102,10 +102,11 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
 
     con = db_backend.connect(db_write.DB, readonly=True)
 
-    # Queue positions 1 and 2
+    # Up Next, in order (the plan), and the books being read now (several at once).
     queue_titles = [r[0].strip() for r in con.execute(
-        "SELECT title FROM read_queue WHERE user_id=? ORDER BY position LIMIT 2",
+        "SELECT title FROM read_queue WHERE user_id=? ORDER BY position",
         (user_id,)).fetchall()]
+    now = db_write.reading_now("fiction", user_id=user_id)
 
     def _slot_from_rec(title: str):
         """Build a status slot from the recommendations table (this tenant only)."""
@@ -174,8 +175,11 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
             slot["interval_stale"] = iv["stale"]
         return slot
 
-    currently_reading = _slot_from_rec(queue_titles[0]) if len(queue_titles) >= 1 else None
-    reading_next = _slot_from_rec(queue_titles[1]) if len(queue_titles) >= 2 else None
+    reading_now = [{**_slot_from_rec(t), **core._reading_now_fields(s)} for t, s in now]
+    reading_set = {t for t, _ in now}
+    nxt = next((t for t in queue_titles if t not in reading_set), None)
+    currently_reading = reading_now[0] if reading_now else None   # first, for older clients
+    reading_next = _slot_from_rec(nxt) if nxt else None
 
     # Last read: most recently inserted row in books (by rowid)
     last_row = con.execute(
@@ -212,6 +216,7 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
     return {
         "last_read": last_read,
         "currently_reading": currently_reading,
+        "reading_now": reading_now,
         "reading_next": reading_next,
     }
 

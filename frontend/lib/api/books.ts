@@ -427,3 +427,33 @@ export async function setReadingDates(
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
   return data;
 }
+
+/* ── Reading now (several books at once; own account only) ──────────────── */
+
+export type ReadingNowList = Record<BookKind, { title: string; started_on: string }[]>;
+
+export async function fetchReadingNow(): Promise<ReadingNowList> {
+  if (STATIC) return { fiction: [], nonfiction: [] };
+  const res = await apiFetch(`${API}/api/reading-now`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return res.json();
+}
+
+async function readingNowWrite(method: "POST" | "DELETE", kind: BookKind, title: string): Promise<void> {
+  assertWritable();
+  const q = new URLSearchParams({ kind, title });
+  const res = await apiFetch(method === "POST" ? `${API}/api/reading-now` : `${API}/api/reading-now?${q}`, {
+    method,
+    headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
+    body: method === "POST" ? JSON.stringify({ kind, title }) : undefined,
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
+}
+
+/** Start reading a to-read book today (it leaves Up Next). */
+export const startReading = (kind: BookKind, title: string) => readingNowWrite("POST", kind, title);
+/** Stop reading a book (it stays on To-Read). */
+export const stopReading = (kind: BookKind, title: string) => readingNowWrite("DELETE", kind, title);

@@ -1750,3 +1750,13 @@ def _dates_fields(dates_map: dict, title: str) -> dict:
     d = dates_map.get(title) or {}
     s, f = d.get("started_on"), d.get("finished_on")
     return {"started_on": s, "finished_on": f, "reading_days": db_write.reading_days(s, f)}
+
+
+def _reading_now_fields(started_on) -> dict:
+    """A Reading-now slot's start day and days so far (counting today)."""
+    import datetime as _dt
+    try:
+        days = (_dt.date.today() - _dt.date.fromisoformat(started_on)).days + 1
+    except (TypeError, ValueError):
+        days = None
+    return {"started_on": started_on, "days_reading": days}

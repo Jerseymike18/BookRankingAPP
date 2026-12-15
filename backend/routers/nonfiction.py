@@ -356,12 +356,52 @@ def get_nf_reading_status(user_id: str = Depends(auth.get_current_user_id)):
         last = con.execute("SELECT title FROM nonfiction_books "
                            "WHERE user_id=? ORDER BY id DESC LIMIT 1",
                            (user_id,)).fetchone()
+        queue = [t for (t,) in con.execute(
+            "SELECT title FROM nonfiction_read_queue WHERE user_id=? ORDER BY position", (user_id,))]
+        # Reading now: unread to-read books with a pending start (several at once).
+        now = db_write.reading_now("nonfiction", user_id=user_id)
+        _, gw, gcw = core._get_nf_engine(user_id)[:3]
+        comps = db_write.NONFICTION_COMPONENTS
+        cols = ", ".join(f'"{c}"' for c in comps)
+        wa_vals = bt["WA"].values
+        reading_now = []
+        for t, started in now:
+            r = con.execute(f"SELECT author, genre, series, series_number, {cols} FROM nonfiction_recommendations "
+                            f"WHERE user_id=? AND title=? AND done=0", (user_id, t)).fetchone()
+            if r is None:
+                continue
+            sc = {c: float(v) for c, v in zip(comps, r[4:]) if v is not None and float(v) > 0}
+            wa, cat_avgs = nfe.wa_from_components(sc, r[1] or "Nonfiction", gw, gcw) if sc else (None, {})
+            reading_now.append({
+                "title": t, "author": r[0] or "", "genre": r[1] or "",
+                "series": (r[2] or "").strip().strip("'\""), "series_number": core._norm_snum(r[3]),
+                "has_prediction": wa is not None,
+                "wa": core._clean(round(float(wa), 2)) if wa is not None else None,
+                "rank": int((wa_vals > wa).sum() + 1) if wa is not None else None,
+                "total": total,
+                "category_avgs": {k: core._clean(round(float(v), 2)) for k, v in (cat_avgs or {}).items()},
+                **core._reading_now_fields(started),
+            })
     finally:
         con.close()
+    reading_set = {s["title"] for s in reading_now}
+    nxt_title = next((t for t in queue if t not in reading_set), None)
+    next_slot = None
+    if nxt_title:
+        nq = next((x for x in get_nf_read_queue(user_id=user_id)["recommendations"]
+                   if x["title"] == nxt_title), None)
+        if nq:
+            next_slot = {"title": nq["title"], "author": nq.get("author") or "", "genre": nq.get("genre") or "",
+                         "series": nq.get("series") or "", "series_number": nq.get("series_number"),
+                         "has_prediction": nq.get("wa") is not None,
+                         "wa": core._clean(round(float(nq["wa"]), 2)) if nq.get("wa") is not None else None,
+                         "rank": nq.get("predicted_rank"), "total": total, "category_avgs": nq.get("category_avgs") or {}}
     return {
         "last_read": slot_for(last[0] if last else None),
-        "currently_reading": slot_for(cur[0] if cur else None),
-        "reading_next": slot_for(nxt[0] if nxt else None),
+        # The first book being read (older clients); else the legacy status row.
+        "currently_reading": reading_now[0] if reading_now else slot_for(cur[0] if cur else None),
+        "reading_now": reading_now,
+        "reading_next": next_slot or slot_for(nxt[0] if nxt else None),
     }
 
 

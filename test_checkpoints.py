@@ -163,7 +163,20 @@ def main():
             check("engine untouched: /api/read-queue identical after logging",
                   c.get("/api/read-queue?blurbs=0").json() == rq_before)
 
-            st = c.get("/api/reading/status").json()["currently_reading"]
+            # Reading now (several at once): start the book, plus a second one
+            # that is NOT the head of Up Next — both can be checked in on.
+            check("start reading the current book", c.post(
+                "/api/reading-now", json={"kind": "fiction", "title": cur}).status_code == 200)
+            other = next(x["title"] for x in rq_before["recommendations"] if x["title"] != cur)
+            check("start reading a second book", c.post(
+                "/api/reading-now", json={"kind": "fiction", "title": other}).status_code == 200)
+            r = c.post("/api/reading/checkpoints", json={
+                "kind": "fiction", "title": other, "progress_pct": 10, "gut_score": 8})
+            check("POST: a second book on Reading now can be checked in on", r.status_code == 200, r.text[:120])
+            stj = c.get("/api/reading/status").json()
+            check("status lists both books on Reading now",
+                  {x["title"] for x in stj["reading_now"]} == {cur, other}, str([x["title"] for x in stj["reading_now"]]))
+            st = stj["currently_reading"]
             if st.get("has_prediction"):
                 has = "wa_low" in st and "wa_high" in st
                 if bcore._RESIDUALS:

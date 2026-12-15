@@ -1,5 +1,24 @@
 {
-  "currently_reading": {
+  "currently_reading": null,
+  "last_read": {
+    "author": "Frank Herbert",
+    "category_avgs": {
+      "Aesthetics": 8.66,
+      "Character": 9.31,
+      "Story": 8.66,
+      "Theme": 9.18,
+      "Worldbuilding": 9.31
+    },
+    "genre": "Science Fiction (Soft)",
+    "has_prediction": false,
+    "rank": 13,
+    "series": "Dune",
+    "series_number": 1,
+    "title": "Dune",
+    "total": 156,
+    "wa": 9.01
+  },
+  "reading_next": {
     "author": "R. Scott Bakker",
     "category_avgs": {
       "Aesthetics": 8.22,
@@ -21,44 +40,5 @@
     "wa_high": 9.1,
     "wa_low": 6.43
   },
-  "last_read": {
-    "author": "Frank Herbert",
-    "category_avgs": {
-      "Aesthetics": 8.66,
-      "Character": 9.31,
-      "Story": 8.66,
-      "Theme": 9.18,
-      "Worldbuilding": 9.31
-    },
-    "genre": "Science Fiction (Soft)",
-    "has_prediction": false,
-    "rank": 13,
-    "series": "Dune",
-    "series_number": 1,
-    "title": "Dune",
-    "total": 156,
-    "wa": 9.01
-  },
-  "reading_next": {
-    "author": "Glen Cook",
-    "category_avgs": {
-      "Aesthetics": 7.52,
-      "Character": 8.06,
-      "Story": 8.26,
-      "Theme": 7.56,
-      "Worldbuilding": 7.63
-    },
-    "genre": "Epic Fantasy",
-    "has_prediction": true,
-    "interval_label": "some author data",
-    "interval_stale": false,
-    "rank": 66,
-    "series": "The Chronicles of the Black Company",
-    "series_number": 3,
-    "title": "The White Rose",
-    "total": 156,
-    "wa": 7.98,
-    "wa_high": 8.84,
-    "wa_low": 7.11
-  }
+  "reading_now": []
 }
