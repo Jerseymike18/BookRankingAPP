@@ -57,8 +57,8 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    lives in the notes store, not this table; guard `test_dnf.py`), `reading_dates`
    (exact start / finish days per read, display only — auto-stamped: start when a book
    becomes the head of Up Next, cleared if it leaves the head unfinished; finish when it
-   is added as read in the current month; editable by hand in a book's Edit details
-   form (Rankings) via `set_reading_dates`, which keeps the finish day inside the read's
+   is added as read in the current month; editable by hand on the book sheet and in a
+   book's Edit details form (Rankings), both via `set_reading_dates`, which keeps the finish day inside the read's
    recorded year and month; year_read / read_month stay the source of
    truth for every year and month view; guard `test_reading_dates.py`), and the operational
    `app_state` / `rate_limit_hits`.
