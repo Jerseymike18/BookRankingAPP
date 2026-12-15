@@ -823,6 +823,61 @@ select:not([multiple]):not([size]) {
 .wrapped-story-arrow.is-next { right: 1.25rem; }
 @media (min-width: 768px) and (hover: hover) { .wrapped-story-arrow { display: grid; place-items: center; } }
 :root[data-motion="reduce"] .wrapped-story .wrapped-card-body > * { animation: none; }
+/* Desktop: the card's content spreads across the screen and its type scales
+   with the window (the smaller of width and height, so a short wide window
+   doesn't overflow), instead of sitting in a phone-width column. */
+@media (min-width: 1024px) {
+  .wrapped-story .wrapped-card { padding: calc(4.5rem + 2vh) 6vw 4vh; }
+  .wrapped-story .wrapped-card-body { max-width: none; }
+  .wrapped-story-progress, .wrapped-story-bar { max-width: none; margin-inline: 6vw; }
+  .wrapped-story-top { padding-inline: 0; }
+  .wrapped-story .wrapped-kicker { font-size: clamp(1rem, 1.6vmin, 1.4rem); margin-bottom: 2.5vh; }
+  .wrapped-story .wrapped-big { font-size: min(30vh, 17vw); }
+  .wrapped-story .wrapped-big.wrapped-title { font-size: min(15vh, 8vw); }
+  .wrapped-story .wrapped-head { font-size: min(7.5vh, 4.4vw); max-width: 70vw; }
+  .wrapped-story .wrapped-lede { font-size: min(3.6vh, 2.2vw); max-width: 62vw; }
+  .wrapped-story .wrapped-sub { font-size: min(3vh, 1.8vw); }
+  .wrapped-story .wrapped-mini { font-size: min(1.8vh, 1vw); }
+  .wrapped-story .wrapped-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vh 3vw; margin-top: 4vh; }
+  .wrapped-story .wrapped-facts > div { border-left-width: 4px; padding-left: 1.1rem; }
+  .wrapped-story .wrapped-facts dt { font-size: min(6vh, 3.4vw); }
+  .wrapped-story .wrapped-facts dd { font-size: min(2.3vh, 1.3vw); }
+  .wrapped-story .wrapped-card-body > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 4vh; }
+  .wrapped-story .wrapped-book { padding: 0.9rem 1.1rem 0.9rem 0.9rem; gap: 1.1rem; border-radius: 1.2rem; }
+  .wrapped-story .wrapped-book .cover-score, .wrapped-story .wrapped-book .book-cover { width: min(11vh, 6.5rem); }
+  .wrapped-story .wrapped-book .font-display { font-size: min(2.8vh, 1.6vw); }
+  .wrapped-story .wrapped-book .text-xs, .wrapped-story .wrapped-champ .text-xs { font-size: min(2vh, 1.1vw); }
+  .wrapped-story .wrapped-fan { margin-top: 5vh; padding-left: 2rem; }
+  .wrapped-story .wrapped-fan-cover { width: min(22vh, 10vw); margin-left: -2rem; }
+  .wrapped-story .wrapped-months { height: 32vh; gap: 1vw; margin-top: 4vh; }
+  .wrapped-story .wrapped-month-n { font-size: min(2.4vh, 1.3vw); }
+  .wrapped-story .wrapped-month-l { font-size: min(2vh, 1.1vw); }
+  .wrapped-story .wrapped-bars { gap: 2vh; margin-top: 4vh; max-width: 70vw; }
+  .wrapped-story .wrapped-bars li, .wrapped-story .wrapped-rank li { font-size: min(3vh, 1.7vw); }
+  .wrapped-story .wrapped-bar { height: 1.1vh; }
+  .wrapped-story .wrapped-rank { max-width: 50vw; gap: 1vh; margin-top: 3vh; }
+  .wrapped-story .wrapped-shifts { max-width: 50vw; }
+  .wrapped-story .wrapped-shifts li { font-size: min(2.6vh, 1.5vw); grid-template-columns: minmax(0, 1fr) auto 6rem; }
+  .wrapped-story .wrapped-strip { gap: 1.25rem; }
+  .wrapped-story .wrapped-strip .cover-score { width: min(22vh, 9rem); }
+  .wrapped-story .wrapped-champs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2vw; margin-top: 4vh; max-width: min(100%, 115vh); }
+  .wrapped-story .wrapped-champ .wrapped-mini { font-size: min(2vh, 1.1vw); }
+  .wrapped-story .wrapped-champ .font-semibold { font-size: min(2.4vh, 1.3vw); }
+  .wrapped-story .wrapped-hero-cover { width: min(48vh, 30vw); }
+  .wrapped-story .wrapped-finale .wrapped-head { max-width: none; }
+  .wrapped-story .wrapped-finale .wrapped-lede { max-width: none; }
+  .wrapped-story .podium { padding: 2.5vh 2vw 2vh; gap: 2vw; }
+  .wrapped-story .podium-cover { max-width: min(24vh, 12rem); }
+  .wrapped-story .podium-place.is-first .podium-cover { max-width: min(32vh, 16rem); }
+  .wrapped-story .wrapped-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5vh 2vw; margin-top: 4vh; max-width: 80vw; }
+  .wrapped-story .wrapped-badges li { padding: 1.4vh 1.4vw; }
+  .wrapped-story .wrapped-badges strong { font-size: min(3.4vh, 2vw); }
+  .wrapped-story .wrapped-badges span { font-size: min(2.3vh, 1.3vw); }
+  .wrapped-story .wrapped-summary { gap: 4vh 3vw; }
+  .wrapped-story .wrapped-summary span { font-size: min(2vh, 1.1vw); }
+  .wrapped-story .wrapped-summary strong { font-size: min(5.5vh, 3.2vw); }
+  .wrapped-story .text-sm { font-size: min(2.4vh, 1.3vw); }
+}
 
 /* Search (components/SearchOverlay.tsx): a Spotlight-style panel near the top. */
 .search-panel {
