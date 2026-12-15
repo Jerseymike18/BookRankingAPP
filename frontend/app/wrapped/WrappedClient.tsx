@@ -565,7 +565,8 @@ const SLIDE_MS = 8000;
 /**
  * THE STORY — Spotify-Wrapped style: the cards one at a time, full screen,
  * over the whole app. Tap the right of the screen (or →, Space) for the next
- * card, the left (or ←) to go back; press and hold to pause; Esc or × closes.
+ * card, the left (or ←) to go back; swipe left / right does the same; press
+ * and hold to pause; Esc or × closes.
  * Each card moves on by itself after SLIDE_MS, unless the reader asked for
  * reduced motion. Portalled to <body> so it sits over the tab bar.
  */
@@ -583,11 +584,22 @@ function Story({ year, hold, onClose, children }: {
   const [hidden, setHidden] = useState(false);
   const [still] = useState(() => reducedMotion());
   const root = useRef<HTMLDivElement>(null);
-  const down = useRef<{ t: number; x: number } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const down = useRef<{ t: number; x: number; y: number; onControl: boolean; drag: boolean } | null>(null);
+  const swipedAt = useRef(0);
+  const [dir, setDir] = useState<"next" | "prev" | null>(null);
   const paused = hold || held || hidden || still;
 
-  const next = () => (i + 1 >= n ? onClose() : setI(i + 1));
-  const prev = () => setI(Math.max(0, i - 1));
+  const next = () => {
+    if (i + 1 >= n) { onClose(); return; }
+    setDir("next");
+    setI(i + 1);
+  };
+  const prev = () => {
+    if (i === 0) return;
+    setDir("prev");
+    setI(i - 1);
+  };
   const nav = useRef({ next, prev, onClose });
   useLayoutEffect(() => { nav.current = { next, prev, onClose }; });
 
@@ -622,20 +634,67 @@ function Story({ year, hold, onClose, children }: {
     return () => { html.style.overflow = before; };
   }, []);
 
-  // Press and hold pauses; a quick tap moves on (right two-thirds) or back.
+  // Gestures. Swipe left / right moves between cards (the card follows the
+  // finger, and springs back on a short drag). Press and hold pauses. A quick
+  // tap moves on (right two-thirds of the screen) or back (left third).
+  // Buttons and links on a card keep their own taps, but a swipe that starts
+  // on one still swipes (and its click is swallowed).
+  const SWIPE_PX = 60;
   const interactive = (t: EventTarget | null) =>
     t instanceof Element && !!t.closest("button, a, input, [role='button']");
+  const settle = () => {
+    const el = stage.current;
+    if (!el) return;
+    el.classList.add("is-settling");
+    el.style.transform = "";
+    el.style.opacity = "";
+    window.setTimeout(() => el.classList.remove("is-settling"), 220);
+  };
   const onPointerDown = (e: React.PointerEvent) => {
-    if (interactive(e.target)) return;
-    down.current = { t: performance.now(), x: e.clientX };
-    setHeld(true);
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target instanceof Element && e.target.closest(".wrapped-strip")) return;
+    const onControl = interactive(e.target);
+    down.current = { t: performance.now(), x: e.clientX, y: e.clientY, onControl, drag: false };
+    if (!onControl) setHeld(true);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = down.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.drag) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      d.drag = true;
+      setHeld(true);
+      try { root.current?.setPointerCapture(e.pointerId); } catch { /* already released */ }
+    }
+    const el = stage.current;
+    if (!el) return;
+    // Before the first card it only gives a little (swiping on from the last closes).
+    const atEdge = dx > 0 && i === 0;
+    const x = atEdge ? dx * 0.25 : dx;
+    el.style.transform = `translateX(${x}px)`;
+    el.style.opacity = String(1 - Math.min(0.5, Math.abs(x) / window.innerWidth));
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const d = down.current;
     down.current = null;
     setHeld(false);
-    if (!d || interactive(e.target) || performance.now() - d.t > 300) return;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (d.drag) {
+      swipedAt.current = performance.now();
+      if (dx <= -SWIPE_PX) next();
+      else if (dx >= SWIPE_PX && i > 0) prev();
+      else settle();
+      return;
+    }
+    if (d.onControl || performance.now() - d.t > 300 || Math.abs(dx) > 10 || Math.abs(dy) > 10) return;
     if (d.x < window.innerWidth / 3) prev(); else next();
+  };
+  const onPointerCancel = () => {
+    if (down.current?.drag) settle();
+    down.current = null;
+    setHeld(false);
   };
 
   return createPortal(
@@ -647,11 +706,15 @@ function Story({ year, hold, onClose, children }: {
       aria-modal="true"
       aria-label={`Your ${year} Wrapped, card ${i + 1} of ${n}`}
       onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => { down.current = null; setHeld(false); }}
+      onPointerCancel={onPointerCancel}
+      onClickCapture={(e) => {
+        if (performance.now() - swipedAt.current < 400) { e.preventDefault(); e.stopPropagation(); }
+      }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div key={i} className="wrapped-story-stage">{items[i]}</div>
+      <div key={i} ref={stage} className={`wrapped-story-stage${dir ? ` from-${dir}` : ""}`}>{items[i]}</div>
       <div className="wrapped-story-top">
         <div className="wrapped-story-progress" aria-hidden="true">
           {items.map((_, k) => (

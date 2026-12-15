@@ -726,7 +726,6 @@ select:not([multiple]):not([size]) {
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
   overscroll-behavior: contain;
 }
 .wrapped-story-stage { position: absolute; inset: 0; }
@@ -742,18 +741,46 @@ select:not([multiple]):not([size]) {
     radial-gradient(120% 60% at 0% 100%, color-mix(in srgb, var(--w-hue) 38%, transparent), transparent 75%),
     color-mix(in srgb, var(--w-hue) 12%, var(--color-ground));
 }
-.wrapped-story .wrapped-card-body { margin: auto; width: 100%; max-width: 36rem; }
-.wrapped-story .wrapped-kicker { font-size: 0.85rem; margin-bottom: 1rem; }
-.wrapped-story .wrapped-big { font-size: clamp(5rem, 26vw, 9rem); }
-.wrapped-story .wrapped-big.wrapped-title { font-size: clamp(2.8rem, 13vw, 5rem); }
-.wrapped-story .wrapped-head { font-size: clamp(1.8rem, 7.5vw, 2.6rem); }
-.wrapped-story .wrapped-lede { font-size: 1.15rem; color: color-mix(in srgb, var(--color-ink) 78%, var(--color-muted)); }
-.wrapped-story .wrapped-facts dt { font-size: 1.7rem; }
-.wrapped-story .wrapped-facts dd { color: color-mix(in srgb, var(--color-ink) 70%, var(--color-muted)); }
+.wrapped-story .wrapped-card-body { margin: auto; width: 100%; max-width: 40rem; }
+/* Story type runs well above the list's: it is the only thing on the screen. */
+.wrapped-story .wrapped-kicker { font-size: 1rem; margin-bottom: 1.1rem; }
+.wrapped-story .wrapped-big { font-size: clamp(5.5rem, 27vw, 11rem); }
+.wrapped-story .wrapped-big.wrapped-title { font-size: clamp(3.2rem, 14vw, 6rem); }
+.wrapped-story .wrapped-head { font-size: clamp(2.1rem, 8.5vw, 3.4rem); line-height: 1.12; }
+.wrapped-story .wrapped-lede { margin-top: 0.75rem; font-size: clamp(1.3rem, 5vw, 1.65rem); line-height: 1.38; color: color-mix(in srgb, var(--color-ink) 78%, var(--color-muted)); }
+.wrapped-story .wrapped-sub { font-size: clamp(1.15rem, 4.4vw, 1.4rem); }
+.wrapped-story .wrapped-mini { font-size: 0.8rem; }
+.wrapped-story .wrapped-facts { gap: 1rem; margin-top: 1.6rem; }
+.wrapped-story .wrapped-facts dt { font-size: clamp(1.9rem, 7.5vw, 2.5rem); }
+.wrapped-story .wrapped-facts dd { font-size: clamp(1rem, 3.9vw, 1.15rem); color: color-mix(in srgb, var(--color-ink) 70%, var(--color-muted)); }
+.wrapped-story .wrapped-book .font-display { font-size: 1.15rem; }
+.wrapped-story .wrapped-book .text-xs, .wrapped-story .wrapped-champ .text-xs { font-size: 0.9rem; }
+.wrapped-story .wrapped-bars li, .wrapped-story .wrapped-rank li { font-size: clamp(1.05rem, 4.2vw, 1.25rem); }
+.wrapped-story .wrapped-bar { height: 0.65rem; }
+.wrapped-story .wrapped-shifts li { font-size: 1.05rem; }
+.wrapped-story .wrapped-summary strong { font-size: clamp(1.3rem, 5vw, 1.7rem); }
+.wrapped-story .wrapped-summary span { font-size: 0.8rem; }
+.wrapped-story .wrapped-badges strong { font-size: 1.25rem; }
+.wrapped-story .wrapped-badges span { font-size: 1rem; }
+.wrapped-story .text-sm { font-size: 1rem; }
+.wrapped-story .wrapped-month-n { font-size: 0.85rem; }
+.wrapped-story .wrapped-month-l { font-size: 0.8rem; }
 .wrapped-story .wrapped-fan-cover { width: 4.6rem; }
 @media (min-width: 640px) { .wrapped-story .wrapped-fan-cover { width: 6rem; } }
 .wrapped-story .wrapped-hero-cover { width: min(16rem, 68%); }
 .wrapped-story .wrapped-months { height: 12rem; }
+/* Swipe: the story keeps horizontal drags (vertical still scrolls a long
+   card); the binge strip keeps its own sideways scroll. While a finger drags,
+   the card follows it (transform set inline). */
+.wrapped-story, .wrapped-story .wrapped-card { touch-action: pan-y; }
+.wrapped-story .wrapped-strip { touch-action: pan-x pan-y; }
+.wrapped-story-stage { will-change: transform; }
+.wrapped-story-stage.is-settling { transition: transform 200ms ease-out, opacity 200ms ease-out; }
+.wrapped-story-stage.from-next { animation: wrapped-in-next 260ms ease-out; }
+.wrapped-story-stage.from-prev { animation: wrapped-in-prev 260ms ease-out; }
+@keyframes wrapped-in-next { from { transform: translateX(14%); opacity: 0.4; } }
+@keyframes wrapped-in-prev { from { transform: translateX(-14%); opacity: 0.4; } }
+:root[data-motion="reduce"] .wrapped-story-stage { animation: none !important; }
 /* Each card's pieces rise in, one after another. */
 .wrapped-story .wrapped-card-body > * { animation: wrapped-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .wrapped-story .wrapped-card-body > :nth-child(2) { animation-delay: 120ms; }
