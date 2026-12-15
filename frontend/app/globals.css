@@ -416,9 +416,9 @@ select:not([multiple]):not([size]) {
    row showed just a word of the title), softly blurred — stretched that wide,
    lettering is already unreadable — so the artwork's shapes and colours show. */
 .cover-art-wash-img {
-  position: absolute; inset: -12px;
+  position: absolute; inset: -6px;
   background-size: 100% 100%; background-position: center;
-  filter: blur(6px) saturate(1.3);
+  filter: blur(3px) saturate(1.3);
   opacity: min(1, calc(var(--tint-row) * 2.6));
 }
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
