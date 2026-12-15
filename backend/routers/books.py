@@ -731,3 +731,20 @@ def list_dnf(user_id: str = Depends(auth.get_current_user_id)):
                     "predicted_wa": core._clean(round(float(wa), 2)) if wa is not None else None,
                     "reason": reasons.get((d["kind"], d["title"]))})
     return {"books": out}
+
+
+# ── Reading dates (manual edit; see db_write's reading_dates block) ─────────
+class ReadingDatesRequest(BaseModel):
+    kind: str
+    title: str
+    started_on: Optional[str] = None
+    finished_on: Optional[str] = None
+
+
+@router.put("/api/reading-dates")
+def put_reading_dates(req: ReadingDatesRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Set or clear the exact start / finish days of a book's current read."""
+    _run_write(db_write.set_reading_dates, req.kind, req.title, req.started_on, req.finished_on,
+               user_id=user_id)
+    return {"ok": True,
+            "reading_days": db_write.reading_days(req.started_on or None, req.finished_on or None)}

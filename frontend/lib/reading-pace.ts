@@ -40,3 +40,28 @@ export function readingPace<T extends Timed>(books: T[], year: number | null): R
     slowest: sorted[sorted.length - 1],
   };
 }
+
+/** The finish-date range a book's recorded read allows: its read month when one
+ *  is recorded, else its read year; never past today. ISO bounds for <input type="date">. */
+export function finishBounds(
+  yearRead: number | null | undefined, readMonth: number | null | undefined, today = new Date(),
+): { min?: string; max?: string } {
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const todayIso = iso(today);
+  if (yearRead == null) return { max: todayIso };
+  const min = readMonth ? new Date(yearRead, readMonth - 1, 1) : new Date(yearRead, 0, 1);
+  const end = readMonth ? new Date(yearRead, readMonth, 0) : new Date(yearRead, 11, 31);
+  const max = iso(end) < todayIso ? iso(end) : todayIso;
+  return { min: iso(min), max };
+}
+
+/** "Mar 3 – Mar 11, 2026" style span (either end may be missing). */
+export function dateSpanLabel(start: string | null | undefined, end: string | null | undefined): string | null {
+  const fmt = (s: string, year: boolean) =>
+    new Date(`${s}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) });
+  if (start && end) return `${fmt(start, start.slice(0, 4) !== end.slice(0, 4))} – ${fmt(end, true)}`;
+  if (start) return `Started ${fmt(start, true)}`;
+  if (end) return `Finished ${fmt(end, true)}`;
+  return null;
+}

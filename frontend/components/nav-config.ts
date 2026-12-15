@@ -40,6 +40,7 @@ const READING_ITEMS: NavItem[] = [
   // The ordered queue is an editor, so the read-only build leaves it out.
   ...(READONLY ? [] : [{ href: "/queue", label: "Up Next", blurb: "The order you'll read them in" }]),
   ...(READONLY ? [] : [{ href: "/dnf", label: "Did Not Finish", short: "DNF", blurb: "Books you started and stopped" }]),
+  ...(READONLY ? [] : [{ href: "/reading-dates", label: "Reading Dates", short: "Dates", blurb: "When you started and finished each book" }]),
 ];
 
 // Book prediction is not a nav item: the floating Predict button opens it as a

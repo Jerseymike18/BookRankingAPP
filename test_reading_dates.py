@@ -118,6 +118,43 @@ def main():
             con.close()
             check("…and the old dates sit on the earlier read", moved and moved[0] is not None)
 
+            # ── Manual dates on an already-recorded book ──
+            con = sqlite3.connect(tmpdb)
+            old, oy, om = con.execute(
+                "SELECT title, year_read, read_month FROM books WHERE user_id=? AND year_read IS NOT NULL "
+                "AND read_month IS NOT NULL AND year_read < ? ORDER BY read_seq LIMIT 1",
+                (SEED, today.year)).fetchone()
+            con.close()
+            fin = f"{oy:04d}-{om:02d}-15"
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old,
+                                                   "started_on": f"{oy:04d}-{om:02d}-01", "finished_on": fin})
+            check("manual dates on an old book → 200", r.status_code == 200, r.text[:200])
+            check("…returns the reading time", r.json().get("reading_days") == 15)
+            ob = next(x for x in cl.get("/api/books").json()["books"] if x["title"] == old)
+            check("/api/books shows the manual dates", ob["reading_days"] == 15 and ob["finished_on"] == fin)
+            wrong_m = f"{oy:04d}-{(om % 12) + 1:02d}-10"
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old, "finished_on": wrong_m})
+            check("a finish outside the read month is refused", r.status_code == 422 and "month" in r.text)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old,
+                                                   "finished_on": f"{oy - 1:04d}-{om:02d}-10"})
+            check("a finish outside the read year is refused", r.status_code == 422)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old,
+                                                   "started_on": fin, "finished_on": f"{oy:04d}-{om:02d}-02"})
+            check("a start after the finish is refused", r.status_code == 422)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old,
+                                                   "started_on": (today + datetime.timedelta(days=3)).isoformat()})
+            check("a future date is refused", r.status_code == 422)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old, "started_on": "03/04/2020"})
+            check("a malformed date is refused", r.status_code == 422)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": "No Such Zzq", "started_on": None})
+            check("an unknown book is refused", r.status_code == 422)
+            ob = next(x for x in cl.get("/api/books").json()["books"] if x["title"] == old)
+            check("refused edits leave the saved dates alone", ob["reading_days"] == 15)
+            r = cl.put("/api/reading-dates", json={"kind": "fiction", "title": old})
+            ob = next(x for x in cl.get("/api/books").json()["books"] if x["title"] == old)
+            check("both blank clears the dates", r.status_code == 200 and ob["started_on"] is None
+                  and ob["reading_days"] is None)
+
             cl.post(f"/api/books/{b}/metadata", json={"title": b + " (R)"})
             con = sqlite3.connect(tmpdb)
             n = con.execute("SELECT COUNT(*) FROM reading_dates WHERE user_id=? AND title=?",

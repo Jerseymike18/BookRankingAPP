@@ -1395,6 +1395,75 @@ def reading_dates_by_title(kind, user_id=None):
     return {t: {"started_on": s, "finished_on": f} for t, s, f in rows}
 
 
+def set_reading_dates(kind, title, started_on=None, finished_on=None, user_id=None):
+    """Set (or, both blank, clear) the exact start / finish days of a rated
+    book's current read — the manual edit beside the automatic stamping above.
+    ISO dates (YYYY-MM-DD). Rules: start ≤ finish; nothing in the future; the
+    finish day must fall in the book's read year (and its read month, when one
+    is recorded), because year_read / read_month stay the source of truth for
+    every year and month view. Returns True/False (✗ why)."""
+    import datetime as _dt
+    import uuid as _uuid
+    _ensure_reading_dates()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = None
+
+    def _parse(v, label):
+        if v in (None, ""):
+            return None
+        try:
+            d = _dt.date.fromisoformat(str(v).strip())
+        except ValueError:
+            raise ValidationError(f"{label} must be a date (YYYY-MM-DD).")
+        if not 1900 <= d.year <= 2100:
+            raise ValidationError(f"{label} must be between 1900 and 2100.")
+        if d > _today():
+            raise ValidationError(f"{label} can't be in the future.")
+        return d
+
+    try:
+        if kind not in _LIB_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        s, f = _parse(started_on, "Start date"), _parse(finished_on, "Finish date")
+        if s and f and s > f:
+            raise ValidationError("The start date is after the finish date.")
+        con = _connect()
+        row = con.execute(f"SELECT year_read, read_month FROM {_LIB_TABLE[kind]} WHERE user_id=? AND title=?",
+                          (uid, title)).fetchone()
+        if not row:
+            raise ValidationError(f"No book titled '{title}' in your library.")
+        year_read, read_month = row
+        if f is not None:
+            if year_read is not None and f.year != int(year_read):
+                raise ValidationError(
+                    f"The finish date is in {f.year}, but the book is recorded as read in {year_read}. "
+                    f"Change its year first, or pick a date in {year_read}.")
+            if read_month is not None and f.month != int(read_month):
+                name = _dt.date(2000, int(read_month), 1).strftime("%B")
+                raise ValidationError(
+                    f"The finish date is not in {name}, the month the book is recorded as read. "
+                    f"Pick a date in {name}.")
+        _backup_once()
+        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL",
+                    (uid, kind, title))
+        if s or f:
+            con.execute("INSERT INTO reading_dates (id, user_id, kind, title, read_id, started_on, finished_on) "
+                        "VALUES (?,?,?,?,NULL,?,?)",
+                        (_uuid.uuid4().hex, uid, kind, title,
+                         s.isoformat() if s else None, f.isoformat() if f else None))
+        con.commit()
+    except ValidationError as e:
+        if con is not None:
+            con.rollback()
+        print(f"  ✗ Dates not saved — {e}")
+        return False
+    finally:
+        if con is not None:
+            con.close()
+    print(f"  ✓ {'Saved' if (s or f) else 'Cleared'} the reading dates of '{title}'.")
+    return True
+
+
 def reading_days(started_on, finished_on):
     """Whole days spent reading (inclusive), or None without both days."""
     import datetime as _dt

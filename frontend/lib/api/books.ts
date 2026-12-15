@@ -409,3 +409,21 @@ export function unmarkDnf(kind: BookKind, title: string): Promise<void> {
   const q = new URLSearchParams({ kind, title });
   return dnfWrite("DELETE", `${API}/api/dnf?${q}`);
 }
+
+/* ── Reading dates (manual edit of a book's current read) ─────────────────── */
+
+/** Set the exact start / finish days (ISO YYYY-MM-DD; null clears). Returns the
+ *  inclusive reading days when both are set. */
+export async function setReadingDates(
+  kind: BookKind, title: string, startedOn: string | null, finishedOn: string | null,
+): Promise<{ reading_days: number | null }> {
+  assertWritable();
+  const res = await apiFetch(`${API}/api/reading-dates`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, title, started_on: startedOn, finished_on: finishedOn }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  return data;
+}
