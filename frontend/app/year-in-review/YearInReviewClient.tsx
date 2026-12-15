@@ -1,5 +1,6 @@
 "use client";
 
+import { pagesLabel } from "@/lib/format";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
 import { paceLine } from "@/lib/reading-pace";
@@ -76,7 +77,7 @@ export default function YearInReviewClient({
     setSheet({
       kind: b.kind, title: b.book.title, author: b.book.author, wa: b.book.wa, rank: b.book.rank,
       genre: b.book.genre, series: b.book.series, series_number: b.book.series_number,
-      words: b.book.words, year_read: b.book.year_read, components: b.book.components,
+      words: b.book.words, pages: b.book.pages, year_read: b.book.year_read, components: b.book.components,
       tier: b.kind === "fiction" ? tierOf.get(b.book.title) : undefined,
       tierFill: fillOf(b),
     });
@@ -112,11 +113,18 @@ export default function YearInReviewClient({
       <DnfYearCount year={year} className="-mt-4 mb-6" />
 
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-10">
         <StatTile
           label="Books read"
           value={String(r.books.length)}
           note={`${r.fiction} fiction · ${r.nonfiction} nonfiction`}
+        />
+        <StatTile
+          label="Pages read"
+          value={r.pages != null ? r.pages.toLocaleString() : "—"}
+          note={r.pages != null && r.pagesCounted < r.books.length
+            ? `${r.pagesCounted} of ${r.books.length} books counted`
+            : undefined}
         />
         <StatTile
           label="Words read"
@@ -128,11 +136,16 @@ export default function YearInReviewClient({
           value={yearRow?.avg_wa != null ? yearRow.avg_wa.toFixed(2) : "—"}
           note="fiction"
         />
-        <StatTile
-          label="Longest book"
-          value={r.longest?.book.words ? fmtWords(r.longest.book.words) : "—"}
-          note={r.longest?.book.title}
-        />
+        {/* Phones: the fifth tile takes the full row. */}
+        <div className="col-span-2 lg:col-span-1 grid">
+          <StatTile
+            label="Longest book"
+            value={r.longest?.book.words ? fmtWords(r.longest.book.words) : "—"}
+            note={r.longest
+              ? [r.longest.book.title, pagesLabel(r.longest.book.pages)].filter(Boolean).join(" · ")
+              : undefined}
+          />
+        </div>
       </div>
 
       {/* Every cover */}

@@ -7,8 +7,8 @@ const book = (title: string, wa: number, year: number, extra: Partial<Book> = {}
   words: 100_000, year: null, year_read: year, wa, components: {}, category_avgs: {}, ...extra,
 });
 const lib: YearBook[] = [
-  { kind: "fiction", book: book("Low", 6.1, 2026, { genre: "Horror", words: 50_000 }) },
-  { kind: "fiction", book: book("High", 9.2, 2026, { words: 400_000 }) },
+  { kind: "fiction", book: book("Low", 6.1, 2026, { genre: "Horror", words: 50_000, pages: 180 }) },
+  { kind: "fiction", book: book("High", 9.2, 2026, { words: 400_000, pages: 1280 }) },
   { kind: "nonfiction", book: book("Mid", 7.5, 2026, { genre: "History", words: null }) },
   { kind: "fiction", book: book("Old", 8.0, 2025) },
 ];
@@ -31,6 +31,11 @@ describe("year review", () => {
   it("sums words, skipping unknown counts, and finds the longest", () => {
     expect(r.words).toBe(450_000);
     expect(r.longest?.book.title).toBe("High");
+  });
+  it("sums pages over the books that have a count", () => {
+    expect(r.pages).toBe(1460);
+    expect(r.pagesCounted).toBe(2);
+    expect(buildYearReview(2025, lib, [], []).pages).toBeNull();
   });
   it("counts genres", () => {
     expect(r.genres[0]).toEqual({ genre: "Epic Fantasy", count: 1 });

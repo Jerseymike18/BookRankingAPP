@@ -16,6 +16,8 @@ export interface YearReview {
   fiction: number;
   nonfiction: number;
   words: number | null;       // null when no book has a word count
+  pages: number | null;       // summed over books with a page count; null when none has one
+  pagesCounted: number;       // how many of the year's books have a page count
   longest: YearBook | null;
   top: YearBook[];            // up to 5, best WA first
   genres: { genre: string; count: number }[];   // most-read first, up to 6
@@ -46,6 +48,8 @@ export function buildYearReview(
 
   const withWords = books.filter((b) => (b.book.words ?? 0) > 0);
   const words = withWords.length ? withWords.reduce((s, b) => s + (b.book.words ?? 0), 0) : null;
+  const withPages = books.filter((b) => (b.book.pages ?? 0) > 0);
+  const pages = withPages.length ? withPages.reduce((s, b) => s + (b.book.pages ?? 0), 0) : null;
   const longest = withWords.length
     ? withWords.reduce((m, b) => ((b.book.words ?? 0) > (m.book.words ?? 0) ? b : m))
     : null;
@@ -79,6 +83,8 @@ export function buildYearReview(
     fiction: books.filter((b) => b.kind === "fiction").length,
     nonfiction: books.filter((b) => b.kind === "nonfiction").length,
     words,
+    pages,
+    pagesCounted: withPages.length,
     longest,
     top: books.slice(0, 5),
     genres,
