@@ -412,10 +412,13 @@ select:not([multiple]):not([size]) {
 .cover-art-wash { overflow: hidden; }
 .cover-art-wash.is-right { -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); }
 .cover-art-wash.is-down  { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.65) 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.65) 60%, transparent 100%); }
+/* The WHOLE cover squeezed to the card (never a zoomed-in crop, which on a wide
+   row showed just a word of the title), blurred enough that lettering
+   dissolves and only the artwork's shapes and colours remain. */
 .cover-art-wash-img {
-  position: absolute; inset: -16px;
-  background-size: cover; background-position: center 35%;
-  filter: blur(4px) saturate(1.2);
+  position: absolute; inset: -28px;
+  background-size: 100% 100%; background-position: center;
+  filter: blur(16px) saturate(1.35);
   opacity: calc(var(--tint-row) * 2);
 }
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
