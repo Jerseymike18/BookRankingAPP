@@ -12,3 +12,4 @@ export * from "./api/predict";
 export * from "./api/reading";
 export * from "./api/engine";
 export * from "./api/tuning";
+export * from "./api/share";

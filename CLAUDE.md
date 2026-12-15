@@ -244,6 +244,13 @@ the engine) [→ *Genre recommendation*]:
   returns 404 for missing **or** private handles, and the cross-user routes are thin
   delegations to tenant-scoped handlers. Guards: `test_public_profiles.py`,
   `test_tenant_scope.py`.
+- **Share links** (`/share/<handle>/{book,year/<y>,top,tiers}`, owner 2026-12-14) are the
+  one SIGNED-OUT read of a reader's data. `GET /api/share/<handle>/…` needs no token, is
+  rate-limited per IP (`share` bucket), resolves through `_resolve_public_target` WITHOUT
+  the guest exception (a private profile 404s), and returns only the slim `_share_row`
+  (titles, scores, tiers, years, reading time — never components, notes, DNF reasons,
+  the to-read list or predictions). `proxy.ts` exempts `/share/` and nothing else new.
+  Guard: `test_share.py`.
 - **Guest link** (`guest_link.py`, `/guest#<token>`, owner = `SEED_USER_ID` only). It
   mints a fresh account per visitor, capped by `GUEST_DAILY_CAP`. Only the token's
   hash is kept, in `app_state`. The account's `app_metadata.guest_of` lets it read
@@ -303,7 +310,7 @@ the engine) [→ *Genre recommendation*]:
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
 `stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
-`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `directory` · `profile` · `year-in-review` ·
+`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,

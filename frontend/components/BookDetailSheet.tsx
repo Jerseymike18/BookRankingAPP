@@ -1,5 +1,7 @@
 "use client";
 
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { sharePath } from "@/lib/api";
 import { readingTimeLabel } from "@/lib/reading-pace";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
@@ -128,6 +130,12 @@ export default function BookDetailSheet({
             >
               Compare with another book
             </button>
+          )}
+          {/* Own library only (compare is set only there). */}
+          {compare && (
+            <div className="mt-1 -ml-2">
+              <ShareLinkButton path={(h) => sharePath.book(h, kind, title)} title={title} label="Share this book" />
+            </div>
           )}
         </div>
       </div>

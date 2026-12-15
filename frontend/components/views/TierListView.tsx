@@ -1,5 +1,7 @@
 "use client";
 
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { sharePath } from "@/lib/api";
 import EmptyState from "@/components/EmptyState";
 import { useReadOnly } from "@/lib/readonly-context";
 import { useState, useMemo, useCallback } from "react";
@@ -125,6 +127,7 @@ function TierListSingle({
         >
           Tier List
         </KindTitle>
+        <ShareLinkButton path={(h) => sharePath.tiers(h, kind)} title="My tier list" label="Share tier list" />
       </div>
 
       {yearTabs.length > 0 && (

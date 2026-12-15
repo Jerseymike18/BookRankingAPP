@@ -300,3 +300,91 @@ def export_user_library(handle: str, request: Request,
     another site can read."""
     tuid = _cross_user_target(handle, request, viewer_id)
     return _library_export(tuid, _export_slug(handle))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SHARE LINKS (owner-authorized 2026-12-14) — the one SIGNED-OUT read.
+# ─────────────────────────────────────────────────────────────────────────────
+# Four slices of a PUBLIC profile, readable without signing in, so a shared link
+# opens for anyone: one book, one year, the top 10, the tier list. Rules:
+#   * public profiles only — _resolve_public_target 404s a missing OR private
+#     handle, and the guest exception is NOT honoured here (no viewer at all);
+#   * rate-limited per client IP on its own `share` bucket;
+#   * the payload is a SLIM row (_share_row): titles, scores, tiers, years and
+#     reading time — never components, notes, DNF reasons, the to-read list,
+#     predictions or anything else the profile page does not already show;
+#   * read-only delegations to the tenant-scoped handlers, like every
+#     cross-user route above.
+SHARE_TOP_N = 10
+
+
+def _share_target(handle: str, request: Request) -> tuple:
+    core._rate_limit(request, "share", **core._RL_PROFILE)
+    tuid = _resolve_public_target(handle)          # no guest_of: signed-out
+    prof = db_write.get_profile_by_handle(handle)
+    return tuid, {"handle": prof["handle"], "display_name": prof["display_name"]}
+
+
+def _share_row(kind: str, b: dict, tier: Optional[str]) -> dict:
+    years = sorted({y for y in [b.get("year_read")] + [e.get("year_read") for e in (b.get("earlier_reads") or [])]
+                    if y is not None})
+    return {
+        "kind": kind, "title": b["title"], "author": b.get("author") or "",
+        "genre": b.get("genre") or "", "series": b.get("series") or "",
+        "series_number": b.get("series_number"), "words": b.get("words"),
+        "year_read": b.get("year_read"), "years": years,
+        "score": b.get("wa"), "rank": b.get("rank"), "tier": tier,
+        "reading_days": b.get("reading_days"),
+    }
+
+
+def _share_rows(kind: str, tuid: str) -> list:
+    """The target's rated books of one kind as slim rows, best first."""
+    if kind == "nonfiction":
+        books, tiers = get_nf_books(user_id=tuid)["books"], get_nf_tiers(user_id=tuid)["books"]
+    else:
+        books, tiers = get_books(user_id=tuid)["books"], get_tiers(year=None, user_id=tuid)["books"]
+    tier_of = {t["title"]: t.get("tier") for t in tiers}
+    rows = [_share_row(kind, b, tier_of.get(b["title"])) for b in books]
+    rows.sort(key=lambda r: (r["rank"] is None, r["rank"] or 0))
+    return rows
+
+
+def _share_kind(kind: str) -> str:
+    if kind not in ("fiction", "nonfiction"):
+        raise HTTPException(status_code=422, detail="Unknown kind.")
+    return kind
+
+
+@router.get("/api/share/{handle}/book")
+def share_book(handle: str, title: str, request: Request, kind: str = "fiction"):
+    tuid, header = _share_target(handle, request)
+    rows = _share_rows(_share_kind(kind), tuid)
+    row = next((r for r in rows if r["title"] == title), None)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Book not found.")
+    return {"profile": header, "book": row, "total": len(rows)}
+
+
+@router.get("/api/share/{handle}/year/{year}")
+def share_year(handle: str, year: int, request: Request):
+    tuid, header = _share_target(handle, request)
+    books = [r for k in ("fiction", "nonfiction") for r in _share_rows(k, tuid) if year in r["years"]]
+    if not books:
+        raise HTTPException(status_code=404, detail="No books read that year.")
+    return {"profile": header, "year": year, "books": books}
+
+
+@router.get("/api/share/{handle}/top")
+def share_top(handle: str, request: Request, kind: str = "fiction"):
+    tuid, header = _share_target(handle, request)
+    rows = _share_rows(_share_kind(kind), tuid)
+    return {"profile": header, "kind": kind, "books": rows[:SHARE_TOP_N], "total": len(rows)}
+
+
+@router.get("/api/share/{handle}/tiers")
+def share_tiers(handle: str, request: Request, kind: str = "fiction"):
+    tuid, header = _share_target(handle, request)
+    rows = _share_rows(_share_kind(kind), tuid)
+    order = (get_nf_tiers(user_id=tuid) if kind == "nonfiction" else get_tiers(year=None, user_id=tuid))["tier_order"]
+    return {"profile": header, "kind": kind, "tier_order": order, "books": rows}

@@ -1,5 +1,7 @@
 "use client";
 
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { sharePath } from "@/lib/api";
 import ReadingPaceTiles from "@/components/ReadingPaceTiles";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn } from "@/lib/reads";
@@ -92,6 +94,7 @@ export default function YearInReviewClient({
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
           Your {year} in books
         </h1>
+        <ShareLinkButton path={(h) => sharePath.year(h, year)} title={`My ${year} in books`} label={`Share ${year}`} />
       </div>
       {years.length > 1 && (
         <YearBars

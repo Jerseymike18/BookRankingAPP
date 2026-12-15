@@ -76,12 +76,16 @@ export async function proxy(request: NextRequest) {
   // given a guest account. The token rides in the URL FRAGMENT, so it never
   // reaches this proxy, the server, or any log.
   const isGuest = path === "/guest";
+  // Share links (app/share): signed-out pages for one book / a year / the top
+  // 10 / the tier list of a PUBLIC profile. They call only the slim, read-only
+  // /api/share routes, which 404 a private profile.
+  const isShare = path.startsWith("/share/");
   // First-run signal: a Supabase user_metadata flag set when the tutorial is
   // completed (see app/welcome). Absent → treat as not-yet-onboarded.
   const onboarded =
     (user?.user_metadata as { onboarded?: boolean } | undefined)?.onboarded === true;
 
-  if (!user && !isLogin && !isTry && !isGuest) {
+  if (!user && !isLogin && !isTry && !isGuest && !isShare) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";
@@ -99,7 +103,7 @@ export async function proxy(request: NextRequest) {
   // Signed in but hasn't finished first-run setup → send to the tutorial. It is
   // exempt from this (so it can render), and completing it sets the flag above.
   // /try is exempt too, so the public demo always renders.
-  if (user && !onboarded && !isWelcome && !isTry) {
+  if (user && !onboarded && !isWelcome && !isTry && !isShare) {
     const welcome = request.nextUrl.clone();
     welcome.pathname = "/welcome";
     welcome.search = "";

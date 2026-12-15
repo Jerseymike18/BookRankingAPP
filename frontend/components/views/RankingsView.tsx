@@ -1,5 +1,7 @@
 "use client";
 
+import ShareLinkButton from "@/components/ShareLinkButton";
+import { sharePath } from "@/lib/api";
 import { readingTimeLabel } from "@/lib/reading-pace";
 import { readIn, readYears } from "@/lib/reads";
 import { offerUndo } from "@/lib/undo";
@@ -1725,6 +1727,11 @@ export default function RankingsView({
           >
             Rankings
           </KindTitle>
+          <ShareLinkButton
+            path={(h) => sharePath.top(h, type === "nonfiction" ? "nonfiction" : "fiction")}
+            title="My top 10"
+            label={type === "nonfiction" ? "Share top 10 nonfiction" : "Share top 10 fiction"}
+          />
         </div>
       )}
       {embedded && !selection && (
@@ -1732,6 +1739,11 @@ export default function RankingsView({
           <KindTitle as="h2" className="section-title" value={type} onChange={setType} options={["all", "fiction", "nonfiction"]} counts={KIND_COUNTS}>
             Rankings
           </KindTitle>
+          <ShareLinkButton
+            path={(h) => sharePath.top(h, type === "nonfiction" ? "nonfiction" : "fiction")}
+            title="My top 10"
+            label={type === "nonfiction" ? "Share top 10 nonfiction" : "Share top 10 fiction"}
+          />
         </div>
       )}
       {type === "all" ? (
