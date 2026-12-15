@@ -56,12 +56,3 @@ export function finishBounds(
   return { min: iso(min), max };
 }
 
-/** "Mar 3 – Mar 11, 2026" style span (either end may be missing). */
-export function dateSpanLabel(start: string | null | undefined, end: string | null | undefined): string | null {
-  const fmt = (s: string, year: boolean) =>
-    new Date(`${s}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) });
-  if (start && end) return `${fmt(start, start.slice(0, 4) !== end.slice(0, 4))} – ${fmt(end, true)}`;
-  if (start) return `Started ${fmt(start, true)}`;
-  if (end) return `Finished ${fmt(end, true)}`;
-  return null;
-}

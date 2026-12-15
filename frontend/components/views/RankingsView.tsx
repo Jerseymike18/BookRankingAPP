@@ -2,7 +2,7 @@
 
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
-import { readingTimeLabel } from "@/lib/reading-pace";
+import { finishBounds, readingTimeLabel } from "@/lib/reading-pace";
 import { readIn, readYears } from "@/lib/reads";
 import { offerUndo } from "@/lib/undo";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
@@ -16,7 +16,7 @@ import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } f
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, previewBookStanding, type BookStanding } from "@/lib/api";
+import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, setReadingDates, previewBookStanding, type BookStanding } from "@/lib/api";
 import type { BookMetadataPayload } from "@/lib/api";
 import type { BooksResponse, Book, CategoryComponents, BookKind, CombinedRankRow, TiersResponse } from "@/lib/types";
 import { seriesLabel, componentLabel, standingText } from "@/lib/format";
@@ -175,6 +175,10 @@ type MetaForm = {
   series_number: string;
   words: string;
   year_read: string;
+  /** Exact days of the latest read (YYYY-MM-DD; blank = none). Saved through
+   *  setReadingDates, not the metadata payload — see handleSaveMeta. */
+  started_on: string;
+  finished_on: string;
 };
 
 function metaFormFromBook(book: Book): MetaForm {
@@ -186,7 +190,16 @@ function metaFormFromBook(book: Book): MetaForm {
     series_number: book.series_number != null ? String(book.series_number) : "",
     words: book.words != null ? String(book.words) : "",
     year_read: book.year_read != null ? String(book.year_read) : "",
+    started_on: book.started_on ?? "",
+    finished_on: book.finished_on ?? "",
   };
+}
+
+/** The reading dates to save, or null when the form leaves them as stored.
+ *  Unlike the other fields a blank date is meaningful (it clears the day). */
+function datesChange(book: Book, form: MetaForm): { s: string | null; f: string | null } | null {
+  if (form.started_on === (book.started_on ?? "") && form.finished_on === (book.finished_on ?? "")) return null;
+  return { s: form.started_on || null, f: form.finished_on || null };
 }
 
 const NUM_INPUT_RE = /^\d*\.?\d*$/;
@@ -252,11 +265,14 @@ function MetadataForm({
   validGenres,
   onChange,
   renameWarning,
+  readMonth,
 }: {
   form: MetaForm;
   validGenres: string[];
   onChange: (field: keyof MetaForm, val: string) => void;
   renameWarning: boolean;
+  /** The read's recorded month: the finish day must fall in it. */
+  readMonth?: number | null;
 }) {
   // Always include the current genre in the option list, even if it isn't in
   // the valid set yet (e.g. a legacy value), so the select renders correctly.
@@ -265,6 +281,10 @@ function MetadataForm({
     if (form.genre) set.add(form.genre);
     return Array.from(set).sort();
   }, [validGenres, form.genre]);
+
+  // The finish day must fall in the read's year (and month, when recorded).
+  const yr = parseInt(form.year_read, 10);
+  const bounds = finishBounds(Number.isNaN(yr) ? null : yr, readMonth);
 
   const num = (field: keyof MetaForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
@@ -353,6 +373,29 @@ function MetadataForm({
           inputMode="numeric"
           value={form.year_read}
           onChange={num("year_read")}
+          className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+          style={inputStyle}
+        />
+      </MetaField>
+
+      <MetaField label="Started">
+        <input
+          type="date"
+          value={form.started_on}
+          max={form.finished_on || bounds.max}
+          onChange={(e) => onChange("started_on", e.target.value)}
+          className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+          style={inputStyle}
+        />
+      </MetaField>
+
+      <MetaField label="Finished">
+        <input
+          type="date"
+          value={form.finished_on}
+          min={form.started_on && bounds.min && form.started_on > bounds.min ? form.started_on : bounds.min}
+          max={bounds.max}
+          onChange={(e) => onChange("finished_on", e.target.value)}
           className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
           style={inputStyle}
         />
@@ -456,14 +499,18 @@ function BookExpandedPanel({
   async function handleSaveMeta() {
     setSavedStanding(null);
     const payload = buildMetaPayload(book, metaForm);
-    if (Object.keys(payload).length === 0) {
-      setActionError("No metadata changes to save.");
+    const dates = datesChange(book, metaForm);
+    if (Object.keys(payload).length === 0 && !dates) {
+      setActionError("No changes to save.");
       return;
     }
     setSaving(true);
     setActionError(null);
     try {
-      await updateBookMetadata(book.title, payload, kind);
+      // Metadata first, so a new title / year is in place when the dates are
+      // checked against the read's year and month.
+      if (Object.keys(payload).length) await updateBookMetadata(book.title, payload, kind);
+      if (dates) await setReadingDates(kind, payload.title ?? book.title, dates.s, dates.f);
       setSaveSuccess(true);
       setMode("view");
       onRefresh();
@@ -774,11 +821,12 @@ function BookExpandedPanel({
             className="text-xs font-semibold uppercase tracking-widest mb-3"
             style={{ color: "var(--color-muted)" }}
           >
-            Metadata — blank fields are left unchanged
+            Metadata — blank fields are left unchanged (except the dates, where blank clears)
           </p>
           <MetadataForm
             form={metaForm}
             validGenres={validGenres}
+            readMonth={book.read_month}
             renameWarning={metaForm.title.trim() !== book.title}
             onChange={(field, val) =>
               setMetaForm((prev) => ({ ...prev, [field]: val }))

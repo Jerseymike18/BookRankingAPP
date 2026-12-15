@@ -1,6 +1,5 @@
 "use client";
 
-import ReadingDatesEditor from "@/components/ReadingDatesEditor";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
 import { readingTimeLabel } from "@/lib/reading-pace";
@@ -144,7 +143,6 @@ export default function BookDetailSheet({
       {children && <div className="detail-body">{children}</div>}
 
       {/* Own library only (compare is set only there), and never on a read-only view. */}
-      {compare && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
       {compare && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
       {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
 
