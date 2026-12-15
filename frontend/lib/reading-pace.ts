@@ -14,8 +14,6 @@ export interface ReadingPace {
   avgDays: number;
   /** Words per reading day over the books that have a word count, or null. */
   wordsPerDay: number | null;
-  fastest: Timed;
-  slowest: Timed;
 }
 
 /** Reading pace over the books finished in `year` (every year when null) that
@@ -31,13 +29,10 @@ export function readingPace<T extends Timed>(books: T[], year: number | null): R
   const total = timed.reduce((n, b) => n + days(b), 0);
   const worded = timed.filter((b) => (b.words ?? 0) > 0);
   const wordDays = worded.reduce((n, b) => n + days(b), 0);
-  const sorted = [...timed].sort((a, b) => days(a) - days(b) || a.title.localeCompare(b.title));
   return {
     books: timed.length,
     avgDays: total / timed.length,
     wordsPerDay: wordDays > 0 ? worded.reduce((n, b) => n + (b.words as number), 0) / wordDays : null,
-    fastest: sorted[0],
-    slowest: sorted[sorted.length - 1],
   };
 }
 
@@ -64,4 +59,14 @@ export function dateSpanLabel(start: string | null | undefined, end: string | nu
   if (start) return `Started ${fmt(start, true)}`;
   if (end) return `Finished ${fmt(end, true)}`;
   return null;
+}
+
+/** One line of pace for a year (or all time): "12 days a book · 4,100 words a
+ *  day", over books with exact start and finish days only. Null when none. */
+export function paceLine<T extends Timed>(books: T[], year: number | null): string | null {
+  const p = readingPace(books, year);
+  if (!p) return null;
+  const fmt = (n: number) => (n >= 10 ? Math.round(n).toLocaleString() : String(Number(n.toFixed(1))));
+  const perBook = `${fmt(p.avgDays)} ${fmt(p.avgDays) === "1" ? "day" : "days"} a book`;
+  return p.wordsPerDay != null ? `${perBook} · ${fmt(p.wordsPerDay)} words a day` : perBook;
 }

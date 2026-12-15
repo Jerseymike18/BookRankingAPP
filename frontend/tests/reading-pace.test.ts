@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readingPace, readingTimeLabel } from "@/lib/reading-pace";
+import { paceLine, readingPace, readingTimeLabel } from "@/lib/reading-pace";
 
 const b = (title: string, days: number | null, words: number | null, fin = "2026-05-01") => ({
   title, author: "", words, finished_on: days == null ? null : fin, reading_days: days,
@@ -16,8 +16,13 @@ describe("reading pace", () => {
     expect(p.books).toBe(3);
     expect(p.avgDays).toBe(6);
     expect(p.wordsPerDay).toBe(180000 / 16);
-    expect(p.fastest.title).toBe("B");
-    expect(p.slowest.title).toBe("A");
+  });
+  it("folds into one line", () => {
+    expect(paceLine([b("A", 10, 100000), b("B", 2, null), b("D", 6, 80000)], 2026)).toBe("6 days a book · 11,250 words a day");
+    expect(paceLine([b("A", 12, null)], 2026)).toBe("12 days a book");
+    expect(paceLine([b("A", 1, null)], 2026)).toBe("1 day a book");
+    expect(paceLine([b("A", 2, null), b("B", 3, null)], 2026)).toBe("2.5 days a book");
+    expect(paceLine([], 2026)).toBeNull();
   });
   it("filters by finish year and returns null when none", () => {
     expect(readingPace([b("A", 3, 1, "2025-12-31")], 2026)).toBeNull();

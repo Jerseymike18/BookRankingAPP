@@ -215,6 +215,7 @@ export function YearChart({
   onSelect,
   summary,
   goal,
+  headlineNote,
   genres,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
@@ -228,6 +229,8 @@ export function YearChart({
   summary?: ChartSummary[];
   /** Shown under the headline number (the reading goal on /stats). */
   goal?: React.ReactNode;
+  /** A line under "Read in <year>" (the year's reading pace on /stats). */
+  headlineNote?: string | null;
 }) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
@@ -315,6 +318,9 @@ export function YearChart({
               <p className="text-xs mt-1.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
                 {delta === 0 ? "Same as" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)} vs`} {prev!.year}
               </p>
+            )}
+            {headlineNote && (
+              <p className="text-xs mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>{headlineNote}</p>
             )}
           </div>
         )}

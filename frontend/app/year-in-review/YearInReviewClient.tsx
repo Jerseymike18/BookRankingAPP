@@ -2,7 +2,7 @@
 
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
-import ReadingPaceTiles from "@/components/ReadingPaceTiles";
+import { paceLine } from "@/lib/reading-pace";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn } from "@/lib/reads";
 import { useEffect, useMemo, useState } from "react";
@@ -118,7 +118,11 @@ export default function YearInReviewClient({
           value={String(r.books.length)}
           note={`${r.fiction} fiction · ${r.nonfiction} nonfiction`}
         />
-        <StatTile label="Words read" value={r.words != null ? fmtWords(r.words) : "—"} />
+        <StatTile
+          label="Words read"
+          value={r.words != null ? fmtWords(r.words) : "—"}
+          note={paceLine(library.map((x) => x.book), year) ?? undefined}
+        />
         <StatTile
           label="Average WA"
           value={yearRow?.avg_wa != null ? yearRow.avg_wa.toFixed(2) : "—"}
@@ -130,8 +134,6 @@ export default function YearInReviewClient({
           note={r.longest?.book.title}
         />
       </div>
-
-      <ReadingPaceTiles books={library.map((x) => x.book)} year={year} className="-mt-4 mb-10" />
 
       {/* Every cover */}
       <Section title="Every book, best first" note="Tap a cover for its scores.">
