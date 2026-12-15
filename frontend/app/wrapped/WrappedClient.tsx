@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import CountUp from "@/components/CountUp";
@@ -67,6 +68,9 @@ export default function WrappedClient({
   }, [ro]);
 
   const [sheet, setSheet] = useState<SheetBook | null>(null);
+  // The full-screen story. It plays on arrival (like Spotify's); closing it
+  // leaves the same cards as a scrolling page, with a button to play again.
+  const [playing, setPlaying] = useState<"auto" | boolean>("auto");
 
   const w = useMemo(
     () => (year == null ? null : buildWrapped(year, library, {
@@ -132,6 +136,16 @@ export default function WrappedClient({
         />
       )}
 
+      {w && w.books.length > 0 && (
+        <button type="button" className="wrapped-play mb-6" style={hue("spine-sp")} onClick={() => setPlaying(true)}>
+          <span className="wrapped-play-icon" aria-hidden="true">▶</span>
+          <span className="text-left">
+            <span className="block font-display text-lg font-bold leading-tight">Play your {w.year} Wrapped</span>
+            <span className="block text-sm" style={{ color: "var(--color-muted)" }}>Full screen · tap to move on</span>
+          </span>
+        </button>
+      )}
+
       {!w || !w.books.length ? (
         <EmptyState
           title={locked ? `Your first Wrapped opens December 31` : "Nothing to wrap yet"}
@@ -139,8 +153,20 @@ export default function WrappedClient({
           action={{ label: "Add a book", href: "/add-book" }}
         />
       ) : (
-        <Cards w={w} open={open} badge={badge} fillOf={fillOf} byTitle={byTitle}
-          dnf={dnfIn(dnf, w.year).length} />
+        <CardList year={w.year}>
+          {slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length })}
+        </CardList>
+      )}
+
+      {w && w.books.length > 0 && (playing === true || (playing === "auto" && picked == null)) && (
+        <Story
+          key={w.year}
+          year={w.year}
+          hold={sheet != null}
+          onClose={() => setPlaying(false)}
+        >
+          {slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length })}
+        </Story>
       )}
 
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
@@ -153,11 +179,18 @@ export default function WrappedClient({
 type Open = (b: YearBook) => void;
 type BadgeStyle = (b: YearBook) => React.CSSProperties;
 
-function Cards({ w, open, badge, fillOf, byTitle, dnf }: {
+type SlideProps = {
   w: Wrapped; open: Open; badge: BadgeStyle; fillOf: (b: YearBook) => string;
   byTitle: Map<string, YearBook>; dnf: number;
-}) {
-  const ref = useReveal(w.year);
+};
+
+/** Every card of the year, in order — the same cards for the full-screen story
+ *  and the scrolling list. */
+function slides(p: SlideProps): React.ReactNode[] {
+  return Children.toArray(slideTree(p));
+}
+
+function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
   const n = w.books.length;
   let k = 0;
   const next = () => hue(HUES[k++ % HUES.length]);
@@ -180,7 +213,7 @@ function Cards({ w, open, badge, fillOf, byTitle, dnf }: {
   );
 
   return (
-    <div ref={ref} className="flex flex-col gap-4">
+    <>
       {/* 1 — The year */}
       <Card style={next()} kicker={`${w.year} in books`}>
         <p className="wrapped-big"><CountUp text={String(n)} /></p>
@@ -503,7 +536,7 @@ function Cards({ w, open, badge, fillOf, byTitle, dnf }: {
           <Link href="/year-in-review" className="text-sm" style={{ color: "var(--color-muted)" }}>Every book in Year in Review →</Link>
         </div>
       </Card>
-    </div>
+    </>
   );
 }
 
@@ -512,9 +545,140 @@ function Card({ kicker, style, className = "", children }: {
 }) {
   return (
     <section className={`wrapped-card ${className}`} style={style}>
-      <p className="wrapped-kicker">{kicker}</p>
-      {children}
+      <div className="wrapped-card-body">
+        <p className="wrapped-kicker">{kicker}</p>
+        {children}
+      </div>
     </section>
+  );
+}
+
+/** The cards as a scrolling page (after the story, or for a quick look). */
+function CardList({ year, children }: { year: number; children: React.ReactNode }) {
+  const ref = useReveal(year);
+  return <div ref={ref} className="flex flex-col gap-4">{children}</div>;
+}
+
+/** How long a card stays up before the story moves on by itself. */
+const SLIDE_MS = 8000;
+
+/**
+ * THE STORY — Spotify-Wrapped style: the cards one at a time, full screen,
+ * over the whole app. Tap the right of the screen (or →, Space) for the next
+ * card, the left (or ←) to go back; press and hold to pause; Esc or × closes.
+ * Each card moves on by itself after SLIDE_MS, unless the reader asked for
+ * reduced motion. Portalled to <body> so it sits over the tab bar.
+ */
+function Story({ year, hold, onClose, children }: {
+  year: number;
+  /** Something is open over the story (a book sheet): pause and ignore keys. */
+  hold: boolean;
+  onClose: () => void;
+  children: React.ReactNode[];
+}) {
+  const items = children;
+  const n = items.length;
+  const [i, setI] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [still] = useState(() => reducedMotion());
+  const root = useRef<HTMLDivElement>(null);
+  const down = useRef<{ t: number; x: number } | null>(null);
+  const paused = hold || held || hidden || still;
+
+  const next = () => (i + 1 >= n ? onClose() : setI(i + 1));
+  const prev = () => setI(Math.max(0, i - 1));
+  const nav = useRef({ next, prev, onClose });
+  useLayoutEffect(() => { nav.current = { next, prev, onClose }; });
+
+  // Auto-advance.
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => nav.current.next(), SLIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [i, paused]);
+
+  // Keys, page visibility, scroll lock, focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (hold) return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nav.current.next(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); nav.current.prev(); }
+      else if (e.key === "Escape") nav.current.onClose();
+    };
+    const onVis = () => setHidden(document.hidden);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [hold]);
+  useEffect(() => {
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    root.current?.focus();
+    return () => { html.style.overflow = before; };
+  }, []);
+
+  // Press and hold pauses; a quick tap moves on (right two-thirds) or back.
+  const interactive = (t: EventTarget | null) =>
+    t instanceof Element && !!t.closest("button, a, input, [role='button']");
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (interactive(e.target)) return;
+    down.current = { t: performance.now(), x: e.clientX };
+    setHeld(true);
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = down.current;
+    down.current = null;
+    setHeld(false);
+    if (!d || interactive(e.target) || performance.now() - d.t > 300) return;
+    if (d.x < window.innerWidth / 3) prev(); else next();
+  };
+
+  return createPortal(
+    <div
+      ref={root}
+      tabIndex={-1}
+      className="wrapped-story"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Your ${year} Wrapped, card ${i + 1} of ${n}`}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => { down.current = null; setHeld(false); }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <div key={i} className="wrapped-story-stage">{items[i]}</div>
+      <div className="wrapped-story-top">
+        <div className="wrapped-story-progress" aria-hidden="true">
+          {items.map((_, k) => (
+            <span key={k} className={k < i ? "is-done" : k === i ? "is-now" : ""}>
+              <span
+                key={k === i ? `now-${i}` : k}
+                style={k === i ? {
+                  animationDuration: `${SLIDE_MS}ms`,
+                  animationPlayState: paused && !still ? "paused" : "running",
+                  ...(still ? { animation: "none", width: "100%" } : {}),
+                } : undefined}
+              />
+            </span>
+          ))}
+        </div>
+        <div className="wrapped-story-bar">
+          <span>Reading Wrapped · {year}</span>
+          <button type="button" className="wrapped-story-close" onClick={onClose} aria-label="Close Wrapped">✕</button>
+        </div>
+      </div>
+      {i > 0 && (
+        <button type="button" className="wrapped-story-arrow is-prev" onClick={prev} aria-label="Previous card">‹</button>
+      )}
+      <button type="button" className="wrapped-story-arrow is-next" onClick={next}
+        aria-label={i + 1 >= n ? "Finish" : "Next card"}>›</button>
+    </div>,
+    document.body,
   );
 }
 

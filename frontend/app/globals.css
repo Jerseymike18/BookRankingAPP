@@ -699,6 +699,109 @@ select:not([multiple]):not([size]) {
 .wrapped-countdown .wrapped-big { font-size: clamp(3rem, 12vw, 4.5rem); }
 :root[data-motion="reduce"] .wrapped-card.will-reveal { opacity: 1; transform: none; transition: none; }
 
+/* The play button that (re)opens the full-screen story. */
+.wrapped-play {
+  --w-hue: var(--color-spine-sp);
+  display: flex; align-items: center; gap: 0.9rem; width: 100%;
+  border-radius: 1.25rem; padding: 0.9rem 1.1rem;
+  color: var(--color-ink);
+  background:
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--w-hue) 28%, transparent), transparent 70%),
+    var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.wrapped-play-icon {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; border-radius: 999px; padding-left: 0.15rem;
+  background: var(--color-spine-sp); color: var(--color-on-accent); font-size: 0.95rem;
+}
+
+/* THE STORY (Spotify-Wrapped style): one card at a time over the whole app.
+   z-index sits above the phone tab bar (56) and below sheets (70), so a book
+   opened from a card comes up on top. The card itself fills the screen and
+   carries its hue, much stronger than in the list. */
+.wrapped-story {
+  position: fixed; inset: 0; z-index: 65;
+  background: var(--color-ground);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: contain;
+}
+.wrapped-story-stage { position: absolute; inset: 0; }
+.wrapped-story .wrapped-card {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  border-radius: 0;
+  box-shadow: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 4.75rem) 1.5rem calc(env(safe-area-inset-bottom, 0px) + 2.5rem);
+  background:
+    radial-gradient(140% 70% at 100% 0%, color-mix(in srgb, var(--w-hue) 62%, transparent), transparent 70%),
+    radial-gradient(120% 60% at 0% 100%, color-mix(in srgb, var(--w-hue) 38%, transparent), transparent 75%),
+    color-mix(in srgb, var(--w-hue) 12%, var(--color-ground));
+}
+.wrapped-story .wrapped-card-body { margin: auto; width: 100%; max-width: 36rem; }
+.wrapped-story .wrapped-kicker { font-size: 0.85rem; margin-bottom: 1rem; }
+.wrapped-story .wrapped-big { font-size: clamp(5rem, 26vw, 9rem); }
+.wrapped-story .wrapped-big.wrapped-title { font-size: clamp(2.8rem, 13vw, 5rem); }
+.wrapped-story .wrapped-head { font-size: clamp(1.8rem, 7.5vw, 2.6rem); }
+.wrapped-story .wrapped-lede { font-size: 1.15rem; color: color-mix(in srgb, var(--color-ink) 78%, var(--color-muted)); }
+.wrapped-story .wrapped-facts dt { font-size: 1.7rem; }
+.wrapped-story .wrapped-facts dd { color: color-mix(in srgb, var(--color-ink) 70%, var(--color-muted)); }
+.wrapped-story .wrapped-fan-cover { width: 4.6rem; }
+@media (min-width: 640px) { .wrapped-story .wrapped-fan-cover { width: 6rem; } }
+.wrapped-story .wrapped-hero-cover { width: min(16rem, 68%); }
+.wrapped-story .wrapped-months { height: 12rem; }
+/* Each card's pieces rise in, one after another. */
+.wrapped-story .wrapped-card-body > * { animation: wrapped-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.wrapped-story .wrapped-card-body > :nth-child(2) { animation-delay: 120ms; }
+.wrapped-story .wrapped-card-body > :nth-child(3) { animation-delay: 260ms; }
+.wrapped-story .wrapped-card-body > :nth-child(4) { animation-delay: 400ms; }
+.wrapped-story .wrapped-card-body > :nth-child(n+5) { animation-delay: 520ms; }
+@keyframes wrapped-rise { from { opacity: 0; transform: translateY(22px) scale(0.98); } }
+.wrapped-story-top {
+  position: absolute; inset: 0 0 auto 0; z-index: 2;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.6rem) 0.75rem 0.5rem;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ground) 70%, transparent), transparent);
+  pointer-events: none;
+}
+.wrapped-story-progress { display: flex; gap: 0.25rem; max-width: 40rem; margin: 0 auto; }
+.wrapped-story-progress > span {
+  flex: 1; height: 3px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+.wrapped-story-progress > span > span { display: block; height: 100%; width: 0; background: var(--color-ink); border-radius: inherit; }
+.wrapped-story-progress > span.is-done > span { width: 100%; }
+.wrapped-story-progress > span.is-now > span { animation: wrapped-fill linear forwards; }
+@keyframes wrapped-fill { from { width: 0; } to { width: 100%; } }
+.wrapped-story-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 40rem; margin: 0.5rem auto 0;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--color-muted);
+}
+.wrapped-story-close {
+  pointer-events: auto;
+  display: grid; place-items: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  font-size: 1rem; color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+.wrapped-story-arrow {
+  display: none;
+  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+  width: 3rem; height: 3rem; border-radius: 999px;
+  font-size: 1.8rem; line-height: 1; color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  box-shadow: var(--shadow-card);
+}
+.wrapped-story-arrow.is-prev { left: 1.25rem; }
+.wrapped-story-arrow.is-next { right: 1.25rem; }
+@media (min-width: 768px) and (hover: hover) { .wrapped-story-arrow { display: grid; place-items: center; } }
+:root[data-motion="reduce"] .wrapped-story .wrapped-card-body > * { animation: none; }
+
 /* Search (components/SearchOverlay.tsx): a Spotlight-style panel near the top. */
 .search-panel {
   position: relative;
