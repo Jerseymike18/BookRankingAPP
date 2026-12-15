@@ -654,6 +654,9 @@ def get_read_queue(blurbs: bool = True,
             rec["upside"] = round(min(10.0, wa + core.UPSIDE_FRAC * hw), 4)
         result.append(rec)
 
+    pages = db_write.pages_by_title("fiction", user_id=user_id)
+    for r in result:
+        r["pages"] = pages.get(r["title"])
     genres = sorted(set(r["genre"] for r in result if r["genre"]))
     return {"recommendations": result, "genres": genres}
 

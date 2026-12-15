@@ -225,6 +225,9 @@ function RecExpandedPanel({
             Words: <strong style={{ color: "var(--color-ink)" }}>{rec.words.toLocaleString()}</strong>
           </span>
         )}
+        {rec.pages != null && (
+          <span>Pages: <strong style={{ color: "var(--color-ink)" }}>{rec.pages.toLocaleString()}</strong></span>
+        )}
         {rec.series && (
           <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFillPages } from "@/lib/use-fill-pages";
 import { useState } from "react";
 import type { ReadQueueResponse, NonfictionReadQueueResponse } from "@/lib/types";
 import { type TypeScope } from "@/lib/scope";
@@ -24,6 +25,7 @@ export default function ReadQueueTypeSwitch({
   /** "list" = the To-Read page (/read-queue), "queue" = Up Next (/queue). */
   view?: "list" | "queue";
 }) {
+  useFillPages();
   const [type, setType] = useState<TypeScope>(
     initialType === "nonfiction" ? "nonfiction" : "fiction",
   );

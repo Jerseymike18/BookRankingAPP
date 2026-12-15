@@ -1,5 +1,6 @@
 "use client";
 
+import { useFillPages } from "@/lib/use-fill-pages";
 import { paceLine } from "@/lib/reading-pace";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
@@ -34,6 +35,7 @@ export default function StatsBrowser({
   tiers: RankingsTiers;
   initialType?: TypeScope;
 }) {
+  useFillPages();
   const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null, genre: null });
   // Fiction books per genre per year — the genre bands in each fiction stack.
   const genreCounts = useMemo<GenreCount[]>(() => {

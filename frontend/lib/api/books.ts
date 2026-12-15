@@ -457,3 +457,27 @@ async function readingNowWrite(method: "POST" | "DELETE", kind: BookKind, title:
 export const startReading = (kind: BookKind, title: string) => readingNowWrite("POST", kind, title);
 /** Stop reading a book (it stays on To-Read). */
 export const stopReading = (kind: BookKind, title: string) => readingNowWrite("DELETE", kind, title);
+
+/* ── Page counts (Open Library's median, or the reader's own) ────────────── */
+
+/** Set a book's page count by hand (null clears it, so a lookup refills it). */
+export async function setBookPages(kind: BookKind, title: string, pages: number | null): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(`${API}/api/pages`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, title, pages }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
+}
+
+/** Ask the server to look up page counts for books never looked up (runs in
+ *  the background there; cheap when nothing is missing). Fire and forget. */
+export async function fillPages(): Promise<{ missing: number; running: boolean } | null> {
+  if (STATIC) return null;
+  const res = await apiFetch(`${API}/api/pages/fill`, { method: "POST" });
+  return res.ok ? res.json() : null;
+}

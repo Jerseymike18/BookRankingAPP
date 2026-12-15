@@ -42,3 +42,8 @@ export function componentLabel(comp: string, kind: string = "fiction"): string {
 export function standingText(s: { wa: number; rank: number; of: number }): string {
   return `WA ${s.wa.toFixed(2)} · #${s.rank} of ${s.of}`;
 }
+
+/** "504 pages" — null when unknown. */
+export function pagesLabel(pages: number | null | undefined): string | null {
+  return pages ? `${pages.toLocaleString()} ${pages === 1 ? "page" : "pages"}` : null;
+}

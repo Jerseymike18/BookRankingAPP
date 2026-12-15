@@ -16,10 +16,10 @@ import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } f
 import { Podium } from "@/components/Podium";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, setReadingDates, previewBookStanding, type BookStanding } from "@/lib/api";
+import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, setReadingDates, setBookPages, previewBookStanding, type BookStanding } from "@/lib/api";
 import type { BookMetadataPayload } from "@/lib/api";
 import type { BooksResponse, Book, CategoryComponents, BookKind, CombinedRankRow, TiersResponse } from "@/lib/types";
-import { seriesLabel, componentLabel, standingText } from "@/lib/format";
+import { pagesLabel, seriesLabel, componentLabel, standingText } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory, type SortOption } from "@/components/SortPicker";
@@ -174,6 +174,8 @@ type MetaForm = {
   series: string;
   series_number: string;
   words: string;
+  /** Saved through setBookPages (its own table), not the metadata payload. */
+  pages: string;
   year_read: string;
   /** Exact days of the latest read (YYYY-MM-DD; blank = none). Saved through
    *  setReadingDates, not the metadata payload — see handleSaveMeta. */
@@ -189,6 +191,7 @@ function metaFormFromBook(book: Book): MetaForm {
     series: book.series ?? "",
     series_number: book.series_number != null ? String(book.series_number) : "",
     words: book.words != null ? String(book.words) : "",
+    pages: book.pages != null ? String(book.pages) : "",
     year_read: book.year_read != null ? String(book.year_read) : "",
     started_on: book.started_on ?? "",
     finished_on: book.finished_on ?? "",
@@ -200,6 +203,13 @@ function metaFormFromBook(book: Book): MetaForm {
 function datesChange(book: Book, form: MetaForm): { s: string | null; f: string | null } | null {
   if (form.started_on === (book.started_on ?? "") && form.finished_on === (book.finished_on ?? "")) return null;
   return { s: form.started_on || null, f: form.finished_on || null };
+}
+
+/** The page count to save (null = clear), or undefined when unchanged. */
+function pagesChange(book: Book, form: MetaForm): number | null | undefined {
+  const p = form.pages.trim();
+  if (p === (book.pages != null ? String(book.pages) : "")) return undefined;
+  return p === "" ? null : Number(p);
 }
 
 const NUM_INPUT_RE = /^\d*\.?\d*$/;
@@ -367,6 +377,17 @@ function MetadataForm({
         />
       </MetaField>
 
+      <MetaField label="Pages">
+        <input
+          type="text"
+          inputMode="numeric"
+          value={form.pages}
+          onChange={num("pages")}
+          className="w-full px-2 py-1.5 rounded-lg text-sm border focus:outline-none focus:ring-2"
+          style={inputStyle}
+        />
+      </MetaField>
+
       <MetaField label="Year read">
         <input
           type="text"
@@ -500,7 +521,8 @@ function BookExpandedPanel({
     setSavedStanding(null);
     const payload = buildMetaPayload(book, metaForm);
     const dates = datesChange(book, metaForm);
-    if (Object.keys(payload).length === 0 && !dates) {
+    const pages = pagesChange(book, metaForm);
+    if (Object.keys(payload).length === 0 && !dates && pages === undefined) {
       setActionError("No changes to save.");
       return;
     }
@@ -511,6 +533,7 @@ function BookExpandedPanel({
       // checked against the read's year and month.
       if (Object.keys(payload).length) await updateBookMetadata(book.title, payload, kind);
       if (dates) await setReadingDates(kind, payload.title ?? book.title, dates.s, dates.f);
+      if (pages !== undefined) await setBookPages(kind, payload.title ?? book.title, pages);
       setSaveSuccess(true);
       setMode("view");
       onRefresh();
@@ -1144,6 +1167,7 @@ function BookMobileList<T>({
             genreLabel(openItem),
             openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
             openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
+            pagesLabel(openItem.book.pages),
             readYears(openItem.book).length ? `Read ${[...readYears(openItem.book)].sort().join(", ")}` : null,
             readingTimeLabel(openItem.book.reading_days),
           ]}

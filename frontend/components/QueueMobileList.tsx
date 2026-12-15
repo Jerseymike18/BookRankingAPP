@@ -4,7 +4,7 @@ import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import type { BookKind } from "@/lib/types";
-import { seriesLabel } from "@/lib/format";
+import { pagesLabel, seriesLabel } from "@/lib/format";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint";
@@ -21,6 +21,7 @@ import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint"
 export type QueueRec = {
   title: string;
   words?: number | null;
+  pages?: number | null;
   author: string;
   series?: string | null;
   series_number?: number | string | null;
@@ -205,6 +206,7 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
         r.genre,
         r.series ? seriesLabel(r.series, r.series_number as never) : null,
         r.words ? `${Math.round(r.words / 1000)}k words` : null,
+        pagesLabel(r.pages),
       ]}
       onClose={onClose}
     >

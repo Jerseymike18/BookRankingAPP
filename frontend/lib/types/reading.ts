@@ -9,6 +9,8 @@ export interface Recommendation {
   series: string;
   series_number: number | null;
   words: number | null;
+  /** Page count — Open Library's median across editions, or the reader's own. Display only. */
+  pages?: number | null;
   /** Omitted when the list was fetched with `blurbs=0` (the read-queue page, which
    *  lazy-loads one blurb per expanded card). `undefined` = not loaded yet;
    *  `""` = loaded and there isn't one. The static snapshot and the public-profile
@@ -50,6 +52,8 @@ export interface NonfictionRecommendation {
   series: string;
   series_number: number | null;
   words: number | null;
+  /** Page count — Open Library's median across editions, or the reader's own. Display only. */
+  pages?: number | null;
   blurb: string;
   keywords: string;
   components: Record<string, number | null>;

@@ -15,6 +15,8 @@ export interface Book {
   series: string;
   series_number: number | null;
   words: number | null;
+  /** Page count — Open Library's median across editions, or the reader's own. Display only. */
+  pages?: number | null;
   year: number | null;
   year_read: number | null;
   /** Month finished (1–12); absent/null when only the year is known. Display only. */

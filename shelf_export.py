@@ -77,9 +77,10 @@ WHAT IS DELIBERATELY LEFT BLANK
 -------------------------------
   * `ISBN` / `ISBN13` — the Ledger stores none. Both sites then match on
     title+author, which is why the series tag is re-attached to the title.
-  * `Number of Pages` — `words` is often itself an estimate (the importer
-    derives it as pages x 300), so emitting a page count would be a guess
-    reconstructed from a guess, into a field that seeds a new book record.
+  * `Number of Pages` when the book has no page count. It is never derived
+    from `words` (often itself an estimate — the importer derives words as
+    pages x 300). A real count (Open Library's median across editions, or the
+    reader's own; db_write's book_pages) IS emitted (owner, 2026-12-14).
   * `Date Added` — unknown, and an invented one would sort a reader's whole
     library wrong on arrival.
   * `Author l-f` — "Last, First" is a guess for any name that is not
@@ -238,6 +239,8 @@ def _row(shelf, book, score_label, rated):
                                          book.get("read_month"))
                         if rated else "")
     row["Exclusive Shelf"] = shelf
+    pages = book.get("pages")
+    row["Number of Pages"] = str(int(pages)) if isinstance(pages, (int, float)) and pages > 0 else ""
     # Goodreads' export repeats the exclusive shelf here; StoryGraph maps any
     # shelf it does not recognise to a tag. Mirroring the exclusive shelf and
     # nothing else means the import creates no shelf or tag the reader did not

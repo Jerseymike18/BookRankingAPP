@@ -18,7 +18,7 @@ import NotesEditor from "@/components/NotesEditor";
 import { SkeletonScoreGrid } from "@/components/Skeleton";
 import { fetchBooks, fetchCheckpoints } from "@/lib/api";
 import { sortCheckpoints } from "@/lib/checkpoints";
-import { componentLabel, seriesLabel } from "@/lib/format";
+import { componentLabel, pagesLabel, seriesLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import type { Book, BookKind, CategoryComponents, ReadingCheckpoint } from "@/lib/types";
 
@@ -325,6 +325,7 @@ export type SheetBook = {
   series?: string | null;
   series_number?: number | null;
   words?: number | null;
+  pages?: number | null;
   year_read?: number | null;
   reading_days?: number | null;
   components?: CategoryComponents;
@@ -401,6 +402,7 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
         b.genre ? genreChipLabel(b.genre, genreRank.get(b.title)) : null,
         b.series ? seriesLabel(b.series, b.series_number ?? null) : null,
         b.words ? `${Math.round(b.words / 1000)}k words` : null,
+        pagesLabel(b.pages ?? found?.pages),
         b.year_read ? `Read ${b.year_read}` : null,
         readingTimeLabel(b.reading_days),
       ]}

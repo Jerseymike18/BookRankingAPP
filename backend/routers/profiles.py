@@ -201,10 +201,13 @@ def _tbr_export_rows(table: str, user_id: str) -> list:
     dnf = db_write.dnf_titles("fiction" if table == "recommendations" else "nonfiction",
                               user_id=user_id)
     rows = [r for r in rows if r[0] not in dnf]
+    pages = db_write.pages_by_title("fiction" if table == "recommendations" else "nonfiction",
+                                    user_id=user_id)
     return [{"title": (t or "").strip(),
              "author": (a or "").strip(),
              "series": (s or "").strip().strip("'\""),
-             "series_number": core._norm_snum(n)}
+             "series_number": core._norm_snum(n),
+             "pages": pages.get(t)}
             for (t, a, s, n) in rows]
 
 
@@ -248,7 +251,7 @@ def _library_export(user_id: str, slug: str, include_notes: bool = False) -> dic
                 "series": b.get("series"), "series_number": b.get("series_number"),
                 "score": b.get(score_key), "rank": b.get("rank"),
                 "year_read": b.get("year_read"), "read_month": month,
-                "note": notes.get(b["title"]),
+                "note": notes.get(b["title"]), "pages": b.get("pages"),
             })
         tbr_table = ("recommendations" if table == "books"
                      else "nonfiction_recommendations")

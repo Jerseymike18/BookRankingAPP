@@ -158,8 +158,10 @@ def get_nf_books(user_id: str = Depends(auth.get_current_user_id)):
               for _, row in bt.iterrows()]
     result.sort(key=lambda b: (b["total_average"] is not None,
                                b["total_average"] or 0.0), reverse=True)
+    pages = db_write.pages_by_title("nonfiction", user_id=user_id)
     for i, b in enumerate(result):
         b["rank"] = i + 1
+        b["pages"] = pages.get(b["title"])
     return {
         "books": result,
         "genres": sorted({b["genre"] for b in result if b["genre"]}),
@@ -795,6 +797,9 @@ def get_nf_read_queue(user_id: str = Depends(auth.get_current_user_id)):
         rec.update(tier_of(nfe.total_average(comp_vals, nf_cat_comps)) or {})
         result.append(rec)
     result.sort(key=lambda b: (b["wa"] is not None, b["wa"] or 0.0), reverse=True)
+    pages = db_write.pages_by_title("nonfiction", user_id=user_id)
+    for r in result:
+        r["pages"] = pages.get(r["title"])
     return {"recommendations": result, "genres": []}
 
 

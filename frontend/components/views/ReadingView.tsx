@@ -9,7 +9,7 @@ import { fetchReadQueue, fetchNonfictionReadQueue } from "@/lib/api";
 import {
   BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyBlurb,
 } from "@/app/read-queue/queue-parts";
-import { seriesLabel } from "@/lib/format";
+import { pagesLabel, seriesLabel } from "@/lib/format";
 import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -241,6 +241,7 @@ function PredictionSheet({ slot, kind, onClose }: { slot: StatusSlot; kind: Book
         slot.genre,
         slot.series ? seriesLabel(slot.series, slot.series_number) : null,
         rec?.words ? `${Math.round(rec.words / 1000)}k words` : null,
+        pagesLabel(rec?.pages),
       ]}
       onClose={onClose}
     >

@@ -62,7 +62,13 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    mid-book check-ins accept any book on Reading now; editable by hand on the book sheet and in a
    book's Edit details form (Rankings), both via `set_reading_dates`, which keeps the finish day inside the read's
    recorded year and month; year_read / read_month stay the source of
-   truth for every year and month view; guard `test_reading_dates.py`), and the operational
+   truth for every year and month view; guard `test_reading_dates.py`), `book_pages`
+   (one page count per (kind, title), shared by a to-read book and the book it becomes —
+   display only, the engine never reads it; the one standard source is Open Library's
+   `number_of_pages_median` (`pages_lookup.py`), filled in the background by
+   `POST /api/pages/fill` (`backend/pages_fill.py`); a reader's own count (`source`
+   "manual", via `set_book_pages`) is never overwritten by a lookup, and a miss is
+   recorded as "none" so it isn't re-asked; guard `test_pages.py`), and the operational
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.

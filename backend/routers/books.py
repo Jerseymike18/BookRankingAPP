@@ -70,8 +70,10 @@ def get_books(user_id: str = Depends(auth.get_current_user_id)):
 
     # Sort by WA descending — client can re-sort, but default is the ranking
     result.sort(key=lambda b: b["wa"], reverse=True)
+    pages = db_write.pages_by_title("fiction", user_id=user_id)
     for i, b in enumerate(result):
         b["rank"] = i + 1
+        b["pages"] = pages.get(b["title"])
 
     return {
         "books": result,
@@ -776,3 +778,25 @@ def list_reading_now(user_id: str = Depends(auth.get_current_user_id)):
     account only (not delegated by the public profile routes)."""
     return {k: [{"title": t, "started_on": s} for t, s in db_write.reading_now(k, user_id=user_id)]
             for k in ("fiction", "nonfiction")}
+
+
+# ── Page counts (Open Library; see db_write's PAGE COUNTS block) ──
+class PagesRequest(BaseModel):
+    kind: str
+    title: str
+    pages: Optional[int] = None
+
+
+@router.put("/api/pages")
+def put_pages(req: PagesRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """The reader's own page count for a book (blank clears it)."""
+    _run_write(db_write.set_book_pages, req.kind, req.title, req.pages, user_id=user_id)
+    return {"ok": True}
+
+
+@router.post("/api/pages/fill")
+def fill_pages(user_id: str = Depends(auth.get_current_user_id)):
+    """Look up page counts for books that have never been looked up, in the
+    background. Cheap when nothing is missing."""
+    from backend import pages_fill
+    return pages_fill.start_fill(user_id)

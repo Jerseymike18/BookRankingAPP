@@ -2189,6 +2189,178 @@ def commit_staged(user_id, batch_id=None, ids=None):
     return {"committed": committed, "skipped": skipped, "backlog": backlog}
 
 
+# ---------------------------------------------------------------------------
+# PAGE COUNTS — book_pages (owner-authorized schema task, 2026-12-14).
+# ---------------------------------------------------------------------------
+# One page count per (user, kind, title): the same key a to-read book and the
+# book it becomes once read share, so the count carries over on add. Display
+# only — the engine never reads it (words stay the engine's length measure).
+# The standard source is Open Library's number_of_pages_median (the median
+# page count across every edition; pages_lookup.py). source: "openlibrary"
+# (looked up), "manual" (typed by the reader — a lookup never overwrites it)
+# or "none" (looked up, nothing found — not retried; the reader can type one).
+# Guard: test_pages.py.
+
+PAGES_MAX = 20000
+_book_pages_ensured = False
+
+
+def _ensure_book_pages():
+    global _book_pages_ensured
+    if _book_pages_ensured:
+        return
+    con = _connect()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS book_pages (
+            id          TEXT NOT NULL PRIMARY KEY,
+            user_id     TEXT NOT NULL,
+            kind        TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            pages       INTEGER,
+            source      TEXT NOT NULL,
+            checked_at  TEXT NOT NULL
+        )""")
+    con.commit()
+    con.close()
+    _book_pages_ensured = True
+
+
+def _clean_pages(pages):
+    if pages is None or (isinstance(pages, str) and not pages.strip()):
+        return None
+    if isinstance(pages, bool):
+        raise ValidationError("Pages must be a whole number.")
+    try:
+        f = float(pages)
+    except (TypeError, ValueError):
+        raise ValidationError("Pages must be a whole number.")
+    if not math.isfinite(f) or f != int(f):
+        raise ValidationError("Pages must be a whole number.")
+    n = int(f)
+    if not 1 <= n <= PAGES_MAX:
+        raise ValidationError(f"Pages must be from 1 to {PAGES_MAX:,}.")
+    return n
+
+
+def _put_pages(con, uid, kind, title, pages, source):
+    import uuid as _uuid
+    import datetime as _dt
+    con.execute("DELETE FROM book_pages WHERE user_id=? AND kind=? AND title=?", (uid, kind, title))
+    con.execute("INSERT INTO book_pages (id, user_id, kind, title, pages, source, checked_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (_uuid.uuid4().hex, uid, kind, title, pages, source,
+                 _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
+
+
+def set_book_pages(kind, title, pages, user_id=None):
+    """The reader's own page count for a book (a whole number, 1–20,000), which
+    a lookup never overwrites. Blank clears it, so the next lookup fills it
+    again. The book must be in the library or on To-Read. Returns True/False."""
+    _ensure_book_pages()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = None
+    try:
+        if kind not in _REC_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        n = _clean_pages(pages)
+        con = _connect()
+        lib = "books" if kind == "fiction" else "nonfiction_books"
+        if not (con.execute(f"SELECT 1 FROM {lib} WHERE user_id=? AND title=?", (uid, title)).fetchone()
+                or con.execute(f"SELECT 1 FROM {_REC_TABLE[kind]} WHERE user_id=? AND title=?",
+                               (uid, title)).fetchone()):
+            raise ValidationError(f"No book called '{title}'.")
+        if n is None:
+            con.execute("DELETE FROM book_pages WHERE user_id=? AND kind=? AND title=?", (uid, kind, title))
+        else:
+            _put_pages(con, uid, kind, title, n, "manual")
+        con.commit()
+    except ValidationError as e:
+        if con is not None:
+            con.rollback()
+        print(f"  ✗ Pages not saved — {e}")
+        return False
+    finally:
+        if con is not None:
+            con.close()
+    print(f"  ✓ Pages for '{title}': {n if n is not None else 'cleared'}.")
+    return True
+
+
+def record_looked_up_pages(kind, title, pages, user_id=None):
+    """Store a lookup's result (None = nothing found). Never replaces the
+    reader's own count. Returns True when written."""
+    _ensure_book_pages()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    try:
+        n = _clean_pages(pages)
+    except ValidationError:
+        n = None
+    con = _connect()
+    try:
+        row = con.execute("SELECT source FROM book_pages WHERE user_id=? AND kind=? AND title=?",
+                          (uid, kind, title)).fetchone()
+        if row and row[0] == "manual":
+            return False
+        _put_pages(con, uid, kind, title, n, "openlibrary" if n is not None else "none")
+        con.commit()
+        return True
+    finally:
+        con.close()
+
+
+def pages_by_title(kind, user_id=None):
+    """{title: pages} of every book of `kind` with a page count (read helper)."""
+    _ensure_book_pages()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        rows = con.execute("SELECT title, pages FROM book_pages WHERE user_id=? AND kind=? "
+                           "AND pages IS NOT NULL", (uid, kind)).fetchall()
+    finally:
+        con.close()
+    return {t: int(p) for t, p in rows}
+
+
+def books_missing_pages(user_id=None, limit=None):
+    """[(kind, title, author)] of library and To-Read books never looked up
+    (no book_pages row at all), library first (read helper)."""
+    _ensure_book_pages()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        seen = {(k, t) for k, t in con.execute(
+            "SELECT kind, title FROM book_pages WHERE user_id=?", (uid,)).fetchall()}
+        out = []
+        for kind, lib, rec in (("fiction", "books", "recommendations"),
+                               ("nonfiction", "nonfiction_books", "nonfiction_recommendations")):
+            for table in (lib, rec):
+                extra = " AND done=0" if table == rec else ""
+                for t, a in con.execute(f"SELECT title, author FROM {table} WHERE user_id=?{extra}",
+                                        (uid,)).fetchall():
+                    if t and (kind, t) not in seen:
+                        seen.add((kind, t))
+                        out.append((kind, t, a or ""))
+    finally:
+        con.close()
+    return out[:limit] if limit else out
+
+
+def _pages_follow(kind, uid, title, *, new_title):
+    """Keep a page count joined to its book across a rename. Best-effort."""
+    try:
+        _ensure_book_pages()
+        con = _connect()
+        try:
+            con.execute("DELETE FROM book_pages WHERE user_id=? AND kind=? AND title=?", (uid, kind, new_title))
+            con.execute("UPDATE book_pages SET title=? WHERE user_id=? AND kind=? AND title=?",
+                        (new_title, uid, kind, title))
+            con.commit()
+        finally:
+            con.close()
+    except Exception as e:      # pragma: no cover
+        print(f"  ! page count not moved for '{title}': {e}")
+
+
 _ensure_series_number()
 _ensure_delta_log()
 _ensure_component_corrections()
@@ -2199,6 +2371,7 @@ _ensure_checkpoints()
 _ensure_book_reads()
 _ensure_book_dnf()
 _ensure_reading_dates()
+_ensure_book_pages()
 
 
 def _valid_genres(con, uid=None):
@@ -4466,6 +4639,7 @@ def update_book_metadata(current_title, table, fields, allow_new_genre=False, us
         if new_title is not None and reads_kind_for(table):
             _notes_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
             _dates_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
+            _pages_follow(reads_kind_for(table), uid, current_title, new_title=new_title)
 
         shown = {k: v for k, v in updates.items() if k != "title"}
         changed = ", ".join(f"{k}={v!r}" for k, v in shown.items()) or "(title only)"
