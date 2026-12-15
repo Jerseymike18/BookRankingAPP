@@ -141,9 +141,10 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                       <span className="sm:hidden">{` · ${rec.genre}`}</span>
                     )}
                   </span>
-                  {interval?.(item) && (
+                  {(rec.pages || interval?.(item)) && (
                     <span className="block text-[11px] mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
-                      80% range {interval(item)}
+                      {[pagesLabel(rec.pages), interval?.(item) ? `80% range ${interval(item)}` : null]
+                        .filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </span>
