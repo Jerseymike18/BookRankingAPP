@@ -197,6 +197,10 @@ def _tbr_export_rows(table: str, user_id: str) -> list:
         f"SELECT title, author, series, series_number FROM {table} "
         f"WHERE done=0 AND user_id=?", (user_id,)).fetchall()
     con.close()
+    # A did-not-finish book is not on the to-read shelf.
+    dnf = db_write.dnf_titles("fiction" if table == "recommendations" else "nonfiction",
+                              user_id=user_id)
+    rows = [r for r in rows if r[0] not in dnf]
     return [{"title": (t or "").strip(),
              "author": (a or "").strip(),
              "series": (s or "").strip().strip("'\""),

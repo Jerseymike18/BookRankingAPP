@@ -707,6 +707,8 @@ def get_nf_read_queue(user_id: str = Depends(auth.get_current_user_id)):
         (user_id,)
     ).fetchall()
     con.close()
+    dnf = db_write.dnf_titles("nonfiction", user_id=user_id)   # off To-Read while DNF
+    rows = [r for r in rows if r[0] not in dnf]
 
     # Where each book would land in the nonfiction Tier List today. That list bands
     # on nonfiction_engine.total_average (plain component means), so the tier is

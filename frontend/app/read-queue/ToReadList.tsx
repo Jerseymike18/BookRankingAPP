@@ -5,9 +5,10 @@ import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS
 import { KindTitle, ViewModeButtons } from "@/components/Switches";
 import { MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
 import EmptyState from "@/components/EmptyState";
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import type { BookKind } from "@/lib/types";
 import { useReadOnly } from "@/lib/readonly-context";
+import { RESTORE_ROW_EVENT } from "@/components/DnfButton";
 import { QueueMobileList } from "@/components/QueueMobileList";
 import type { SortCategory } from "@/components/SortPicker";
 
@@ -213,6 +214,15 @@ export default function ToReadList<R extends ToReadRec>({
   }, [results, sortField, sortDir, hasMoods]);
 
   const dropRow = (title: string) => setDeletedTitles((prev) => new Set([...prev, title]));
+  // An undone DNF puts its row back.
+  useEffect(() => {
+    const back = (e: Event) => {
+      const t = (e as CustomEvent<{ title: string }>).detail?.title;
+      setDeletedTitles((prev) => { const n = new Set(prev); n.delete(t); return n; });
+    };
+    window.addEventListener(RESTORE_ROW_EVENT, back);
+    return () => window.removeEventListener(RESTORE_ROW_EVENT, back);
+  }, []);
   const rowInterval = interval ? ({ rec }: ToReadItem<R>) => interval(rec) : undefined;
 
   return (

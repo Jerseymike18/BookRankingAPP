@@ -103,3 +103,18 @@ export interface BookNotes {
   note: string | null;
   reads: Record<string, string>;
 }
+
+/** A book on the did-not-finish shelf: unrated, abandoned, prediction kept.
+ *  `reason` is the reader's PRIVATE note on why (own shelf only). */
+export interface DnfBook {
+  kind: BookKind;
+  title: string;
+  author: string;
+  genre: string;
+  year: number;
+  month: number | null;
+  progress_pct: number | null;
+  recorded_at: string;
+  predicted_wa: number | null;
+  reason: string | null;
+}

@@ -657,3 +657,74 @@ def put_note(req: NoteRequest, user_id: str = Depends(auth.get_current_user_id))
     _run_write(db_write.set_book_note, req.kind, req.title, req.note,
                read_id=req.read_id, user_id=user_id)
     return {"ok": True}
+
+
+# ── Did not finish (see db_write's book_dnf block) ──────────────────────────
+# Own tenant only, never delegated by the public profile routes: the list
+# carries the reader's PRIVATE reason.
+class DnfRequest(BaseModel):
+    kind: str
+    title: str
+    year: int
+    month: Optional[int] = None
+    progress_pct: Optional[float] = None
+    reason: Optional[str] = None
+
+
+@router.post("/api/dnf")
+def mark_dnf(req: DnfRequest, user_id: str = Depends(auth.get_current_user_id)):
+    """Mark an unrated to-read book did-not-finish (keeps its prediction)."""
+    _run_write(db_write.mark_dnf, req.kind, req.title, req.year, month=req.month,
+               progress_pct=req.progress_pct, reason=req.reason, user_id=user_id)
+    return {"ok": True}
+
+
+@router.delete("/api/dnf")
+def unmark_dnf(kind: str, title: str, user_id: str = Depends(auth.get_current_user_id)):
+    """Move a DNF book back to To-Read."""
+    _run_write(db_write.unmark_dnf, kind, title, user_id=user_id)
+    return {"ok": True}
+
+
+@router.get("/api/dnf")
+def list_dnf(user_id: str = Depends(auth.get_current_user_id)):
+    """The reader's DNF shelf, newest first, each with its kept prediction (the
+    engine's roll-up of the stored predicted components, at today's weights —
+    the same call as the reads history) and the private reason."""
+    rows = db_write.list_dnf(user_id=user_id)
+    if not rows:
+        return {"books": []}
+    reasons = db_write.dnf_reasons(user_id=user_id)
+    meta = {}
+    con = db_backend.connect(db_write.DB, readonly=True)
+    try:
+        for kind, table, comps in (("fiction", "recommendations", db_write.FICTION_COMPONENTS),
+                                   ("nonfiction", "nonfiction_recommendations",
+                                    db_write.NONFICTION_COMPONENTS)):
+            cols = ", ".join(f'"{c}"' for c in comps)
+            for r in con.execute(f"SELECT title, author, genre, {cols} FROM {table} "
+                                 f"WHERE done=0 AND user_id=?", (user_id,)):
+                meta[(kind, r[0])] = (r[1], r[2], dict(zip(comps, r[3:])))
+    finally:
+        con.close()
+    engines = {}
+    out = []
+    for d in rows:
+        author, genre, comps = meta.get((d["kind"], d["title"]), ("", "", {}))
+        sc = {c: float(v) for c, v in comps.items() if v is not None and float(v) > 0}
+        wa = None
+        if sc:
+            try:
+                if d["kind"] == "fiction":
+                    gw, gcw = engines.setdefault("f", core._get_engine(user_id)[1:3])
+                    if core._rp is not None:
+                        wa = core._rp._wa_from_components(sc, (genre or "").strip(), gw, gcw)
+                else:
+                    gw, gcw = engines.setdefault("n", core._get_nf_engine(user_id)[1:3])
+                    wa, _ = core.nfe.wa_from_components(sc, genre or "Nonfiction", gw, gcw)
+            except Exception:
+                wa = None
+        out.append({**d, "author": author or "", "genre": genre or "",
+                    "predicted_wa": core._clean(round(float(wa), 2)) if wa is not None else None,
+                    "reason": reasons.get((d["kind"], d["title"]))})
+    return {"books": out}

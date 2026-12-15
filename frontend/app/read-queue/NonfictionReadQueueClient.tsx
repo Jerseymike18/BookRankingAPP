@@ -2,6 +2,7 @@
 
 import { formatInterval, DANGER, NonfictionComponentScores, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
+import DnfButton from "@/components/DnfButton";
 import ToReadList, { type LengthOptions } from "./ToReadList";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -207,6 +208,7 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
             </button>
           ))}
 
+          {!repredictConfirm && !deleteConfirm && <DnfButton kind="nonfiction" title={rec.title} onDone={onDelete} />}
           {!repredictConfirm && (!deleteConfirm ? (
             <button
               onClick={() => setDeleteConfirm(true)}

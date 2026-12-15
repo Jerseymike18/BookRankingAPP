@@ -975,6 +975,8 @@ def get_book_notes(kind, title, user_id=None):
         con.close()
     out = {"note": None, "reads": {}}
     for rid, note in rows:
+        if rid == DNF_NOTE_ID:          # a DNF reason, not a read's note
+            continue
         if rid is None:
             out["note"] = note
         else:
@@ -1067,6 +1069,192 @@ def _notes_follow(kind, uid, title, *, new_title=None, read_id=None):
             con.close()
     except Exception as e:      # pragma: no cover — logged, never fatal
         print(f"  ! notes not moved for '{title}': {e}")
+
+
+# ---------------------------------------------------------------------------
+# DID NOT FINISH — book_dnf (owner-authorized schema task, 2026-12-14).
+# ---------------------------------------------------------------------------
+# A DNF is an UNRATED book the reader started and abandoned. Its recommendation
+# row is left exactly as it was (done=0, prediction kept), so moving it back to
+# To-Read is just deleting the DNF row. While a book is DNF it is off To-Read and
+# Up Next and out of the to-read export; it never counts as read and the engine
+# never reads this table. A DNF row whose recommendation is gone or done (the
+# book was later read and rated) is ignored by every reader.
+# The optional reason is the reader's own words, so it is PRIVATE: it lives in
+# the notes store (book_notes, read_id = DNF_NOTE_ID — private.db on SQLite),
+# never in this table, which reaches the public books.db.
+DNF_NOTE_ID = "dnf"
+DNF_REASON_MAX = 2_000
+_book_dnf_ensured = False
+_REC_TABLE = {"fiction": "recommendations", "nonfiction": "nonfiction_recommendations"}
+_QUEUE_TABLE = {"fiction": "read_queue", "nonfiction": "nonfiction_read_queue"}
+
+
+def _ensure_book_dnf():
+    global _book_dnf_ensured
+    if _book_dnf_ensured:
+        return
+    con = _connect()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS book_dnf (
+            id           TEXT NOT NULL PRIMARY KEY,
+            user_id      TEXT NOT NULL,
+            kind         TEXT NOT NULL,
+            title        TEXT NOT NULL,
+            year         INTEGER NOT NULL,
+            month        INTEGER,
+            progress_pct INTEGER,
+            recorded_at  TEXT NOT NULL
+        )""")
+    con.commit()
+    con.close()
+    _book_dnf_ensured = True
+
+
+def mark_dnf(kind, title, year, month=None, progress_pct=None, reason=None, user_id=None):
+    """Mark an unrated to-read book as did-not-finish. It must be an active
+    recommendation (done=0) not already DNF. Takes it out of Up Next. The
+    optional reason goes to the private notes store. Returns True/False (✗ why)."""
+    import uuid as _uuid
+    import datetime as _dt
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = None
+    try:
+        if kind not in _REC_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        try:
+            year = int(year)
+            month = None if month is None else int(month)
+            progress_pct = None if progress_pct is None else int(round(float(progress_pct)))
+        except (TypeError, ValueError):
+            raise ValidationError("Year, month and progress must be numbers.")
+        if not 1900 <= year <= 2100:
+            raise ValidationError("Year must be between 1900 and 2100.")
+        if month is not None and not 1 <= month <= 12:
+            raise ValidationError("Month must be 1–12.")
+        if progress_pct is not None and not 0 <= progress_pct <= 100:
+            raise ValidationError("Progress must be 0–100%.")
+        text = (reason or "").strip()
+        if len(text) > DNF_REASON_MAX:
+            raise ValidationError(f"The reason is limited to {DNF_REASON_MAX:,} characters.")
+        con = _connect()
+        if not con.execute(f"SELECT 1 FROM {_REC_TABLE[kind]} WHERE user_id=? AND title=? AND done=0",
+                           (uid, title)).fetchone():
+            raise ValidationError(f"'{title}' is not on your To-Read list.")
+        if con.execute("SELECT 1 FROM book_dnf WHERE user_id=? AND kind=? AND title=?",
+                       (uid, kind, title)).fetchone():
+            raise ValidationError(f"'{title}' is already marked did-not-finish.")
+        _backup_once()
+        con.execute(
+            "INSERT INTO book_dnf (id, user_id, kind, title, year, month, progress_pct, recorded_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (_uuid.uuid4().hex, uid, kind, title, year, month, progress_pct,
+             _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
+        con.execute(f"DELETE FROM {_QUEUE_TABLE[kind]} WHERE user_id=? AND title=?", (uid, title))
+        con.commit()
+    except ValidationError as e:
+        if con is not None:
+            con.rollback()
+        print(f"  ✗ Not marked DNF — {e}")
+        return False
+    finally:
+        if con is not None:
+            con.close()
+    _set_dnf_reason(kind, uid, title, text)
+    print(f"  ✓ Marked '{title}' did-not-finish ({year}).")
+    return True
+
+
+def _set_dnf_reason(kind, uid, title, text):
+    """Write (or, blank, clear) the private DNF reason in the notes store."""
+    import uuid as _uuid
+    import datetime as _dt
+    ncon = _notes_connect()
+    try:
+        ncon.execute("DELETE FROM book_notes WHERE user_id=? AND kind=? AND title=? AND read_id=?",
+                     (uid, kind, title, DNF_NOTE_ID))
+        if text:
+            ncon.execute(
+                "INSERT INTO book_notes (id, user_id, kind, title, read_id, note, updated_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (_uuid.uuid4().hex, uid, kind, title, DNF_NOTE_ID, text,
+                 _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
+        ncon.commit()
+    finally:
+        ncon.close()
+
+
+def unmark_dnf(kind, title, user_id=None):
+    """Move a DNF book back to To-Read: drop its DNF row and private reason.
+    The recommendation (and its prediction) was never touched."""
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = _connect()
+    try:
+        if kind not in _REC_TABLE:
+            raise ValidationError(f"Unknown kind '{kind}'.")
+        if not con.execute("SELECT 1 FROM book_dnf WHERE user_id=? AND kind=? AND title=?",
+                           (uid, kind, title)).fetchone():
+            raise ValidationError(f"'{title}' is not marked did-not-finish.")
+        _backup_once()
+        con.execute("DELETE FROM book_dnf WHERE user_id=? AND kind=? AND title=?", (uid, kind, title))
+        con.commit()
+    except ValidationError as e:
+        con.rollback()
+        print(f"  ✗ Not moved back — {e}")
+        return False
+    finally:
+        con.close()
+    _set_dnf_reason(kind, uid, title, "")
+    print(f"  ✓ '{title}' is back on your To-Read list.")
+    return True
+
+
+def dnf_titles(kind, user_id=None):
+    """{title} of the tenant's DNF books of `kind` (read helper; for filtering)."""
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        return {t for (t,) in con.execute("SELECT title FROM book_dnf WHERE user_id=? AND kind=?",
+                                          (uid, kind))}
+    finally:
+        con.close()
+
+
+def list_dnf(user_id=None):
+    """Every live DNF (its recommendation still exists and is unread), newest
+    first: [{kind, title, year, month, progress_pct, recorded_at}] (read helper).
+    The private reason is NOT here — see dnf_reasons."""
+    _ensure_book_dnf()
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = db_backend.connect(DB, readonly=True)
+    try:
+        out = []
+        for kind, rt in _REC_TABLE.items():
+            rows = con.execute(
+                f"SELECT d.title, d.year, d.month, d.progress_pct, d.recorded_at FROM book_dnf d "
+                f"WHERE d.user_id=? AND d.kind=? AND EXISTS (SELECT 1 FROM {rt} r "
+                f"WHERE r.user_id=d.user_id AND r.title=d.title AND r.done=0)", (uid, kind)).fetchall()
+            out += [{"kind": kind, "title": t, "year": y, "month": m, "progress_pct": p,
+                     "recorded_at": at} for (t, y, m, p, at) in rows]
+    finally:
+        con.close()
+    out.sort(key=lambda r: (r["year"], r["month"] or 0, r["recorded_at"]), reverse=True)
+    return out
+
+
+def dnf_reasons(user_id=None):
+    """{(kind, title): reason} of the tenant's private DNF reasons (read helper)."""
+    uid = user_id or db_backend.DEFAULT_USER_ID
+    con = _notes_connect()
+    try:
+        rows = con.execute("SELECT kind, title, note FROM book_notes WHERE user_id=? AND read_id=?",
+                           (uid, DNF_NOTE_ID)).fetchall()
+    finally:
+        con.close()
+    return {(k, t): n for k, t, n in rows}
 
 
 def _current_read_title(con, uid, kind):
@@ -1714,6 +1902,7 @@ _ensure_score_anchors()
 _ensure_series_meta()
 _ensure_checkpoints()
 _ensure_book_reads()
+_ensure_book_dnf()
 
 
 def _valid_genres(con, uid=None):

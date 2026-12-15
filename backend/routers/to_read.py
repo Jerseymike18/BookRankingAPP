@@ -572,6 +572,8 @@ def get_read_queue(blurbs: bool = True,
         (user_id,)
     ).fetchall()
     con.close()
+    dnf = db_write.dnf_titles("fiction", user_id=user_id)   # off To-Read while DNF
+    rows = [r for r in rows if r[0] not in dnf]
 
     # Where each predicted WA would land in the Tier List today (presentation of
     # the served `wa`; the banding is the engine's, see _tier_lookup).

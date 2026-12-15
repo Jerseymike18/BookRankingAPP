@@ -10,6 +10,7 @@ import type {
   RepredictPoll,
   BookRead,
   BookNotes,
+  DnfBook,
 } from "../types";
 import { slugify } from "../slug";
 import { API, STATIC, type ServerToken, apiFetch, assertWritable, base, getJSON } from "./http";
@@ -367,4 +368,44 @@ export async function saveNote(kind: BookKind, title: string, note: string, read
     const data = await res.json().catch(() => ({}));
     throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
   }
+}
+
+/* ── Did not finish (own shelf only; never on a public or static view) ───── */
+
+export async function fetchDnf(): Promise<DnfBook[]> {
+  if (STATIC) return [];
+  const res = await apiFetch(`${API}/api/dnf`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return (await res.json()).books;
+}
+
+export interface DnfInput {
+  year: number;
+  month?: number | null;
+  progress_pct?: number | null;
+  reason?: string | null;
+}
+
+async function dnfWrite(method: "POST" | "DELETE", url: string, body?: unknown): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
+  }
+}
+
+/** Mark an unrated to-read book did-not-finish (it keeps its prediction). */
+export function markDnf(kind: BookKind, title: string, input: DnfInput): Promise<void> {
+  return dnfWrite("POST", `${API}/api/dnf`, { kind, title, ...input });
+}
+
+/** Move a DNF book back to To-Read. */
+export function unmarkDnf(kind: BookKind, title: string): Promise<void> {
+  const q = new URLSearchParams({ kind, title });
+  return dnfWrite("DELETE", `${API}/api/dnf?${q}`);
 }

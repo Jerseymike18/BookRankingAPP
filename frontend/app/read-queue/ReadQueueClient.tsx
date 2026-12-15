@@ -2,6 +2,7 @@
 
 import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
+import DnfButton from "@/components/DnfButton";
 import ToReadList, { type LengthOptions } from "./ToReadList";
 import React, { useState, useCallback, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -375,6 +376,7 @@ function RecExpandedPanel({
             </>
           )}
 
+          {!editing && !deleteConfirm && <DnfButton kind="fiction" title={rec.title} onDone={onDelete} />}
           {!editing && (!deleteConfirm ? (
             <button
               onClick={() => setDeleteConfirm(true)}

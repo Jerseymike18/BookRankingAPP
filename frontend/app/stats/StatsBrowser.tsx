@@ -1,5 +1,6 @@
 "use client";
 
+import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
 import EmptyState from "@/components/EmptyState";
 import { useMemo, useState } from "react";
@@ -121,6 +122,7 @@ export default function StatsBrowser({
               />
             )}
           />
+          <DnfYearCount year={sel.year} className="mt-3" />
         </div>
       )}
 

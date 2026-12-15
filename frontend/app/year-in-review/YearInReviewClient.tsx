@@ -1,5 +1,6 @@
 "use client";
 
+import DnfYearCount from "@/components/DnfYearCount";
 import { readIn } from "@/lib/reads";
 import { useEffect, useMemo, useState } from "react";
 import BookCover, { CoverScore } from "@/components/BookCover";
@@ -103,6 +104,8 @@ export default function YearInReviewClient({
           className="mb-8"
         />
       )}
+
+      <DnfYearCount year={year} className="-mt-4 mb-6" />
 
       {/* Headline numbers */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">

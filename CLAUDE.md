@@ -50,7 +50,11 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    reads it; guard `test_rereads.py`), `book_notes` (the reader's PRIVATE notes, one per
    read — never on a public profile, guest link or the showcase, only in the reader's OWN
    export; on local SQLite they live in the gitignored `private.db`, **never in
-   `books.db`**, which is committed to a public repo; guard `test_notes.py`), and the operational
+   `books.db`**, which is committed to a public repo; guard `test_notes.py`), `book_dnf`
+   (did-not-finish: an unrated to-read book abandoned — its recommendation row and
+   prediction are untouched, it leaves To-Read / Up Next / the to-read export, never
+   counts as read, and the engine never reads it; the optional reason is private and
+   lives in the notes store, not this table; guard `test_dnf.py`), and the operational
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.
@@ -293,7 +297,7 @@ the engine) [→ *Genre recommendation*]:
 
 ## Pages (frontend/app/)
 
-Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` ·
+Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
 `stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
