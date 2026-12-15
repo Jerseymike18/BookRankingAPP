@@ -1227,6 +1227,9 @@ def dnf_titles(kind, user_id=None):
         con.close()
 
 
+# Never join two tables on user_id (one alias.user_id = another): on Postgres the
+# older tables hold it as uuid and the newer ones as text, and uuid = text is an
+# error there (SQLite doesn't care). Bind each table's user_id to the parameter.
 def list_dnf(user_id=None):
     """Every live DNF (its recommendation still exists and is unread), newest
     first: [{kind, title, year, month, progress_pct, recorded_at}] (read helper).
@@ -1240,7 +1243,7 @@ def list_dnf(user_id=None):
             rows = con.execute(
                 f"SELECT d.title, d.year, d.month, d.progress_pct, d.recorded_at FROM book_dnf d "
                 f"WHERE d.user_id=? AND d.kind=? AND EXISTS (SELECT 1 FROM {rt} r "
-                f"WHERE r.user_id=d.user_id AND r.title=d.title AND r.done=0)", (uid, kind)).fetchall()
+                f"WHERE r.user_id=? AND r.title=d.title AND r.done=0)", (uid, kind, uid)).fetchall()
             out += [{"kind": kind, "title": t, "year": y, "month": m, "progress_pct": p,
                      "recorded_at": at} for (t, y, m, p, at) in rows]
     finally:
@@ -1392,9 +1395,9 @@ def reading_now(kind, user_id=None):
         rows = con.execute(
             f"SELECT d.title, d.started_on FROM reading_dates d WHERE d.user_id=? AND d.kind=? "
             f"AND d.read_id IS NULL AND d.started_on IS NOT NULL AND d.finished_on IS NULL "
-            f"AND EXISTS (SELECT 1 FROM {rt} r WHERE r.user_id=d.user_id AND r.title=d.title AND r.done=0) "
-            f"AND NOT EXISTS (SELECT 1 FROM book_dnf x WHERE x.user_id=d.user_id AND x.kind=d.kind "
-            f"AND x.title=d.title)", (uid, kind)).fetchall()
+            f"AND EXISTS (SELECT 1 FROM {rt} r WHERE r.user_id=? AND r.title=d.title AND r.done=0) "
+            f"AND NOT EXISTS (SELECT 1 FROM book_dnf x WHERE x.user_id=? AND x.kind=d.kind "
+            f"AND x.title=d.title)", (uid, kind, uid, uid)).fetchall()
     finally:
         con.close()
     return sorted(((t, s) for t, s in rows), key=lambda r: (r[1], r[0]))
