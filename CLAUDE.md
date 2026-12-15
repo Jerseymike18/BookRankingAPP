@@ -81,7 +81,7 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` washes every book card with the
    book's own cover — since 2026-12-14 (owner) a faded, softly blurred IMAGE of the
    cover (`CoverTintWash`, `.cover-art-wash`), no longer its sampled colour — (library, series, To-Read, Predict, Year in Review and
-   Delta Log rows, Timeline year cards by their best book, search results, the reading cards atop Stats)
+   Delta Log rows, Timeline year cards by their best book, search results, the reading cards atop Stats, the top-3 podium — owner 2026-12-14)
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
    The **genre bands** in the Stats year chart (owner, 2026-12-13) reuse palette hues

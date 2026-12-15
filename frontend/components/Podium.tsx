@@ -1,6 +1,7 @@
 "use client";
 
 import BookCover from "@/components/BookCover";
+import { CoverTintWash } from "@/lib/cover-tint";
 
 export type PodiumEntry = {
   key: string;
@@ -43,6 +44,7 @@ export function Podium({ entries, caption }: {
           className={`podium-place${places[i] === 1 ? " is-first" : ""}`}
           aria-label={`#${places[i]} ${e.title} by ${e.author}, ${e.score}`}
         >
+          <CoverTintWash title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} under fade="down" />
           <span className="podium-cover">
             <BookCover title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} className="w-full" />
             <span className="wa-badge podium-badge" style={{ background: e.fill }}>{e.score}</span>

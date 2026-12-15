@@ -410,13 +410,13 @@ select:not([multiple]):not([size]) {
    a little, at the --tint-row strength (Appearance's cover-tint setting and
    plain covers still govern it), fading out across the card. */
 .cover-art-wash { overflow: hidden; }
-.cover-art-wash.is-right { -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 100%); }
-.cover-art-wash.is-down  { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%); }
+.cover-art-wash.is-right { -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); }
+.cover-art-wash.is-down  { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.65) 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.65) 60%, transparent 100%); }
 .cover-art-wash-img {
   position: absolute; inset: -16px;
   background-size: cover; background-position: center 35%;
-  filter: blur(6px) saturate(1.15);
-  opacity: calc(var(--tint-row) * 1.4);
+  filter: blur(4px) saturate(1.2);
+  opacity: calc(var(--tint-row) * 2);
 }
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
 .detail-hero-tinted {
@@ -1078,8 +1078,12 @@ select:not([multiple]):not([size]) {
   min-width: 0;
   text-align: center;
   border-radius: 0.75rem;
-  padding: 0.25rem;
+  padding: 0.5rem 0.25rem 0.5rem;
   transition: transform 150ms ease-out;
+  /* Its cover's faded backdrop paints underneath (CoverTintWash). */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 .podium-place:hover { transform: translateY(-2px); }
 .podium-place:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
