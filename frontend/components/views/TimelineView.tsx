@@ -1,19 +1,21 @@
 "use client";
 
 import EmptyState from "@/components/EmptyState";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
 import { type TypeScope } from "@/lib/scope";
+import { mergeTimelines } from "@/lib/timeline-merge";
 import { KindTitle, KindSwitchProvider } from "@/components/Switches";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
 
-/** One book in a year card's strip (title + author for the cover, its WA). */
-export type YearBook = { title: string; author: string; wa: number };
+/** One book in a year card's strip (title + author for the cover, its WA, and
+ *  its track — the All books shelf mixes both). */
+export type YearBook = { title: string; author: string; wa: number; kind?: BookKind };
 
 /** Open a book's detail sheet (TimelineSingle owns the sheet). */
-type OpenBook = (b: { title: string; author: string; wa?: number | null }) => void;
+type OpenBook = (b: { title: string; author: string; wa?: number | null; kind?: BookKind }) => void;
 
 /* ── Year chapter cards ───────────────────────────────────────────────────
    Newest year first: the year as the headline, how many books and their
@@ -311,7 +313,7 @@ function MonthlyTable({
 }: {
   months: TimelineMonthRow[];
   categories: string[];
-  monthBooks?: Record<string, TimelineMonthBook[]>;
+  monthBooks?: Record<string, (TimelineMonthBook & { kind?: BookKind })[]>;
   onOpen: OpenBook;
 }) {
   const headers = [
@@ -442,11 +444,16 @@ function TimelineSingle({
   booksByYear = {},
 }: {
   data: TimelineResponse;
-  kind?: BookKind;
+  /** "all" = both tracks combined (mergeTimelines): no category breakdowns. */
+  kind?: TypeScope;
   booksByYear?: Record<number, YearBook[]>;
 }) {
   const [sheet, setSheet] = useState<SheetBook | null>(null);
-  const openBook: OpenBook = (b) => setSheet({ kind, title: b.title, author: b.author, wa: b.wa ?? undefined });
+  const all = kind === "all";
+  const openBook: OpenBook = (b) => setSheet({
+    kind: b.kind ?? (kind === "nonfiction" ? "nonfiction" : "fiction"),
+    title: b.title, author: b.author, wa: b.wa ?? undefined,
+  });
   if (data.rows.length === 0) {
     return (
       <div>
@@ -481,32 +488,42 @@ function TimelineSingle({
       <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
 
-      {/* By year */}
-      <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
-        By year
-      </h2>
-      {/* The table carries the exact figures (books, avg WA, category averages,
-          words); the line chart is the one picture of how the categories trend.
-          Bar charts that only restated table columns were dropped. */}
-      <TimelineTable rows={data.rows} categories={data.categories} />
-      <LineChart
-        points={data.rows.map((r) => ({ ...r, label: String(r.year) }))}
-        categories={data.categories}
-        title="Category averages per year"
-      />
+      {/* By year — per track only: fiction and nonfiction score different
+          categories, so All books has no category table or chart. */}
+      {all ? (
+        <p className="text-sm -mt-6 mb-10" style={{ color: "var(--color-muted)" }}>
+          Category trends by year and month are on the Fiction and Nonfiction shelves.
+        </p>
+      ) : (
+        <>
+          <h2 className="section-title mb-4" style={{ color: "var(--color-ink)" }}>
+            By year
+          </h2>
+          {/* The table carries the exact figures (category averages, words);
+              the line chart is the one picture of how the categories trend. */}
+          <TimelineTable rows={data.rows} categories={data.categories} />
+          <LineChart
+            points={data.rows.map((r) => ({ ...r, label: String(r.year) }))}
+            categories={data.categories}
+            title="Category averages per year"
+          />
+        </>
+      )}
 
       {/* By month */}
-      <h2 className="section-title mb-1 mt-12" style={{ color: "var(--color-ink)" }}>
+      <h2 className={`section-title mb-1 ${all ? "" : "mt-12"}`} style={{ color: "var(--color-ink)" }}>
         By month
       </h2>
       {hasMonths ? (
         <>
           <MonthlyTable months={months} categories={data.categories} monthBooks={data.month_books} onOpen={openBook} />
-          <LineChart
-            points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
-            categories={data.categories}
-            title="Category averages per month"
-          />
+          {!all && (
+            <LineChart
+              points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
+              categories={data.categories}
+              title="Category averages per month"
+            />
+          )}
         </>
       ) : (
         <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>
@@ -519,38 +536,42 @@ function TimelineSingle({
 }
 
 /* ── Timeline view (wrapper) ──────────────────────────────────────────────
-   Fiction / Nonfiction toggle only — no "All". The per-year / per-month tables
-   and charts use each track's own category schema and WA scale, and there is
-   no combined-timeline endpoint, so a merged view would mix scales or require
-   reimplementing the backend aggregation. Default is Fiction (from ?type=). */
+   All books / Fiction / Nonfiction. All books (the default) combines both
+   tracks — counts add, averages are book-weighted means of each track's own
+   (lib/timeline-merge.ts) — and leaves out the category breakdowns, which use
+   each track's own schema and live on the two single-track shelves. */
 
 export default function TimelineView({
   fiction,
   nonfiction,
-  initialType = "fiction",
+  initialType = "all",
   booksByYear,
 }: {
   fiction: TimelineResponse;
   nonfiction: TimelineResponse;
   initialType?: TypeScope;
-  booksByYear?: { fiction: Record<number, YearBook[]>; nonfiction: Record<number, YearBook[]> };
+  booksByYear?: { fiction: Record<number, YearBook[]>; nonfiction: Record<number, YearBook[]>; all?: Record<number, YearBook[]> };
 }) {
-  const [type, setType] = useState<TypeScope>(initialType === "nonfiction" ? "nonfiction" : "fiction");
-  const isNon = type === "nonfiction";
+  const [type, setType] = useState<TypeScope>(initialType);
+  const merged = useMemo(() => {
+    const m = mergeTimelines(fiction, nonfiction);
+    return { ...m, categories: [] as string[] };
+  }, [fiction, nonfiction]);
+  const fCount = fiction.rows.reduce((n, r) => n + r.books, 0);
+  const nCount = nonfiction.rows.reduce((n, r) => n + r.books, 0);
   return (
     <div>
       <KindSwitchProvider
-        value={isNon ? "nonfiction" : "fiction"}
+        value={type}
         onChange={setType}
-        counts={{
-          fiction: fiction.rows.reduce((n, r) => n + r.books, 0),
-          nonfiction: nonfiction.rows.reduce((n, r) => n + r.books, 0),
-        }}
+        includeAll
+        counts={{ all: fCount + nCount, fiction: fCount, nonfiction: nCount }}
       >
         <TimelineSingle
-          data={isNon ? nonfiction : fiction}
-          kind={isNon ? "nonfiction" : "fiction"}
-          booksByYear={booksByYear?.[isNon ? "nonfiction" : "fiction"]}
+          key={type}
+          data={type === "all" ? merged : type === "nonfiction" ? nonfiction : fiction}
+          kind={type}
+          booksByYear={booksByYear?.[type]}
         />
       </KindSwitchProvider>
     </div>

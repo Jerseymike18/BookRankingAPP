@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { moreReadKind } from "@/lib/scope";
+import { moreReadKind, type TypeScope } from "@/lib/scope";
 import { parseSetting, SHELF_COOKIE } from "@/lib/appearance";
 import type { BookKind } from "@/lib/types";
 
@@ -17,4 +17,11 @@ export async function openingShelf(
 ): Promise<BookKind> {
   const pref = parseSetting("shelf", (await cookies()).get(SHELF_COOKIE)?.value);
   return pref === "auto" ? moreReadKind(fiction, nonfiction) : pref;
+}
+
+/** For a page with an "All books" shelf (Timeline): the reader's Default shelf
+ *  if they chose one, else All books. */
+export async function openingShelfOrAll(): Promise<TypeScope> {
+  const pref = parseSetting("shelf", (await cookies()).get(SHELF_COOKIE)?.value);
+  return pref === "auto" ? "all" : pref;
 }

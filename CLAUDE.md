@@ -316,7 +316,10 @@ Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `re
 `stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` ·
 `u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
-`timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`.
+`timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
+(Timeline's also has an "All books" shelf, its default: both tracks combined via
+`lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,
+no category breakdowns).
 `/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,
 whose top is the Reading panel (`ReadingView.tsx`).
 
