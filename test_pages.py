@@ -60,6 +60,23 @@ def main():
                           "number_of_pages_median": 320, "edition_count": 40}],
                         "A Canticle for Leibowitz", "Walter M. Miller Jr.") == 320)
     check("pick: no match → None", pl.pick_pages(docs, "Dune Messiah", "Frank Herbert") is None)
+    one = lambda title, author, pages=100, eds=5: [{"title": title, "author_name": author,
+                                                     "number_of_pages_median": pages, "edition_count": eds}]
+    check("pick: an apostrophe is dropped, never spaced",
+          pl._norm("Ender's Game") == "enders game" == pl._norm("Ender\u2019s Game")
+          and pl.pick_pages(one("Ender\u2019s Game", ["Orson Scott Card"], 349), "Ender's Game", "Orson Scott Card") == 349)
+    check("pick: Open Library's series prefix is looked past",
+          pl.pick_pages(one("Star Wars - Thrawn Trilogy - Heir to the Empire", ["Timothy Zahn"], 410),
+                        "Heir to the Empire", "Timothy Zahn") == 410)
+    check("pick: the surname may sit anywhere in the catalogue's name",
+          pl.pick_pages(one("Don Quixote", ["Miguel de Cervantes Saavedra"], 668), "Don Quixote", "Miguel de Cervantes") == 668)
+    check("pick: spacing is ignored (Light Bringer = Lightbringer)",
+          pl.pick_pages(one("Light Bringer", ["Pierce Brown"], 682), "Lightbringer", "Pierce Brown") == 682)
+    check("pick: a different book in the series is still no match",
+          pl.pick_pages(one("Star Wars - Thrawn Trilogy - The Last Command", ["Timothy Zahn"], 432),
+                        "Heir to the Empire", "Timothy Zahn") is None)
+    check("pick: the query keeps the title as written",
+          pl._query_title("Ender's Game: Special Edition") == "Ender's Game")
 
     import shelf_export as se
     r = se.build_rows(read=[{"title": "A", "author": "B", "score": 8.0, "year_read": 2026, "pages": 504}],
@@ -97,6 +114,11 @@ def main():
     db_write.record_looked_up_pages("fiction", rec[0], None, user_id=SEED)
     missing = {(k, t) for k, t, _ in db_write.books_missing_pages(user_id=SEED)}
     check("a miss is recorded, so it isn't asked again", ("fiction", rec[0]) not in missing)
+    check("…unless the lookup improved after it: an older miss is asked once more",
+          ("fiction", rec[0]) in {(k, t) for k, t, _ in db_write.books_missing_pages(
+              user_id=SEED, retry_misses_before="2999-01-01T00:00:00+00:00")}
+          and ("fiction", rec[0]) not in {(k, t) for k, t, _ in db_write.books_missing_pages(
+              user_id=SEED, retry_misses_before="2000-01-01T00:00:00+00:00")})
     check("a cleared book is asked again", ("fiction", read) in missing)
 
     import auth
@@ -107,6 +129,8 @@ def main():
     pf.PAUSE_S = 0
     pl_lookup = pl.lookup_pages
     pl.lookup_pages = lambda t, a: (calls.append(t), 321)[1]
+    pf_cutoff = pl.MISS_RETRY_BEFORE
+    pl.MISS_RETRY_BEFORE = "2000-01-01T00:00:00+00:00"   # only never-looked-up books here
     try:
         with TestClient(bm.app) as c:
             before = {b["title"]: b["wa"] for b in c.get("/api/books").json()["books"]}
@@ -139,6 +163,7 @@ def main():
             check("a rename keeps the count", db_write.pages_by_title("fiction", user_id=SEED).get(read + " (Renamed)") == 777)
     finally:
         pl.lookup_pages = pl_lookup
+        pl.MISS_RETRY_BEFORE = pf_cutoff
         shutil.rmtree(tmp, ignore_errors=True)
 
     print(f"  ALL {COUNT[0]} PAGE CHECKS PASSED" if not FAILS else f"  {len(FAILS)} FAILED")

@@ -2321,15 +2321,18 @@ def pages_by_title(kind, user_id=None):
     return {t: int(p) for t, p in rows}
 
 
-def books_missing_pages(user_id=None, limit=None):
+def books_missing_pages(user_id=None, limit=None, retry_misses_before=None):
     """[(kind, title, author)] of library and To-Read books never looked up
-    (no book_pages row at all), library first (read helper)."""
+    (no book_pages row at all), library first (read helper). With
+    `retry_misses_before` (an ISO time), a miss ("none") recorded before then
+    counts as never looked up too — so an improved lookup gets one more try."""
     _ensure_book_pages()
     uid = user_id or db_backend.DEFAULT_USER_ID
     con = db_backend.connect(DB, readonly=True)
     try:
-        seen = {(k, t) for k, t in con.execute(
-            "SELECT kind, title FROM book_pages WHERE user_id=?", (uid,)).fetchall()}
+        seen = {(k, t) for k, t, src, at in con.execute(
+            "SELECT kind, title, source, checked_at FROM book_pages WHERE user_id=?", (uid,)).fetchall()
+            if not (retry_misses_before and src == "none" and (at or "") < retry_misses_before)}
         out = []
         for kind, lib, rec in (("fiction", "books", "recommendations"),
                                ("nonfiction", "nonfiction_books", "nonfiction_recommendations")):
