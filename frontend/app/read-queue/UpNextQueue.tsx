@@ -6,7 +6,7 @@ import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo } from "react";
 import type { BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
 import { saveQueue, saveNonfictionQueue, addSeriesToQueue } from "@/lib/api";
-import { seriesLabel } from "@/lib/format";
+import { pagesLabel, seriesLabel } from "@/lib/format";
 import { ProgressBar } from "@/components/ProgressBar";
 import Glyph from "@/components/Glyph";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -217,6 +217,9 @@ function QueueCard({
               ) : null}
             </p>
           )}
+          {rec?.pages ? (
+            <p className="text-[11px] mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>{pagesLabel(rec.pages)}</p>
+          ) : null}
         </div>
 
         {/* Genre + words */}
