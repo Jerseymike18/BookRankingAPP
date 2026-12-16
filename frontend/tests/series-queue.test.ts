@@ -67,3 +67,17 @@ describe("sortSeries", () => {
     expect([1, 2, 3, 4].map((n) => inCountBand(n, "2–3 books"))).toEqual([false, true, true, false]);
   });
 });
+
+it("reverses mood and average series orders independently, leaving missing scores last", () => {
+  const groups = groupSeries([
+    { ...rec("First", "Alpha", 1, 7, null, "Nonfiction"), moodScore: 9 },
+    { ...rec("Second", "Beta", 1, 8, null, "Nonfiction"), moodScore: 6 },
+    rec("Third", "Unknown", 1, null, null, "Nonfiction"),
+  ]);
+  const order = (field: "avg" | "mood", dir: "asc" | "desc") =>
+    sortSeries(groups, field, dir).map(g => g.name);
+  expect(order("mood", "asc")).toEqual(["Beta", "Alpha", "Unknown"]);
+  expect(order("mood", "desc")).toEqual(["Alpha", "Beta", "Unknown"]);
+  expect(order("avg", "asc")).toEqual(["Alpha", "Beta", "Unknown"]);
+  expect(order("avg", "desc")).toEqual(["Beta", "Alpha", "Unknown"]);
+});

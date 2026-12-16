@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 1 • Task 1 release.** Branch `dev/prediction-speed` from `88d6718`.
+**Phase 1 • Task 2 locally verified.** Branch `dev/to-read-sorting` follows `dev/prediction-speed`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public smoke test pending. This runtime still has the previous network policy.
-Task 2 authorized. Work locally on dev/to-read-sorting. Task 1 follow-up tests and ambiguity guard are local.
+Task 1 follow-up 634c377 and Task 2 are local only. Next check the three live domains in a runtime using the published allowlist. Confirm release scope before pushing.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -35,7 +35,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [x] | [x] |
 | 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
 | 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
-| 08 Resolve legacy title-only ambiguity and verify same-title works end to end | [ ] | [ ] | [ ] |
+| 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [ ] | [ ] |
+| 08b Support distinct durable identities for same-title works | [ ] | [ ] | [ ] |
 | 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
 | 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
 | 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [x] |
@@ -52,7 +53,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 21b Repeat live samples and set uncached targets | [ ] | [ ] | — |
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
-| Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [ ] | [ ] | [ ] |
+| Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [ ] | [ ] |
 
 ## Later phases • deferred
 
@@ -93,3 +94,5 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - Local follow-up • Playwright passed Stop, retry after abort, Undo with SQLite removal, delayed first of five, nonfiction and series refresh. Disposable finish preserved 6.50 predicted vs 8.00 actual, then updated a peer to 7.6214.
 - Same-title discovery rejects ambiguous or conflicting attribution. An unattributed legacy entry with multiple known authors is blocked. Separate durable identities for same-title works remain open.
 - On the tracked database, missing conversion state changed 487 scores and 455 ranks. Simulating the already-converted flag on a disposable copy matched all 594 exported fiction components, scores and ranks. No production flag changed. Uncached targets await ordinary-use samples.
+- Public smoke test repeat • CONNECT 403 on /try, showcase /read-queue and Railway /health. Runtime source version differs from published. Only api.anthropic.com is active among custom hosts.
+- Task 2 • 219 frontend tests and TypeScript passed. Chromium at 390 px on disposable data verified high→low toggles (fiction 9.28→3.67, nonfiction 8.50→6.03), mood activation and reset on both shelves, and 113 fiction series (9.07→3.81). No nonfiction series in the sample. Synthetic series tests cover both directions and missing scores. Wrapped mood controls to prevent adjacent labels blocking taps.

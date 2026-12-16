@@ -42,7 +42,7 @@ function MoodDial({
         transition: "background 150ms, border-color 150ms",
       }}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span
           className="text-sm font-semibold leading-tight"
           style={{ color: active ? "var(--color-sage)" : "var(--color-ink)", fontFamily: "var(--font-display)" }}

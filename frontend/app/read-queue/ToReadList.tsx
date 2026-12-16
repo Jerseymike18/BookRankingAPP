@@ -1,5 +1,6 @@
 "use client";
 
+import { bookSortValue, sortBooks } from "@/lib/to-read-sort";
 import { SeriesQueueList } from "@/components/SeriesQueueList";
 import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
 import { KindTitle, ViewModeButtons } from "@/components/Switches";
@@ -59,18 +60,6 @@ function moodScoreFor(rec: ToReadRec, active: Record<string, number>): number | 
 /** "mood" | "wa" | "upside", a category name, or "comp:<Component>". */
 type SortField = string;
 type SortDir = "desc" | "asc";
-
-function sortValue(rec: ToReadRec, moodScore: number | null, field: SortField): number {
-  if (field === "mood") return moodScore ?? -Infinity;
-  if (field === "wa") return rec.wa ?? -Infinity;
-  // Upside = a good outcome (~76th percentile), not the interval ceiling. The
-  // point estimate under-rates the top (regression to the mean), so ranking by
-  // upside surfaces under-predicted candidates — at a result you'd beat ~1 in 4,
-  // not the ~1-in-10 best case. Falls back to the point.
-  if (field === "upside") return rec.upside ?? rec.wa ?? -Infinity;
-  if (field.startsWith("comp:")) return rec.components?.[field.slice(5)] ?? 0;
-  return (rec.category_avgs ?? {})[field] ?? 0;
-}
 
 export default function ToReadList<R extends ToReadRec>({
   kind,
@@ -202,16 +191,11 @@ export default function ToReadList<R extends ToReadRec>({
     else { setSortField(field); setSortDir("desc"); }
   }
 
-  const sortedResults = useMemo(() => {
-    const mult = sortDir === "desc" ? -1 : 1;
-    return [...results].sort((a, b) => {
-      // Mood sort with no moods dialed up falls back to predicted-rank order.
-      if (sortField === "mood" && !hasMoods) {
-        return (a.rec.predicted_rank ?? Infinity) - (b.rec.predicted_rank ?? Infinity);
-      }
-      return mult * (sortValue(a.rec, a.moodScore, sortField) - sortValue(b.rec, b.moodScore, sortField));
-    });
-  }, [results, sortField, sortDir, hasMoods]);
+  const fallback = sortField === "mood" && !hasMoods;
+  const sortedResults = useMemo(
+    () => sortBooks(results, sortField, sortDir, hasMoods),
+    [results, sortField, sortDir, hasMoods],
+  );
 
   const dropRow = (title: string) => setDeletedTitles((prev) => new Set([...prev, title]));
   // An undone DNF puts its row back.
@@ -343,19 +327,19 @@ export default function ToReadList<R extends ToReadRec>({
                 items={sortedResults}
                 sortOptions={[
                   ...(hasMoods ? [{ id: "mood" as SortField, label: "Mood" }] : []),
-                  { id: "wa" as SortField, label: "Pred WA" },
+                  { id: "wa" as SortField, label: kind === "fiction" ? "Pred WA" : "Pred TA" },
                   { id: "upside" as SortField, label: "Upside" },
                 ]}
                 sortCategories={sortCategories}
-                onSetSort={({ key, dir }) => { setSortField(key); setSortDir(dir); }}
-                sortField={sortField}
+                onSetSort={({ key, dir }) => {
+                  // Changing direction on the fallback should still follow future moods.
+                  if (!(fallback && key === "wa")) setSortField(key);
+                  setSortDir(dir);
+                }}
+                sortField={fallback ? "wa" : sortField}
                 sortDir={sortDir}
                 onSort={handleSortClick}
-                sortValue={({ rec, moodScore }, f) =>
-                  f === "mood" ? moodScore : f === "wa" ? rec.wa ?? null : f === "upside" ? rec.upside ?? null
-                    : f.startsWith("comp:") ? rec.components?.[f.slice(5)] ?? null
-                    : (rec.category_avgs ?? {})[f] ?? null
-                }
+                sortValue={bookSortValue}
                 expandedTitle={expandedTitle}
                 onToggle={(t) => setExpandedTitle(expandedTitle === t ? null : t)}
                 interval={rowInterval}
