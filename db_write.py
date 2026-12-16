@@ -5120,3 +5120,20 @@ if __name__ == "__main__":
     # update_queue(["Endymion", "The Republic of Thieves", "Red Seas Under Red Skies"])
 
     print("\n(Edit the examples at the bottom of this file to make real changes.)")
+
+
+def record_review_status(path, job_id, result):
+    """Persist an advisory review outcome in the private host-local status DB."""
+    from contextlib import closing
+    import json
+    import os
+    import sqlite3
+    import time
+
+    with closing(sqlite3.connect(path, timeout=0.1)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, owner INTEGER, stamp REAL, result TEXT)")
+        db.execute("INSERT OR REPLACE INTO jobs VALUES (?, ?, ?, ?)",
+                   (job_id, os.getpid(), time.time(), json.dumps(result)))
+        db.execute("DELETE FROM jobs WHERE stamp < ? OR rowid IN "
+                   "(SELECT rowid FROM jobs ORDER BY rowid DESC LIMIT -1 OFFSET 512)",
+                   (time.time() - 900,))

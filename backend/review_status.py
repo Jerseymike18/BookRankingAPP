@@ -26,13 +26,8 @@ def _id(key):
 
 def record(key, result):
     try:
-        with closing(sqlite3.connect(_path(), timeout=0.1)) as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, owner INTEGER, stamp REAL, result TEXT)")
-            db.execute("INSERT OR REPLACE INTO jobs VALUES (?, ?, ?, ?)",
-                       (_id(key), os.getpid(), time.time(), json.dumps(result)))
-            db.execute("DELETE FROM jobs WHERE stamp < ? OR rowid IN "
-                       "(SELECT rowid FROM jobs ORDER BY rowid DESC LIMIT -1 OFFSET 512)",
-                       (time.time() - 900,))
+        from db_write import record_review_status
+        record_review_status(_path(), _id(key), result)
         return True
     except (OSError, sqlite3.Error, TypeError, AttributeError):
         return False
