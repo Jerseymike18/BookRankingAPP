@@ -15,7 +15,7 @@ import json
 import re
 import db_backend
 from fastapi import APIRouter, HTTPException, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 import db_loader
 import db_write
@@ -211,12 +211,12 @@ def edit_recommendation_metadata(title: str, req: core.BookMetadataRequest,
 
 @router.delete("/api/recommendations/{title}")
 def delete_recommendation(title: str,
-                          user_id: str = Depends(auth.get_current_user_id)):
+                          user_id: str = Depends(auth.get_current_user_id), save_id: Optional[str] = None):
     """Permanently delete a TBR recommendation via db_write.delete_recommendation."""
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            ok = db_write.delete_recommendation(title, user_id=user_id)
+            ok = db_write.delete_recommendation(title, user_id=user_id, save_id=save_id)
     except Exception as e:
         raise core._server_error(e)
     out = buf.getvalue().strip()
@@ -693,6 +693,7 @@ def get_read_queue(blurbs: bool = True,
     return {"recommendations": result, "genres": genres}
 
 class SaveRecommendationRequest(BaseModel):
+    save_id: Optional[str] = Field(default=None, min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9-]+$")
     title: str
     genre: str
     author: str
@@ -866,7 +867,7 @@ def save_recommendation(req: SaveRecommendationRequest,
                 words=req.words or None,
                 blurb=blurb,
                 keywords=req.keywords or None,
-                user_id=user_id, receipt=receipt,
+                user_id=user_id, receipt=receipt, save_id=req.save_id,
             )
     except Exception as e:
         raise core._server_error(e)
@@ -875,6 +876,8 @@ def save_recommendation(req: SaveRecommendationRequest,
         msg = out.replace("✗", "").strip()
         raise HTTPException(status_code=422, detail=msg or "Could not save recommendation.")
 
+    if not receipt:
+        return {"ok": True, "message": "Save confirmed", "replayed": True}
     # Ground the saved rec in the BACKGROUND (off this response): run the deferred
     # web_search server-side and upgrade its stored scores from memory to the
     # calibrated grounded prediction. Non-blocking + best-effort — the save returns

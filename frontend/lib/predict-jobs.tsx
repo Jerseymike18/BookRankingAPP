@@ -159,6 +159,7 @@ export interface PredictRunState {
   removed: string[];
   saveResults: Record<string, string>;
   reviewIds: Record<string, string>;
+  undoing: boolean;
   saving: boolean;
   saveProgress: { done: number; total: number };
   /** Set when a reload killed a run that was still in flight. */
@@ -194,6 +195,7 @@ const EMPTY_RUN: PredictRunState = {
   removed: [],
   saveResults: {},
   reviewIds: {},
+  undoing: false,
   saving: false,
   saveProgress: { done: 0, total: 0 },
   interrupted: null,
@@ -214,7 +216,7 @@ export function isRunBusy(r: PredictRunState): boolean {
     r.scoringCount !== null ||
     r.refining.length > 0 ||
     r.repredicting.length > 0 ||
-    r.saving
+    r.saving || r.undoing
   );
 }
 
@@ -376,6 +378,11 @@ export function clearPredictJobs(): void {
   }
 }
 
+// getRandomValues also works on local development origins without randomUUID.
+function newSaveId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+}
+
 const REVIEW_QUEUED = "Saved · review queued";
 
 /** The persisted shape: the durable half of each run, plus whether it was still
@@ -399,6 +406,7 @@ export function toSnapshot(runs: AllRuns, genreTab: GenreTabState) {
     reviewIds: r.reviewIds,
     repredictErrors: r.repredictErrors,
     saved: r.saved,
+    savedNote: r.undoing ? "Removal unconfirmed. Check To-Read before retrying." : r.savedNote,
     recent: r.recent,
     busy: isRunBusy(r),
   });
@@ -471,6 +479,7 @@ export function fromSnapshot(raw: string): { runs: AllRuns; genreTab: GenreTabSt
       saveResults,
       reviewIds,
       repredictErrors: (s.repredictErrors as Record<string, string>) ?? {},
+      savedNote: typeof s.savedNote === "string" ? s.savedNote : null,
       saved: Array.isArray(s.saved) ? (s.saved as unknown[]).filter((t): t is string => typeof t === "string") : [],
       recent: Array.isArray(s.recent) ? (s.recent as unknown[]).filter((t): t is string => typeof t === "string").slice(0, RECENT_MAX) : [],
       interrupted: s.busy === true ? INTERRUPTED_MSG : null,
@@ -714,20 +723,59 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     [patch],
   );
 
+  // Retain failed titles and their IDs so another attempt can safely confirm a
+  // lost DELETE response. Never let an old operation remove a later save.
+  const removeSaved = useCallback(async (kind: BookKind, titles: string[], hide: boolean) => {
+    const before = runsRef.current[kind];
+    const done = new Set<string>();
+    const nextIds = new Map<string, string>();
+    for (const title of titles) {
+      const card = before.scored.find(x => x.title === title);
+      try {
+        await PREDICT_RUNNERS[kind].unsave(title, card?.saveId);
+        done.add(title);
+        nextIds.set(title, newSaveId());
+      } catch {
+        // Keep the last confirmed save until the reader retries.
+      }
+    }
+    patch(kind, r => {
+      const current = titles.filter(t => r.saved.includes(t) &&
+        r.scored.find(x => x.title === t)?.saveId === before.scored.find(x => x.title === t)?.saveId);
+      const removed = current.filter(t => done.has(t));
+      const failed = current.filter(t => !done.has(t));
+      const saveResults = { ...r.saveResults };
+      const reviewIds = { ...r.reviewIds };
+      for (const title of removed) {
+        delete saveResults[title];
+        delete reviewIds[title];
+      }
+      return {
+        ...r,
+        undoing: false,
+        scored: r.scored.map(x => removed.includes(x.title) ? { ...x, saveId: nextIds.get(x.title) } : x),
+        saved: r.saved.filter(t => !removed.includes(t)),
+        removed: hide ? [...new Set([...r.removed, ...removed])] : r.removed,
+        saveResults, reviewIds,
+        savedNote: failed.length
+          ? `Removal unconfirmed for ${failed.join(", ")}. Check To-Read before retrying.`
+          : hide ? null : `Removed ${removed.length} book${removed.length === 1 ? "" : "s"} from your to-read list.`,
+      };
+    });
+  }, [patch]);
+
   const removeBook = useCallback(
     (kind: BookKind, title: string) => {
-      // A card that already auto-saved is on the to-read list: ✕ takes it off.
-      if (runsRef.current[kind].saved.includes(title)) {
-        void PREDICT_RUNNERS[kind].unsave(title).catch(() => { /* already gone */ });
+      const run = runsRef.current[kind];
+      if (run.undoing) return;
+      if (run.saved.includes(title)) {
+        patch(kind, r => ({ ...r, undoing: true }));
+        void removeSaved(kind, [title], true);
+        return;
       }
-      patch(kind, (r) => ({
-        ...r,
-        removed: r.removed.includes(title) ? r.removed : [...r.removed, title],
-        saved: r.saved.filter((t) => t !== title),
-        saveResults: Object.fromEntries(Object.entries(r.saveResults).filter(([t]) => t !== title)),
-      }));
+      patch(kind, r => ({ ...r, removed: [...new Set([...r.removed, title])] }));
     },
-    [patch],
+    [patch, removeSaved],
   );
 
   const restoreAll = useCallback(
@@ -773,7 +821,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           if (g.sourcing === "hybrid") newlyGrounded += 1;
           patch(kind, (prev) => ({
             ...prev,
-            scored: prev.scored.map((x) => (x.title === r.title ? { ...g } : x)),
+            scored: prev.scored.map((x) => (x.title === r.title ? { ...g, saveId: x.saveId } : x)),
           }));
         } catch {
           // keep the memory result if the grounded refine fails
@@ -802,7 +850,21 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         const out = await measured(signal, "save", () => PREDICT_RUNNERS[kind].save(res, signal));
         if (runsRef.current[kind].removed.includes(res.title)) {
           // ✕'d while its save was in flight: take it straight back off.
-          void PREDICT_RUNNERS[kind].unsave(res.title).catch(() => {});
+          try {
+            await PREDICT_RUNNERS[kind].unsave(res.title, res.saveId);
+            const saveId = newSaveId();
+            patch(kind, r => ({
+              ...r,
+              scored: r.scored.map(x => x.saveId === res.saveId && x.title === res.title ? { ...x, saveId } : x),
+            }));
+          } catch {
+            patch(kind, r => ({
+              ...r, removed: r.removed.filter(t => t !== res.title),
+              saved: [...new Set([...r.saved, res.title])],
+              saveResults: { ...r.saveResults, [res.title]: "Saved · removal unconfirmed" },
+            }));
+            return true;
+          }
           return false;
         }
         patch(kind, (r) => ({
@@ -858,6 +920,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         refining: [],
         removed: [],
         saveResults: {},
+        reviewIds: {},
         repredictErrors: {},
         interrupted: null,
       }));
@@ -892,6 +955,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           };
         }
         if (signal.aborted) return;
+        if (!res.error) res = { ...res, saveId: newSaveId() };
         results.push(res);
         patch(kind, (r) => ({
           ...r,
@@ -1086,7 +1150,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           trackCard(signal, fresh.components);
           patch(kind, (prev) => ({
             ...prev,
-            scored: prev.scored.map((x) => (x.title === title ? { ...fresh } : x)),
+            scored: prev.scored.map((x) => (x.title === title ? { ...fresh, saveId: x.saveId } : x)),
           }));
           const saved = runsRef.current[kind].saveResults[title];
           if (saved && !saved.startsWith("Error")) {
@@ -1169,21 +1233,12 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
    *  The cards stay (unsaved), so Save can put them back. */
   const undoSaved = useCallback(
     (kind: BookKind) => {
-      const titles = runsRef.current[kind].saved;
-      if (titles.length === 0) return;
-      patch(kind, (r) => ({
-        ...r,
-        saved: [],
-        saveResults: Object.fromEntries(Object.entries(r.saveResults).filter(([t]) => !titles.includes(t))),
-        savedNote: `Removed ${titles.length} book${titles.length === 1 ? "" : "s"} from your to-read list.`,
-      }));
-      // One at a time: each removal also rewrites the Up Next list, and
-      // overlapping rewrites could put a removed title back.
-      void (async () => {
-        for (const t of titles) await PREDICT_RUNNERS[kind].unsave(t).catch(() => {});
-      })();
+      const run = runsRef.current[kind];
+      if (!run.saved.length || isRunBusy(run)) return;
+      patch(kind, r => ({ ...r, undoing: true, savedNote: "Removing saved books…" }));
+      void removeSaved(kind, run.saved, false);
     },
-    [patch],
+    [patch, removeSaved],
   );
 
   /** Re-predict ONE saved book from the read-queue, in the background.

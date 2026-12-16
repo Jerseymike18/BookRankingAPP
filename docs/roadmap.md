@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 1 • Task 3a verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Phase 1 • Task 3 verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next verify lost save acknowledgements and Undo failures. Task 3 is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next check same-title cache identities. Task 3 is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -55,7 +55,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
 | Task 3a • resume review tracking after a reload without submitting another save | [x] | [ ] | [ ] |
-| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [ ] | [ ] | [ ] |
+| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [ ] | [ ] |
 
 ## Later phases • deferred
 
@@ -112,3 +112,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - Task 3a • 221 frontend tests and TypeScript passed. Six disposable Chromium
   flows passed, including a simulated queued review restored after reload with
   one save and a final score of 7.25. Invalid or legacy IDs show unavailable.
+- Task 3b • Seven Chromium flows passed on disposable SQLite, including a dropped
+  response after commit, retry without duplicate work and failed then successful Undo.
+  Concurrent requests created one receipt on each shelf. Retry IDs are scoped to
+  reader, shelf and title in app_state for 24 hours. Old Undo requests cannot delete
+  replacements. Postgres and production data were not exercised.

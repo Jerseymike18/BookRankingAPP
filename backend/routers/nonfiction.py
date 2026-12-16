@@ -11,7 +11,7 @@ import contextlib
 import datetime
 import db_backend
 from fastapi import APIRouter, HTTPException, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 import db_write
 import user_weights
@@ -865,6 +865,7 @@ def repredict_nf_recommendation(title: str, request: Request,
 
 
 class NonfictionRecRequest(BaseModel):
+    save_id: Optional[str] = Field(default=None, min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9-]+$")
     title: str
     author: Optional[str] = None
     genre: Optional[str] = None
@@ -902,7 +903,7 @@ def add_nf_recommendation(req: NonfictionRecRequest,
                 title=req.title, author=req.author, genre=req.genre,
                 scores=req.scores, series=req.series,
                 series_number=req.series_number, words=req.words,
-                blurb=blurb or None, keywords=keywords or None, user_id=user_id, receipt=receipt)
+                blurb=blurb or None, keywords=keywords or None, user_id=user_id, receipt=receipt, save_id=req.save_id)
     except db_write.ValidationError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
@@ -910,6 +911,8 @@ def add_nf_recommendation(req: NonfictionRecRequest,
     out = buf.getvalue().strip()
     if not ok or "✗" in out:
         raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not save.")
+    if not receipt:
+        return {"ok": True, "message": "Save confirmed", "replayed": True}
     if (not blurb or not keywords) and core._rp is not None:
         core.submit_metadata(_finish_nf_metadata, req, receipt[0])
     return {"ok": True, "message": out.replace("✓", "").strip(),
@@ -918,12 +921,12 @@ def add_nf_recommendation(req: NonfictionRecRequest,
 
 @router.delete("/api/nonfiction/recommendations/{title}")
 def delete_nf_recommendation(title: str,
-                             user_id: str = Depends(auth.get_current_user_id)):
+                             user_id: str = Depends(auth.get_current_user_id), save_id: Optional[str] = None):
     """Remove a nonfiction TBR recommendation."""
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            ok = db_write.delete_nonfiction_recommendation(title, user_id=user_id)
+            ok = db_write.delete_nonfiction_recommendation(title, user_id=user_id, save_id=save_id)
     except Exception as e:
         raise core._server_error(e)
     out = buf.getvalue().strip()

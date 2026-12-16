@@ -226,6 +226,7 @@ export interface GenreRecommendResponse {
 }
 
 export type ScoredCandidate = ResearchResult & {
+  saveId?: string;
   error?: string;
   /** The blurb is the full one written at save time (not the research draft). */
   blurbFull?: boolean;

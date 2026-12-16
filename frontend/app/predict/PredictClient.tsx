@@ -279,11 +279,11 @@ function PredictFlow({
           <span className="flex-1">
             {savedNote}{" "}
             <Link href={config.queueHref} className="underline">Open it</Link>
-            {saved.length > 0 && !saving && (
+            {saved.length > 0 && !busy && (
               <>
                 {" · "}
                 <button type="button" onClick={() => jobs.undoSaved(kind)} className="underline font-semibold">
-                  Undo
+                  {savedNote.startsWith("Removal unconfirmed") && saved.length > 1 ? `Undo all ${saved.length} saves` : "Undo"}
                 </button>
               </>
             )}
@@ -501,11 +501,11 @@ function PredictFlow({
 
           {/* Books not on the list: removed with ✕, after an Undo, or a save
               that failed. Saving them is one press. */}
-          {!scoring && !saving && (savable.length > 0 || nRemoved > 0) && (
+          {!scoring && !saving && !run.undoing && (savable.length > 0 || nRemoved > 0) && (
             <div className="flex items-center gap-3 pt-1 flex-wrap">
               <p className="text-sm" style={{ color: "var(--color-muted)" }}>
                 {savable.length > 0
-                  ? `${savable.length} book${savable.length > 1 ? "s" : ""} not on your ${config.savedNoun}`
+                  ? `${savable.length} book${savable.length > 1 ? "s" : ""} without a confirmed save`
                   : ""}
                 {savable.length > 0 && nRemoved > 0 ? " · " : ""}
                 {nRemoved > 0 ? `${nRemoved} removed` : ""}
@@ -624,7 +624,7 @@ function RunStrip({
       <ProgressBar
         value={saveProgress.done}
         max={saveProgress.total}
-        label={`Saved ${saveProgress.done} of ${saveProgress.total}`}
+        label={`Saving · ${saveProgress.done} of ${saveProgress.total} processed`}
         hint="Each prediction saves first. Extra details can appear later on To-Read."
       />
     );
@@ -883,16 +883,10 @@ function ScoredCard({
 
       <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} genre={result.genre} />
 
-      {/* The full blurb is written as the book is saved (moments after it's
-          scored); until it lands, the research draft shows under a note. */}
-      {(result.blurb || !result.blurbFull) && (
+      {result.blurb && (
         <div>
           <p className="text-xs font-semibold mb-1" style={{ color: "var(--color-muted)" }}>
-            {result.blurbFull
-              ? "About this book"
-              : saveMsg?.startsWith("Error")
-                ? "Draft blurb"
-                : <span className="animate-pulse">Writing the full blurb…</span>}
+            {result.blurbFull ? "About this book" : "Draft blurb"}
           </p>
           {result.blurb && (
             <p
@@ -1089,7 +1083,6 @@ interface PredictFlowConfig {
   examples: string[];
   /** Per-new-candidate cost phrase in the candidate-table footer. */
   newCostHint: string;
-  savedNoun: string;       // "…will be saved to your {savedNoun}"
   saveButtonNoun: string;  // "Save N to {saveButtonNoun}"
   /** Where a saved book lands — linked from the "added to your read queue" note. */
   queueHref: string;
@@ -1125,7 +1118,6 @@ function makeFictionConfig(categoryOrder: string[]): PredictFlowConfig {
       "Hyperion",
     ],
     newCostHint: "~1¢ and a few seconds each",
-    savedNoun: "To-Read list",
     saveButtonNoun: "To-Read",
     queueHref: "/read-queue",
     hasRefine: !!PREDICT_RUNNERS.fiction.refine,
@@ -1157,7 +1149,6 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
       "Thinking, Fast and Slow",
     ],
     newCostHint: "one Opus call each",
-    savedNoun: "nonfiction To-Read list",
     saveButtonNoun: "To-Read",
     queueHref: "/read-queue?type=nonfiction",
     hasRefine: !!PREDICT_RUNNERS.nonfiction.refine,

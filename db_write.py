@@ -2669,7 +2669,13 @@ class SavedRow:
 _live_inserts = weakref.WeakValueDictionary()
 
 
-def _capture_insert(row_id, table, cols, vals, receipt):
+def _capture_insert(row_id, table, cols, vals, receipt, con, key, save_id):
+    if save_id:
+        con.execute("UPDATE app_state SET value=?, expires_at=? WHERE key=?",
+                    (f"{row_id}:{save_id}", time.time() + 86400, key))
+    elif db_backend.backend() == "sqlite" and db_backend.table_columns(con, "app_state"):
+        # SQLite can reuse a deleted row ID on a legacy, untracked insert.
+        con.execute("DELETE FROM app_state WHERE key=?", (key,))
     handle = SavedRow(table, row_id, cols, vals)
     if db_backend.backend() == "sqlite":
         _live_inserts[table, row_id] = handle
@@ -2677,10 +2683,21 @@ def _capture_insert(row_id, table, cols, vals, receipt):
         receipt.append(handle)
 
 
+def _save_key(table, uid, title):
+    # Operational keys contain neither reader IDs nor titles.
+    return "prediction-save:" + hashlib.sha256(json.dumps([table, uid, title]).encode()).hexdigest()
+
+
+def _save_matches(con, key, row_id, save_id):
+    row = con.execute("SELECT value FROM app_state WHERE key=? AND expires_at>?",
+                      (key, time.time())).fetchone()
+    return row is not None and row[0] == f"{row_id}:{save_id}"
+
+
 @timing.timed
 def add_recommendation(title, genre, author, scores, series=None, series_number=None,
                        words=None, blurb=None, keywords=None, done=0,
-                       allow_new_genre=False, require_scores=True, user_id=None, receipt=None):
+                       allow_new_genre=False, require_scores=True, user_id=None, receipt=None, save_id=None):
     """
     Add a researched (not-yet-read) book to the recommendations table. Same
     validation discipline as add_book: genre must be known, the 14 component
@@ -2689,18 +2706,32 @@ def add_recommendation(title, genre, author, scores, series=None, series_number=
     when bulk-adding series books that haven't been researched yet).
     Returns True on success, False otherwise.
     """
+    if save_id:
+        _ensure_app_state()
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
+    key = _save_key("recommendations", uid, title)
     try:
+        previous = ""
+        if save_id:
+            # Serialize simultaneous retries before checking the recommendation.
+            previous = con.execute("INSERT INTO app_state (key,value,expires_at) VALUES (?,'',?) "
+                                   "ON CONFLICT(key) DO UPDATE SET key=excluded.key RETURNING value",
+                                   (key, time.time())).fetchone()[0]
         valid = _valid_genres(con, uid)
         if genre not in valid and not allow_new_genre:
             raise ValidationError(
                 f"Genre '{genre}' is not in genre_weights. Either fix the "
                 f"spelling (valid genres: {sorted(valid)}) or pass "
                 f"allow_new_genre=True and add weights for it.")
-        dup = con.execute("SELECT 1 FROM recommendations WHERE user_id=? AND title=?",
+        dup = con.execute("SELECT id FROM recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
+        if not dup and save_id and previous.endswith(":" + save_id):
+            raise ValidationError("This save has already been removed.")
         if dup:
+            if save_id and _save_matches(con, key, dup[0], save_id):
+                con.rollback()
+                return True  # No new receipt, so no duplicate enrichment or review.
             raise ValidationError(
                 f"A recommendation titled '{title}' already exists.")
         _validate_scores(scores, require_all=require_scores)
@@ -2716,7 +2747,7 @@ def add_recommendation(title, genre, author, scores, series=None, series_number=
         row_id = con.execute(f'INSERT INTO recommendations '
                     f'({",".join(chr(34)+c+chr(34) for c in cols)}) '
                     f'VALUES ({ph}) RETURNING id', vals).fetchone()[0]
-        _capture_insert(row_id, "recommendations", cols, vals, receipt)
+        _capture_insert(row_id, "recommendations", cols, vals, receipt, con, key, save_id)
         con.commit()
         print(f"  ✓ Saved '{title}' to recommendations ({genre}, {author}).")
         return True
@@ -3080,17 +3111,27 @@ def delete_book(title, user_id=None):
 # ---------------------------------------------------------------------------
 # WRITE: reading-log status + year_read (the BookTracker port)
 # ---------------------------------------------------------------------------
-def delete_recommendation(title, user_id=None):
+def delete_recommendation(title, user_id=None, save_id=None):
     """Permanently delete a TBR recommendation by title. Backs up before writing."""
+    if save_id:
+        _ensure_app_state()
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
         row = con.execute("SELECT id FROM recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
+        if not row and save_id:
+            return True  # A previous DELETE may have lost its response.
         if not row:
             raise ValidationError(f"No recommendation titled '{title}' found.")
+        if save_id:
+            key = _save_key("recommendations", uid, title)
+            # Lock the receipt before deleting so a newer save cannot be undone.
+            con.execute("UPDATE app_state SET key=key WHERE key=?", (key,))
+            if not _save_matches(con, key, row[0], save_id):
+                raise ValidationError("Save changed or expired. Check To-Read before removing it.")
         _backup_once()
-        con.execute("DELETE FROM recommendations WHERE user_id=? AND title=?", (uid, title))
+        con.execute("DELETE FROM recommendations WHERE user_id=? AND title=? AND id=?", (uid, title, row[0]))
         con.commit()
         print(f"  ✓ Deleted recommendation '{title}'.")
         return True
@@ -4343,18 +4384,32 @@ def add_nonfiction_recommendation(title, author=None, genre=None, scores=None,
                                   series=None, series_number=None, words=None,
                                   blurb=None, keywords=None, done=0,
                                   allow_new_genre=False, require_scores=True,
-                                  user_id=None, receipt=None):
+                                  user_id=None, receipt=None, save_id=None):
     """Add a researched (not-yet-read) nonfiction book to
     nonfiction_recommendations. Stores RAW components only — Total Average / WA
     are computed on read by the nonfiction engine. Refuses duplicate titles;
     nothing commits on failure. Returns True on success, False otherwise."""
     scores = scores or {}
+    if save_id:
+        _ensure_app_state()
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
+    key = _save_key("nonfiction_recommendations", uid, title)
     try:
-        dup = con.execute("SELECT 1 FROM nonfiction_recommendations WHERE user_id=? AND title=?",
+        previous = ""
+        if save_id:
+            # Serialize simultaneous retries before checking the recommendation.
+            previous = con.execute("INSERT INTO app_state (key,value,expires_at) VALUES (?,'',?) "
+                                   "ON CONFLICT(key) DO UPDATE SET key=excluded.key RETURNING value",
+                                   (key, time.time())).fetchone()[0]
+        dup = con.execute("SELECT id FROM nonfiction_recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
+        if not dup and save_id and previous.endswith(":" + save_id):
+            raise ValidationError("This save has already been removed.")
         if dup:
+            if save_id and _save_matches(con, key, dup[0], save_id):
+                con.rollback()
+                return True  # No new receipt, so no duplicate enrichment or review.
             raise ValidationError(
                 f"A nonfiction recommendation titled '{title}' already exists.")
         valid = _valid_nonfiction_genres(con, uid)  # empty until weights add genres
@@ -4375,7 +4430,7 @@ def add_nonfiction_recommendation(title, author=None, genre=None, scores=None,
         row_id = con.execute(f'INSERT INTO nonfiction_recommendations '
                     f'({",".join(chr(34)+c+chr(34) for c in cols)}) VALUES ({ph}) RETURNING id',
                     vals).fetchone()[0]
-        _capture_insert(row_id, "nonfiction_recommendations", cols, vals, receipt)
+        _capture_insert(row_id, "nonfiction_recommendations", cols, vals, receipt, con, key, save_id)
         con.commit()
         print(f"  ✓ Saved '{title}' to nonfiction recommendations ({author or '—'}).")
         return True
@@ -4444,17 +4499,27 @@ def update_nonfiction_recommendation_scores(title, new_scores, user_id=None):
         con.close()
 
 
-def delete_nonfiction_recommendation(title, user_id=None):
+def delete_nonfiction_recommendation(title, user_id=None, save_id=None):
     """Permanently delete a nonfiction TBR recommendation by title."""
+    if save_id:
+        _ensure_app_state()
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
-        row = con.execute("SELECT 1 FROM nonfiction_recommendations WHERE user_id=? AND title=?",
+        row = con.execute("SELECT id FROM nonfiction_recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
+        if not row and save_id:
+            return True  # A previous DELETE may have lost its response.
         if not row:
             raise ValidationError(f"No nonfiction recommendation titled '{title}'.")
+        if save_id:
+            key = _save_key("nonfiction_recommendations", uid, title)
+            # Lock the receipt before deleting so a newer save cannot be undone.
+            con.execute("UPDATE app_state SET key=key WHERE key=?", (key,))
+            if not _save_matches(con, key, row[0], save_id):
+                raise ValidationError("Save changed or expired. Check To-Read before removing it.")
         _backup_once()
-        con.execute("DELETE FROM nonfiction_recommendations WHERE user_id=? AND title=?", (uid, title))
+        con.execute("DELETE FROM nonfiction_recommendations WHERE user_id=? AND title=? AND id=?", (uid, title, row[0]))
         con.commit()
         print(f"  ✓ Deleted nonfiction recommendation '{title}'.")
         return True

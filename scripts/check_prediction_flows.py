@@ -28,6 +28,15 @@ def check(browser, case, count):
     if case == "retry":
         page.route("**/api/recommendations", lambda route: route.abort(), times=1)
     saves = []
+    if case == "lost":
+        def lose_response(route):
+            response = route.fetch()
+            saves.append(response.json())
+            if len(saves) == 1:
+                route.abort()
+            else:
+                route.fulfill(response=response)
+        page.route("**/api/recommendations", lose_response)
     if case == "reload":
         token = "a" * 32
 
@@ -65,7 +74,7 @@ def check(browser, case, count):
             wait("discover.cancelled")
             assert not page.evaluate("performance.getEntriesByName('ledger.save.start').length")
         else:
-            if case == "retry":
+            if case in ("retry", "lost"):
                 page.get_by_role("button", name=re.compile("^Save 1 to")).click()
             if case == "mood":
                 wait("save.ok", count - 1)
@@ -79,11 +88,18 @@ def check(browser, case, count):
             with sqlite3.connect("books.db") as db:
                 assert db.execute(f"SELECT count(*) FROM {table} WHERE title LIKE ?",
                                   (case + " fixture %",)).fetchone()[0] == count
-            if case == "retry":
+            if case == "lost":
+                assert len(saves) == 2 and saves[0]["ok"] and saves[1]["replayed"]
+                page.route("**/api/recommendations/*", lambda route: route.abort(), times=1)
+                page.get_by_role("button", name="Undo", exact=True).first.click()
+                page.get_by_text("Removal unconfirmed", exact=False).first.wait_for()
+                with sqlite3.connect("books.db") as db:
+                    assert db.execute("SELECT count(*) FROM recommendations WHERE title LIKE 'lost fixture %'").fetchone()[0] == 1
+            if case in ("retry", "lost"):
                 with page.expect_response(lambda r: r.request.method == "DELETE" and r.ok):
                     page.get_by_role("button", name="Undo", exact=True).first.click()
                 with sqlite3.connect("books.db") as db:
-                    assert not db.execute("SELECT 1 FROM recommendations WHERE title LIKE 'retry fixture %'").fetchone()
+                    assert not db.execute("SELECT 1 FROM recommendations WHERE title LIKE ?", (case + " fixture %",)).fetchone()
             if case == "reload":
                 page.get_by_text("review queued", exact=False).first.wait_for()
                 page.reload()
@@ -111,7 +127,7 @@ def main():
         def discover(request, *args, **kw):
             if request == "stop":
                 release.wait(10)
-            n = {"mood": 5, "retry": 1, "reload": 1}.get(request, 2)
+            n = {"mood": 5, "retry": 1, "lost": 1, "reload": 1}.get(request, 2)
             return {"sources": ["fixture"] if request == "series" else [],
                     "candidates": [dict(title=f"{request} fixture {i}", author="Fixture",
                                         genre=entry["genre"]) for i in range(n)]}
@@ -125,7 +141,7 @@ def main():
         core._repred.repredict_one = lambda *a, **kw: {"changed": False}
         try:
             browser = p.chromium.launch(executable_path=shutil.which("chromium"))
-            for case, count in [("stop", 0), ("retry", 1), ("reload", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
+            for case, count in [("stop", 0), ("retry", 1), ("lost", 1), ("reload", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
                 check(browser, case, count)
                 release.set()
             browser.close()

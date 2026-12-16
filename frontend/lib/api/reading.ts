@@ -96,6 +96,7 @@ export async function fetchRecommendationBlurb(title: string): Promise<string> {
 
 // ── Nonfiction TBR (recommendations) ──
 export interface SaveNonfictionRecPayload {
+  save_id?: string;
   title: string;
   author?: string;
   genre?: string;
@@ -150,10 +151,10 @@ export async function saveNonfictionRecommendation(
 }
 
 export async function deleteNonfictionRecommendation(
-  title: string
+  title: string, saveId?: string
 ): Promise<{ ok: boolean; message: string }> {
   assertWritable();
-  const res = await apiFetch(`${base("nonfiction")}/recommendations/${encodeURIComponent(title)}`, {
+  const res = await apiFetch(`${base("nonfiction")}/recommendations/${encodeURIComponent(title)}${saveId ? "?save_id=" + encodeURIComponent(saveId) : ""}`, {
     method: "DELETE",
   });
   const data = await res.json();
@@ -332,9 +333,9 @@ export async function repredictNonfictionRecommendation(
   return data;
 }
 
-export async function deleteRecommendation(title: string): Promise<{ ok: boolean; message: string }> {
+export async function deleteRecommendation(title: string, saveId?: string): Promise<{ ok: boolean; message: string }> {
   assertWritable();
-  const res = await apiFetch(`${API}/api/recommendations/${encodeURIComponent(title)}`, {
+  const res = await apiFetch(`${API}/api/recommendations/${encodeURIComponent(title)}${saveId ? "?save_id=" + encodeURIComponent(saveId) : ""}`, {
     method: "DELETE",
   });
   const data = await res.json();
@@ -369,6 +370,7 @@ export async function fetchDeltaLog(): Promise<DeltaLogResponse> {
 }
 
 export async function saveRecommendation(payload: {
+  save_id?: string;
   title: string;
   genre: string;
   author: string;

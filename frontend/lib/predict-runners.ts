@@ -86,7 +86,7 @@ export interface PredictRunner {
   }>;
   /** Take a saved book back off the to-read list (the run's Undo, or ✕ on a
    *  card that already auto-saved). */
-  unsave: (title: string) => Promise<unknown>;
+  unsave: (title: string, saveId?: string) => Promise<unknown>;
   /** Put a saved book at the end of the ordered Up Next queue (no-op if there). */
   addToUpNext: (title: string) => Promise<void>;
   /** Grounded (hybrid) re-score. Fiction only — when omitted the eager pass, the
@@ -111,6 +111,7 @@ const FICTION_RUNNER: PredictRunner = {
   save: (r, signal) =>
     saveRecommendation({
       title: r.title, genre: r.genre, author: r.author,
+      save_id: r.saveId,
       scores: flattenScores(r.components),
       words: r.words ?? undefined,
       series: r.series || undefined,
@@ -118,10 +119,10 @@ const FICTION_RUNNER: PredictRunner = {
       blurb: r.blurb || undefined,
       keywords: r.keywords || undefined,
     }, signal),
-  unsave: async (title) => {
-    await deleteRecommendation(title);
+  unsave: async (title, saveId) => {
+    await deleteRecommendation(title, saveId);
     // Off Up Next too, so the queue never points at a book that's gone.
-    const q = await fetchQueue().catch(() => [] as string[]);
+    const q = await fetchQueue();
     if (q.includes(title)) await saveQueue(q.filter((t) => t !== title));
   },
   addToUpNext: async (title) => {
@@ -155,6 +156,7 @@ const NONFICTION_RUNNER: PredictRunner = {
   save: (r, signal) =>
     saveNonfictionRecommendation({
       title: r.title, author: r.author, genre: r.genre,
+      save_id: r.saveId,
       scores: flattenScores(r.components),
       words: r.words ?? undefined,
       series: r.series || undefined,
@@ -162,9 +164,9 @@ const NONFICTION_RUNNER: PredictRunner = {
       blurb: r.blurb || undefined,
       keywords: r.keywords || undefined,
     }, signal),
-  unsave: async (title) => {
-    await deleteNonfictionRecommendation(title);
-    const q = await fetchNonfictionQueue().catch(() => [] as string[]);
+  unsave: async (title, saveId) => {
+    await deleteNonfictionRecommendation(title, saveId);
+    const q = await fetchNonfictionQueue();
     if (q.includes(title)) await saveNonfictionQueue(q.filter((t) => t !== title));
   },
   addToUpNext: async (title) => {

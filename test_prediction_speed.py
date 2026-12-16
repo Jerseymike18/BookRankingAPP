@@ -115,6 +115,38 @@ input()
         self.assertEqual([c["author"] for c in result["candidates"]], ["B"])
         client.messages.create.assert_not_called()
 
+    def test_retry_and_late_undo(self):
+        path = self.root / "books.db"
+        shutil.copyfile(Path(__file__).with_name("books.db"), path)
+        with (patch.object(db_write, "DB", str(path)),
+              patch.object(db_write, "_app_state_ensured", False),
+              patch.object(db_write, "_backup_once"),
+              patch.dict("os.environ", DB_BACKEND="sqlite")):
+            for add, remove, components in (
+                (db_write.add_recommendation, db_write.delete_recommendation, db_write.FICTION_COMPONENTS),
+                (db_write.add_nonfiction_recommendation, db_write.delete_nonfiction_recommendation,
+                 db_write.NONFICTION_COMPONENTS),
+            ):
+                title = "Retry fixture"
+                def insert(token):
+                    receipt = []
+                    ok = add(title=title, author="A", genre="Mystery",
+                             scores=dict.fromkeys(components, 7), allow_new_genre=True,
+                             receipt=receipt, save_id=token)
+                    return ok, len(receipt)
+
+                with ThreadPoolExecutor(max_workers=3) as pool:
+                    results = list(pool.map(insert, ["first"] * 3))
+                self.assertEqual(sorted(results), [(True, 0), (True, 0), (True, 1)])
+                self.assertEqual(insert("other"), (False, 0))
+                self.assertTrue(remove(title, save_id="first"))
+                self.assertTrue(remove(title, save_id="first"))
+                self.assertEqual(insert("first"), (False, 0))
+                self.assertEqual(insert("replacement"), (True, 1))
+                self.assertFalse(remove(title, save_id="first"))
+                self.assertEqual(insert("replacement"), (True, 0))
+                self.assertTrue(remove(title, save_id="replacement"))
+
     def test_late_enrichment(self):
         path = self.root / "books.db"
         shutil.copyfile(Path(__file__).with_name("books.db"), path)
