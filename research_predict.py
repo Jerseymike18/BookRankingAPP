@@ -1206,10 +1206,12 @@ def local_work(request, rows, cache):
     """Only exact shelf or author-attributed cache hits qualify for offline routing."""
     query = rl.normalize_title(request)
     matches = {}
+    authors = {}
     for title, author, genre in rows:
         if not title or not author:
             continue
         t, a = rl.normalize_title(title), rl.normalize_title(author)
+        authors.setdefault(t, set()).add(a)
         if query in (t, f"{t} by {a}"):
             matches.setdefault((t, a), (title, author, genre))
     if len(matches) > 1:
@@ -1218,6 +1220,9 @@ def local_work(request, rows, cache):
         return None
     title, author, genre = next(iter(matches.values()))
     entry = rl.cache_lookup(cache, title)
+    known = authors[rl.normalize_title(title)]
+    if len(known) > 1 and entry is not None and not entry.get("author"):
+        raise AuthorConflict("This cached title has multiple authors and no attribution. Use a distinct title or subtitle.")
     check_author(entry, author)
     return dict(title=title, author=author, genre=genre, requested=True,
                 series=None, series_number=None, cached=entry is not None)

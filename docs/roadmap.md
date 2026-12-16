@@ -4,8 +4,8 @@
 
 **Phase 1 • Task 1 release.** Branch `dev/prediction-speed` from `88d6718`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
-Task 1 deployed on main at fb2532f. Next verify public HTTP access on a fresh runtime and review remaining open checks with owner.
-Keep Task 2 paused until approved.
+Task 1 deployed on main at fb2532f. Public smoke test pending. This runtime still has the previous network policy.
+Task 2 authorized. Work locally on dev/to-read-sorting. Task 1 follow-up tests and ambiguity guard are local.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -43,14 +43,15 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [x] | [x] |
 | 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [x] | [x] |
 | 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [x] | [x] |
-| 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [ ] | [ ] | [ ] |
+| 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [x] | [ ] | [ ] |
 | 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [x] | [x] |
 | 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [x] | [x] |
-| 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [ ] | [ ] | [ ] |
+| 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [x] | [ ] | [ ] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
-| 21 Repeat live samples, set uncached targets and check local vs exported ranking differences | [ ] | [ ] | — |
+| 21a Compare local and exported scores and ranks | [x] | — | — |
+| 21b Repeat live samples and set uncached targets | [ ] | [ ] | — |
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
-| 23 Owner reviews speed work and authorizes moving on | [ ] | — | — |
+| 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [ ] | [ ] | [ ] |
 
 ## Later phases • deferred
@@ -89,3 +90,6 @@ evidence after each milestone. Preserve past release evidence on reopen.
   Vercel personal app at 20:18:42. Deployed marks reflect successful provider
   reports. Direct HTTP smoke tests remain pending because the runtime used
   the previous network policy. No authenticated production predictions made.
+- Local follow-up • Playwright passed Stop, retry after abort, Undo with SQLite removal, delayed first of five, nonfiction and series refresh. Disposable finish preserved 6.50 predicted vs 8.00 actual, then updated a peer to 7.6214.
+- Same-title discovery rejects ambiguous or conflicting attribution. An unattributed legacy entry with multiple known authors is blocked. Separate durable identities for same-title works remain open.
+- On the tracked database, missing conversion state changed 487 scores and 455 ranks. Simulating the already-converted flag on a disposable copy matched all 594 exported fiction components, scores and ranks. No production flag changed. Uncached targets await ordinary-use samples.

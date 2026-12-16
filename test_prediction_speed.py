@@ -97,6 +97,11 @@ input()
         rows = [("Book", "A", "Mystery"), ("Book", "B", "Fantasy")]
         self.assertRaises(rp.AuthorConflict, rp.local_work, "Book", rows, {})
         self.assertEqual(rp.local_work("Book by B", rows, {})["author"], "B")
+        with self.assertRaises(rp.AuthorConflict):
+            rp.local_work("Book by B", rows, {"Book": {"scores": {}}})
+        with self.assertRaises(rp.AuthorConflict):
+            rp.local_work("Book by B", rows, {"Book": {"author": "A"}})
+        self.assertTrue(rp.local_work("Book by B", rows, {"Book": {"author": "B"}})["cached"])
         self.assertIsNone(rp.local_work("books like Book", rows, {}))
         with self.assertRaises(rp.AuthorConflict):
             rp.research_book("Book", "B", None, None, rp.load_cache(self.path))

@@ -1,6 +1,7 @@
 """Offline browser integration checks. Same environment as benchmark_predict.py."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sqlite3
@@ -24,6 +25,16 @@ def check(browser, case, count):
         page.locator('button[aria-haspopup="menu"]').filter(has_text="Book Prediction").click()
         page.get_by_role("menuitemradio", name="Nonfiction", exact=False).click()
     box = page.locator('textarea[placeholder^="e.g."]')
+    if case == "retry":
+        page.route("**/api/recommendations", lambda route: route.abort(), times=1)
+    held = []
+    if case == "mood":
+        def delay_first(route):
+            if route.request.post_data_json["title"].endswith("fixture 0"):
+                held.append(route)
+            else:
+                route.fallback()
+        page.route("**/api/predict/research", delay_first)
     box.fill(case)
     box.press("Control+Enter")
 
@@ -40,6 +51,11 @@ def check(browser, case, count):
             wait("discover.cancelled")
             assert not page.evaluate("performance.getEntriesByName('ledger.save.start').length")
         else:
+            if case == "retry":
+                page.get_by_role("button", name=re.compile("^Save 1 to")).click()
+            if case == "mood":
+                wait("save.ok", count - 1)
+                held.pop().fallback()
             wait("save.ok", count)
             wait("score.visible", count)
             for stage in ("score.ok", "save.ok", "score.visible"):
@@ -49,6 +65,11 @@ def check(browser, case, count):
             with sqlite3.connect("books.db") as db:
                 assert db.execute(f"SELECT count(*) FROM {table} WHERE title LIKE ?",
                                   (case + " fixture %",)).fetchone()[0] == count
+            if case == "retry":
+                with page.expect_response(lambda r: r.request.method == "DELETE" and r.ok):
+                    page.get_by_role("button", name="Undo", exact=True).first.click()
+                with sqlite3.connect("books.db") as db:
+                    assert not db.execute("SELECT 1 FROM recommendations WHERE title LIKE 'retry fixture %'").fetchone()
             if case == "series":
                 page.locator("[data-flip] .app-row").first.click()
                 page.get_by_role("button", name="Re-predict", exact=True).first.click()
@@ -71,7 +92,7 @@ def main():
         def discover(request, *args, **kw):
             if request == "stop":
                 release.wait(10)
-            n = 5 if request == "mood" else 2
+            n = {"mood": 5, "retry": 1}.get(request, 2)
             return {"sources": ["fixture"] if request == "series" else [],
                     "candidates": [dict(title=f"{request} fixture {i}", author="Fixture",
                                         genre=entry["genre"]) for i in range(n)]}
@@ -85,7 +106,7 @@ def main():
         core._repred.repredict_one = lambda *a, **kw: {"changed": False}
         try:
             browser = p.chromium.launch(executable_path=shutil.which("chromium"))
-            for case, count in [("stop", 0), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
+            for case, count in [("stop", 0), ("retry", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
                 check(browser, case, count)
                 release.set()
             browser.close()
