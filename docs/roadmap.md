@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 1 • Task 2 locally verified.** Branch `dev/to-read-sorting` follows `dev/prediction-speed`.
+**Phase 1 • Task 2 deployed.** Branch `dev/to-read-sorting` follows `dev/prediction-speed`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` are local only. Confirm release scope before pushing.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next work on review recovery.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -35,7 +35,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [x] | [x] |
 | 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
 | 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
-| 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [ ] | [ ] |
+| 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [x] | [x] |
 | 08b Support distinct durable identities for same-title works | [ ] | [ ] | [ ] |
 | 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
 | 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
@@ -44,16 +44,18 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [x] | [x] |
 | 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [x] | [x] |
 | 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [x] | [x] |
-| 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [x] | [ ] | [ ] |
+| 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [x] | [x] | [x] |
 | 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [x] | [x] |
 | 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [x] | [x] |
-| 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [x] | [ ] | [ ] |
+| 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [x] | [x] | [x] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
 | 21a Compare local and exported scores and ranks | [x] | — | — |
 | 21b Repeat live samples and set uncached targets | [ ] | [ ] | — |
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
-| Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [ ] | [ ] |
+| Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
+| Task 3a • resume review tracking after a reload without submitting another save | [ ] | [ ] | [ ] |
+| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [ ] | [ ] | [ ] |
 
 ## Later phases • deferred
 
@@ -102,3 +104,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
   book data and Railway /health all returned 200. Health returned `{"ok":true}`.
   curl verified TLS. Chromium needed a local certificate exception. The optional
   the-reading-ledger.vercel.app alias was blocked. No authenticated flow was tested.
+- 2026-12-16 UTC • Verified 8a6338c on dev/to-read-sorting and main.
+  Backend, frontend and constraint checks passed before promotion and on main.
+  GitHub production records show Railway success at 20:46:32, personal Vercel
+  at 20:46:41 and showcase Vercel at 20:47:24. Steps 08a, 16, 19 and Task 2
+  shipped together. The previous HTTP checks predate this release.
