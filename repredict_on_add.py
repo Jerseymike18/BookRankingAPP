@@ -253,6 +253,10 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
     cached; an uncached peer is skipped, not researched synchronously)."""
     if _fully_cached(cache, title):
         e = cache[title]
+        try:
+            rp.check_author(e, author)
+        except rp.AuthorConflict:
+            return None, None, "author-conflict"
         mem = {c: float(e["scores"][c]) for c in LIVE}
         conf = e.get("conf", "cache")
     elif allow_research:
@@ -950,7 +954,7 @@ def repredict_nonfiction_one(title, *, get_data, cache=None, anchors=None,
 # THIS upgraded (grounded) prediction as the frozen forecast.
 def ground_saved_rec(title, author, genre, *, get_engine, cache=None, web="auto",
                      corr_models="auto", pairs=None, user_id=None, dry_run=False,
-                     verbose=False, write_lock=None, cold_term=None, rank_pool=None):
+                     verbose=False, write_lock=None, cold_term=None, rank_pool=None, saved_row=None):
     """Ground one saved recommendation and overwrite its stored scores with the
     grounded prediction (memory → hybrid). Best-effort, tenant-scoped; never
     raises. Returns a small report dict, or None when it could not run (rec gone,
@@ -1004,6 +1008,10 @@ def ground_saved_rec(title, author, genre, *, get_engine, cache=None, web="auto"
             return {"changed": False, "skipped": out["skipped"]}
         src, old_wa, new_wa = out["source"], out["old_wa"], out["new_wa"]
 
+        if saved_row is not None and src == "memory":
+            # A failed review must leave the saved quick estimate intact.
+            return {"changed": False, "source": src, "skipped": "reviews unavailable"}
+
         # No-op guard: an already-grounded rec re-grounds to (near-)identical
         # scores → skip the write rather than churn the row and its delta history.
         if not out["changed"]:
@@ -1016,8 +1024,14 @@ def ground_saved_rec(title, author, genre, *, get_engine, cache=None, web="auto"
         if not dry_run:
             import contextlib as _contextlib
             with (write_lock if write_lock is not None else _contextlib.nullcontext()):
-                db_write.update_recommendation_scores(row["title"], out["new"],
-                                                      user_id=user_id)
+                if saved_row is None:
+                    written = db_write.update_recommendation_scores(
+                        row["title"], out["new"], user_id=user_id)
+                else:
+                    db_write._validate_scores(out["new"], require_all=True)
+                    written = saved_row.apply({c: out["new"][c] for c in db_write.FICTION_COMPONENTS})
+                if not written:
+                    return {"changed": False, "skipped": "recommendation changed"}
         if verbose:
             print(f"  ground '{title}' [{src}]: WA "
                   f"{round(old_wa, 3) if old_wa is not None else '—'}→{round(new_wa, 3)}")

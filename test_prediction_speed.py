@@ -1,0 +1,110 @@
+"""Regression checks for work selection, cache merging and delayed writes."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+import db_write
+import research_predict as rp
+import nonfiction_research as nf
+
+
+class SpeedTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.path = self.root / "cache.json"
+        self.entry = {"author": "A", "scores": {"Plot": 6}, "words": 12000}
+        self.path.write_text(json.dumps({"Book": self.entry}))
+
+    def test_hit_without_client_or_replace(self):
+        client = Mock(side_effect=AssertionError("unexpected client"))
+        cache = rp.load_cache(self.path)
+        before = self.path.stat()
+        for _ in range(10):
+            self.assertTrue(rp.research_book("Book", "A", "Mystery", None, cache,
+                                              client_factory=client)[-1])
+            rp.save_cache(cache, self.path)
+        self.assertEqual(before.st_ino, self.path.stat().st_ino)
+        self.assertEqual(before.st_mtime_ns, self.path.stat().st_mtime_ns)
+        client.assert_not_called()
+        with patch.object(rp, "get_client", side_effect=AssertionError):
+            self.assertTrue(nf.research_nonfiction_book("Book", "A", cache=cache)[-1])
+
+    def test_refresh_and_backfill(self):
+        self.entry.pop("words")
+        self.path.write_text(json.dumps({"Book": self.entry}))
+        cache = rp.load_cache(self.path)
+        with patch.object(rp, "db_cache_get", return_value={"words": 12500}):
+            rp.research_book("Book", "A", "Mystery", None, cache)
+        rp.save_cache(cache, self.path)
+        self.assertEqual(rp.load_cache(self.path)["Book"]["words"], 12500)
+        fresh = ({"Plot": 8}, "medium", "", "", "Mystery", 10000)
+        with patch.object(rp, "research_rich_plus", return_value=fresh), patch.object(rp, "db_cache_put") as put:
+            rp.research_book("Book", "A", "Mystery", object(), cache, force=True)
+            rp.save_cache(cache, self.path)
+            put.assert_called_once()
+        self.assertEqual(rp.load_cache(self.path)["Book"]["scores"], fresh[0])
+
+    def test_stale_snapshots_merge(self):
+        copies = [rp.load_cache(self.path) for _ in range(8)]
+        for i, cache in enumerate(copies):
+            cache[str(i)] = self.entry
+        copies[0]["Book"]["scores"]["Plot"] = 9
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda c: rp.save_cache(c, self.path), copies))
+        saved = rp.load_cache(self.path)
+        self.assertEqual(len(saved), 9)
+        self.assertEqual(saved["Book"]["scores"]["Plot"], 9)
+
+    def test_resolution(self):
+        rows = [("Book", "A", "Mystery"), ("Book", "B", "Fantasy")]
+        self.assertRaises(rp.AuthorConflict, rp.local_work, "Book", rows, {})
+        self.assertEqual(rp.local_work("Book by B", rows, {})["author"], "B")
+        self.assertIsNone(rp.local_work("books like Book", rows, {}))
+        with self.assertRaises(rp.AuthorConflict):
+            rp.research_book("Book", "B", None, None, rp.load_cache(self.path))
+
+    def test_single_does_not_propose(self):
+        client = Mock()
+        with patch.object(rp, "_classify_request", return_value={
+                "is_series": False, "is_single_book": True, "title": "Book", "author": "B"}):
+            result = rp.generate_candidates("Book by B", ["Mystery"], [], [], n=None,
+                                            client=client, library=[("Book", "A", "Mystery")])
+        self.assertEqual([c["author"] for c in result["candidates"]], ["B"])
+        client.messages.create.assert_not_called()
+
+    def test_late_enrichment(self):
+        path = self.root / "books.db"
+        shutil.copyfile(Path(__file__).with_name("books.db"), path)
+        title = "Speed test fixture"
+        with (patch.object(db_write, "DB", str(path)),
+              patch.object(db_write, "_backup_once"),
+              patch.dict("os.environ", DB_BACKEND="sqlite")):
+            def insert():
+                receipt = []
+                self.assertTrue(db_write.add_recommendation(
+                    title, "Mystery", "A", dict.fromkeys(db_write.FICTION_COMPONENTS, 7),
+                    allow_new_genre=True, receipt=receipt))
+                return receipt[0]
+
+            old = insert()
+            self.assertTrue(old.apply({"blurb": "enriched"}))
+            db_write.set_recommendation_meta(title, blurb="reader edit")
+            self.assertFalse(old.apply({"blurb": "late"}))
+            db_write.delete_recommendation(title)
+            self.assertFalse(old.apply({"blurb": "gone"}))
+            second = insert()
+            db_write.delete_recommendation(title)
+            latest = insert()
+            self.assertFalse(second.apply({"series": "obsolete"}))
+            db_write.update_recommendation_scores(title, dict.fromkeys(db_write.FICTION_COMPONENTS, 8))
+            self.assertFalse(latest.apply({"Plot": 6}))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -44,6 +44,7 @@ import uuid
 import hashlib
 import logging
 import threading
+import weakref
 import shutil
 import sqlite3
 import db_backend
@@ -2618,10 +2619,68 @@ def add_book(title, genre, author, scores, series=None, series_number=None,
 # ---------------------------------------------------------------------------
 # WRITE: add a researched recommendation
 # ---------------------------------------------------------------------------
+class SavedRow:
+    """Guard delayed writes with the insert's identity and original values."""
+
+    def __init__(self, table, row_id, columns, values):
+        self.lock = threading.Lock()
+        self.table = table
+        self.expected = dict(zip(columns, values), id=row_id)
+
+    def apply(self, changes):
+        """Atomically check the tenant, active row and fields before writing."""
+        with self.lock:
+            return self._apply(changes)
+
+    def _apply(self, changes):
+        if not changes or self.expected["done"]:
+            return False
+        con = _connect()
+        try:
+            # SQLite may recycle the largest deleted integer primary key.
+            # A new insert in the personal app invalidates the old handle.
+            if db_backend.backend() == "sqlite":
+                con.execute("BEGIN IMMEDIATE")
+                if _live_inserts.get((self.table, self.expected["id"])) is not self:
+                    return False
+            if not changes.keys() <= self.expected.keys():
+                raise ValidationError("Unexpected field in background update")
+            sets = ", ".join(f'"{key}"=?' for key in changes)
+            conditions = []
+            args = list(changes.values())
+            for key, value in self.expected.items():
+                if value is None:
+                    conditions.append(f'"{key}" IS NULL')
+                else:
+                    conditions.append(f'"{key}"=?')
+                    args.append(value)
+            cursor = con.execute(f"UPDATE {self.table} SET {sets} WHERE "
+                                 + " AND ".join(conditions), args)
+            con.commit()
+            if cursor.rowcount != 1:
+                return False
+            self.expected.update(changes)
+            return True
+        finally:
+            con.close()
+
+
+# Keep handles only while a job references them. Hosted workers use database IDs.
+_live_inserts = weakref.WeakValueDictionary()
+
+
+def _capture_insert(row_id, table, cols, vals, receipt):
+    handle = SavedRow(table, row_id, cols, vals)
+    if db_backend.backend() == "sqlite":
+        _live_inserts[table, row_id] = handle
+    if receipt is not None:
+        receipt.append(handle)
+
+
 @timing.timed
 def add_recommendation(title, genre, author, scores, series=None, series_number=None,
                        words=None, blurb=None, keywords=None, done=0,
-                       allow_new_genre=False, require_scores=True, user_id=None):
+                       allow_new_genre=False, require_scores=True, user_id=None, receipt=None):
     """
     Add a researched (not-yet-read) book to the recommendations table. Same
     validation discipline as add_book: genre must be known, the 14 component
@@ -2654,9 +2713,10 @@ def add_recommendation(title, genre, author, scores, series=None, series_number=
                  words, 1 if done else 0,
                  blurb, keywords, uid] + [scores.get(c) for c in FICTION_COMPONENTS])
         ph = ",".join("?" for _ in cols)
-        con.execute(f'INSERT INTO recommendations '
+        row_id = con.execute(f'INSERT INTO recommendations '
                     f'({",".join(chr(34)+c+chr(34) for c in cols)}) '
-                    f'VALUES ({ph})', vals)
+                    f'VALUES ({ph}) RETURNING id', vals).fetchone()[0]
+        _capture_insert(row_id, "recommendations", cols, vals, receipt)
         con.commit()
         print(f"  ✓ Saved '{title}' to recommendations ({genre}, {author}).")
         return True
@@ -4283,7 +4343,7 @@ def add_nonfiction_recommendation(title, author=None, genre=None, scores=None,
                                   series=None, series_number=None, words=None,
                                   blurb=None, keywords=None, done=0,
                                   allow_new_genre=False, require_scores=True,
-                                  user_id=None):
+                                  user_id=None, receipt=None):
     """Add a researched (not-yet-read) nonfiction book to
     nonfiction_recommendations. Stores RAW components only — Total Average / WA
     are computed on read by the nonfiction engine. Refuses duplicate titles;
@@ -4312,9 +4372,10 @@ def add_nonfiction_recommendation(title, author=None, genre=None, scores=None,
                  1 if done else 0, blurb, keywords, uid]
                 + [scores.get(c) for c in NONFICTION_COMPONENTS])
         ph = ",".join("?" for _ in cols)
-        con.execute(f'INSERT INTO nonfiction_recommendations '
-                    f'({",".join(chr(34)+c+chr(34) for c in cols)}) VALUES ({ph})',
-                    vals)
+        row_id = con.execute(f'INSERT INTO nonfiction_recommendations '
+                    f'({",".join(chr(34)+c+chr(34) for c in cols)}) VALUES ({ph}) RETURNING id',
+                    vals).fetchone()[0]
+        _capture_insert(row_id, "nonfiction_recommendations", cols, vals, receipt)
         con.commit()
         print(f"  ✓ Saved '{title}' to nonfiction recommendations ({author or '—'}).")
         return True

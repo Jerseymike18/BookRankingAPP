@@ -114,7 +114,6 @@ def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
     DB store, so a book scored once is free forever after — matching the fiction
     Discover flow's cached/new behaviour. `force=True` skips both cache layers and
     overwrites this one entry (a targeted refresh, never a purge)."""
-    client = client or rp.get_client()
     if cache is None:
         cache = {}
     if not force:
@@ -126,12 +125,15 @@ def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
             e = rp.db_cache_get(NF_CACHE, title)
             if e is not None:
                 cache[title] = e
+        rp.check_author(e, author)
         if e is not None and "scores" in e:
             timing.emit("cache", source=source)
             return e["scores"], e.get("conf", "unknown"), True
+    if force:
+        rp.check_author(rl.cache_lookup(cache, title) or rp.db_cache_get(NF_CACHE, title), author)
     timing.emit("cache", source="forced" if force else "miss")
     scores, conf = research_nonfiction_components(title, author, genre, client=client)
-    entry = {"scores": scores, "conf": conf}
+    entry = {"author": author, "scores": scores, "conf": conf}
     cache[title] = entry
     rp.db_cache_put(NF_CACHE, title, entry)
     return scores, conf, False
@@ -216,6 +218,10 @@ def discover_nonfiction_candidates(request, n=8, client=None, model=None,
         out.append({"title": cls["title"], "author": cls.get("author", ""),
                     "genre": "Nonfiction", "requested": True})
 
+    if out and out[0]["author"] and n in (None, 1):
+        return out
+
+    n = n or 8
     prompt = (
         f'Suggest {n} real, published NONFICTION books that match this request:\n'
         f'"{request}"\n\n'

@@ -190,6 +190,7 @@ class WebGroundedResearcher:
 
     def research(self, title, author, genre):
         e = rl.cache_lookup(self.cache, title)
+        rp.check_author(e, author)
         if e and "scores" in e and all(c in e["scores"] for c in LIVE):
             return ({c: float(e["scores"][c]) for c in LIVE},
                     e.get("conf", "cache"))
@@ -197,12 +198,13 @@ class WebGroundedResearcher:
         # survives redeploys (the JSON write is ephemeral on Railway). One cheap read
         # on a file miss only; best-effort so a DB hiccup never blocks grounding.
         e = rp.db_cache_get(self.cache_path, title)
+        rp.check_author(e, author)
         if e and "scores" in e and all(c in e["scores"] for c in LIVE):
             self.cache[title] = e
             return ({c: float(e["scores"][c]) for c in LIVE},
                     e.get("conf", "cache"))
         scores, conf, sources = self._search_and_score(title, author, genre)
-        entry = {"scores": scores, "conf": conf, "sources": sources}
+        entry = {"author": author, "scores": scores, "conf": conf, "sources": sources}
         with self._lock:
             self.cache[title] = entry
             rp.save_cache(self.cache, self.cache_path)

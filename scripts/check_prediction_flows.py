@@ -33,6 +33,9 @@ def check(browser, case, count):
     try:
         if case == "stop":
             wait("discover.start")
+            page.get_by_text("Finding books…", exact=True).first.wait_for(timeout=1000)
+            assert page.evaluate("""performance.now() -
+                performance.getEntriesByName('ledger.fiction.submit')[0].startTime < 1000""")
             page.get_by_role("button", name="Stop", exact=True).first.click()
             wait("discover.cancelled")
             assert not page.evaluate("performance.getEntriesByName('ledger.save.start').length")

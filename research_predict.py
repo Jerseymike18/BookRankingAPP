@@ -65,12 +65,30 @@ LLM_MAX_RETRIES = 4
 # ---------------------------------------------------------------------------
 # Richer-prompt cache (shared with reresearch_and_measure.py)
 # ---------------------------------------------------------------------------
-@timing.timed
-def load_cache(path=CACHE):
-    if os.path.exists(path):
+class ResearchCache(dict):
+    """Keep the read snapshot so a stale writer only merges its own changes."""
+
+    def __init__(self, entries):
+        super().__init__(entries)
+        self.original = self.snapshot()
+
+    def snapshot(self):
+        return {k: {**v, "scores": v["scores"].copy()}
+                if isinstance(v, dict) and isinstance(v.get("scores"), dict)
+                else v.copy() if isinstance(v, dict) else v for k, v in self.items()}
+
+
+def _read_entries(path):
+    try:
         with open(path) as f:
             return json.load(f)
-    return {}
+    except FileNotFoundError:
+        return {}
+
+
+@timing.timed
+def load_cache(path=CACHE):
+    return ResearchCache(_read_entries(path))
 
 
 _CACHE_LOCK = threading.Lock()
@@ -78,20 +96,38 @@ _CACHE_LOCK = threading.Lock()
 
 @timing.timed
 def save_cache(cache, path=CACHE):
-    """Atomic, lock-guarded cache write. STEP 5 enables concurrent candidate
-    scoring (the Discover flow fires several /api/predict/research calls at once,
-    which FastAPI serves on its threadpool), so two writers can hit this together.
-    Writing to a temp file in the same dir and os.replace()-ing it in means a
-    concurrent reader never sees a half-written JSON file; the lock serialises
-    in-process writers. (Lost updates across a separate load/save pair just cause
-    a harmless re-research, never corruption.)"""
-    with _CACHE_LOCK:
-        d = os.path.dirname(os.path.abspath(path)) or "."
+    """Merge changed titles under a process and thread lock before atomic replace."""
+    import fcntl
+    original = getattr(cache, "original", {})
+    if cache == original:
+        return
+    d = os.path.dirname(os.path.abspath(path))
+    # Lock a stable inode, since the cache file itself is replaced.
+    with _CACHE_LOCK, open(os.path.join(d, ".research-cache.lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        merged = _read_entries(path)
+        dirty = False
+        for key, value in cache.items():
+            if value == original.get(key) or value == merged.get(key):
+                continue
+            prior = original.get(key)
+            # A late word estimate must never replace a concurrent refresh.
+            if (prior and prior.get("words") is None and value.get("words") is not None
+                    and dict(prior, words=value["words"]) == value and key in merged):
+                if merged[key].get("words") is not None:
+                    continue
+                value = dict(merged[key], words=value["words"])
+            merged[key] = value
+            dirty = True
+        if not dirty:
+            return
         fd, tmp = tempfile.mkstemp(dir=d, prefix=".cache-", suffix=".tmp")
         try:
             with os.fdopen(fd, "w") as f:
-                json.dump(cache, f, indent=2)
+                json.dump(merged, f, indent=2)
             os.replace(tmp, path)
+            if isinstance(cache, ResearchCache):
+                cache.original = cache.snapshot()
         finally:
             if os.path.exists(tmp):
                 os.remove(tmp)
@@ -247,7 +283,17 @@ def estimate_word_count(client, title, author, genre=None, model=rm.MODEL):
         return None
 
 
-def _entry_words(entry, title, author, genre, client):
+class AuthorConflict(ValueError):
+    """A title-only cache cannot represent a second known work safely."""
+
+
+def check_author(entry, author):
+    if entry and entry.get("author") and author and (
+            rl.normalize_title(entry["author"]) != rl.normalize_title(author)):
+        raise AuthorConflict("Cached title belongs to another author. Please include the full title or subtitle.")
+
+
+def _entry_words(entry, title, author, genre, client, client_factory=None):
     """Return a cache entry's word count, lazily backfilling it when a pre-'words'
     entry is served (old rows carry only scores/conf, so `words` is absent → None,
     which silently disables the cold-start word-count term for that book). Order:
@@ -261,10 +307,16 @@ def _entry_words(entry, title, author, genre, client):
     if w is not None:
         return w
     dur = db_cache_get(CACHE, title)                    # cheap read; only when words missing
+    check_author(dur, author)
     if dur is not None and dur.get("words") is not None:
         timing.emit("words_database")
         entry["words"] = dur["words"]
         return dur["words"]
+    if client is None and client_factory:
+        try:
+            client = client_factory()
+        except FileNotFoundError:
+            return None
     if client is None:
         return None
     w = estimate_word_count(client, title, author, entry.get("genre") or genre)
@@ -276,7 +328,7 @@ def _entry_words(entry, title, author, genre, client):
 
 @timing.timed
 def research_book(title, author, genre, client, cache, allowed_genres=None,
-                  force=False):
+                  force=False, client_factory=None):
     """Return (scores, conf, blurb, keywords, det_genre, words, from_cache). On a
     miss, researches with the RICHER prompt (extended to also yield a blurb,
     keywords, a schema-valid genre, and an estimated word count in the same call)
@@ -293,28 +345,34 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
         # Exact-then-normalized lookup: a case/whitespace variant of a cached title
         # still hits, avoiding a needless research call for an already-cached book.
         e = rl.cache_lookup(cache, title)
+        check_author(e, author)
         if e is not None:
             timing.emit("cache", source="file")
             return (e["scores"], e.get("conf", "?"),
                     e.get("blurb", ""), e.get("keywords", ""),
                     e.get("genre") or genre,
-                    _entry_words(e, title, author, genre, client), True)
+                    _entry_words(e, title, author, genre, client, client_factory), True)
         # Durable store: a book researched at runtime (persisted below) survives Railway
         # redeploys even though the JSON file write does not. Consulted ONLY on a file
         # miss — one cheap read before a multi-second LLM call — so the hit path is
         # unchanged. Warm the in-memory cache so the rest of this process reuses it.
         e = db_cache_get(CACHE, title)
+        check_author(e, author)
         if e is not None:
             timing.emit("cache", source="database")
             cache[title] = e
             return (e["scores"], e.get("conf", "?"),
                     e.get("blurb", ""), e.get("keywords", ""),
                     e.get("genre") or genre,
-                    _entry_words(e, title, author, genre, client), True)
+                    _entry_words(e, title, author, genre, client, client_factory), True)
+    if force:
+        check_author(rl.cache_lookup(cache, title) or db_cache_get(CACHE, title), author)
     timing.emit("cache", source="forced" if force else "miss")
+    if client is None and client_factory:
+        client = client_factory()
     scores, conf, blurb, keywords, det_genre, words = research_rich_plus(
         client, title, author, genre, allowed_genres)
-    entry = {"scores": scores, "conf": conf, "blurb": blurb, "keywords": keywords,
+    entry = {"author": author, "scores": scores, "conf": conf, "blurb": blurb, "keywords": keywords,
              "genre": det_genre or genre, "words": words}
     cache[title] = entry
     db_cache_put(CACHE, title, entry)
@@ -1144,6 +1202,28 @@ def _coerce_series_number(raw):
 
 
 @timing.timed
+def local_work(request, rows, cache):
+    """Only exact shelf or author-attributed cache hits qualify for offline routing."""
+    query = rl.normalize_title(request)
+    matches = {}
+    for title, author, genre in rows:
+        if not title or not author:
+            continue
+        t, a = rl.normalize_title(title), rl.normalize_title(author)
+        if query in (t, f"{t} by {a}"):
+            matches.setdefault((t, a), (title, author, genre))
+    if len(matches) > 1:
+        raise AuthorConflict("Several books match. Specify the title by author.")
+    if not matches:
+        return None
+    title, author, genre = next(iter(matches.values()))
+    entry = rl.cache_lookup(cache, title)
+    check_author(entry, author)
+    return dict(title=title, author=author, genre=genre, requested=True,
+                series=None, series_number=None, cached=entry is not None)
+
+
+@timing.timed
 def _classify_request(request, client, model, genre_list=None):
     """Route a free-text Discover request into ONE intent and extract its fields.
 
@@ -1516,13 +1596,18 @@ Respond with ONLY a JSON object — no prose, no markdown:
         if fg and fg not in allowed_set:
             fg = None
         lib_hit = _fuzzy_library_match(ft, library) if library else None
-        if lib_hit:
+        if lib_hit and (not fa or not lib_hit[1] or
+                        rl.normalize_title(fa) == rl.normalize_title(lib_hit[1])):
             ft = lib_hit[0] or ft                       # canonical library title
             fa = (lib_hit[1] or "").strip() or fa       # canonical author
             fg = (lib_hit[2] or "").strip() or fg       # canonical genre
         seen.add(ft.lower())
         forced.append({"title": ft, "author": fa, "genre": fg,
                        "series": None, "series_number": None, "requested": True})
+
+    # A classifier-confirmed individual work needs no list of alternatives.
+    if forced and n in (None, 1) and forced[0]["author"]:
+        return {"candidates": forced, "note": "", "sources": []}
 
     # Inferred-count path: trust the model's read of the request; just guard
     # against a runaway list. No top-up retry — there's no fixed target to hit.

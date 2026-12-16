@@ -310,14 +310,6 @@ def predict_research(req: ResearchRequest, request: Request,
         raise HTTPException(status_code=500, detail="research_predict not available")
 
     try:
-        client = core._rp.get_client()
-    except FileNotFoundError:
-        raise HTTPException(status_code=503,
-                            detail="apikey.txt not found — add your Anthropic API key.")
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="The prediction service is temporarily unavailable.")
-
-    try:
         data = core._get_engine(user_id)   # unpacked inside _build_research_response
     except Exception as e:
         raise core._server_error(e, "Engine build failed")
@@ -338,10 +330,14 @@ def predict_research(req: ResearchRequest, request: Request,
     cache = core._rp.load_cache()
     try:
         scores, conf, blurb, keywords, det_genre, words, from_cache = core._rp.research_book(
-            req.title, req.author, req.genre, client, cache,
-            allowed_genres=allowed_genres, force=req.force,
+            req.title, req.author, req.genre, None, cache,
+            allowed_genres=allowed_genres, force=req.force, client_factory=core._rp.get_client,
         )
         core._rp.save_cache(cache)
+    except core._rp.AuthorConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except FileNotFoundError:
+        raise HTTPException(status_code=503, detail="Research requires an Anthropic API key.")
     except Exception as e:
         raise core._server_error(e, "Research failed")
 
@@ -560,12 +556,6 @@ def discover_candidates(req: DiscoverRequest, request: Request,
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
     if core._rp is None:
         raise HTTPException(status_code=500, detail="research_predict not available")
-    try:
-        client = core._rp.get_client()
-    except FileNotFoundError:
-        raise HTTPException(status_code=503,
-                            detail="apikey.txt not found — add your Anthropic API key.")
-
     books = core._get_engine(user_id)[0]
     cache = core._rp.load_cache()
 
@@ -580,6 +570,24 @@ def discover_candidates(req: DiscoverRequest, request: Request,
     # canonical title/author/genre (spelling-variance fallback + metadata).
     library = list(zip(books["Book"].tolist(), books["Author"].tolist(),
                        books["Genre"].tolist()))
+
+    if req.max_candidates in (None, 1):
+        rows = library + [(t, a, None) for t, a in tbr_books]
+        rows.extend((t, entry["author"], entry.get("genre")) for t, entry in cache.items()
+                    if entry.get("author"))
+        try:
+            work = core._rp.local_work(req.request, rows, cache)
+        except core._rp.AuthorConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        if work:
+            return {"candidates": [work], "request": req.request.strip(),
+                    "note": "", "sources": []}
+
+    try:
+        client = core._rp.get_client()
+    except FileNotFoundError:
+        raise HTTPException(status_code=503,
+                            detail="apikey.txt not found — add your Anthropic API key.")
 
     try:
         result = core._with_discover_deadline(

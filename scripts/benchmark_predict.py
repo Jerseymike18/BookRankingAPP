@@ -125,7 +125,7 @@ def serve(events, entry):
 # network response or an intermediate animation frame as the displayed WA.
 WATCH = """
 () => {
-  const start = performance.now();
+  const start = window.submitted = performance.now();
   const trace = window.trace = {calls: []};
   const elapsed = () => Math.round(performance.now() - start);
   const original = window.fetch;
@@ -171,7 +171,7 @@ def replay(browser, events, case, number, expected):
         page.add_init_script("sessionStorage.setItem('ledger.timing', '1')")
     page.goto("http://localhost:3000/predict")
     box = page.locator('[placeholder*="recommend 5"]')
-    box.fill(TITLE)
+    box.fill(TITLE + " by Caroline Hardaker" if case == "selected" else TITLE)
     events.clear()
     trace = dict(run=uuid.uuid4().hex, candidate=1, case=case,
                  first_prediction=number == 0, review="disabled", stages=events)
@@ -185,11 +185,14 @@ def replay(browser, events, case, number, expected):
             worker = core._ground_executor
             worker.future.result(timeout=10)
             trace["review"] = worker.result
-            trace["review_visible"] = None
+            page.get_by_text("review score 6.47 on To-Read", exact=False).first.wait_for()
+            trace["review_visible"] = page.evaluate("Math.round(performance.now() - window.submitted)")
             trace["still_refining"] = page.get_by_text("reader reviews are refining").is_visible()
             assert worker.result["outcome"]["new_wa"] == expected["wa"]
             assert "skipped" not in worker.result["outcome"]
         stages = [event["stage"] for event in events]
+        if case == "selected":
+            assert "generate_candidates" not in stages
         assert ("estimate_word_count" in stages) == (case == "missing_words")
         assert ("research_rich_plus" in stages) == (case == "miss")
         assert any(e.get("hit") for e in events) == (case == "database")
@@ -231,6 +234,7 @@ def replay(browser, events, case, number, expected):
 
 def main():
     # Keep application logging out of the JSONL stream.
+    os.environ.pop("ANTHROPIC_API_KEY", None)
     sys.stdout = sys.stderr
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         prepare(Path(tmp))
@@ -241,7 +245,17 @@ def main():
         try:
             browser = p.chromium.launch(executable_path=shutil.which("chromium"))
             expected = None
-            for i, case in enumerate(["file"] * 6 + ["miss", "database", "missing_words", "review"]):
+            selected = int(os.getenv("LEDGER_SELECTED_RUNS", "0"))
+            cases = ["file"] * 6 + ["miss", "database", "missing_words", "review"]
+            if selected:
+                # Attribute the known fixture as a newly researched book would be.
+                # No provider or rate-limit state is shared with a live backend.
+                from backend import core
+                core._RL_LLM = dict(core._RL_LLM, max_calls=3 * (selected + 1))
+                cache[TITLE] = dict(entry, author="Caroline Hardaker")
+                CACHE.write_text(json.dumps(cache))
+                cases = ["selected"] * (selected + 1)
+            for i, case in enumerate(cases):
                 import research_predict as rp
                 fixture = cache.copy()
                 if case in ("miss", "missing_words"):
@@ -256,10 +270,11 @@ def main():
                 if case == "review":
                     from backend import core
                     core._ground_executor = ReviewReplay(entry)
-                if case != "file":
+                if case not in ("file", "selected"):
                     CACHE.write_text(json.dumps(fixture, indent=2))
                 expected = replay(browser, events, case, i, expected)
-            core._ground_executor.pool.shutdown()
+            if not selected:
+                core._ground_executor.pool.shutdown()
             browser.close()
         finally:
             server.should_exit = True

@@ -640,6 +640,8 @@ def predict_nf_research(req: NonfictionResearchRequest, request: Request,
                                      # _build_research_response).
                                      anchors=sa.load_anchors(user_id))
         core._rp.save_cache(cache, core._nr.NF_CACHE)
+    except core._rp.AuthorConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
     except FileNotFoundError:
         raise HTTPException(status_code=503,
                             detail="apikey.txt not found — add your Anthropic API key.")
@@ -685,6 +687,28 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
     if core._nr is None:
         raise HTTPException(status_code=500, detail="nonfiction_research not available")
+    request = (req.request or "").strip()
+    if not request:
+        raise HTTPException(status_code=422, detail="Enter a request.")
+    con = db_backend.connect(db_write.DB, readonly=True)
+    try:
+        rows = con.execute(
+            "SELECT title, author FROM nonfiction_books WHERE user_id=? "
+            "UNION ALL SELECT title, author FROM nonfiction_recommendations WHERE user_id=?",
+            (user_id, user_id)).fetchall()
+    finally:
+        con.close()
+    have = {t.strip().lower() for t, _ in rows if t}
+    nf_cache = core._rp.load_cache(core._nr.NF_CACHE)
+    if req.n in (None, 1):
+        works = [(t, a, "Nonfiction") for t, a in rows]
+        works.extend((t, e["author"], "Nonfiction") for t, e in nf_cache.items() if e.get("author"))
+        try:
+            match = core._rp.local_work(request, works, nf_cache)
+        except core._rp.AuthorConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        if match:
+            return {"candidates": [match], "request": request, "note": "", "sources": []}
     try:
         client = core._rp.get_client()
     except FileNotFoundError:
@@ -692,21 +716,12 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
                             detail="apikey.txt not found — add your Anthropic API key.")
     except Exception as e:
         raise HTTPException(status_code=503, detail="The prediction service is temporarily unavailable.")
-    request = (req.request or "").strip()
-    if not request:
-        raise HTTPException(status_code=422, detail="Enter a request.")
-    con = db_backend.connect(db_write.DB, readonly=True)
-    have = {r[0].strip().lower() for r in con.execute(
-        "SELECT title FROM nonfiction_books WHERE user_id=?", (user_id,)) if r[0]}
-    have |= {r[0].strip().lower() for r in con.execute(
-        "SELECT title FROM nonfiction_recommendations WHERE user_id=?", (user_id,)) if r[0]}
-    con.close()
     try:
         # Avoidance moved INTO the generator so an explicit single-book request
         # can be guaranteed as a candidate even when it's already in library/TBR.
         cands = core._with_discover_deadline(
             core._nr.discover_nonfiction_candidates,
-            request, n=req.n or 8, client=core._discover_client(client), avoid_titles=have)
+            request, n=req.n, client=core._discover_client(client), avoid_titles=have)
     except HTTPException:
         raise
     except Exception as e:
@@ -715,7 +730,6 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
     # shows cached/new like fiction. File cache only (cheap, no per-candidate DB
     # round-trip) — the durable store is still consulted at score time, matching
     # the fiction discover flow.
-    nf_cache = core._rp.load_cache(core._nr.NF_CACHE)
     for c in cands:
         c["cached"] = core._rl.cache_lookup(nf_cache, c.get("title", "")) is not None
     note = "" if cands else "Every suggestion is already in your library or TBR — try a different request."
@@ -862,23 +876,25 @@ class NonfictionRecRequest(BaseModel):
     keywords: Optional[str] = None
 
 
+def _finish_nf_metadata(req, saved_row):
+    blurb, keywords = core._rp.generate_blurb_keywords(
+        req.title, req.author or "", req.genre or "Nonfiction", core._rp.get_client())
+    changes = {}
+    if blurb and not (req.blurb or "").strip():
+        changes["blurb"] = blurb
+    if keywords and not (req.keywords or "").strip():
+        changes["keywords"] = keywords
+    if changes:
+        saved_row.apply(changes)
+
+
 @router.post("/api/nonfiction/recommendations")
 def add_nf_recommendation(req: NonfictionRecRequest,
                           user_id: str = Depends(auth.get_current_user_id)):
-    """Save a researched nonfiction book to the TBR. Generates a blurb + keywords at
-    save time when the client didn't supply them (deferred from scoring so the extra
-    LLM call is only paid for books actually kept — mirrors the fiction save path).
-    Best-effort: a failure falls back to empty and never blocks the save."""
+    """Commit first. Fill only missing metadata in a bounded worker."""
+    receipt = []
     blurb = (req.blurb or "").strip()
     keywords = (req.keywords or "").strip()
-    if (not blurb or not keywords) and core._rp is not None:
-        try:
-            b, k = core._rp.generate_blurb_keywords(
-                req.title, req.author or "", req.genre or "Nonfiction", core._rp.get_client())
-            blurb = blurb or b
-            keywords = keywords or k
-        except Exception:
-            pass  # keep whatever the request carried (possibly empty)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -886,7 +902,7 @@ def add_nf_recommendation(req: NonfictionRecRequest,
                 title=req.title, author=req.author, genre=req.genre,
                 scores=req.scores, series=req.series,
                 series_number=req.series_number, words=req.words,
-                blurb=blurb or None, keywords=keywords or None, user_id=user_id)
+                blurb=blurb or None, keywords=keywords or None, user_id=user_id, receipt=receipt)
     except db_write.ValidationError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
@@ -894,6 +910,8 @@ def add_nf_recommendation(req: NonfictionRecRequest,
     out = buf.getvalue().strip()
     if not ok or "✗" in out:
         raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not save.")
+    if (not blurb or not keywords) and core._rp is not None:
+        core.submit_metadata(_finish_nf_metadata, req, receipt[0])
     return {"ok": True, "message": out.replace("✓", "").strip(),
             "blurb": blurb or "", "keywords": keywords or ""}
 

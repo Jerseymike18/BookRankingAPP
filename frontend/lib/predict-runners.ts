@@ -82,7 +82,7 @@ export interface PredictRunner {
   }>;
   score: (c: Candidate, signal?: AbortSignal) => Promise<ScoredCandidate>;
   save: (r: ScoredCandidate, signal?: AbortSignal) => Promise<{
-    message?: string; blurb?: string; keywords?: string; series?: string; series_number?: number | null;
+    review_id?: string | null; message?: string; blurb?: string; keywords?: string; series?: string; series_number?: number | null;
   }>;
   /** Take a saved book back off the to-read list (the run's Undo, or ✕ on a
    *  card that already auto-saved). */

@@ -113,6 +113,35 @@ from concurrent.futures import ThreadPoolExecutor as _ThreadPoolExecutor
 _BG_GROUND_CONCURRENCY = int(os.environ.get("BACKGROUND_GROUND_CONCURRENCY", "3"))
 _BG_GROUND_CONCURRENCY = (max(1, _BG_GROUND_CONCURRENCY // max(1, int(
     os.environ.get("WEB_CONCURRENCY", "1")))) if _BG_GROUND_CONCURRENCY > 0 else 0)
+_metadata_executor = _ThreadPoolExecutor(max_workers=2, thread_name_prefix="metadata")
+
+
+_metadata_slots = threading.BoundedSemaphore(32)
+
+
+def submit_metadata(fn, *args):
+    """Only queue optional work after a successful commit."""
+    from contextvars import copy_context
+    if not _metadata_slots.acquire(blocking=False):
+        timing.emit("metadata_rejected")
+        return None
+
+    def run():
+        try:
+            return fn(*args)
+        except Exception:
+            timing.emit("metadata_failed")
+        finally:
+            _metadata_slots.release()
+
+    try:
+        return _metadata_executor.submit(copy_context().run, run)
+    except RuntimeError:
+        _metadata_slots.release()
+        timing.emit("metadata_rejected")
+        return None
+
+
 _ground_executor = (_ThreadPoolExecutor(max_workers=_BG_GROUND_CONCURRENCY,
                                         thread_name_prefix="bg-ground")
                     if _BG_GROUND_CONCURRENCY > 0 else None)

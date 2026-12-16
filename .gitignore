@@ -57,3 +57,4 @@ external/
 
 # Private notes (db_write book_notes) on local SQLite. books.db is PUBLIC — never put notes there.
 private.db
+.research-cache.lock

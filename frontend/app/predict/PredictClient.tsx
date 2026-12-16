@@ -449,7 +449,7 @@ function PredictFlow({
             </h2>
             <p className="text-xs mt-1" style={{ color: "var(--color-muted)" }}>
               {config.showGroundingBadge
-                ? "Each book is saved to your To-Read as soon as it's scored, as a quick estimate. Reader-review grounding then refines it there in the background — no waiting here."
+                ? "Each book is saved to your To-Read as soon as it's scored, as a quick estimate. When available, reader reviews can update the saved score in the background."
                 : "Each book is saved to your To-Read as soon as it's scored. Low-confidence estimates — the rated nonfiction library is still small."}
             </p>
           </div>
@@ -625,7 +625,7 @@ function RunStrip({
         value={saveProgress.done}
         max={saveProgress.total}
         label={`Saved ${saveProgress.done} of ${saveProgress.total}`}
-        hint="Each save writes the prediction and generates its blurb."
+        hint="Each prediction saves first. Extra details can appear later on To-Read."
       />
     );
   } else if (refiningCount > 0 && groundable > 0) {
@@ -1046,9 +1046,7 @@ function ScoredCard({
           >
             {saveMsg.startsWith("Error")
               ? saveMsg
-              : kind === "fiction"
-                ? "✓ Saved to To-Read · reader reviews are refining it there in the background"
-                : "✓ Saved to To-Read"}
+              : saveMsg.startsWith("Saved ·") ? "✓ " + saveMsg : "✓ Saved to To-Read"}
           </p>
         </div>
       )}

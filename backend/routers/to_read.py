@@ -8,6 +8,9 @@ Split out of backend/main.py. Shared state and helpers are read as
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
 import prediction_trace as timing
 import io
+from collections import OrderedDict
+from threading import Lock
+from uuid import uuid4
 import contextlib
 import json
 import re
@@ -26,8 +29,33 @@ import intervals as _intervals
 router = APIRouter()
 
 
+# Local status is advisory. An evicted job or another worker yields unknown.
+_reviews = OrderedDict()
+_review_lock = Lock()
+
+
+@router.get("/api/prediction-reviews/{token}")
+def review_status(token: str, user_id: str = Depends(auth.get_current_user_id)):
+    with _review_lock:
+        return _reviews.get((user_id, token), {"status": "unknown"})
+
+
+def _review_job(key, metadata, *args):
+    try:
+        # Preserve the series ordinal used by the personalized cold-start term.
+        # Only the background worker waits for this, never the save response.
+        if metadata is not None:
+            metadata.result()
+        result = _run_background_ground(*args)
+    except Exception:
+        result = None
+    with _review_lock:
+        if key in _reviews:
+            _reviews[key] = result or {"status": "unavailable"}
+
+
 def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
-                              user_md: Optional[dict] = None) -> None:
+                              user_md: Optional[dict] = None, saved_row=None, metadata=None):
     """Enqueue after-save grounding for one saved rec onto the dedicated grounding
     executor (bounded width = rate-limit politeness). Non-blocking best-effort: a
     disabled feature, missing deps, or a full/rejected submit just leaves the rec
@@ -36,15 +64,24 @@ def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
     if core._ground_executor is None or core._repred is None or core._rp is None:
         timing.emit("review_unavailable")
         return
+    key = (user_id, uuid4().hex)
+    with _review_lock:
+        _reviews[key] = {"status": "queued"}
+        if len(_reviews) > 512:
+            _reviews.popitem(last=False)
     try:
-        timing.submit(core._ground_executor, _run_background_ground, title, author, genre, user_id, user_md)
+        timing.submit(core._ground_executor, _review_job, key, metadata, title, author, genre,
+                      user_id, user_md, saved_row)
+        return key[1]
     except Exception:
+        with _review_lock:
+            _reviews.pop(key, None)
         timing.emit("review_rejected")
 
 
 @timing.timed
 def _run_background_ground(title: str, author: str, genre: str, user_id: str,
-                           user_md: Optional[dict] = None) -> None:
+                           user_md: Optional[dict] = None, saved_row=None):
     """Grounding-executor worker: upgrade one saved rec's stored scores from memory
     to the grounded prediction, using the tenant's CACHED engine + per-run statics
     (so no rebuild per book). Writes are serialized on _repred_lock against other
@@ -59,19 +96,20 @@ def _run_background_ground(title: str, author: str, genre: str, user_id: str,
         corr_pool = core._correction_pool(user_id, books_e)
         pairs, corr_models = core._corr_statics(user_id, corr_pool)
         res = core._repred.ground_saved_rec(
-            title, author, genre,
+            title, author, genre, saved_row=saved_row,
             get_engine=lambda: (corr_pool,) + tuple(engine[1:]),
             corr_models=corr_models, pairs=pairs, user_id=user_id,
             write_lock=core._repred_lock, rank_pool=books_e,
             cold_term=core._user_cold_term(user_id, user_md))
         outcome = ("unavailable" if not res else "skipped" if res.get("skipped")
                    else "updated" if res.get("changed") else "unchanged")
+        if res and res.get("source") == "memory":
+            outcome = "unavailable"
         timing.emit("review_finished", outcome=outcome)
-        if res and res.get("changed"):
-            print(f"  (background-ground '{title}': WA {res.get('old_wa')}→{res.get('new_wa')})")
-    except Exception as exc:
+        return {"status": outcome, "wa": res.get("new_wa") if outcome == "updated" else None}
+    except Exception:
         timing.emit("review_failed")
-        print(f"  (background-ground failed for '{title}': {exc})")
+        return {"status": "unavailable"}
 
 
 @router.post("/api/recommendations/{title}/repredict")
@@ -763,8 +801,8 @@ def _enrich_recommendation(req: "SaveRecommendationRequest", user_id: str):
 
     # Series + ordinal via the shared meta-prompt path.
     try:
-        meta = core._lookup_series_meta(client, req.title, req.author)
-        if meta["series"]:
+        meta = None if series and series_number is not None else core._lookup_series_meta(client, req.title, req.author)
+        if meta and meta["series"]:
             series = meta["series"]
             series_number = meta["series_number"]
     except Exception:
@@ -807,14 +845,24 @@ def _enrich_recommendation(req: "SaveRecommendationRequest", user_id: str):
     return blurb, series, series_number
 
 
+def _finish_metadata(req, user_id, saved_row):
+    blurb, series, number = _enrich_recommendation(req, user_id)
+    changes = {}
+    if blurb and blurb != req.blurb:
+        changes["blurb"] = blurb
+    if series and (not req.series or (req.series == series and req.series_number is None and number is not None)):
+        changes.update(series=series, series_number=db_write._norm_series_number(number))
+    if changes:
+        timing.emit("metadata_finished", outcome="updated" if saved_row.apply(changes) else "skipped")
+
+
 @router.post("/api/recommendations")
 def save_recommendation(req: SaveRecommendationRequest,
                         user_id: str = Depends(auth.get_current_user_id),
                         user_md: dict = Depends(auth.get_current_user_metadata)):
-    """Save a researched book to recommendations (TBR list). Generates the rich
-    blurb and resolves series/ordinal here (deferred from scoring) so those LLM
-    calls are only spent on books the reader keeps."""
-    blurb, series, series_number = _enrich_recommendation(req, user_id)
+    """Commit the supplied prediction before optional metadata and review work."""
+    receipt = []
+    blurb, series, series_number = req.blurb or None, req.series or None, req.series_number
 
     buf = io.StringIO()
     try:
@@ -826,7 +874,7 @@ def save_recommendation(req: SaveRecommendationRequest,
                 words=req.words or None,
                 blurb=blurb,
                 keywords=req.keywords or None,
-                user_id=user_id,
+                user_id=user_id, receipt=receipt,
             )
     except Exception as e:
         raise core._server_error(e)
@@ -841,8 +889,9 @@ def save_recommendation(req: SaveRecommendationRequest,
     # now; the upgrade lands async and shows on the next fetch. A no-op (cache hit,
     # already grounded) for a book the client already refined. Bounded width keeps
     # it polite to the rate limiter (see _ground_executor).
-    _submit_background_ground(req.title, req.author, req.genre, user_id, user_md)
-    # The full blurb (and the resolved series) go back to the caller, so the
-    # Predict page can show what was written while the run is still on screen.
+    metadata = core.submit_metadata(_finish_metadata, req, user_id, receipt[0])
+    queued = _submit_background_ground(req.title, req.author, req.genre, user_id,
+                                       user_md, receipt[0], metadata)
     return {"ok": True, "message": out.replace("✓", "").strip(),
+            "review_id": queued, "metadata_queued": metadata is not None,
             "blurb": blurb or "", "series": series or "", "series_number": series_number}

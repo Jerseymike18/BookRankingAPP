@@ -107,9 +107,24 @@ export interface SaveNonfictionRecPayload {
   keywords?: string;
 }
 
-/** A save's answer: the full blurb written at save time (and, for fiction, the
- *  series it resolved), so the Predict page can show it straight away. */
+export async function followReview(id: string, signal: AbortSignal): Promise<string> {
+  for (let attempt = 0; attempt < 90; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, attempt < 5 ? 1000 : 5000));
+    if (signal.aborted) break;
+    const res = await apiFetch(`${API}/api/prediction-reviews/${id}`, { signal, cache: "no-store" });
+    if (!res.ok) break;
+    const { status, wa } = await res.json();
+    if (status === "queued") continue;
+    if (status === "updated" && typeof wa === "number") return `review score ${wa.toFixed(2)} on To-Read`;
+    if (status === "unchanged") return "reviews checked, score unchanged";
+    if (status === "skipped") return "review update skipped";
+    break;
+  }
+  return "review status unavailable";
+}
+
 export interface SavedRecommendation {
+  review_id?: string | null;
   ok: boolean;
   message: string;
   blurb?: string;

@@ -39,6 +39,7 @@ import {
 import { beginTrace, candidateSignal, measured, trackCard } from "./prediction-trace";
 import { PREDICT_RUNNERS } from "@/lib/predict-runners";
 import {
+  followReview,
   repredictRecommendation,
   repredictNonfictionRecommendation,
   isCancelled,
@@ -121,12 +122,7 @@ const REFINE_CONCURRENCY = 8;
    the eager batch runs bounded at REFINE_CONCURRENCY and progressively (scores stream in). */
 export const EAGER_REFINE_K = 10;
 
-/* Max recommendation saves in flight at once. Each /api/recommendations save is
-   server-side ~2 LLM calls (series/ordinal lookup + rich house-style blurb,
-   deferred from scoring so they're only paid for kept books), so saving a
-   multi-book selection one-at-a-time was the slowest step in the flow. Bounded
-   like REFINE_CONCURRENCY; the Anthropic SDK auto-retries 429s and each save is
-   reported per-book, so a burst can't corrupt the batch. */
+// Manual saves use a separate pool. Optional enrichment runs on the server.
 const SAVE_CONCURRENCY = 8;
 
 /* Max candidates scored at once. Scoring used to be strictly one-at-a-time, so a
@@ -774,8 +770,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         }
         patch(kind, (r) => ({
           ...r,
-          // The full blurb (and resolved series) written by the save replace the
-          // research blurb on the card, so it can be read right here.
+          // Show the committed draft while optional enrichment runs on To-Read.
           scored: r.scored.map((x) => x.title !== res.title ? x : {
             ...x,
             blurb: out.blurb?.trim() ? out.blurb : x.blurb,
@@ -785,9 +780,20 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
             blurbFull: true,
           }),
           saved: r.saved.includes(res.title) ? r.saved : [...r.saved, res.title],
-          saveResults: { ...r.saveResults, [res.title]: out.message || "Saved." },
+          saveResults: { ...r.saveResults, [res.title]: out.review_id ? "Saved · review queued" : "Saved" },
           saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
         }));
+        if (out.review_id) {
+          void measured(signal, "review", () => followReview(out.review_id!, signal))
+            .catch(() => "review status unavailable")
+            .then(message => {
+              if (signal.aborted) return;
+              patch(kind, r => r.saveResults[res.title] !== "Saved · review queued" ||
+                !r.scored.some(x => x.components === res.components) ? r : {
+                ...r, saveResults: { ...r.saveResults, [res.title]: "Saved · " + message },
+              });
+            });
+        }
         return true;
       } catch (e: unknown) {
         if (isCancelled(e)) return false;
