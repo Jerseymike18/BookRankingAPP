@@ -301,14 +301,32 @@ def put_research_cache(cache_name, title_key, entry):
     ...}). Callers wrap this best-effort so a DB hiccup never fails a prediction."""
     _ensure_research_cache()
     con = _connect()
-    con.execute(
-        "INSERT INTO research_cache (cache_name,title_key,payload,updated_at) "
-        "VALUES (?,?,?,?) ON CONFLICT(cache_name,title_key) "
-        "DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at",
-        (cache_name, title_key, json.dumps(entry),
-         dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")))
-    con.commit()
-    con.close()
+    try:
+        import research_layer as rl
+        payload = json.dumps(entry)
+        stamp = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        author = rl.normalize_title(entry.get("author"))
+        # Lock the original alias before deciding whether this is a different
+        # work. A racing writer must never reassign the title to another author.
+        previous = con.execute(
+            "INSERT INTO research_cache (cache_name,title_key,payload,updated_at) "
+            "VALUES (?,?,?,?) ON CONFLICT(cache_name,title_key) "
+            "DO UPDATE SET title_key=excluded.title_key RETURNING payload",
+            (cache_name, title_key, payload, stamp)).fetchone()[0]
+        owner = rl.normalize_title(json.loads(previous).get("author"))
+        if owner and owner != author:
+            if not author:
+                return
+            cache_name = rl.author_cache_name(cache_name, author)
+        if previous != payload:
+            con.execute(
+                "INSERT INTO research_cache (cache_name,title_key,payload,updated_at) "
+                "VALUES (?,?,?,?) ON CONFLICT(cache_name,title_key) "
+                "DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at",
+                (cache_name, title_key, payload, stamp))
+        con.commit()
+    finally:
+        con.close()
 
 
 def get_research_cache(cache_name, title_key):

@@ -110,6 +110,10 @@ def save_cache(cache, path=CACHE):
         for key, value in cache.items():
             if value == original.get(key) or value == merged.get(key):
                 continue
+            # Parallel research can finish for two authors of the same title.
+            # Keep the file alias stable. The other author has a durable entry.
+            if author_mismatch(rl.cache_lookup(merged, key), value.get("author")):
+                continue
             prior = original.get(key)
             # A late word estimate must never replace a concurrent refresh.
             if (prior and prior.get("words") is None and value.get("words") is not None
@@ -287,9 +291,40 @@ class AuthorConflict(ValueError):
     """A title-only cache cannot represent a second known work safely."""
 
 
+def author_mismatch(entry, author):
+    return bool(entry and entry.get("author") and author and
+                rl.normalize_title(entry["author"]) != rl.normalize_title(author))
+
+
+def work_entry(cache_name, title, author, entry, *, durable=False):
+    """Resolve an attributed collision without warming the wrong title alias."""
+    if not author_mismatch(entry, author):
+        return entry
+    alternate = db_cache_get(rl.author_cache_name(cache_name, author), title)
+    if alternate and alternate.get("author") and not author_mismatch(alternate, author):
+        return alternate
+    # The file and the first durable writer need not be the same process.
+    primary = None if durable else db_cache_get(cache_name, title)
+    if primary and primary.get("author") and not author_mismatch(primary, author):
+        return primary
+    check_author(entry, author)
+
+
+def lookup_work(cache, cache_name, title, author):
+    """Return a matching entry and its source. Never warm a conflicting file alias."""
+    entry = rl.cache_lookup(cache, title)
+    if entry is not None:
+        match = work_entry(cache_name, title, author, entry)
+        return match, "file" if match is entry else "database"
+    primary = db_cache_get(cache_name, title)
+    match = work_entry(cache_name, title, author, primary, durable=True)
+    if match is not None and match is primary:
+        cache[title] = match
+    return match, "database"
+
+
 def check_author(entry, author):
-    if entry and entry.get("author") and author and (
-            rl.normalize_title(entry["author"]) != rl.normalize_title(author)):
+    if author_mismatch(entry, author):
         raise AuthorConflict("Cached title belongs to another author. Please include the full title or subtitle.")
 
 
@@ -307,7 +342,7 @@ def _entry_words(entry, title, author, genre, client, client_factory=None):
     if w is not None:
         return w
     dur = db_cache_get(CACHE, title)                    # cheap read; only when words missing
-    check_author(dur, author)
+    dur = work_entry(CACHE, title, author, dur)
     if dur is not None and dur.get("words") is not None:
         timing.emit("words_database")
         entry["words"] = dur["words"]
@@ -341,32 +376,13 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
     targeted replace, never a purge — the standing rule that cache entries are
     never auto-invalidated (e.g. on a model switch) is untouched; only a caller
     explicitly asking for a fresh look pays for one."""
-    if not force:
-        # Exact-then-normalized lookup: a case/whitespace variant of a cached title
-        # still hits, avoiding a needless research call for an already-cached book.
-        e = rl.cache_lookup(cache, title)
-        check_author(e, author)
-        if e is not None:
-            timing.emit("cache", source="file")
-            return (e["scores"], e.get("conf", "?"),
-                    e.get("blurb", ""), e.get("keywords", ""),
-                    e.get("genre") or genre,
-                    _entry_words(e, title, author, genre, client, client_factory), True)
-        # Durable store: a book researched at runtime (persisted below) survives Railway
-        # redeploys even though the JSON file write does not. Consulted ONLY on a file
-        # miss — one cheap read before a multi-second LLM call — so the hit path is
-        # unchanged. Warm the in-memory cache so the rest of this process reuses it.
-        e = db_cache_get(CACHE, title)
-        check_author(e, author)
-        if e is not None:
-            timing.emit("cache", source="database")
-            cache[title] = e
-            return (e["scores"], e.get("conf", "?"),
-                    e.get("blurb", ""), e.get("keywords", ""),
-                    e.get("genre") or genre,
-                    _entry_words(e, title, author, genre, client, client_factory), True)
-    if force:
-        check_author(rl.cache_lookup(cache, title) or db_cache_get(CACHE, title), author)
+    e, source = lookup_work(cache, CACHE, title, author)
+    if not force and e is not None:
+        timing.emit("cache", source=source)
+        return (e["scores"], e.get("conf", "?"),
+                e.get("blurb", ""), e.get("keywords", ""),
+                e.get("genre") or genre,
+                _entry_words(e, title, author, genre, client, client_factory), True)
     timing.emit("cache", source="forced" if force else "miss")
     if client is None and client_factory:
         client = client_factory()
@@ -374,7 +390,8 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
         client, title, author, genre, allowed_genres)
     entry = {"author": author, "scores": scores, "conf": conf, "blurb": blurb, "keywords": keywords,
              "genre": det_genre or genre, "words": words}
-    cache[title] = entry
+    if e is None or rl.cache_lookup(cache, title) is e:
+        cache[title] = entry
     db_cache_put(CACHE, title, entry)
     return scores, conf, blurb, keywords, det_genre or genre, words, False
 
@@ -1202,7 +1219,7 @@ def _coerce_series_number(raw):
 
 
 @timing.timed
-def local_work(request, rows, cache):
+def local_work(request, rows, cache, cache_name=CACHE):
     """Only exact shelf or author-attributed cache hits qualify for offline routing."""
     query = rl.normalize_title(request)
     matches = {}
@@ -1223,7 +1240,7 @@ def local_work(request, rows, cache):
     known = authors[rl.normalize_title(title)]
     if len(known) > 1 and entry is not None and not entry.get("author"):
         raise AuthorConflict("This cached title has multiple authors and no attribution. Use a distinct title or subtitle.")
-    check_author(entry, author)
+    entry = work_entry(cache_name, title, author, entry)
     return dict(title=title, author=author, genre=genre, requested=True,
                 series=None, series_number=None, cached=entry is not None)
 

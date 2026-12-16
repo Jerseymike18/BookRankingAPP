@@ -5,7 +5,7 @@
 **Phase 1 • Task 3 verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next check same-title cache identities. Task 3 is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next collect ordinary-use timing samples. Task 3 is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -36,7 +36,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
 | 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
 | 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [x] | [x] |
-| 08b Support distinct durable identities for same-title works | [ ] | [ ] | [ ] |
+| 08b Store and retrieve distinct attributed research for same-title works | [x] | [ ] | [ ] |
 | 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
 | 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
 | 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [x] |
@@ -117,3 +117,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
   Concurrent requests created one receipt on each shelf. Retry IDs are scoped to
   reader, shelf and title in app_state for 24 hours. Old Undo requests cannot delete
   replacements. Postgres and production data were not exercised.
+- 08b • A second attributed author can use separate durable research without
+  replacing the original title alias. Fiction, nonfiction, web, peer lookup and
+  forced refresh tested offline. Ambiguous legacy entries still require clarification.
+  Saving two identically titled rows on one shelf remains outside the fixed schema.

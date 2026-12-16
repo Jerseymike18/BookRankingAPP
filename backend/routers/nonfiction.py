@@ -704,7 +704,7 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
         works = [(t, a, "Nonfiction") for t, a in rows]
         works.extend((t, e["author"], "Nonfiction") for t, e in nf_cache.items() if e.get("author"))
         try:
-            match = core._rp.local_work(request, works, nf_cache)
+            match = core._rp.local_work(request, works, nf_cache, core._nr.NF_CACHE)
         except core._rp.AuthorConflict as exc:
             raise HTTPException(status_code=409, detail=str(exc))
         if match:

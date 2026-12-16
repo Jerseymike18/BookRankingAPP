@@ -190,17 +190,18 @@ class WebGroundedResearcher:
 
     def research(self, title, author, genre):
         e = rl.cache_lookup(self.cache, title)
-        rp.check_author(e, author)
+        e = rp.work_entry(self.cache_path, title, author, e)
         if e and "scores" in e and all(c in e["scores"] for c in LIVE):
             return ({c: float(e["scores"][c]) for c in LIVE},
                     e.get("conf", "cache"))
         # Durable store before the ~38-110s web_search: a book grounded at runtime
         # survives redeploys (the JSON write is ephemeral on Railway). One cheap read
         # on a file miss only; best-effort so a DB hiccup never blocks grounding.
-        e = rp.db_cache_get(self.cache_path, title)
-        rp.check_author(e, author)
+        primary = rp.db_cache_get(self.cache_path, title)
+        e = rp.work_entry(self.cache_path, title, author, primary, durable=True)
         if e and "scores" in e and all(c in e["scores"] for c in LIVE):
-            self.cache[title] = e
+            if e is primary:
+                self.cache[title] = e
             return ({c: float(e["scores"][c]) for c in LIVE},
                     e.get("conf", "cache"))
         scores, conf, sources = self._search_and_score(title, author, genre)

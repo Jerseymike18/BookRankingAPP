@@ -471,6 +471,10 @@ def demo_predict(req: DemoPredictRequest, request: Request):
     entry = core._rp.rl.cache_lookup(cache, req.title)
     if entry is None:
         entry = core._rp.db_cache_get(core._rp.CACHE, req.title)
+    try:
+        entry = core._rp.work_entry(core._rp.CACHE, req.title, req.author, entry)
+    except core._rp.AuthorConflict as exc:
+        return _demo_unavailable(str(exc), req)
 
     if entry is not None:
         # Older score-only entries carry no genre; recover it from the seed library

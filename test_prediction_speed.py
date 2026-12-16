@@ -93,7 +93,8 @@ input()
         self.assertEqual(len(saved), 9)
         self.assertEqual(saved["Book"]["scores"]["Plot"], 9)
 
-    def test_resolution(self):
+    @patch.object(rp, "db_cache_get", return_value=None)
+    def test_resolution(self, _get):
         rows = [("Book", "A", "Mystery"), ("Book", "B", "Fantasy")]
         self.assertRaises(rp.AuthorConflict, rp.local_work, "Book", rows, {})
         self.assertEqual(rp.local_work("Book by B", rows, {})["author"], "B")
@@ -114,6 +115,39 @@ input()
                                             client=client, library=[("Book", "A", "Mystery")])
         self.assertEqual([c["author"] for c in result["candidates"]], ["B"])
         client.messages.create.assert_not_called()
+
+    def test_distinct_durable_works(self):
+        from compare_researchers import WebGroundedResearcher, LIVE
+        from repredict_on_add import _raw_scores_for
+
+        title = "Same Title"
+        a = dict(self.entry, scores=dict.fromkeys(LIVE, 6))
+        b = dict(self.entry, author="B", words=22000, scores=dict.fromkeys(LIVE, 8))
+        with (patch.object(db_write, "DB", str(self.root / "works.db")),
+              patch.object(db_write, "_research_cache_ensured", False),
+              patch.dict("os.environ", DB_BACKEND="sqlite")):
+            for name in (rp.CACHE, nf.NF_CACHE, "test-web"):
+                rp.db_cache_put(name, title, a)
+                rp.db_cache_put(name, " same   TITLE ", b)
+                self.assertEqual(rp.db_cache_get(name, title), a)
+            file = {title: a}
+            for cache in (file, {}):
+                result = rp.research_book(title, "b", None, None, cache)
+                self.assertEqual((result[0], result[5], result[6]), (b["scores"], 22000, True))
+                self.assertEqual(rp.research_book(title, "A", None, None, cache)[0], a["scores"])
+            self.assertEqual(nf.research_nonfiction_book(title, "B", cache=file)[0], b["scores"])
+            web = WebGroundedResearcher(cache_path="test-web")
+            web.cache = file
+            self.assertEqual(web.research(title, "B", None)[0], b["scores"])
+            self.assertEqual(_raw_scores_for(title, "B", None, file, None, True, False)[0], b["scores"])
+            fresh = (dict.fromkeys(LIVE, 9), "high", "", "", "Mystery", 30000)
+            with patch.object(rp, "research_rich_plus", return_value=fresh):
+                rp.research_book(title, "B", None, None, file, force=True)
+            self.assertEqual(rp.research_book(title, "B", None, None, {})[0], fresh[0])
+            self.assertEqual(rp.db_cache_get(rp.CACHE, title), a)
+            self.assertEqual(file[title], a)
+            with self.assertRaises(rp.AuthorConflict):
+                rp.research_book(title, "C", None, None, file)
 
     def test_retry_and_late_undo(self):
         path = self.root / "books.db"

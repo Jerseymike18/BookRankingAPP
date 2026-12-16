@@ -254,7 +254,7 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
     if _fully_cached(cache, title):
         e = cache[title]
         try:
-            rp.check_author(e, author)
+            e = rp.work_entry(rp.CACHE, title, author, e)
         except rp.AuthorConflict:
             return None, None, "author-conflict"
         mem = {c: float(e["scores"][c]) for c in LIVE}

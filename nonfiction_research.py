@@ -116,25 +116,15 @@ def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
     overwrites this one entry (a targeted refresh, never a purge)."""
     if cache is None:
         cache = {}
-    if not force:
-        # Exact-then-normalized file lookup, then the durable DB store on a file
-        # miss (warming the in-memory cache so the rest of this process reuses it).
-        e = rl.cache_lookup(cache, title)
-        source = "database" if e is None else "file"
-        if e is None:
-            e = rp.db_cache_get(NF_CACHE, title)
-            if e is not None:
-                cache[title] = e
-        rp.check_author(e, author)
-        if e is not None and "scores" in e:
-            timing.emit("cache", source=source)
-            return e["scores"], e.get("conf", "unknown"), True
-    if force:
-        rp.check_author(rl.cache_lookup(cache, title) or rp.db_cache_get(NF_CACHE, title), author)
+    e, source = rp.lookup_work(cache, NF_CACHE, title, author)
+    if not force and e is not None and "scores" in e:
+        timing.emit("cache", source=source)
+        return e["scores"], e.get("conf", "unknown"), True
     timing.emit("cache", source="forced" if force else "miss")
     scores, conf = research_nonfiction_components(title, author, genre, client=client)
     entry = {"author": author, "scores": scores, "conf": conf}
-    cache[title] = entry
+    if e is None or rl.cache_lookup(cache, title) is e:
+        cache[title] = entry
     rp.db_cache_put(NF_CACHE, title, entry)
     return scores, conf, False
 

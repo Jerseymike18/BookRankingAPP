@@ -67,6 +67,12 @@ def normalize_title(title):
     return " ".join(str(title).strip().lower().split()) if title else ""
 
 
+def author_cache_name(cache_name, author):
+    """Overflow namespace for works sharing a normalized title."""
+    import hashlib
+    return str(cache_name) + ":author:" + hashlib.sha256(normalize_title(author).encode()).hexdigest()
+
+
 def cache_lookup(cache, title):
     """Look a title up in a title-keyed research cache. Tries the exact key first
     (the common fast path, O(1)), then falls back to a normalized match so a
