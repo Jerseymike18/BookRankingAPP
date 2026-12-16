@@ -21,6 +21,38 @@ class SpeedTests(unittest.TestCase):
         self.entry = {"author": "A", "scores": {"Plot": 6}, "words": 12000}
         self.path.write_text(json.dumps({"Book": self.entry}))
 
+    def test_review_worker_exit(self):
+        import os
+        import subprocess
+        import sys
+        from backend import review_status as jobs
+
+        path = self.root / "status.sqlite"
+        child = """
+from backend import review_status as jobs
+from pathlib import Path
+import sys
+jobs._path = lambda: Path(sys.argv[1])
+assert jobs.record(("a", "pending"), {"status": "queued"})
+assert jobs.record(("a", "done"), {"status": "updated", "wa": 6.35})
+print("ready", flush=True)
+input()
+"""
+        with patch.object(jobs, "_path", return_value=path):
+            with subprocess.Popen([sys.executable, "-c", child, str(path)],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+                try:
+                    self.assertEqual(proc.stdout.readline().strip(), "ready")
+                    self.assertEqual(jobs.lookup(("a", "pending"))["status"], "queued")
+                    self.assertEqual(jobs.lookup(("b", "done"))["status"], "unknown")
+                finally:
+                    proc.communicate("\n", timeout=10)
+            if os.name == "posix":
+                self.assertEqual(jobs.lookup(("a", "pending"))["status"], "unavailable")
+            self.assertEqual(jobs.lookup(("a", "done")), {"status": "updated", "wa": 6.35})
+            with patch.object(jobs.time, "time", return_value=1e12):
+                self.assertEqual(jobs.lookup(("a", "done"))["status"], "unknown")
+
     def test_hit_without_client_or_replace(self):
         client = Mock(side_effect=AssertionError("unexpected client"))
         cache = rp.load_cache(self.path)

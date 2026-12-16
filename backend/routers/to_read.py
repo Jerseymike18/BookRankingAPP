@@ -8,8 +8,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
 import prediction_trace as timing
 import io
-from collections import OrderedDict
-from threading import Lock
+from backend import review_status as jobs
 from uuid import uuid4
 import contextlib
 import json
@@ -29,15 +28,9 @@ import intervals as _intervals
 router = APIRouter()
 
 
-# Local status is advisory. An evicted job or another worker yields unknown.
-_reviews = OrderedDict()
-_review_lock = Lock()
-
-
 @router.get("/api/prediction-reviews/{token}")
 def review_status(token: str, user_id: str = Depends(auth.get_current_user_id)):
-    with _review_lock:
-        return _reviews.get((user_id, token), {"status": "unknown"})
+    return jobs.lookup((user_id, token))
 
 
 def _review_job(key, metadata, *args):
@@ -49,9 +42,7 @@ def _review_job(key, metadata, *args):
         result = _run_background_ground(*args)
     except Exception:
         result = None
-    with _review_lock:
-        if key in _reviews:
-            _reviews[key] = result or {"status": "unavailable"}
+    jobs.record(key, result or {"status": "unavailable"})
 
 
 def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
@@ -65,17 +56,13 @@ def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
         timing.emit("review_unavailable")
         return
     key = (user_id, uuid4().hex)
-    with _review_lock:
-        _reviews[key] = {"status": "queued"}
-        if len(_reviews) > 512:
-            _reviews.popitem(last=False)
+    tracked = jobs.record(key, {"status": "queued"})
     try:
         timing.submit(core._ground_executor, _review_job, key, metadata, title, author, genre,
                       user_id, user_md, saved_row)
-        return key[1]
+        return key[1] if tracked else None
     except Exception:
-        with _review_lock:
-            _reviews.pop(key, None)
+        jobs.record(key, {"status": "unavailable"})
         timing.emit("review_rejected")
 
 
