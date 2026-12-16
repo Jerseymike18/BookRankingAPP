@@ -946,9 +946,9 @@ def _fold_saved_recs(uid, cold_term) -> None:
         if _cold_fold_flag_get(uid):
             _cold_folded.add(uid)
             return
-        _cold_fold_flag_set(uid)
-        _cold_folded.add(uid)
         if cold_term is None:
+            _cold_fold_flag_set(uid)
+            _cold_folded.add(uid)
             return
         books, gw, gcw = _get_engine(uid)[:3]
         author_counts = books["Author"].value_counts()
@@ -960,6 +960,12 @@ def _fold_saved_recs(uid, cold_term) -> None:
             f'SELECT title, author, genre, series_number, words, {comp_cols} '
             f'FROM recommendations WHERE done=0 AND user_id=?', (uid,)).fetchall()
         con.close()
+        # Freeze the legacy rows before allowing new, already-adjusted saves.
+        if _cold_fold_flag_get(uid):
+            _cold_folded.add(uid)
+            return
+        _cold_fold_flag_set(uid)
+        _cold_folded.add(uid)
         moved = failed = 0
         for r in rows:
             title, author, genre, series_number, words = r[:5]

@@ -848,6 +848,11 @@ def save_recommendation(req: SaveRecommendationRequest,
                         user_id: str = Depends(auth.get_current_user_id),
                         user_md: dict = Depends(auth.get_current_user_metadata)):
     """Commit the supplied prediction before optional metadata and review work."""
+    # A first visit can go directly to Predict. The legacy migration must
+    # snapshot old rows before inserting a score that already includes the prior.
+    uid = core._uid(user_id)
+    if not core._cold_fold_done(uid):
+        core._fold_saved_recs(uid, core._user_cold_term(uid, user_md))
     receipt = []
     blurb, series, series_number = req.blurb or None, req.series or None, req.series_number
 
