@@ -4,7 +4,7 @@
 
 **Phase 1 • Task 1 release.** Branch `dev/prediction-speed` from `88d6718`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
-Owner authorized Task 1 push and deployment. Verify GitHub and service status.
+Task 1 deployed on main at fb2532f. Next verify public HTTP access on a fresh runtime and review remaining open checks with owner.
 Keep Task 2 paused until approved.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
@@ -29,23 +29,23 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | Step and acceptance check | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
 | 01 Audit architecture, isolate data, verify provider access | [x] | — | — |
-| 02 Trace submit, candidate IDs, cache, provider attempts, save, review, errors and cancellation | [x] | [x] | [ ] |
+| 02 Trace submit, candidate IDs, cache, provider attempts, save, review, errors and cancellation | [x] | [x] | [x] |
 | 03 Replay fixed scores and capture live timing, usage and cost samples | [x] | [x] | — |
-| 04 Acknowledge submit and show progress within 1 s, support Stop | [x] | [x] | [ ] |
-| 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [x] | [ ] |
-| 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [ ] |
-| 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [ ] |
+| 04 Acknowledge submit and show progress within 1 s, support Stop | [x] | [x] | [x] |
+| 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [x] | [x] |
+| 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
+| 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
 | 08 Resolve legacy title-only ambiguity and verify same-title works end to end | [ ] | [ ] | [ ] |
-| 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [ ] |
-| 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [ ] |
-| 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [ ] |
-| 12 Render each score independently, confirm selected warm p95 under 1 s | [x] | [x] | [ ] |
-| 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [x] | [ ] |
-| 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [x] | [ ] |
-| 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [x] | [ ] |
+| 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
+| 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
+| 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [x] |
+| 12 Render each score independently, confirm selected warm p95 under 1 s | [x] | [x] | [x] |
+| 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [x] | [x] |
+| 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [x] | [x] |
+| 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [x] | [x] |
 | 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [ ] | [ ] | [ ] |
-| 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [x] | [ ] |
-| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [x] | [ ] |
+| 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [x] | [x] |
+| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [x] | [x] |
 | 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [ ] | [ ] | [ ] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
 | 21 Repeat live samples, set uncached targets and check local vs exported ranking differences | [ ] | [ ] | — |
@@ -81,3 +81,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
   Replaying captured components after the first-load fix returned 6.4974.
   Worker exit, tenant isolation and expiry passed. See the speed report.
 - Verified dev/prediction-speed at dca92ed on GitHub. Final backend run passed 928 checks and 10 focused tests. First-save reload regression passed.
+- 2026-12-16 UTC • Main 6c6b363 deployed before required checks completed.
+  Lint flagged temporary SQL. Moved writes into db_write at fb2532f.
+  Backend, frontend and constraint CI passed on the final SHA.
+  [Production records](https://github.com/Jerseymike18/BookRankingAPP/deployments)
+  confirmed fb2532f on Railway at 20:17:27, Vercel showcase at 20:17:51 and
+  Vercel personal app at 20:18:42. Deployed marks reflect successful provider
+  reports. Direct HTTP smoke tests remain pending because the runtime used
+  the previous network policy. No authenticated production predictions made.
