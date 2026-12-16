@@ -29,27 +29,27 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | Step and acceptance check | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
 | 01 Audit architecture, isolate data, verify provider access | [x] | — | — |
-| 02 Trace submit, candidate IDs, cache, provider attempts, save, review, errors and cancellation | [x] | [ ] | [ ] |
-| 03 Replay fixed scores and capture live timing, usage and cost samples | [x] | [ ] | — |
-| 04 Acknowledge submit and show progress within 1 s, support Stop | [x] | [ ] | [ ] |
-| 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [ ] | [ ] |
-| 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [ ] | [ ] |
-| 07 Reject known author conflicts and ask for disambiguation | [x] | [ ] | [ ] |
+| 02 Trace submit, candidate IDs, cache, provider attempts, save, review, errors and cancellation | [x] | [x] | [ ] |
+| 03 Replay fixed scores and capture live timing, usage and cost samples | [x] | [x] | — |
+| 04 Acknowledge submit and show progress within 1 s, support Stop | [x] | [x] | [ ] |
+| 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [x] | [ ] |
+| 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [ ] |
+| 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [ ] |
 | 08 Resolve legacy title-only ambiguity and verify same-title works end to end | [ ] | [ ] | [ ] |
-| 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [ ] | [ ] |
-| 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [ ] | [ ] |
-| 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [ ] | [ ] |
-| 12 Render each score independently, confirm selected warm p95 under 1 s | [x] | [ ] | [ ] |
-| 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [ ] | [ ] |
-| 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [ ] | [ ] |
-| 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [ ] | [ ] |
+| 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [ ] |
+| 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [ ] |
+| 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [ ] |
+| 12 Render each score independently, confirm selected warm p95 under 1 s | [x] | [x] | [ ] |
+| 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [x] | [ ] |
+| 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [x] | [ ] |
+| 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [x] | [ ] |
 | 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [ ] | [ ] | [ ] |
-| 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [ ] | [ ] |
-| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [ ] | [ ] |
+| 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [x] | [ ] |
+| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [x] | [ ] |
 | 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [ ] | [ ] | [ ] |
-| 20 Profile cold fit, warm cache and concurrent requests | [x] | [ ] | — |
+| 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
 | 21 Repeat live samples, set uncached targets and check local vs exported ranking differences | [ ] | [ ] | — |
-| 22 Run backend, frontend, browser and build checks on speed branch | [x] | [ ] | — |
+| 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [ ] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [ ] | [ ] | [ ] |
 
@@ -80,3 +80,4 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - Refinement verified on disposable data. Live card 6.50 after 125.8 s.
   Replaying captured components after the first-load fix returned 6.4974.
   Worker exit, tenant isolation and expiry passed. See the speed report.
+- Verified dev/prediction-speed at dca92ed on GitHub. Final backend run passed 928 checks and 10 focused tests. First-save reload regression passed.
