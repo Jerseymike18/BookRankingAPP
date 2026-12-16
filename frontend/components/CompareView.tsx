@@ -5,7 +5,8 @@ import { CoverScore } from "@/components/BookCover";
 import { compareBooks, EVEN, type Side } from "@/lib/compare";
 import { componentLabel } from "@/lib/format";
 import { genreHasWorldbuilding, useWorldbuildingGenres, WB_CATEGORY } from "@/lib/worldbuilding";
-import type { Book, BookKind } from "@/lib/types";
+import { tradeoff, type ComparisonBook as Book } from "@/lib/prediction-comparison";
+import type { BookKind } from "@/lib/types";
 
 /**
  * HEAD-TO-HEAD — shown in place of the book detail sheet's body when the reader
@@ -49,7 +50,7 @@ export default function CompareView({
 
 function Picker({ book, library, onPick }: { book: Book; library: Book[]; onPick: (b: Book) => void }) {
   const [query, setQuery] = useState("");
-  const ranked = useMemo(() => [...library].sort((x, y) => x.rank - y.rank), [library]);
+  const ranked = useMemo(() => [...library].sort((x, y) => x.rank - y.rank || y.wa - x.wa || x.title.localeCompare(y.title)), [library]);
   const at = ranked.findIndex((b) => b.title === book.title);
   // The natural first comparison: the books ranked just above and below it.
   const near = at < 0 ? [] : ranked.slice(Math.max(0, at - 2), at + 3).filter((b) => b.title !== book.title);
@@ -131,6 +132,7 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
     () => compareBooks(a, b, order, (bk, cat) => cat !== WB_CATEGORY || genreHasWorldbuilding(bk.genre, wb, kind)),
     [a, b, order, wb, kind],
   );
+  const outlook = tradeoff(a, b);
   const scoredCats = c.leads.a + c.leads.b + c.leads.even;
   const ahead = Math.abs(c.waDiff) < EVEN ? null : c.waDiff > 0 ? a : b;
 
@@ -138,7 +140,13 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
     <div className="min-w-0 flex-1 flex flex-col items-center text-center gap-1.5">
       <CoverScore title={bk.title} author={bk.author} score={bk.wa.toFixed(2)} className="w-16" />
       <span className="font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{bk.title}</span>
-      <span className="text-xs" style={{ color: "var(--color-muted)" }}>#{bk.rank} · {bk.genre}</span>
+      <span className="text-xs" style={{ color: "var(--color-muted)" }}>{bk.prediction && "Predicted "}#{bk.rank} · {bk.genre}</span>
+      {bk.prediction && (
+        <div className="text-xs tabular-nums">
+          <p>{bk.prediction.range}</p>
+          {bk.prediction.mood != null && <p className="mt-1 font-semibold">Mood fit {bk.prediction.mood.toFixed(2)}</p>}
+        </div>
+      )}
     </div>
   );
 
@@ -153,7 +161,7 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
       <div className="rounded-xl px-3 py-3 mb-4 text-sm" style={{ background: "var(--color-surface-2)", color: "var(--color-ink)" }}>
         <p>
           {ahead ? (
-            <><strong>{ahead.title}</strong> is ahead by {Math.abs(c.waDiff).toFixed(2)} WA</>
+            <><strong>{ahead.title}</strong> {outlook ? "is predicted to lead by" : "is ahead by"} {Math.abs(c.waDiff).toFixed(2)} WA</>
           ) : (
             <>Level on WA</>
           )}
@@ -162,6 +170,10 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
           )}
           .
         </p>
+        {outlook?.overlap && <p className="mt-1">The ranges overlap. Either book could end up higher.</p>}
+        {outlook?.moodPick && (
+          <p className="mt-1"><strong>{outlook.moodPick.title}</strong> fits your current mood better.</p>
+        )}
         {c.biggest.length > 0 && (
           <p className="mt-1" style={{ color: "var(--color-muted)" }}>
             Biggest gaps:{" "}

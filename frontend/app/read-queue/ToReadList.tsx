@@ -10,7 +10,8 @@ import React, { useState, useMemo, useCallback, useEffect } from "react";
 import type { BookKind } from "@/lib/types";
 import { useReadOnly } from "@/lib/readonly-context";
 import { RESTORE_ROW_EVENT } from "@/components/DnfButton";
-import { QueueMobileList } from "@/components/QueueMobileList";
+import { comparisonBook } from "@/lib/prediction-comparison";
+import { QueueMobileList, ComparisonShelf } from "@/components/QueueMobileList";
 import type { SortCategory } from "@/components/SortPicker";
 
 /**
@@ -207,10 +208,18 @@ export default function ToReadList<R extends ToReadRec>({
     window.addEventListener(RESTORE_ROW_EVENT, back);
     return () => window.removeEventListener(RESTORE_ROW_EVENT, back);
   }, []);
+  // Only build the comparison shelf when a book sheet is open. Search and
+  // filters may hide the second choice, so include the whole active shelf.
+  const comparisonShelf = useCallback(() => recommendations.flatMap(rec => {
+    if (deletedTitles.has(rec.title)) return [];
+    const book = comparisonBook(rec, kind, hasMoods ? moodScoreFor(rec, active) : null);
+    return book ? [book] : [];
+  }), [recommendations, deletedTitles, kind, hasMoods, active]);
+
   const rowInterval = interval ? ({ rec }: ToReadItem<R>) => interval(rec) : undefined;
 
   return (
-    <div>
+    <ComparisonShelf.Provider value={comparisonShelf}>
       {/* Page header */}
       <div className="mb-6">
         <KindTitle className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
@@ -349,6 +358,6 @@ export default function ToReadList<R extends ToReadRec>({
           </section>
         </>
       ) : null}
-    </div>
+    </ComparisonShelf.Provider>
   );
 }

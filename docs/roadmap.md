@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 1 • Task 3 verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Phase 2 • Unread comparison verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next collect ordinary-use timing samples. Task 3 is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next summarize taste. Ordinary-use timings remain open. Task 3 onward is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -57,11 +57,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | Task 3a • resume review tracking after a reload without submitting another save | [x] | [ ] | [ ] |
 | Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [ ] | [ ] |
 
-## Later phases • deferred
+## Phase 2 in progress • Phases 4 and 5 deferred
 
 | Step | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
-| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [ ] | [ ] | [ ] |
+| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [ ] | [ ] |
 | 2.2 Summarize taste and changes over time | [ ] | [ ] | [ ] |
 | 2.3 Connect book details, forecast history, rating reveal, notes and series | [ ] | [ ] | [ ] |
 | 2.4 Polish shortlist, Up Next, mobile focus, loading, export and recovery | [ ] | [ ] | [ ] |
@@ -121,3 +121,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
   replacing the original title alias. Fiction, nonfiction, web, peer lookup and
   forced refresh tested offline. Ambiguous legacy entries still require clarification.
   Saving two identically titled rows on one shelf remains outside the fixed schema.
+- Selected cached replay • First visible/save 693/1539 ms including migration.
+  For 100 warm runs, median 135.5/118.5 ms, p95 309/298 ms, max 475/471 ms
+  from submission. All 101 scores were 6.4695. Offline, with concurrent tests.
+- 2.1 • Seven comparison tests passed. Verified mood, range, picker search
+  and return to details on both shelves at 390 and 1366 px in Chromium.

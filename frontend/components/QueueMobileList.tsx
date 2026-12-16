@@ -1,5 +1,7 @@
 "use client";
 
+import { createContext, useContext, useMemo } from "react";
+import type { ComparisonBook } from "@/lib/prediction-comparison";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet from "@/components/BookDetailSheet";
@@ -175,6 +177,8 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   );
 }
 
+export const ComparisonShelf = createContext<() => ComparisonBook[]>(() => []);
+
 /** A to-read book's detail sheet — shared by the book list and the series list. */
 export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
   kind,
@@ -190,10 +194,14 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
   children: React.ReactNode;
 }) {
   const r = item.rec;
+  const shelf = useContext(ComparisonShelf);
+  const library = useMemo(() => shelf(), [shelf]);
+  const book = library.find(b => b.title === r.title);
   const cls = r.tier ? tierSpineClass(r.tier) : undefined;
   const range = interval?.(item);
   return (
     <BookDetailSheet
+      compare={book ? { book, library } : undefined}
       kind={kind}
       title={r.title}
       author={r.author}

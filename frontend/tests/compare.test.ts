@@ -57,3 +57,25 @@ describe("fmtDiff", () => {
     expect(fmtDiff(null)).toBe("");
   });
 });
+
+import { comparisonBook, tradeoff } from "@/lib/prediction-comparison";
+
+describe("unread comparison", () => {
+  const rec = { ...A, components: { Plot: 9 }, predicted_rank: 3, wa_low: 8, wa_high: 10 };
+  it("keeps the supplied forecast and separates mood from weighted score", () => {
+    const a = comparisonBook(rec, "fiction", 0)!;
+    const b = comparisonBook({ ...rec, title: "B", wa: 7, wa_low: 6, wa_high: 8 }, "fiction", 8)!;
+    expect(a.components.Story.Plot).toBe(9);
+    expect(a.wa).toBe(9);
+    expect(tradeoff(a, b)).toEqual({ overlap: true, moodPick: b });
+    expect(tradeoff(a, A)).toBeNull();
+  });
+  it("handles missing and stale forecasts", () => {
+    expect(comparisonBook({ ...rec, wa: null }, "fiction", null)).toBeNull();
+    const a = comparisonBook({ ...rec, interval_stale: true }, "nonfiction", null)!;
+    const b = comparisonBook({ ...rec, wa_low: null }, "nonfiction", null)!;
+    expect(a.prediction?.range).toMatch(/Directional.*stale/);
+    expect(b.prediction?.range).toBe("Range unavailable");
+    expect(tradeoff(a, b)).toEqual({ overlap: false, moodPick: null });
+  });
+});
