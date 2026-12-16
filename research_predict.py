@@ -32,6 +32,7 @@ your rated books (the LLM side of the correction training data). A book is never
 re-researched; books you predict are added to it.
 """
 
+import prediction_trace as timing
 import os
 import re
 import json
@@ -64,6 +65,7 @@ LLM_MAX_RETRIES = 4
 # ---------------------------------------------------------------------------
 # Richer-prompt cache (shared with reresearch_and_measure.py)
 # ---------------------------------------------------------------------------
+@timing.timed
 def load_cache(path=CACHE):
     if os.path.exists(path):
         with open(path) as f:
@@ -74,6 +76,7 @@ def load_cache(path=CACHE):
 _CACHE_LOCK = threading.Lock()
 
 
+@timing.timed
 def save_cache(cache, path=CACHE):
     """Atomic, lock-guarded cache write. STEP 5 enables concurrent candidate
     scoring (the Discover flow fires several /api/predict/research calls at once,
@@ -96,7 +99,7 @@ def save_cache(cache, path=CACHE):
 
 def get_client(key_path="apikey.txt"):
     """Anthropic client for the richer-prompt researcher (raises if key missing)."""
-    return anthropic.Anthropic(api_key=rl.load_key(key_path), max_retries=LLM_MAX_RETRIES)
+    return anthropic.Anthropic(api_key=rl.load_key(key_path), max_retries=LLM_MAX_RETRIES, **timing.client_options())
 
 
 # ---------------------------------------------------------------------------
@@ -178,6 +181,7 @@ def _coerce_words(raw):
     return int(val) if val > 0 else None
 
 
+@timing.timed
 def research_rich_plus(client, title, author, genre, allowed_genres=None):
     """One richer-prompt API call that returns the 14 components, a confidence
     flag, a blurb, keywords, and (Part D) a genre + estimated word count.
@@ -222,6 +226,7 @@ def research_rich_plus(client, title, author, genre, allowed_genres=None):
     return scores, conf, blurb, keywords, det_genre, words
 
 
+@timing.timed
 def estimate_word_count(client, title, author, genre=None, model=rm.MODEL):
     """Small standalone call estimating ONLY a book's total word count. Used to
     lazily backfill cache entries written before research_rich_plus began returning
@@ -257,6 +262,7 @@ def _entry_words(entry, title, author, genre, client):
         return w
     dur = db_cache_get(CACHE, title)                    # cheap read; only when words missing
     if dur is not None and dur.get("words") is not None:
+        timing.emit("words_database")
         entry["words"] = dur["words"]
         return dur["words"]
     if client is None:
@@ -268,6 +274,7 @@ def _entry_words(entry, title, author, genre, client):
     return w
 
 
+@timing.timed
 def research_book(title, author, genre, client, cache, allowed_genres=None,
                   force=False):
     """Return (scores, conf, blurb, keywords, det_genre, words, from_cache). On a
@@ -287,6 +294,7 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
         # still hits, avoiding a needless research call for an already-cached book.
         e = rl.cache_lookup(cache, title)
         if e is not None:
+            timing.emit("cache", source="file")
             return (e["scores"], e.get("conf", "?"),
                     e.get("blurb", ""), e.get("keywords", ""),
                     e.get("genre") or genre,
@@ -297,11 +305,13 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
         # unchanged. Warm the in-memory cache so the rest of this process reuses it.
         e = db_cache_get(CACHE, title)
         if e is not None:
+            timing.emit("cache", source="database")
             cache[title] = e
             return (e["scores"], e.get("conf", "?"),
                     e.get("blurb", ""), e.get("keywords", ""),
                     e.get("genre") or genre,
                     _entry_words(e, title, author, genre, client), True)
+    timing.emit("cache", source="forced" if force else "miss")
     scores, conf, blurb, keywords, det_genre, words = research_rich_plus(
         client, title, author, genre, allowed_genres)
     entry = {"scores": scores, "conf": conf, "blurb": blurb, "keywords": keywords,
@@ -311,6 +321,7 @@ def research_book(title, author, genre, client, cache, allowed_genres=None,
     return scores, conf, blurb, keywords, det_genre or genre, words, False
 
 
+@timing.timed
 def generate_blurb_keywords(title, author, genre, client, model=rm.MODEL):
     """Small standalone call that produces ONLY a blurb + keywords, for
     recommendations added without going through research. Returns (blurb,
@@ -401,6 +412,7 @@ HOUSE_BLURB_EXAMPLE = (
 )
 
 
+@timing.timed
 def generate_rich_blurb(client, title, author, genre, corrected_scores, wa, ci,
                         n_genre, n_author, read_books, model=rm.MODEL,
                         analogs=None):
@@ -652,6 +664,7 @@ def fold_into_components(scores, genre, gw, gcw, target_wa, tol=1e-9):
 # The models are stable, so they're built ONCE at load (see app.get_corr_models)
 # rather than refit per prediction.
 # ---------------------------------------------------------------------------
+@timing.timed
 def build_corr_models(books, cache, pairs=None):
     """Fit your_score_c ~ LLM(other 13 components) on the rated-book pairs.
     Returns {component: (others, coef)}. Reference: correlation_verify.corr_models.
@@ -689,6 +702,7 @@ def smooth_components(scores, models, blend=BLEND):
     return smoothed
 
 
+@timing.timed
 def correct_and_predict(title, author, genre, scores, conf, resid_sd,
                         books, gw, gcw, cache, blurb="", keywords="",
                         corr_models=None, words=None, series_number=None,
@@ -1129,6 +1143,7 @@ def _coerce_series_number(raw):
     return int(f) if f.is_integer() else f
 
 
+@timing.timed
 def _classify_request(request, client, model, genre_list=None):
     """Route a free-text Discover request into ONE intent and extract its fields.
 
@@ -1350,6 +1365,7 @@ After searching, respond with ONLY a JSON object — no prose, no markdown:
     return {"candidates": kept, "note": note, "sources": sources}
 
 
+@timing.timed
 def generate_candidates(request, allowed_genres, read_books, tbr_books=(), n=None,
                         client=None, model=DISCOVER_MODEL, key_path="apikey.txt",
                         library=None):

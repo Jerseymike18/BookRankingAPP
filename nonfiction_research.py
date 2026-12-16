@@ -23,6 +23,7 @@ but makes no API call on import; call research_nonfiction_components() to spend.
 """
 
 import research_layer as rl
+import prediction_trace as timing
 import research_predict as rp
 import nonfiction_engine as ne
 import score_anchors as sa
@@ -102,6 +103,7 @@ book is to you. No prose, no markdown, just the JSON. Example shape:
     return scores, confidence
 
 
+@timing.timed
 def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
                              cache=None, force=False):
     """Cached wrapper around research_nonfiction_components — the nonfiction analog
@@ -119,12 +121,15 @@ def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
         # Exact-then-normalized file lookup, then the durable DB store on a file
         # miss (warming the in-memory cache so the rest of this process reuses it).
         e = rl.cache_lookup(cache, title)
+        source = "database" if e is None else "file"
         if e is None:
             e = rp.db_cache_get(NF_CACHE, title)
             if e is not None:
                 cache[title] = e
         if e is not None and "scores" in e:
+            timing.emit("cache", source=source)
             return e["scores"], e.get("conf", "unknown"), True
+    timing.emit("cache", source="forced" if force else "miss")
     scores, conf = research_nonfiction_components(title, author, genre, client=client)
     entry = {"scores": scores, "conf": conf}
     cache[title] = entry
@@ -132,6 +137,7 @@ def research_nonfiction_book(title, author, genre="Nonfiction", client=None,
     return scores, conf, False
 
 
+@timing.timed
 def researched_nonfiction_wa(scores, data, genre="Nonfiction"):
     """Roll researched components up to (wa, total_average, category_averages)
     via the SAME nonfiction math the rated books use. `data` is
@@ -179,6 +185,7 @@ def research_and_predict(title, author, genre="Nonfiction", data=None,
             "low_confidence": True}
 
 
+@timing.timed
 def discover_nonfiction_candidates(request, n=8, client=None, model=None,
                                    avoid_titles=None):
     """Brainstorm real nonfiction book candidates for a free-text request. Uses

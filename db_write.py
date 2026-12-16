@@ -33,6 +33,7 @@ HOW TO USE (Thonny): edit the examples at the bottom and Run, or import these
 functions from other scripts / the future website.
 """
 
+import prediction_trace as timing
 import os
 import re
 import sys
@@ -2617,6 +2618,7 @@ def add_book(title, genre, author, scores, series=None, series_number=None,
 # ---------------------------------------------------------------------------
 # WRITE: add a researched recommendation
 # ---------------------------------------------------------------------------
+@timing.timed
 def add_recommendation(title, genre, author, scores, series=None, series_number=None,
                        words=None, blurb=None, keywords=None, done=0,
                        allow_new_genre=False, require_scores=True, user_id=None):
@@ -4276,6 +4278,7 @@ def delete_nonfiction_user_genre(genre, user_id=None):
 # NONFICTION TBR — recommendations + read queue (mirror the fiction twins).
 # Writes ONLY to the nonfiction tables; the fiction TBR is never touched.
 # ---------------------------------------------------------------------------
+@timing.timed
 def add_nonfiction_recommendation(title, author=None, genre=None, scores=None,
                                   series=None, series_number=None, words=None,
                                   blurb=None, keywords=None, done=0,

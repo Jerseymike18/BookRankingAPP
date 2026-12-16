@@ -1,0 +1,97 @@
+"""Offline browser integration checks. Same environment as benchmark_predict.py."""
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import tempfile
+import threading
+
+from playwright.sync_api import sync_playwright
+from benchmark_predict import CACHE, ROOT, TITLE, prepare, serve
+
+
+def check(browser, case, count):
+    page = browser.new_page()
+    page.set_default_timeout(16000)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
+        ("http://localhost:3000/", "http://localhost:8000/")) else r.abort())
+    page.add_init_script("sessionStorage.setItem('ledger.timing', '1')")
+    page.goto("http://localhost:3000/predict")
+    page.locator('[placeholder*="recommend 5"]').wait_for()
+    if case == "nonfiction":
+        page.locator('button[aria-haspopup="menu"]').filter(has_text="Book Prediction").click()
+        page.get_by_role("menuitemradio", name="Nonfiction", exact=False).click()
+    box = page.locator('textarea[placeholder^="e.g."]')
+    box.fill(case)
+    box.press("Control+Enter")
+
+    def wait(stage, n=1):
+        page.wait_for_function(f"performance.getEntriesByName('ledger.{stage}').length === {n}")
+
+    try:
+        if case == "stop":
+            wait("discover.start")
+            page.get_by_role("button", name="Stop", exact=True).first.click()
+            wait("discover.cancelled")
+            assert not page.evaluate("performance.getEntriesByName('ledger.save.start').length")
+        else:
+            wait("save.ok", count)
+            wait("score.visible", count)
+            for stage in ("score.ok", "save.ok", "score.visible"):
+                ids = page.evaluate(f"performance.getEntriesByName('ledger.{stage}').map(m=>m.detail.candidate)")
+                assert sorted(ids) == list(range(1, count + 1))
+            table = "nonfiction_recommendations" if case == "nonfiction" else "recommendations"
+            with sqlite3.connect("books.db") as db:
+                assert db.execute(f"SELECT count(*) FROM {table} WHERE title LIKE ?",
+                                  (case + " fixture %",)).fetchone()[0] == count
+            if case == "series":
+                page.locator("[data-flip] .app-row").first.click()
+                page.get_by_role("button", name="Re-predict", exact=True).first.click()
+                wait("refresh.ok")
+                wait("score.visible", count + 1)
+        print(case, "passed", file=sys.__stdout__, flush=True)
+    finally:
+        page.close()
+
+
+def main():
+    os.environ["LEDGER_TIMING"] = "1"
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+        prepare(Path(tmp))
+        entry = json.loads(CACHE.read_text())[TITLE]
+        server, thread = serve([], entry)
+        from backend import core
+        release = threading.Event()
+
+        def discover(request, *args, **kw):
+            if request == "stop":
+                release.wait(10)
+            n = 5 if request == "mood" else 2
+            return {"sources": ["fixture"] if request == "series" else [],
+                    "candidates": [dict(title=f"{request} fixture {i}", author="Fixture",
+                                        genre=entry["genre"]) for i in range(n)]}
+
+        core._rp.generate_candidates = discover
+        core._nr.discover_nonfiction_candidates = lambda *a, **kw: [
+            dict(title="nonfiction fixture 1", author="Fixture", genre="Nonfiction")]
+        core._nr.research_nonfiction_components = lambda *a, **kw: (
+            dict.fromkeys(core._nr.NONFICTION_COMPONENTS, 7.0), "medium")
+        core._hybrid.HYBRID_SOURCING_DEFAULT = False
+        core._repred.repredict_one = lambda *a, **kw: {"changed": False}
+        try:
+            browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+            for case, count in [("stop", 0), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
+                check(browser, case, count)
+                release.set()
+            browser.close()
+        finally:
+            release.set()
+            server.should_exit = True
+            thread.join()
+            os.chdir(ROOT)
+
+
+if __name__ == "__main__":
+    main()

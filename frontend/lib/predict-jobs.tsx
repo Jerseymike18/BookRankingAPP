@@ -36,6 +36,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { beginTrace, candidateSignal, measured, trackCard } from "./prediction-trace";
 import { PREDICT_RUNNERS } from "@/lib/predict-runners";
 import {
   repredictRecommendation,
@@ -765,7 +766,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       const cur = runsRef.current[kind];
       if (res.error || cur.removed.includes(res.title) || cur.saved.includes(res.title)) return false;
       try {
-        const out = await PREDICT_RUNNERS[kind].save(res, signal);
+        const out = await measured(signal, "save", () => PREDICT_RUNNERS[kind].save(res, signal));
         if (runsRef.current[kind].removed.includes(res.title)) {
           // ✕'d while its save was in flight: take it straight back off.
           void PREDICT_RUNNERS[kind].unsave(res.title).catch(() => {});
@@ -836,9 +837,11 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           patch(kind, (r) => ({ ...r, scoringCount: (r.scoringCount ?? 0) + 1 }));
           return;
         }
+        const item = candidateSignal(signal);
         let res: ScoredCandidate;
         try {
-          res = await PREDICT_RUNNERS[kind].score(c, signal);
+          res = await measured(item, "score", () => PREDICT_RUNNERS[kind].score(c, item));
+          trackCard(item, res.components);
         } catch (e: unknown) {
           // A cancelled call is not a failed book — recording it as an error
           // card would put a book the reader stopped into the failed bucket.
@@ -863,7 +866,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           saveProgress: res.error ? r.saveProgress : { ...r.saveProgress, total: r.saveProgress.total + 1 },
         }));
         // Logged to the to-read list straight away, as the quick estimate.
-        if (!res.error) saves.push(saveOne(kind, res, signal));
+        if (!res.error) saves.push(saveOne(kind, res, item));
       });
       if (signal.aborted) return;   // cancelRun already wrote the note + state
       // Scoring is done; the run stays busy (saving) until the last save lands,
@@ -917,7 +920,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       // double-press can beat.
       if (!request || isRunBusy(runsRef.current[kind]) || busyRef.current[kind]) return;
       busyRef.current[kind] = true;
-      const signal = runSignal(kind);
+      const signal = beginTrace(runSignal(kind), kind, "submit");
       // The box empties as soon as the run starts (the owner's ask): the text
       // lives on as the results heading (requestLabel), and comes back only if
       // finding books fails, so Predict can simply be pressed again.
@@ -930,7 +933,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       }));   // EMPTY_RUN also drops a previous run's savedNote
       void (async () => {
         try {
-          const result = await PREDICT_RUNNERS[kind].discover(request, signal);
+          const result = await measured(signal, "discover", () => PREDICT_RUNNERS[kind].discover(request, signal));
           if (signal.aborted) return;
           patch(kind, (r) => ({
             ...r,
@@ -974,7 +977,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       if (!candidates || candidates.length === 0) return;
       if (busyRef.current[kind] || isRunBusy(current)) return;
       busyRef.current[kind] = true;
-      const signal = runSignal(kind);
+      const signal = beginTrace(runSignal(kind), kind, "retry");
       void runScoring(kind, candidates, signal).finally(() => {
         if (!signal.aborted) busyRef.current[kind] = false;   // see generate()
       });
@@ -1042,10 +1045,11 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           Object.entries(prev.repredictErrors).filter(([k]) => k !== title),
         ),
       }));
-      const signal = runSignal(kind);
+      const signal = beginTrace(runSignal(kind), kind, "refresh");
       void (async () => {
         try {
-          const fresh = await repredict(r, signal);
+          const fresh = await measured(signal, "refresh", () => repredict(r, signal));
+          trackCard(signal, fresh.components);
           patch(kind, (prev) => ({
             ...prev,
             scored: prev.scored.map((x) => (x.title === title ? { ...fresh } : x)),
@@ -1106,7 +1110,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
   const save = useCallback(
     (kind: BookKind, targets: ScoredCandidate[]) => {
       if (targets.length === 0 || runsRef.current[kind].saving) return;
-      const signal = runSignal(kind);
+      const signal = beginTrace(runSignal(kind), kind, "saveRetry");
       patch(kind, (r) => ({
         ...r,
         saving: true,
@@ -1114,7 +1118,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         saveProgress: { done: 0, total: targets.length },
       }));
       void (async () => {
-        const flags = await mapPoolResults(targets, SAVE_CONCURRENCY, (t) => saveOne(kind, t, signal));
+        const flags = await mapPoolResults(targets, SAVE_CONCURRENCY, (t) => saveOne(kind, t, candidateSignal(signal)));
         if (signal.aborted) return;
         const n = flags.filter(Boolean).length;
         patch(kind, (r) => ({
@@ -1176,7 +1180,8 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       patchJob({ kind, title, status: "running", report: null, error: null, at: 0 });
       void (async () => {
         try {
-          const { report } = await SAVED_REPREDICT[kind](title, controller.signal);
+          const signal = beginTrace(controller.signal, kind, "savedRefresh");
+          const { report } = await measured(signal, "savedRefresh", () => SAVED_REPREDICT[kind](title, signal));
           patchJob({
             kind, title, status: "done", report, error: null, at: Date.now(),
           });

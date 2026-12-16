@@ -3,6 +3,7 @@
 import { reducedMotion } from "@/lib/appearance";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
+import { watchScore } from "@/lib/prediction-trace";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import CountUp from "@/components/CountUp";
 import { LandingLadder } from "@/components/LandingLadder";
@@ -743,6 +744,9 @@ function ScoredCard({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const landing = useLanding(result, kind);
+  const scoreNode = useRef<HTMLSpanElement>(null);
+  useEffect(() => watchScore(scoreNode.current?.querySelector<HTMLElement>(".cover-score-badge"), result.components),
+    [result.components]);
   const hasBand = result.wa_low != null && result.wa_high != null;
   void onRefine;   // grounding now happens after save, server-side
   const [upNext, setUpNext] = useState<"idle" | "adding" | "added" | "error">("idle");
@@ -921,7 +925,7 @@ function ScoredCard({
         onClick={() => setOpen((o) => !o)}
       >
         <span className={`rank-num${lead ? " is-podium" : ""}`}>{rank}</span>
-        <span className={refining || repredicting ? "animate-pulse" : undefined}>
+        <span ref={scoreNode} className={refining || repredicting ? "animate-pulse" : undefined}>
           <CoverScore
             title={result.title}
             author={result.author}

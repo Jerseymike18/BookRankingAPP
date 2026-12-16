@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import prediction_trace as timing
 import io
 import contextlib
 import json
@@ -33,13 +34,15 @@ def _submit_background_ground(title: str, author: str, genre: str, user_id: str,
     memory-scored (the user can still refine it manually). Never raises into the
     request path."""
     if core._ground_executor is None or core._repred is None or core._rp is None:
+        timing.emit("review_unavailable")
         return
     try:
-        core._ground_executor.submit(_run_background_ground, title, author, genre, user_id, user_md)
+        timing.submit(core._ground_executor, _run_background_ground, title, author, genre, user_id, user_md)
     except Exception:
-        pass
+        timing.emit("review_rejected")
 
 
+@timing.timed
 def _run_background_ground(title: str, author: str, genre: str, user_id: str,
                            user_md: Optional[dict] = None) -> None:
     """Grounding-executor worker: upgrade one saved rec's stored scores from memory
@@ -61,9 +64,13 @@ def _run_background_ground(title: str, author: str, genre: str, user_id: str,
             corr_models=corr_models, pairs=pairs, user_id=user_id,
             write_lock=core._repred_lock, rank_pool=books_e,
             cold_term=core._user_cold_term(user_id, user_md))
+        outcome = ("unavailable" if not res else "skipped" if res.get("skipped")
+                   else "updated" if res.get("changed") else "unchanged")
+        timing.emit("review_finished", outcome=outcome)
         if res and res.get("changed"):
             print(f"  (background-ground '{title}': WA {res.get('old_wa')}→{res.get('new_wa')})")
     except Exception as exc:
+        timing.emit("review_failed")
         print(f"  (background-ground failed for '{title}': {exc})")
 
 
@@ -735,6 +742,7 @@ def generate_recommendation_meta(req: GenerateMetaRequest, request: Request,
     return {"ok": True, "blurb": blurb or "", "keywords": keywords or ""}
 
 
+@timing.timed
 def _enrich_recommendation(req: "SaveRecommendationRequest", user_id: str):
     """Generate the rich house-style blurb and resolve series + ordinal at SAVE
     time (deferred from scoring so the two extra LLM calls are only paid for

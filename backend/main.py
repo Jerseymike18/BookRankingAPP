@@ -29,6 +29,7 @@ the defaults are the safe localhost values and must not be altered here.
 """
 
 from backend import core  # shared setup: sys.path, os.chdir, caches
+import prediction_trace as timing
 import os
 import logging
 from contextlib import asynccontextmanager
@@ -125,6 +126,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+if os.environ.get("LEDGER_TIMING") == "1":
+    app.add_middleware(timing.TraceRequests)
 
 
 # Routes live in backend/routers/, one module per area, included in the order

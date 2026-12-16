@@ -11,6 +11,7 @@ everywhere — exactly as when everything lived in one module.
 """
 
 import sys
+import prediction_trace as timing
 import os
 import math
 import io
@@ -402,6 +403,7 @@ def _build_engine_for(uid) -> tuple:
     return books, gw, gcw, coeffs, r2, resid_sd, ginfo, upstream
 
 
+@timing.timed
 def _get_engine(user_id=None) -> tuple:
     """The tenant's warm engine tuple, keyed on BOTH its own epoch and the SEED's.
 
@@ -489,6 +491,7 @@ def _load_nf(uid) -> tuple:
     return books, gw, gcw
 
 
+@timing.timed
 def _get_nf_engine(user_id=None) -> tuple:
     uid = _uid(user_id)
     cached = _nf_engine_cache.get(uid)
@@ -1048,6 +1051,7 @@ def _research_cache_mtime() -> float:
         return 0.0
 
 
+@timing.timed
 def _corr_statics(user_id, corr_pool):
     """(pairs, corr_models) for this tenant's correction pool, cached per engine
     epoch + research-cache mtime. `corr_pool` must be _correction_pool(...)'s
@@ -1364,6 +1368,7 @@ def _series_number_map(table: str, user_id: str) -> dict:
     return out
 
 
+@timing.timed
 def _lookup_series_meta(client, title: str, author_hint: str = "unknown") -> dict:
     """Ask the LLM for a book's author, series name, and ordinal — the single
     meta-prompt path shared by /api/lookup and /api/predict/research. Returns
@@ -1660,7 +1665,8 @@ def _with_discover_deadline(fn, *args, deadline_s: Optional[float] = None, **kwa
         except _anthropic.APITimeoutError:
             raise HTTPException(status_code=504, detail=_DISCOVER_SLOW_MSG)
 
-    fut = _discover_executor.submit(_call)
+    from contextvars import copy_context
+    fut = _discover_executor.submit(copy_context().run, _call)
     try:
         return fut.result(timeout=deadline_s if deadline_s is not None else _DISCOVER_DEADLINE_S)
     except _FutTimeout:

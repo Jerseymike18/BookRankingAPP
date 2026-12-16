@@ -1,3 +1,4 @@
+import { traceHeader } from "../prediction-trace";
 /** Shared request plumbing: backend URL, auth token, apiFetch, static-snapshot reads.
  *  Internal to lib/api: the area files import from here; pages import "@/lib/api". */
 import type {
@@ -82,6 +83,8 @@ export async function apiFetch(
   serverToken?: ServerToken,
 ): Promise<Response> {
   const headers = new Headers(init.headers);
+  const trace = traceHeader(init.signal);
+  if (trace) headers.set("X-Ledger-Trace", trace);
   if (AUTH_ON) {
     let token = serverToken;
     if (token === undefined && typeof window !== "undefined") {
