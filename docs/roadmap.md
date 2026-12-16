@@ -4,8 +4,8 @@
 
 **Phase 1 • Task 2 locally verified.** Branch `dev/to-read-sorting` follows `dev/prediction-speed`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
-Task 1 deployed on main at fb2532f. Public smoke test pending. This runtime still has the previous network policy.
-Task 1 follow-up 634c377 and Task 2 are local only. Next check the three live domains in a runtime using the published allowlist. Confirm release scope before pushing.
+Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
+Task 1 follow-up `634c377` and Task 2 `ef13340` are local only. Confirm release scope before pushing.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -89,10 +89,16 @@ evidence after each milestone. Preserve past release evidence on reopen.
   [Production records](https://github.com/Jerseymike18/BookRankingAPP/deployments)
   confirmed fb2532f on Railway at 20:17:27, Vercel showcase at 20:17:51 and
   Vercel personal app at 20:18:42. Deployed marks reflect successful provider
-  reports. Direct HTTP smoke tests remain pending because the runtime used
+  reports. Direct HTTP smoke tests were initially blocked because the runtime used
   the previous network policy. No authenticated production predictions made.
 - Local follow-up • Playwright passed Stop, retry after abort, Undo with SQLite removal, delayed first of five, nonfiction and series refresh. Disposable finish preserved 6.50 predicted vs 8.00 actual, then updated a peer to 7.6214.
 - Same-title discovery rejects ambiguous or conflicting attribution. An unattributed legacy entry with multiple known authors is blocked. Separate durable identities for same-title works remain open.
 - On the tracked database, missing conversion state changed 487 scores and 455 ranks. Simulating the already-converted flag on a disposable copy matched all 594 exported fiction components, scores and ranks. No production flag changed. Uncached targets await ordinary-use samples.
-- Public smoke test repeat • CONNECT 403 on /try, showcase /read-queue and Railway /health. Runtime source version differs from published. Only api.anthropic.com is active among custom hosts.
+- Earlier public smoke test • CONNECT 403 on /try, showcase /read-queue and Railway /health. Runtime source version differs from published. Only api.anthropic.com is active among custom hosts.
 - Task 2 • 219 frontend tests and TypeScript passed. Chromium at 390 px on disposable data verified high→low toggles (fiction 9.28→3.67, nonfiction 8.50→6.03), mood activation and reset on both shelves, and 113 fiction series (9.07→3.81). No nonfiction series in the sample. Synthetic series tests cover both directions and missing scores. Wrapped mood controls to prevent adjacent labels blocking taps.
+- 2026-12-16 • Public access passed according to the owner's fresh-runtime report
+  (local commit `d151d54` in that workspace). The apex domain redirected through
+  www to sign-in (308 → 307 → 200). The www sign-in page, showcase Stats with
+  book data and Railway /health all returned 200. Health returned `{"ok":true}`.
+  curl verified TLS. Chromium needed a local certificate exception. The optional
+  the-reading-ledger.vercel.app alias was blocked. No authenticated flow was tested.
