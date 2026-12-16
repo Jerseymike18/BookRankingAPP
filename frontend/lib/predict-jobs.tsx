@@ -158,6 +158,7 @@ export interface PredictRunState {
   repredictErrors: Record<string, string>;
   removed: string[];
   saveResults: Record<string, string>;
+  reviewIds: Record<string, string>;
   saving: boolean;
   saveProgress: { done: number; total: number };
   /** Set when a reload killed a run that was still in flight. */
@@ -192,6 +193,7 @@ const EMPTY_RUN: PredictRunState = {
   repredictErrors: {},
   removed: [],
   saveResults: {},
+  reviewIds: {},
   saving: false,
   saveProgress: { done: 0, total: 0 },
   interrupted: null,
@@ -374,6 +376,8 @@ export function clearPredictJobs(): void {
   }
 }
 
+const REVIEW_QUEUED = "Saved · review queued";
+
 /** The persisted shape: the durable half of each run, plus whether it was still
  *  working when the snapshot was taken (so a reload can say so).
  *
@@ -392,6 +396,7 @@ export function toSnapshot(runs: AllRuns, genreTab: GenreTabState) {
     scoringDone: r.scoringDone,
     removed: r.removed,
     saveResults: r.saveResults,
+    reviewIds: r.reviewIds,
     repredictErrors: r.repredictErrors,
     saved: r.saved,
     recent: r.recent,
@@ -439,6 +444,16 @@ export function fromSnapshot(raw: string): { runs: AllRuns; genreTab: GenreTabSt
   const src = parsed as Record<string, Record<string, unknown> | undefined>;
   const one = (s: Record<string, unknown> | undefined): PredictRunState => {
     if (!s) return EMPTY_RUN;
+    const reviewIds: Record<string, string> = {};
+    const saveResults: Record<string, string> = {};
+    for (const [title, message] of Object.entries(s.saveResults ?? {})) {
+      if (typeof message !== "string") continue;
+      saveResults[title] = message;
+      if (message !== REVIEW_QUEUED) continue;
+      const id = (s.reviewIds as Record<string, unknown> | undefined)?.[title];
+      if (typeof id === "string" && /^[a-f0-9]{32}$/.test(id)) reviewIds[title] = id;
+      else saveResults[title] = "Saved · review status unavailable";
+    }
     return {
       ...EMPTY_RUN,
       request: typeof s.request === "string" ? s.request : "",
@@ -453,7 +468,8 @@ export function fromSnapshot(raw: string): { runs: AllRuns; genreTab: GenreTabSt
       scoringDone: s.busy === true ? Array.isArray(s.scored) && s.scored.length > 0
                                    : s.scoringDone === true,
       removed: Array.isArray(s.removed) ? (s.removed as string[]) : [],
-      saveResults: (s.saveResults as Record<string, string>) ?? {},
+      saveResults,
+      reviewIds,
       repredictErrors: (s.repredictErrors as Record<string, string>) ?? {},
       saved: Array.isArray(s.saved) ? (s.saved as unknown[]).filter((t): t is string => typeof t === "string") : [],
       recent: Array.isArray(s.recent) ? (s.recent as unknown[]).filter((t): t is string => typeof t === "string").slice(0, RECENT_MAX) : [],
@@ -557,6 +573,23 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     [],
   );
 
+  // A title can be removed and saved again while the old poll is still running.
+  const watchReview = useCallback((kind: BookKind, candidate: ScoredCandidate, id: string, signal: AbortSignal) => {
+    const { title } = candidate;
+    void measured(signal, "review", () => followReview(id, signal))
+      .catch(() => "review status unavailable")
+      .then(message => {
+        patch(kind, r => {
+          if (r.reviewIds[title] !== id || r.saveResults[title] !== REVIEW_QUEUED ||
+              !r.scored.some(x => x.components === candidate.components)) return r;
+          const reviewIds = { ...r.reviewIds };
+          delete reviewIds[title];
+          const outcome = signal.aborted ? "review status unavailable" : message;
+          return { ...r, reviewIds, saveResults: { ...r.saveResults, [title]: "Saved · " + outcome } };
+        });
+      });
+  }, [patch]);
+
   /* ── Hydrate from the tab's snapshot, once, after mount ────────────────── */
   const hydrated = useRef(false);
   useEffect(() => {
@@ -573,8 +606,12 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
     if (restored) {
       setRuns(restored.runs);
       setGenreTab(restored.genreTab);
+      for (const [title, id] of Object.entries(restored.runs.fiction.reviewIds)) {
+        const candidate = restored.runs.fiction.scored.find(x => x.title === title);
+        if (candidate) watchReview("fiction", candidate, id, runSignal("fiction"));
+      }
     }
-  }, []);
+  }, [runSignal, watchReview]);
 
   /* ── Mirror to the tab's snapshot on every change ──────────────────────── */
   useEffect(() => {
@@ -780,20 +817,11 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
             blurbFull: true,
           }),
           saved: r.saved.includes(res.title) ? r.saved : [...r.saved, res.title],
-          saveResults: { ...r.saveResults, [res.title]: out.review_id ? "Saved · review queued" : "Saved" },
+          saveResults: { ...r.saveResults, [res.title]: out.review_id ? REVIEW_QUEUED : "Saved" },
+          reviewIds: out.review_id ? { ...r.reviewIds, [res.title]: out.review_id } : r.reviewIds,
           saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
         }));
-        if (out.review_id) {
-          void measured(signal, "review", () => followReview(out.review_id!, signal))
-            .catch(() => "review status unavailable")
-            .then(message => {
-              if (signal.aborted) return;
-              patch(kind, r => r.saveResults[res.title] !== "Saved · review queued" ||
-                !r.scored.some(x => x.components === res.components) ? r : {
-                ...r, saveResults: { ...r.saveResults, [res.title]: "Saved · " + message },
-              });
-            });
-        }
+        if (out.review_id) watchReview(kind, res, out.review_id, signal);
         return true;
       } catch (e: unknown) {
         if (isCancelled(e)) return false;
@@ -805,7 +833,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         return false;
       }
     },
-    [patch],
+    [patch, watchReview],
   );
 
   /** Score a candidate list, saving each book as it lands. This is the body of a

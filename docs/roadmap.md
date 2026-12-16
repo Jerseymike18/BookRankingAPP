@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 1 • Task 2 deployed.** Branch `dev/to-read-sorting` follows `dev/prediction-speed`.
+**Phase 1 • Task 3a verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next work on review recovery.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next verify lost save acknowledgements and Undo failures. Task 3 is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -54,7 +54,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
-| Task 3a • resume review tracking after a reload without submitting another save | [ ] | [ ] | [ ] |
+| Task 3a • resume review tracking after a reload without submitting another save | [x] | [ ] | [ ] |
 | Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [ ] | [ ] | [ ] |
 
 ## Later phases • deferred
@@ -109,3 +109,6 @@ evidence after each milestone. Preserve past release evidence on reopen.
   GitHub production records show Railway success at 20:46:32, personal Vercel
   at 20:46:41 and showcase Vercel at 20:47:24. Steps 08a, 16, 19 and Task 2
   shipped together. The previous HTTP checks predate this release.
+- Task 3a • 221 frontend tests and TypeScript passed. Six disposable Chromium
+  flows passed, including a simulated queued review restored after reload with
+  one save and a final score of 7.25. Invalid or legacy IDs show unavailable.

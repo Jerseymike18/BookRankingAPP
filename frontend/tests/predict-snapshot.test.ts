@@ -140,3 +140,27 @@ describe("auto-save state", () => {
     expect(back.runs.nonfiction.saved).toEqual([]);
   });
 });
+
+describe("review recovery", () => {
+  const queued = "Saved · review queued";
+  it("restores only queued review IDs and drops completed ones", () => {
+    const id = "a".repeat(32);
+    const snapshot = JSON.stringify({ fiction: {
+      saveResults: { Pending: queued, Done: "Saved" },
+      reviewIds: { Pending: id, Done: id },
+    } });
+    const restored = fromSnapshot(snapshot)!;
+    const again = fromSnapshot(JSON.stringify(toSnapshot(restored.runs, restored.genreTab)))!;
+    expect(again.runs.fiction.reviewIds).toEqual({ Pending: id });
+    expect(again.runs.fiction.saveResults.Pending).toBe(queued);
+  });
+
+  it("never leaves an untrackable review queued after reload", () => {
+    for (const reviewIds of [undefined, { Book: "../invalid" }]) {
+      const raw = JSON.stringify({ fiction: { saveResults: { Book: queued }, reviewIds } });
+      const run = fromSnapshot(raw)!.runs.fiction;
+      expect(run.reviewIds).toEqual({});
+      expect(run.saveResults.Book).toBe("Saved · review status unavailable");
+    }
+  });
+});

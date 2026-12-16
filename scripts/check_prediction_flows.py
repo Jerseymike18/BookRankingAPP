@@ -27,6 +27,20 @@ def check(browser, case, count):
     box = page.locator('textarea[placeholder^="e.g."]')
     if case == "retry":
         page.route("**/api/recommendations", lambda route: route.abort(), times=1)
+    saves = []
+    if case == "reload":
+        token = "a" * 32
+
+        def queue_review(route):
+            response = route.fetch()
+            saves.append(response.status)
+            route.fulfill(response=response, json={**response.json(), "review_id": token})
+
+        page.route("**/api/recommendations", queue_review)
+        page.route("**/api/prediction-reviews/" + token, lambda r: r.fulfill(
+            headers={"Access-Control-Allow-Origin": "http://localhost:3000",
+                     "Access-Control-Allow-Credentials": "true"},
+            json={"status": "updated", "wa": 7.25}))
     held = []
     if case == "mood":
         def delay_first(route):
@@ -70,6 +84,11 @@ def check(browser, case, count):
                     page.get_by_role("button", name="Undo", exact=True).first.click()
                 with sqlite3.connect("books.db") as db:
                     assert not db.execute("SELECT 1 FROM recommendations WHERE title LIKE 'retry fixture %'").fetchone()
+            if case == "reload":
+                page.get_by_text("review queued", exact=False).first.wait_for()
+                page.reload()
+                page.get_by_text("review score 7.25", exact=False).first.wait_for()
+                assert saves == [200]
             if case == "series":
                 page.locator("[data-flip] .app-row").first.click()
                 page.get_by_role("button", name="Re-predict", exact=True).first.click()
@@ -92,7 +111,7 @@ def main():
         def discover(request, *args, **kw):
             if request == "stop":
                 release.wait(10)
-            n = {"mood": 5, "retry": 1}.get(request, 2)
+            n = {"mood": 5, "retry": 1, "reload": 1}.get(request, 2)
             return {"sources": ["fixture"] if request == "series" else [],
                     "candidates": [dict(title=f"{request} fixture {i}", author="Fixture",
                                         genre=entry["genre"]) for i in range(n)]}
@@ -106,7 +125,7 @@ def main():
         core._repred.repredict_one = lambda *a, **kw: {"changed": False}
         try:
             browser = p.chromium.launch(executable_path=shutil.which("chromium"))
-            for case, count in [("stop", 0), ("retry", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
+            for case, count in [("stop", 0), ("retry", 1), ("reload", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
                 check(browser, case, count)
                 release.set()
             browser.close()
