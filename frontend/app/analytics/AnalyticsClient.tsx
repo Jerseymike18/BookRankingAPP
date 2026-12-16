@@ -7,6 +7,7 @@ import { componentLabel } from "@/lib/format";
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
 import {
+  componentTrend,
   headerStats,
   libraryMeanWA,
   tasteFingerprint,
@@ -560,6 +561,9 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
   const genres = useMemo(() => genreAffinity(filtered), [filtered]);
   const authors = useMemo(() => authorLeaderboard(filtered), [filtered]);
   const lengths: LengthSweetSpot = useMemo(() => lengthSweetSpot(filtered), [filtered]);
+  const leading = fingerprint.find(row => row.n >= 4 && row.r != null && row.r > 0);
+  const trend = leading ? componentTrend(filtered, leading.comp) : [];
+  const repeat = authors.filter(a => a.author && a.books >= 2).sort((a, b) => b.avgWA - a.avgWA)[0];
   const heat: CoMovement = useMemo(() => coMovement(filtered), [filtered]);
 
   return (
@@ -580,6 +584,21 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
           <Chip key={g} label={g} active={genre === g} onClick={() => setGenre(g)} />
         ))}
       </div>
+
+      {leading && (
+        <div className="mb-5 rounded-xl p-4 text-sm leading-relaxed" style={{ background: "var(--color-surface-2)" }}>
+          <h2 className="font-display text-lg font-semibold">Your taste at a glance</h2>
+          <p><strong>{componentLabel(leading.comp.name)}</strong> tracks most closely with your overall scores
+            {" "}(r = {f2(leading.r!)}, {leading.n} books).
+            {!genre && genres.length > 1 && <> You read {genres[0].genre} most often ({genres[0].count} books).</>}
+            {repeat && <> Among authors you’ve read more than once, {repeat.author} has the highest average ({f2(repeat.avgWA)} across {repeat.books} books).</>}
+          </p>
+          {trend.length === 2 && <p className="mt-2">
+            Your average for {componentLabel(leading.comp.name)} was {f2(trend[0].average)} in {trend[0].year} ({trend[0].count} books)
+            {" "}and {f2(trend[1].average)} in {trend[1].year} ({trend[1].count} books).
+          </p>}
+        </div>
+      )}
 
       {/* Header band */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

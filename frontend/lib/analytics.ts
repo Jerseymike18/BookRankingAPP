@@ -315,3 +315,20 @@ export function coMovement(books: Book[]): CoMovement {
   );
   return { labels, matrix };
 }
+
+// Compare the same component across the two latest years with at least four scores.
+export function componentTrend(books: Book[], component: CorrRow["comp"]) {
+  const years = new Map<number, number[]>();
+  for (const book of books) {
+    const score = componentValue(book, component);
+    if (!book.year_read || score == null || score <= 0) continue;
+    const ratings = years.get(book.year_read) ?? [];
+    ratings.push(score);
+    years.set(book.year_read, ratings);
+  }
+  return [...years].filter(([, scores]) => scores.length >= 4)
+    .sort(([a], [b]) => a - b).slice(-2)
+    .map(([year, scores]) => ({
+      year, count: scores.length, average: scores.reduce((a, b) => a + b, 0) / scores.length,
+    }));
+}

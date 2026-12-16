@@ -1,4 +1,5 @@
 "use client";
+import type { ComparisonBook } from "@/lib/prediction-comparison";
 
 import { onApiWrite } from "@/lib/api/http";
 import ReadingDatesEditor from "@/components/ReadingDatesEditor";
@@ -72,12 +73,13 @@ export default function BookDetailSheet({
   onOpenRelated?: (b: RelatedBook) => void;
   /** This book's full record and its shelf: shows a Compare button that swaps
    *  the sheet's body for a head-to-head with another book on that shelf. */
-  compare?: { book: Book; library: Book[] };
+  compare?: { book: ComparisonBook; library: ComparisonBook[] };
 }) {
   const tint = useCoverTint(title, author);
   const readOnly = useReadOnly();
   // Which book the head-to-head is open for — a shelf swap to another book
   // drops back to that book's own page.
+  const finished = compare && !compare.book.prediction;
   const [comparingFor, setComparingFor] = useState<string | null>(null);
   const comparing = compare != null && comparingFor === title;
   // Switching to a book from a shelf keeps the sheet open; bring its top back.
@@ -133,8 +135,8 @@ export default function BookDetailSheet({
               Compare with another book
             </button>
           )}
-          {/* Own library only (compare is set only there). */}
-          {compare && (
+          {/* Finished books only. */}
+          {finished && (
             <div className="mt-1 -ml-2">
               <ShareLinkButton path={(h) => sharePath.book(h, kind, title)} title={title} label="Share this book" />
             </div>
@@ -142,13 +144,13 @@ export default function BookDetailSheet({
         </div>
       </div>
 
-      {/* Own library only (compare is set only there), and never on a read-only view.
+      {/* Finished books only, and never on a read-only view.
           Above the scores, so the dates are in view when the sheet opens. */}
-      {compare && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
+      {finished && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {children && <div className="detail-body">{children}</div>}
 
-      {compare && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
+      {finished && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
       {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
