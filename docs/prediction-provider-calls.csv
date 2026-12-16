@@ -53,3 +53,6 @@ updated-series,claude-opus-4-8,200,200,1.18,118,41,0,0.001615
 updated-series,claude-opus-4-8,200,200,1.45,119,44,0,0.001695
 updated-series,claude-opus-4-8,600,200,4.62,6213,255,0,0.03744
 updated-series,claude-opus-4-8,600,200,4.27,6218,246,0,0.03724
+refinement-verification,claude-opus-4-8,200,200,3.09,111,174,0,0.004905
+refinement-verification,claude-opus-4-8,600,200,3.9,6209,233,0,0.036870
+refinement-verification,claude-opus-4-8,1500,200,115.18,40404,1182,1,0.241570

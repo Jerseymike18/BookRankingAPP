@@ -2,17 +2,15 @@
 
 ## Resume here
 
-**Phase 1 • prediction speed review.** Local branch `dev/prediction-speed` from
-`88d6718`. Timing restored at `65f8f75`, speed changes at `f0c2674`. No push,
-merge or app deployment verified. Cloud publication only configures tools.
-**Next:** review speed results with the owner. Keep Task 2 paused until approved.
-If those commits are missing, check for an approved remote branch or recover
-the handoff patch before building on this work. Never apply a duplicate.
+**Phase 1 • Task 1 release.** Branch `dev/prediction-speed` from `88d6718`.
+Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
+Owner authorized Task 1 push and deployment. Verify GitHub and service status.
+Keep Task 2 paused until approved.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
 and personal data out of commits. Prior live test cap $10 total, estimated
-$1.72 used. Reconcile spend before more paid calls. No production actions
+$2.01 used. Reconcile spend before more paid calls. No production actions
 or GitHub pushes without explicit approval.
 
 ## How to update
@@ -47,7 +45,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [ ] | [ ] |
 | 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [ ] | [ ] | [ ] |
 | 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [ ] | [ ] |
-| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [ ] | [ ] | [ ] |
+| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [x] | [ ] | [ ] |
 | 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [ ] | [ ] | [ ] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [ ] | — |
 | 21 Repeat live samples, set uncached targets and check local vs exported ranking differences | [ ] | [ ] | — |
@@ -79,3 +77,6 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - Append future releases with date, step IDs, implementation SHA, remote ref,
   merge SHA if applicable, service and verified result. Track Railway backend,
   Vercel personal app and public showcase separately where relevant.
+- Refinement verified on disposable data. Live card 6.50 after 125.8 s.
+  Replaying captured components after the first-load fix returned 6.4974.
+  Worker exit, tenant isolation and expiry passed. See the speed report.
