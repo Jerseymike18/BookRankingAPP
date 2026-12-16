@@ -190,7 +190,8 @@ class WebGroundedResearcher:
 
     def research(self, title, author, genre):
         e = rl.cache_lookup(self.cache, title)
-        e = rp.work_entry(self.cache_path, title, author, e)
+        if rp.author_mismatch(e, author):
+            e = rp.work_entry(self.cache_path, title, author, e)
         if e and "scores" in e and all(c in e["scores"] for c in LIVE):
             return ({c: float(e["scores"][c]) for c in LIVE},
                     e.get("conf", "cache"))

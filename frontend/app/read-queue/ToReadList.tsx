@@ -327,7 +327,7 @@ export default function ToReadList<R extends ToReadRec>({
                 items={sortedResults}
                 sortOptions={[
                   ...(hasMoods ? [{ id: "mood" as SortField, label: "Mood" }] : []),
-                  { id: "wa" as SortField, label: kind === "fiction" ? "Pred WA" : "Pred TA" },
+                  { id: "wa" as SortField, label: "Pred WA" },
                   { id: "upside" as SortField, label: "Upside" },
                 ]}
                 sortCategories={sortCategories}
