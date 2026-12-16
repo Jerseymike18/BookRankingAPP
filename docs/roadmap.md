@@ -1,0 +1,81 @@
+# Reading Ledger • development checklist
+
+## Resume here
+
+**Phase 1 • prediction speed review.** Local branch `dev/prediction-speed` from
+`88d6718`. Timing restored at `65f8f75`, speed changes at `f0c2674`. No push,
+merge or app deployment verified. Cloud publication only configures tools.
+**Next:** review speed results with the owner. Keep Task 2 paused until approved.
+If those commits are missing, check for an approved remote branch or recover
+the handoff patch before building on this work. Never apply a duplicate.
+
+Use disposable copies of SQLite and research caches. Preserve the scoring
+math, weights, calibration, intervals, prompts and model quality. Keep keys
+and personal data out of commits. Prior live test cap $10 total, estimated
+$1.72 used. Reconcile spend before more paid calls. No production actions
+or GitHub pushes without explicit approval.
+
+## How to update
+
+Each row tracks the **implementation**, independent of this document.
+`[x]` verified, `[ ]` pending or unverified, — inapplicable.
+Finish after acceptance checks pass. For a push verify the remote branch
+contains the implementation commit. For deployment record the target,
+revision and successful live check for each affected service. Track partial
+rollouts in evidence below. A preview or merge alone does not count.
+Split partially finished work into separate rows. Update the summary and
+evidence after each milestone. Preserve past release evidence on reopen.
+
+## Phase 1 • personal prediction pipeline
+
+| Step and acceptance check | Finished | Pushed | Deployed |
+|---|:---:|:---:|:---:|
+| 01 Audit architecture, isolate data, verify provider access | [x] | — | — |
+| 02 Trace submit, candidate IDs, cache, provider attempts, save, review, errors and cancellation | [x] | [ ] | [ ] |
+| 03 Replay fixed scores and capture live timing, usage and cost samples | [x] | [ ] | — |
+| 04 Acknowledge submit and show progress within 1 s, support Stop | [x] | [ ] | [ ] |
+| 05 Resolve exact local title and author, skip generation for confirmed single works | [x] | [ ] | [ ] |
+| 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [ ] | [ ] |
+| 07 Reject known author conflicts and ask for disambiguation | [x] | [ ] | [ ] |
+| 08 Resolve legacy title-only ambiguity and verify same-title works end to end | [ ] | [ ] | [ ] |
+| 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [ ] | [ ] |
+| 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [ ] | [ ] |
+| 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [ ] | [ ] |
+| 12 Render each score independently, confirm selected warm p95 under 1 s | [x] | [ ] | [ ] |
+| 13 Commit usable fiction and nonfiction rows within 1 additional second of score | [x] | [ ] | [ ] |
+| 14 Enrich blurbs, keywords and series asynchronously with bounded workers | [x] | [ ] | [ ] |
+| 15 Guard late writes against edits, delete, reinsert and newer scores | [x] | [ ] | [ ] |
+| 16 Verify UI Undo, interrupted retry and out-of-order completions end to end | [ ] | [ ] | [ ] |
+| 17 Show saved, queued, updated, unchanged, skipped or unavailable review state | [x] | [ ] | [ ] |
+| 18 Confirm live post-change review latency and visibility, multi-worker status and restart behavior | [ ] | [ ] | [ ] |
+| 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [ ] | [ ] | [ ] |
+| 20 Profile cold fit, warm cache and concurrent requests | [x] | [ ] | — |
+| 21 Repeat live samples, set uncached targets and check local vs exported ranking differences | [ ] | [ ] | — |
+| 22 Run backend, frontend, browser and build checks on speed branch | [x] | [ ] | — |
+| 23 Owner reviews speed work and authorizes moving on | [ ] | — | — |
+| Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [ ] | [ ] | [ ] |
+
+## Later phases • deferred
+
+| Step | Finished | Pushed | Deployed |
+|---|:---:|:---:|:---:|
+| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [ ] | [ ] | [ ] |
+| 2.2 Summarize taste and changes over time | [ ] | [ ] | [ ] |
+| 2.3 Connect book details, forecast history, rating reveal, notes and series | [ ] | [ ] | [ ] |
+| 2.4 Polish shortlist, Up Next, mobile focus, loading, export and recovery | [ ] | [ ] | [ ] |
+| 3 Test core journeys on mobile and desktop before consolidating navigation | [ ] | [ ] | [ ] |
+| 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
+| 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
+
+## Evidence and release record
+
+- Timing [baseline](prediction-baseline.md) and [speed report](prediction-speed.md).
+  Selected offline warm p95 across 100 runs was 150 ms visible and 122 ms saved.
+  Fixed Mothtown WA 6.4695. Live single samples are provisional.
+- Speed branch passed 42 backend suites, 215 frontend tests, browser flows and
+  Webpack build. [Provider usage](prediction-provider-calls.csv).
+- Remote last checked at setup of this tracker. Only `main` at `88d6718` was
+  found among the two relevant branches. No deployment recorded.
+- Append future releases with date, step IDs, implementation SHA, remote ref,
+  merge SHA if applicable, service and verified result. Track Railway backend,
+  Vercel personal app and public showcase separately where relevant.
