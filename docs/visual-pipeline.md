@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–04 complete locally. Continue on `dev/visual-polish` at implementation `a30a05c`, based on GitHub main `a260855`. Claude’s forest navigation, scroll-aware actions, featured card and year tiles supersede overlapping parts of rows 01–03. Monthly detail and ranking shortcuts remain. Row 04 extends the existing jackets with series colors, volume labels and high-resolution image fallback. Next audit row 05 against the new tier colors and gold #1 treatment. No push or deployment from this branch. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–05 complete locally. Continue on `dev/visual-polish` at implementation `d6c4742`, based on GitHub main `a260855`. Claude’s forest navigation, scroll-aware actions, featured card and year tiles supersede overlapping parts of rows 01–03. Monthly detail and ranking shortcuts remain. Row 04 extends the existing jackets with series colors, volume labels and high-resolution image fallback. Row 05 aligns ranking scores and distinguishes predicted and rated results. Next is row 06, Predict and result presentation (briefs 15–17). No push or deployment from this branch. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -33,7 +33,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 02 | Floating actions and mobile overlap | 25 | Very high | Low | [x] | [ ] | [ ] |
 | 03 | Stats homepage | 5–7 | Very high | High | [x] | [ ] | [ ] |
 | 04 | Covers and fallback artwork | 8 | Very high | Medium | [x] | [ ] | [ ] |
-| 05 | Scores and tiers | 9–10 | Very high | Medium | [ ] | [ ] | [ ] |
+| 05 | Scores and tiers | 9–10 | Very high | Medium | [x] | [ ] | [ ] |
 | 06 | Predict and result presentation | 15–17 | Very high | High | [ ] | [ ] | [ ] |
 | 07 | Book detail consolidation | 18 | High | Medium | [ ] | [ ] | [ ] |
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [ ] | [ ] | [ ] |
@@ -303,4 +303,6 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-18 · Row 04 (brief 8) · `a30a05c` on local `dev/visual-polish`. Owner requested continuing from Claude’s changes. Reviewed 13 main commits since `6a1dfb5`, including refreshed data, Stop reading, To-Read sheet, cover art and the Private Library direction. Use the main design for existing surfaces and the 55/45 blend for remaining details. Earlier work preserved at `checkpoint/visual-before-main` (`ae6cdf3`). Separate CI branches excluded.
   - Kept the six jacket colors and Plain mode. Coordinated series artwork, added Roman volumes and a subtle spine, and retried medium artwork when large images failed. Preserved existing image lookup and scoring. Restored monthly Stats and year ranking links alongside the new tiles.
   - 243 frontend tests, 53 reading-date checks, TypeScript, constraint lint and showcase Webpack build passed with local Lora/Inter. Chromium checked both themes at 320, 390, 768 and 1366 px, year selection, clearing and ranking links. Simulated missing, delayed and failed images, medium retry and Plain mode. Disposable personal ledger passed start, cancel, Check in, Prediction, Stop reading, compare, queue with retained search, draft recovery, ranking and forecast reveal. Physical devices and live artwork remain unchecked. No push or deployment. Next review row 05.
+- 2026-12-18 · Row 05 (briefs 9–10) · `d6c4742` on local `dev/visual-polish`. Retained Claude’s seven hues, gold #1 and existing podium. Added gold accents for S+ and positions through ten in descending WA rankings. Aligned desktop scores at the right and kept mobile cover badges. Dashed prediction outlines, explicit sheet labels and paired comparison scores use existing values. No threshold, rank, model or interval changes.
+  - 243 tests, TypeScript, constraint lint and showcase Webpack build passed using local fonts. Chromium checked ranking alignment and overflow in both themes at 320, 390, 768 and 1366 px, rated and predicted sheets, and two predicted comparison scores. No physical device or production checks. No push or deployment. Next review Predict and result presentation.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
