@@ -1,5 +1,8 @@
 "use client";
 
+import QueueAction, { QueuePositions } from "./QueueAction";
+import Link from "next/link";
+import { rankHref } from "@/lib/rank-href";
 import { createContext, useContext, useMemo } from "react";
 import type { ComparisonBook } from "@/lib/prediction-comparison";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -197,6 +200,7 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
   children: React.ReactNode;
 }) {
   const r = item.rec;
+  const positions = useContext(QueuePositions);
   const shelf = useContext(ComparisonShelf);
   const library = useMemo(() => shelf(), [shelf]);
   const book = library.find(b => b.title === r.title);
@@ -222,6 +226,12 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
       ]}
       onClose={onClose}
     >
+      {positions && (
+        <div className="flex items-center gap-3 px-4 py-2">
+          <QueueAction key={r.title} title={r.title} kind={kind} />
+          <Link className="btn-quiet text-xs font-semibold px-2 py-3" href={rankHref(r, kind)}>Rank it</Link>
+        </div>
+      )}
       {children}
     </BookDetailSheet>
   );

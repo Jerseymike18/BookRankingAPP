@@ -1,5 +1,6 @@
 "use client";
 
+import QueueAction from "./QueueAction";
 import { useMemo, useState } from "react";
 import { CoverScore } from "@/components/BookCover";
 import { compareBooks, EVEN, type Side } from "@/lib/compare";
@@ -37,6 +38,11 @@ export default function CompareView({
         <span aria-hidden>‹</span>
         {other ? "Pick another book" : "Back to the book"}
       </button>
+      {other && book.prediction && (
+        <button type="button" className="btn-quiet text-xs px-2 py-1 rounded-lg mb-3" onClick={onBack}>
+          Back to the book
+        </button>
+      )}
       {other ? (
         <HeadToHead a={book} b={other} kind={kind} />
       ) : (
@@ -144,6 +150,7 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
       {bk.prediction && (
         <div className="text-xs tabular-nums">
           <p>{bk.prediction.range}</p>
+          <QueueAction key={bk.title} title={bk.title} kind={kind} />
           {bk.prediction.mood != null && <p className="mt-1 font-semibold">Mood fit {bk.prediction.mood.toFixed(2)}</p>}
         </div>
       )}

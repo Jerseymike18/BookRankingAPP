@@ -1,5 +1,6 @@
 "use client";
 
+import { rankHref } from "@/lib/rank-href";
 import { useEffect, useState } from "react";
 import BottomSheet from "@/components/BottomSheet";
 import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet";
@@ -196,15 +197,6 @@ function SplitCurrentCard({
 const ACTION_BTN = "btn-quiet text-xs font-semibold px-3 py-1.5 rounded-lg";
 const QUIET = { color: "var(--color-ink)" } as const;
 const PRIMARY = { background: "var(--color-sage)", color: "var(--color-on-accent)" } as const;
-
-/** Add a Book, pre-filled with this book's title, author, genre and series. */
-function rankHref(slot: StatusSlot, kind: BookKind): string {
-  const q = new URLSearchParams({ kind, title: slot.title, author: slot.author });
-  if (slot.genre) q.set("genre", slot.genre);
-  if (slot.series) q.set("series", slot.series);
-  if (slot.series_number != null) q.set("series_number", String(slot.series_number));
-  return `/add-book?${q.toString()}`;
-}
 
 type AnyRec = (Recommendation & { kind: "fiction" }) | (NonfictionRecommendation & { kind: "nonfiction" });
 

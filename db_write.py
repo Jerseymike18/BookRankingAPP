@@ -3333,12 +3333,45 @@ def set_done(title, done=True, user_id=None):
 # ---------------------------------------------------------------------------
 # WRITE: update the read queue (replace order)
 # ---------------------------------------------------------------------------
+def _lock_queue(con, table, uid):
+    if db_backend.backend() == "sqlite":
+        con.execute("BEGIN IMMEDIATE")
+    else:
+        con.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (f"{table}:{uid}",))
+
+
+def append_to_queue(title, nonfiction, user_id):
+    """Append a saved recommendation under the same lock as manual reordering."""
+    table = "nonfiction_read_queue" if nonfiction else "read_queue"
+    source = "nonfiction_recommendations" if nonfiction else "recommendations"
+    con = _connect()
+    try:
+        _backup_once()
+        _lock_queue(con, table, user_id)
+        if not con.execute(f"SELECT 1 FROM {source} WHERE user_id=? AND title=?",
+                           (user_id, title)).fetchone():
+            raise ValidationError("Book is no longer on To-Read.")
+        rows = con.execute(f"SELECT position, title FROM {table} WHERE user_id=? ORDER BY position",
+                           (user_id,)).fetchall()
+        for index, (_, saved) in enumerate(rows, 1):
+            if saved.strip().casefold() == title.strip().casefold():
+                return index
+        position = rows[-1][0] + 1 if rows else 1
+        con.execute(f"INSERT INTO {table} (position,title,user_id) VALUES (?,?,?)",
+                    (position, title, user_id))
+        con.commit()
+        return len(rows) + 1
+    finally:
+        con.close()
+
+
 def update_queue(titles, user_id=None):
     """Replace the read queue with this ordered list of titles (per tenant)."""
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
         _backup_once()
+        _lock_queue(con, "read_queue", uid)
         con.execute("DELETE FROM read_queue WHERE user_id=?", (uid,))
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO read_queue (position,title,user_id) VALUES (?,?,?)",
@@ -4578,6 +4611,7 @@ def update_nonfiction_queue(titles, user_id=None):
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
         _backup_once()
+        _lock_queue(con, "nonfiction_read_queue", uid)
         con.execute("DELETE FROM nonfiction_read_queue WHERE user_id=?", (uid,))
         for pos, t in enumerate(titles, 1):
             con.execute("INSERT INTO nonfiction_read_queue (position,title,user_id) "

@@ -149,6 +149,36 @@ input()
             with self.assertRaises(rp.AuthorConflict):
                 rp.research_book(title, "C", None, None, file)
 
+    def test_queue_append(self):
+        import sqlite3
+        path = self.root / "queue.db"
+        with sqlite3.connect(path) as db:
+            for prefix in ("", "nonfiction_"):
+                db.execute(f"CREATE TABLE {prefix}read_queue (user_id TEXT, title TEXT, position INTEGER)")
+                db.execute(f"CREATE TABLE {prefix}recommendations (user_id TEXT, title TEXT)")
+                db.executemany(f"INSERT INTO {prefix}recommendations VALUES (?,?)",
+                               [("one", "A"), ("one", "B"), ("two", "C")])
+        with (patch.object(db_write, "DB", str(path)),
+              patch.object(db_write, "_backup_once"),
+              patch.dict("os.environ", DB_BACKEND="sqlite")):
+            for nf in (False, True):
+                save = db_write.update_nonfiction_queue if nf else db_write.update_queue
+                save(["First", "Second"], user_id="one")
+                with self.assertRaises(db_write.ValidationError):
+                    db_write.append_to_queue("C", nf, "one")
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    positions = list(pool.map(lambda t: db_write.append_to_queue(t, nf, "one"),
+                                              ["A", "B", "A", "B"]))
+                self.assertEqual(positions[:2], positions[2:])
+                self.assertEqual(sorted(positions[:2]), [3, 4])
+                self.assertEqual(db_write.append_to_queue("C", nf, "two"), 1)
+                table = "nonfiction_read_queue" if nf else "read_queue"
+                with sqlite3.connect(path) as db:
+                    titles = [r[0] for r in db.execute(
+                        f"SELECT title FROM {table} WHERE user_id='one' ORDER BY position")]
+                self.assertEqual(titles[:2], ["First", "Second"])
+                self.assertCountEqual(titles[2:], ["A", "B"])
+
     def test_retry_and_late_undo(self):
         path = self.root / "books.db"
         shutil.copyfile(Path(__file__).with_name("books.db"), path)

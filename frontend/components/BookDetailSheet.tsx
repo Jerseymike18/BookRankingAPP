@@ -153,7 +153,7 @@ export default function BookDetailSheet({
       {children && <div className="detail-body">{children}</div>}
 
       {finished && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
-      {compare && <ReadHistory key={`${kind}:${title}`} kind={kind} book={compare.book} />}
+      {finished && <ReadHistory key={`history:${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
 

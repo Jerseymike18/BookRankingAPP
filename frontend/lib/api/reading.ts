@@ -392,3 +392,14 @@ export async function saveRecommendation(payload: {
   if (!res.ok) throw new Error(data.detail ?? `API error ${res.status}`);
   return data;
 }
+
+export async function appendToQueue(title: string, kind: BookKind): Promise<number> {
+  assertWritable();
+  const res = await apiFetch(`${API}/api/queue/append`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, nonfiction: kind === "nonfiction" }),
+  });
+  if (!res.ok) throw new Error("Could not confirm queue position");
+  return (await res.json()).position;
+}

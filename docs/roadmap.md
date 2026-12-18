@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 2 • Prediction recovery, comparison, taste, forecast and queue checks passed locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Phase 3 • Five reading journeys verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next measure Phase 3 end-to-end journeys before changing navigation. Ordinary-use timings remain open. Task 3 onward is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next review local release scope. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 onward is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -57,7 +57,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | Task 3a • resume review tracking after a reload without submitting another save | [x] | [ ] | [ ] |
 | Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [ ] | [ ] |
 
-## Phase 2 in progress • Phases 4 and 5 deferred
+## Phases 2–3 verified locally • Phases 4 and 5 deferred
 
 | Step | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
@@ -69,7 +69,9 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 2.4a Filter by Up Next and show manual position on To-Read | [x] | [ ] | [ ] |
 | 2.4b Check export round trip | [x] | — | — |
 | 2.4c Mobile result focus, loading and recovery | [x] | [ ] | [ ] |
-| 3 Test core journeys on mobile and desktop before consolidating navigation | [ ] | [ ] | [ ] |
+| 3a [Measure five reading journeys](navigation.md) on phone and desktop | [x] | [ ] | — |
+| 3b Queue a comparison choice without losing filters or manual order | [x] | [ ] | [ ] |
+| 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [ ] | [ ] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
@@ -149,3 +151,9 @@ evidence after each milestone. Preserve past release evidence on reopen.
   stored forecast, checked the private notes editor and followed a series
   link. The notes editor switched titles and the previous forecast cleared.
   No notes were read or changed by the test script.
+- Phase 3 • [Walkthrough and tap counts](navigation.md). Both widths passed
+  the full fiction journey on a disposable ledger. Nonfiction append, both
+  draft decisions and concurrent appends checked separately. Retained the
+  four destinations, direct routes and floating actions. 226 frontend tests,
+  10 prediction speed tests, TypeScript, production build and the expanded
+  browser suite passed. SQLite only. No live provider or production writes.

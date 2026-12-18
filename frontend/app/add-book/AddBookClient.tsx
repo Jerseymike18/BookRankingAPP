@@ -274,6 +274,7 @@ function ScoreGrid({
 /* ── Main component ─────────────────────────────────────────────────────── */
 
 export type AddBookSeed = {
+  words?: number;
   kind: BookKind;
   title: string;
   author: string;
@@ -385,13 +386,19 @@ export default function AddBookClient({
        initializer: the page is server-rendered, so reading storage during the
        first client render would make that render disagree with the server's
        markup. These run once, behind the ref guard, in one batch. */
-    if (seed && !(d && !isEmptyAddBookDraft(d) && d.kind === seed.kind && d.title === seed.title)) {
+    const hasDraft = d && !isEmptyAddBookDraft(d);
+    const sameBook = hasDraft && seed && d.kind === seed.kind && d.title === seed.title &&
+      (!d.author || !seed.author || d.author === seed.author);
+    if (seed && !sameBook && (!hasDraft || window.confirm(
+      `Replace your draft for ${d.title || "an untitled book"} with ${seed.title}? Cancel to keep editing your draft.`
+    ))) {
       setKind(seed.kind);
       setTitle(seed.title);
       setAuthor(seed.author);
       if (seed.kind === "fiction" && seed.genre && validGenres.includes(seed.genre)) setGenre(seed.genre);
       setSeries(seed.series);
       setSeriesNumber(seed.seriesNumber);
+      setWords(seed.words ?? 0);
       setScores(defaultScores(seed.kind));
     } else if (d && !isEmptyAddBookDraft(d)) {
       setKind(d.kind);

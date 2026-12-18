@@ -9,7 +9,7 @@ import sys
 import tempfile
 import threading
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from benchmark_predict import CACHE, ROOT, TITLE, prepare, serve
 
 
@@ -119,6 +119,17 @@ def check(browser, case, count):
         page.close()
 
 
+def fill_scores(page):
+    # Genre rules can hide fields after hydration. Re-query the remaining inputs.
+    blank = page.locator('input[aria-label$=" score"]:placeholder-shown:not([readonly])')
+    blank.first.wait_for()
+    for _ in range(40):
+        if not blank.count():
+            return
+        blank.first.fill("8")
+    raise AssertionError("Score inputs did not settle")
+
+
 def check_reveal(browser, width):
     """Exercise the confirmation with fixed responses, without adding a real book."""
     page = browser.new_page(viewport={"width": width, "height": 844})
@@ -143,15 +154,57 @@ def check_reveal(browser, width):
     page.goto(origin + "/add-book")
     page.get_by_placeholder("Book title").fill("Reveal fixture")
     page.get_by_placeholder("Author name").fill("Fixture")
-    for field in page.locator('input[aria-label$=" score"]').all():
-        field.fill("8")
-        field.blur()
+    fill_scores(page)
     page.get_by_text("Add book to ledger", exact=True).click()
     page.get_by_text("Show forecast and rating").click()
     page.get_by_text("Forecast at finish 7.25").wait_for()
     page.get_by_text("Rating on record 8.00").wait_for()
     page.close()
     print("reveal passed", width, flush=True)
+
+
+def check_reading_journey(browser, width, title):
+    """Use the synthetic mood books already saved in this disposable ledger."""
+    page = browser.new_page(viewport={"width": width, "height": 844})
+    page.set_default_timeout(20000)
+    web, api = "http://localhost:3000", "http://localhost:8000"
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
+        (web + "/", api + "/")) else r.abort())
+
+    def tap(label):
+        page.get_by_text(label, exact=True).filter(visible=True).first.click()
+
+    def queue():
+        return page.request.get(api + "/api/queue").json()["titles"]
+
+    try:
+        page.goto(web + "/stats")
+        tap("Reading")
+        page.locator('a[href^="/read-queue"]:visible').first.click()
+        query = page.get_by_placeholder("Title, series, author or tag…")
+        query.fill(title)
+        tap(title)
+        tap("Compare with another book")
+        page.get_by_role("textbox", name="Search books to compare").fill("mood fixture 4")
+        page.locator('[role="dialog"] button.app-row').first.click()
+        before = queue()
+        page.get_by_role("button", name="Add to Up Next for " + title).click()
+        page.get_by_text(f"Up Next #{len(before) + 1}", exact=True).first.wait_for()
+        assert queue() == before + [title]
+        tap("Back to the book")
+        assert query.input_value() == title
+        tap("Rank it")
+        expect(page.get_by_placeholder("Book title")).to_have_value(title)
+        expect(page.get_by_placeholder("Author name")).to_have_value("Fixture")
+        fill_scores(page)
+        tap("Add book to ledger")
+        tap("Show forecast and rating")
+        page.get_by_text("Forecast at finish", exact=False).first.wait_for()
+        page.get_by_text("Rating on record", exact=False).first.wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        print("reading journey passed", width, file=sys.__stdout__, flush=True)
+    finally:
+        page.close()
 
 
 def main():
@@ -185,6 +238,10 @@ def main():
                 release.set()
             for width in (390, 1366):
                 check_reveal(browser, width)
+            # Keep the real finish and forecast write, disable external peer research.
+            core._repred = None
+            for i, width in enumerate((390, 1366)):
+                check_reading_journey(browser, width, f"mood fixture {i}")
             browser.close()
         finally:
             release.set()

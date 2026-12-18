@@ -254,6 +254,21 @@ def update_queue(req: core.UpdateQueueRequest,
     return {"ok": True, "message": buf.getvalue().strip().replace("✓", "").strip()}
 
 
+class QueueSelection(BaseModel):
+    title: str = Field(min_length=1)
+    nonfiction: bool = False
+
+
+@router.post("/api/queue/append")
+def append_selection(req: QueueSelection, user_id: str = Depends(auth.get_current_user_id)):
+    try:
+        return {"position": db_write.append_to_queue(req.title, req.nonfiction, user_id)}
+    except db_write.ValidationError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception as exc:
+        raise core._server_error(exc)
+
+
 class AddSeriesRequest(BaseModel):
     series_name: str
 

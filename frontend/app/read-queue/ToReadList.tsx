@@ -1,5 +1,6 @@
 "use client";
 
+import { QueuePositions } from "@/components/QueueAction";
 import { bookSortValue, sortBooks } from "@/lib/to-read-sort";
 import { SeriesQueueList } from "@/components/SeriesQueueList";
 import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
@@ -228,6 +229,7 @@ export default function ToReadList<R extends ToReadRec>({
   const rowInterval = interval ? ({ rec }: ToReadItem<R>) => interval(rec) : undefined;
 
   return (
+    <QueuePositions.Provider value={ro ? null : positions}>
     <ComparisonShelf.Provider value={comparisonShelf}>
       {/* Page header */}
       <div className="mb-6">
@@ -375,5 +377,6 @@ export default function ToReadList<R extends ToReadRec>({
         </>
       ) : null}
     </ComparisonShelf.Provider>
+    </QueuePositions.Provider>
   );
 }
