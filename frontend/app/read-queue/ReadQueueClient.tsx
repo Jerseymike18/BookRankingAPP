@@ -532,6 +532,7 @@ export default function ReadQueueClient({
   const { recommendations, genres } = data;
   return (
     <ToReadList
+      queueTitles={initialQueue}
       kind="fiction"
       recommendations={recommendations}
       view={view}

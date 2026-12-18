@@ -1,5 +1,6 @@
 "use client";
 
+import { forecastLabel } from "@/lib/forecast-history";
 import EmptyState from "@/components/EmptyState";
 import { useState, useEffect } from "react";
 import { fetchDeltaLog } from "@/lib/api";
@@ -157,7 +158,7 @@ function EntryCard({
             {sign(entry.d_wa)}
           </span>
           <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>
-            pred {entry.pred_wa?.toFixed(2) ?? "—"} → actual {entry.act_wa?.toFixed(2) ?? "—"}
+            {forecastLabel(entry)} {entry.pred_wa?.toFixed(2) ?? "—"} → actual {entry.act_wa?.toFixed(2) ?? "—"}
           </p>
         </div>
       </div>

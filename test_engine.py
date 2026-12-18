@@ -569,6 +569,9 @@ def test_delta_log_view():
       2. each book shows at most one row, preferring live > backfill > retro.
     Frozen-pred is structural: visible_rows passes pred_* through untouched."""
     import delta_log_view as dlv
+    assert dlv.forecast_source({}, "import") == "live"
+    assert dlv.forecast_source({"logged_at": "import"}, "import") == "workbook"
+    assert dlv.forecast_source({"tag": "retro_sweep", "logged_at": "import"}, "import") == "reconstructed"
     import db_write
     MARK = db_write.DELTA_BACKFILL_MARKER
     finished = {"lord of emperors", "tigana", "the name of the wind"}

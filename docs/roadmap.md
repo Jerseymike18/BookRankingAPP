@@ -5,7 +5,7 @@
 **Phase 2 • Unread comparison verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next connect forecast history. Ordinary-use timings remain open. Task 3 onward is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next verify the post-save reveal and mobile flows. Ordinary-use timings remain open. Task 3 onward is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -63,8 +63,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
 |---|:---:|:---:|:---:|
 | 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [ ] | [ ] |
 | 2.2 Summarize taste and changes over time | [x] | [ ] | [ ] |
-| 2.3 Connect book details, forecast history, rating reveal, notes and series | [ ] | [ ] | [ ] |
-| 2.4 Polish shortlist, Up Next, mobile focus, loading, export and recovery | [ ] | [ ] | [ ] |
+| 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [ ] | [ ] |
+| 2.3b Verify add-book reveal and links to notes and series | [ ] | [ ] | [ ] |
+| 2.4a Filter by Up Next and show manual position on To-Read | [x] | [ ] | [ ] |
+| 2.4b Check export round trip | [x] | — | — |
+| 2.4c Mobile result focus, loading and recovery | [ ] | [ ] | [ ] |
 | 3 Test core journeys on mobile and desktop before consolidating navigation | [ ] | [ ] | [ ] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
@@ -127,3 +130,10 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - 2.1 • Seven comparison tests passed. Verified mood, range, picker search
   and return to details on both shelves at 390 and 1366 px in Chromium.
 - 2.2 • Taste Lab summary and dated component trend verified at 390 and 1366 px. Sparse and undated ratings tested. Finished-only controls excluded from unread comparisons.
+- 2.3a • Frozen workbook forecast and rating displayed in Stats at 390 and
+  1366 px. Source classification and deduplication tested for live, imported
+  and reconstructed rows. Older servers use a neutral label. Added the
+  reveal to fiction save confirmation. Browser verification there pending.
+- 2.4a–b • Up Next filter on both shelves passed at 390 and 1366 px.
+  Manual positions remain visible in prediction order. CSV round trip
+  passed 77 checks offline. No external import performed.

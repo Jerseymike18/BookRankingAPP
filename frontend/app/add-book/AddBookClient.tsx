@@ -1,5 +1,6 @@
 "use client";
 
+import ForecastHistory from "@/components/ForecastHistory";
 import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -426,7 +427,7 @@ export default function AddBookClient({
   // The saved book's standing, so the "added" notice can wear its tier colour.
   const [savedStanding, setSavedStanding] = useState<BookStanding | null>(null);
   // The saved book itself, for the "where it landed" card (the form resets).
-  const [savedBook, setSavedBook] = useState<{ title: string; author: string } | null>(null);
+  const [savedBook, setSavedBook] = useState<{ title: string; author: string; kind: BookKind } | null>(null);
 
   // Background cohort re-prediction (fiction only): the add returns instantly and
   // we poll for the report. pollIdRef supersedes an in-flight poll if the user
@@ -551,7 +552,7 @@ export default function AddBookClient({
         read_month: monthRead,
       };
       const submittedTitle = title;
-      setSavedBook({ title, author });
+      setSavedBook({ title, author, kind });
       let handle: RepredictHandle | null = null;
       if (kind === "nonfiction") {
         const result = await addNonfictionBook(common);
@@ -826,6 +827,9 @@ export default function AddBookClient({
           style={tierNoticeStyle(savedStanding)}>
           {saveSuccess}
         </div>
+      )}
+      {saveSuccess && savedStanding && savedBook?.kind === "fiction" && (
+        <ForecastHistory key={savedBook.title} book={{ title: savedBook.title, wa: savedStanding.wa }} />
       )}
       {saveSuccess && savedStanding && savedBook && (
         <LandingLadder title={savedBook.title} author={savedBook.author} standing={savedStanding} />

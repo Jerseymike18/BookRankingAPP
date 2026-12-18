@@ -365,6 +365,7 @@ export default function NonfictionReadQueueClient({
   );
   return (
     <ToReadList
+      queueTitles={initialQueue}
       kind="nonfiction"
       recommendations={recommendations}
       view={view}

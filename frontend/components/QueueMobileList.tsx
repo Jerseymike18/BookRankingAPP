@@ -37,6 +37,7 @@ export type QueueRec = {
 
 export function QueueMobileList<F extends string, R extends QueueRec, I extends { rec: R }>({
   items,
+  positions,
   sortOptions,
   sortField,
   sortDir,
@@ -53,6 +54,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   /** Which library (the detail sheet's mid-book check-ins). */
   kind?: BookKind;
   items: I[];
+  positions?: ReadonlyMap<string, number>;
   sortOptions: { id: F; label: string }[];
   sortField: F;
   sortDir: "asc" | "desc";
@@ -135,6 +137,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                         <TierTag tier={rec.tier} fill={tierBadgeFill(tierCls, rec.tier_index ?? 0, rec.tier_count ?? 1)} />{" "}
                       </>
                     )}
+                    {positions?.has(rec.title.trim().toLowerCase()) && <strong>Up Next #{positions.get(rec.title.trim().toLowerCase())} · </strong>}
                     {rec.author}
                     {rec.series ? (
                       ` · ${seriesLabel(rec.series, rec.series_number as never)}`

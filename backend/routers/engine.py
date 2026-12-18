@@ -476,6 +476,7 @@ def get_delta_log(user_id: str = Depends(auth.get_current_user_id)):
     entries = delta_log_view.visible_rows(
         entries, finished, db_write.DELTA_BACKFILL_MARKER, read_order=read_order)
     for e in entries:
+        e["forecast_source"] = delta_log_view.forecast_source(e, db_write.DELTA_BACKFILL_MARKER)
         e.pop("tag", None)   # internal classifier; not part of the response
         # Read date labels the card ("read Mon Year"); logged_at is the forecast
         # capture time, which for backfilled rows is a bulk marker, not the read day.

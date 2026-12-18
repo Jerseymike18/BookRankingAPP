@@ -1,5 +1,6 @@
 "use client";
 import type { ComparisonBook } from "@/lib/prediction-comparison";
+import ForecastHistory from "./ForecastHistory";
 
 import { onApiWrite } from "@/lib/api/http";
 import ReadingDatesEditor from "@/components/ReadingDatesEditor";
@@ -146,6 +147,7 @@ export default function BookDetailSheet({
 
       {/* Finished books only, and never on a read-only view.
           Above the scores, so the dates are in view when the sheet opens. */}
+      {finished && kind === "fiction" && !readOnly && <ForecastHistory key={title} book={compare.book} />}
       {finished && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {children && <div className="detail-body">{children}</div>}

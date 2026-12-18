@@ -67,6 +67,7 @@ export default function ToReadList<R extends ToReadRec>({
   recommendations,
   view,
   upNext,
+  queueTitles,
   moods,
   sortCategories,
   lengths,
@@ -85,6 +86,7 @@ export default function ToReadList<R extends ToReadRec>({
   view: "list" | "queue";
   /** The kind's Up Next editor, shown on the "queue" view (not on the read-only build). */
   upNext: React.ReactNode;
+  queueTitles: string[];
   /** Mood name → the components it weights. */
   moods: Record<string, string[]>;
   sortCategories: SortCategory[];
@@ -140,9 +142,14 @@ export default function ToReadList<R extends ToReadRec>({
   }, [moods, moodWeights]);
   const hasMoods = Object.keys(active).length > 0;
 
+  const [queuedOnly, setQueuedOnly] = useState(false);
+  const positions = useMemo(() => new Map(queueTitles.map((title, i) => [title.trim().toLowerCase(), i + 1])), [queueTitles]);
+  const shortlist = useMemo(() => queuedOnly ? recommendations.filter(r => positions.has(r.title.trim().toLowerCase()))
+    : recommendations, [queuedOnly, positions, recommendations]);
+
   /* Filtered + scored list (sorting is separate so it can be client-controlled). */
   const results = useMemo(() => {
-    let list = recommendations.filter((r) => !deletedTitles.has(r.title));
+    let list = shortlist.filter((r) => !deletedTitles.has(r.title));
     // The search box — title, series, author or keyword tag. Also answers "is
     // this book already on my to-read list?".
     if (fQuery.trim()) list = list.filter((r) => matchesQuery(r, fQuery));
@@ -154,10 +161,10 @@ export default function ToReadList<R extends ToReadRec>({
     }
     if (fType !== "Any") list = list.filter((r) => (fType === "Series" ? r.series.length > 0 : r.series.length === 0));
     return list.map((r): ToReadItem<R> => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
-  }, [recommendations, deletedTitles, fQuery, fGenre, fLength, fType, hasMoods, active, lengths]);
+  }, [shortlist, deletedTitles, fQuery, fGenre, fLength, fType, hasMoods, active, lengths]);
 
   const seriesGroups = useMemo(() => {
-    const all = recommendations
+    const all = shortlist
       .filter((r) => !deletedTitles.has(r.title))
       .map((r): ToReadItem<R> => ({ rec: r, moodScore: hasMoods ? moodScoreFor(r, active) : null }));
     const bands = SERIES_LENGTH_BANDS[kind];
@@ -168,18 +175,20 @@ export default function ToReadList<R extends ToReadRec>({
     // Mood sort needs a mood; without one it falls back to the average.
     const key = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
     return sortSeries(groups, key, seriesSort.dir);
-  }, [kind, recommendations, deletedTitles, hasMoods, active, fQuery, fGenre, fCount, fSeriesLen, seriesSort]);
+  }, [kind, shortlist, deletedTitles, hasMoods, active, fQuery, fGenre, fCount, fSeriesLen, seriesSort]);
   const seriesSortKey: SeriesSortField = seriesSort.key === "mood" && !hasMoods ? "avg" : seriesSort.key;
 
   // Whether anything other than the title lookup is narrowing the list — a
   // lookup miss only means "not on your to-read list" when nothing else filters.
   const activeFilterCount =
+    (queuedOnly ? 1 : 0) +
     (fGenre !== "All genres" ? 1 : 0) +
     (mode === "series"
       ? (fSeriesLen !== "Any" ? 1 : 0) + (fCount !== "Any" ? 1 : 0)
       : (fLength !== "Any" ? 1 : 0) + (fType !== "Any" ? 1 : 0));
   const otherFiltersActive = activeFilterCount > 0;
   const clearFilters = () => {
+    setQueuedOnly(false);
     setFGenre("All genres"); setFLength("Any"); setFType("Any"); setFSeriesLen("Any"); setFCount("Any");
   };
 
@@ -249,6 +258,12 @@ export default function ToReadList<R extends ToReadRec>({
             value={mode}
             onChange={setMode}
           />
+          {!ro && (positions.size > 0 || queuedOnly) && (
+            <label className="mb-3 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={queuedOnly} onChange={e => setQueuedOnly(e.target.checked)} />
+              Only show books in Up Next
+            </label>
+          )}
           <QueueFilterBar query={fQuery} onQuery={setFQuery} activeCount={activeFilterCount} onClear={clearFilters}>
             {showGenreFilter && (
               <FilterSelect label="Genre" value={fGenre} onChange={setFGenre}>
@@ -332,6 +347,7 @@ export default function ToReadList<R extends ToReadRec>({
               />
             ) : (
               <QueueMobileList
+                positions={ro ? undefined : positions}
                 kind={kind}
                 items={sortedResults}
                 sortOptions={[

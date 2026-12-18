@@ -76,6 +76,12 @@ def _priority(entry, backfill_marker):
     return _PRIORITY_LIVE
 
 
+def forecast_source(entry, backfill_marker):
+    """Public provenance for a genuine forecast, without internal audit tags."""
+    return {_PRIORITY_LIVE: "live", _PRIORITY_BACKFILL: "workbook",
+            _PRIORITY_RETRO: "reconstructed"}[_priority(entry, backfill_marker)]
+
+
 def visible_rows(entries, finished_titles, backfill_marker, read_order=None):
     """Filter + dedup delta_log rows for the Delta Log page.
 
