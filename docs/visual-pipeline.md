@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 complete locally. Continue on `dev/visual-polish` at implementation `a80ecf8`, based on GitHub main `a260855`. Retained Claude’s forest design and year tiles. Row 06 adds guided Predict examples, processed counts, server tiers and an expandable score explanation. Row 07 unifies book details and groups the available actions. Owner authorized publishing rows 01–07 before starting row 08. GitHub rejected the push with HTTP 403. Resume release first, then row 08 (To-Read toolbar and layout). Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Both Vercel sites are live. Railway still reports `d2248c5`, leaving row 06 partially deployed. Verify the Railway release before starting row 08 (To-Read toolbar and layout). Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -29,13 +29,13 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 
 | # | Work | Brief | Impact | Effort | Done | Pushed | Live |
 |---|---|---|---|---|---|---|---|
-| 01 | Colors, type, spacing and surfaces | 2–4 | Very high | Medium | [x] | [ ] | [ ] |
-| 02 | Floating actions and mobile overlap | 25 | Very high | Low | [x] | [ ] | [ ] |
-| 03 | Stats homepage | 5–7 | Very high | High | [x] | [ ] | [ ] |
-| 04 | Covers and fallback artwork | 8 | Very high | Medium | [x] | [ ] | [ ] |
-| 05 | Scores and tiers | 9–10 | Very high | Medium | [x] | [ ] | [ ] |
-| 06 | Predict and result presentation | 15–17 | Very high | High | [x] | [ ] | [ ] |
-| 07 | Book detail consolidation | 18 | High | Medium | [x] | [ ] | [ ] |
+| 01 | Colors, type, spacing and surfaces | 2–4 | Very high | Medium | [x] | [x] | [x] |
+| 02 | Floating actions and mobile overlap | 25 | Very high | Low | [x] | [x] | [x] |
+| 03 | Stats homepage | 5–7 | Very high | High | [x] | [x] | [x] |
+| 04 | Covers and fallback artwork | 8 | Very high | Medium | [x] | [x] | [x] |
+| 05 | Scores and tiers | 9–10 | Very high | Medium | [x] | [x] | [x] |
+| 06 | Predict and result presentation | 15–17 | Very high | High | [x] | [x] | [ ] |
+| 07 | Book detail consolidation | 18 | High | Medium | [x] | [x] | [x] |
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [ ] | [ ] | [ ] |
 | 09 | Comparisons | 19 | High | Medium | [ ] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
@@ -310,4 +310,6 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-18 · Row 07 (brief 18) · `a80ecf8` on local `dev/visual-polish`. Grouped eligible actions and moved series, rank and interval information into the shared header. Search reuses the To-Read sheet. Predict keeps neighboring books without a second copy of the selected result. Overview, Scores and private History sections keep existing editors and privacy checks. Prediction breakdown contains the detailed arithmetic.
   - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium checked Jade Legacy on personal and read-only data at 320, 390, 768 and 1366 px in both themes, including compare and return with filter retained. Checked private history visibility, search and a simulated multi-book Predict result with stale calibration. Personal and showcase snapshots have different scores and ranks. Live cover and page lookups were unavailable. No physical device checks, push or deployment. Next review the To-Read toolbar and layout.
 - 2026-12-18 · Release attempt for rows 01–07 through `db0e211`. Per-commit constraint lint passed. Git and GitHub API writes denied. The old origin resolves to `MillenniaCP/BookRankingAPP`. Remote main remained at `a260855`, with no remote `dev/visual-polish` branch. After write access is restored, verify the branch, CI and production deployments on both Vercel projects and Railway before row 08.
+- 2026-12-18 · GitHub push verified on `dev/visual-polish` at `fd85e06` after transfer back to Jerseymike18. Rows 01–03 refer to the reconciled designs on the current branch. Original checkpoint designs remain separate.
+- 2026-12-18 UTC · Rows 01–07 · Fast-forwarded Jerseymike18/BookRankingAPP main from `a260855` to `fd85e06`. Frontend, backend and constraint checks passed on both branches. GitHub reports production success for Vercel personal app 8674258584 and showcase 8674259051. Public /try and showcase /stats served the updated detail styles. Showcase Stats included monthly activity and ranking rows, and /read-queue loaded. No signed-in smoke test. Railway /health passed but /api/version returned `d2248c5`. Row 06 needs the new predicted tier fields on Railway. No row 08 edits.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
