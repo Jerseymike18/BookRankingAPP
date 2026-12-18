@@ -39,6 +39,8 @@ export default function BookDetailSheet({
   kind,
   title,
   author,
+  series,
+  volume,
   score,
   scoreLabel,
   badgeStyle,
@@ -55,6 +57,8 @@ export default function BookDetailSheet({
   kind: BookKind;
   title: string;
   author: string;
+  series?: string | null;
+  volume?: number | string | null;
   /** The score as the row printed it ("8.42"). */
   score: string;
   /** What the score is: "WA", "Predicted WA", "Total avg". */
@@ -103,7 +107,7 @@ export default function BookDetailSheet({
             : undefined,
         }}
       >
-        <BookCover title={title} author={author} className="detail-hero-cover" />
+        <BookCover title={title} author={author} series={series} volume={volume} className="detail-hero-cover" />
         <div className="min-w-0 flex-1 detail-hero-text">
           {kicker && <p className="detail-kicker">{kicker}</p>}
           <h2 className="font-display font-bold text-xl sm:text-2xl leading-tight" style={{ color: "var(--color-ink)" }}>
@@ -241,9 +245,9 @@ function Shelf({
           const inner = (
             <>
               {b.wa != null ? (
-                <CoverScore title={b.title} author={b.author} score={b.wa.toFixed(2)} className="w-full" />
+                <CoverScore title={b.title} author={b.author} series={b.series} volume={b.series_number} score={b.wa.toFixed(2)} className="w-full" />
               ) : (
-                <BookCover title={b.title} author={b.author} className="w-full" />
+                <BookCover title={b.title} author={b.author} series={b.series} volume={b.series_number} className="w-full" />
               )}
               <span className="detail-shelf-title">
                 {numbered && b.series_number != null ? `${b.series_number}. ` : ""}
@@ -396,6 +400,8 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       kind={b.kind}
       title={b.title}
       author={b.author || found?.author || ""}
+      series={b.series}
+      volume={b.series_number}
       score={wa != null ? wa.toFixed(2) : "—"}
       scoreLabel="WA"
       badgeStyle={b.tierFill ? { background: b.tierFill, color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" } : undefined}

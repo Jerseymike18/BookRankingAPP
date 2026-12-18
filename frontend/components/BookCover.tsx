@@ -2,7 +2,13 @@
 
 import { useFmtScore, useSetting } from "@/lib/use-appearance";
 import { useEffect, useRef, useState } from "react";
+import { jacketDesign, largeCover, volumeLabel } from "@/lib/jacket";
 import { knownCover, requestCover } from "@/lib/covers";
+
+export type JacketInfo = {
+  series?: string | null;
+  volume?: string | number | null;
+};
 
 /**
  * A book's cover, 2:3, looked up lazily (lib/covers.ts) once it nears the
@@ -16,9 +22,11 @@ import { knownCover, requestCover } from "@/lib/covers";
 export default function BookCover({
   title,
   author,
+  series,
+  volume,
   className = "",
   placeholder,
-}: {
+}: JacketInfo & {
   title: string;
   author: string;
   /** Sizing utilities (width; height follows from the 2:3 ratio). */
@@ -31,6 +39,7 @@ export default function BookCover({
   const [url, setUrl] = useState<string | null | undefined>(() => knownCover(title, author));
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [originalOnly, setOriginalOnly] = useState(false);
   // The same cover element can be handed a different book (the detail sheet
   // switching to a book from its shelves): start over for the new one, during
   // render, so the old jacket never shows under the new title.
@@ -41,6 +50,7 @@ export default function BookCover({
     setUrl(knownCover(title, author));
     setLoaded(false);
     setFailed(false);
+    setOriginalOnly(false);
   }
 
   useEffect(() => {
@@ -63,43 +73,45 @@ export default function BookCover({
     };
   }, [title, author, url, plain]);
 
-  const showImg = !plain && !!url && !failed;
+  const image = !plain && !failed ? url : null;
+  const large = image && !originalOnly ? largeCover(image) : null;
   // "Plain" keeps its promise of no cover art at all: the quiet initial stays.
   const missing = !plain && (url === null || failed);
   return (
     <span ref={ref} className={`book-cover ${className}`} aria-hidden="true">
-      {!(showImg && loaded) && (
+      {!(image && loaded) && (
         placeholder ?? (missing ? (
-          <CoverJacket title={title} author={author} />
+          <CoverJacket title={title} author={author} series={series} volume={volume} />
         ) : (
           <span className="book-cover-initial">{(title.trim()[0] ?? "").toUpperCase()}</span>
         ))
       )}
-      {showImg && (
-        // Plain <img>: covers are third-party, already sized (-M), and lazy; the
-        // Next image optimizer would proxy every one through our server.
+      {image && (
+        // The browser picks a size from the actual lazy image width and DPR.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={url!}
+          key={image}
+          src={image}
+          srcSet={large ? `${image} 180w, ${large} 500w` : undefined}
+          sizes={large ? "auto, 80px" : undefined}
           alt=""
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onLoad={(event) => {
+            // Some providers return a one-pixel placeholder with HTTP 200.
+            if (event.currentTarget.naturalWidth <= 1) setFailed(true);
+            else setLoaded(true);
+          }}
+          onError={(event) => {
+            if (large && event.currentTarget.currentSrc === large) setOriginalOnly(true);
+            else setFailed(true);
+          }}
           style={{ opacity: loaded ? 1 : 0 }}
         />
       )}
     </span>
   );
-}
-
-/** One of the six jacket colours (`--cover-1`…`--cover-6`), picked from the
- *  author so a series — and an author's whole shelf — shares a colour. */
-function jacketHue(author: string): number {
-  let h = 0;
-  for (const ch of author.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return (h % 6) + 1;
 }
 
 /**
@@ -108,15 +120,16 @@ function jacketHue(author: string): number {
  * the cover's width (container units in `.book-jacket`); below ~3.5rem wide,
  * where a title can't be read, it keeps just the title's initial on the colour.
  */
-function CoverJacket({ title, author }: { title: string; author: string }) {
+function CoverJacket({ title, author, series, volume }: JacketInfo & { title: string; author: string }) {
+  const number = series && volumeLabel(volume);
   // The head of the title ("Dune: Deluxe Edition" → "Dune") and the first
   // author of several ("Jordan & Sanderson" → "Jordan").
   const head = title.split(/:\s/)[0].trim() || title;
   const byline = author.split(/\s+(?:&|and)\s+|,\s*/)[0].trim();
   return (
-    <span className="book-jacket" data-hue={jacketHue(author)}>
+    <span className="book-jacket" data-hue={jacketDesign(title, author, series)}>
       <span className="book-jacket-frame">
-        <span className="book-jacket-orn" />
+        {number ? <span className="book-jacket-volume">{number}</span> : <span className="book-jacket-orn" />}
         <span className="book-jacket-title">{head}</span>
         <span className="book-jacket-rule" />
         <span className="book-jacket-author">{byline}</span>
@@ -134,10 +147,12 @@ function CoverJacket({ title, author }: { title: string; author: string }) {
 export function CoverScore({
   title,
   author,
+  series,
+  volume,
   score,
   badgeStyle,
-  className = "w-11 sm:w-12",
-}: {
+  className = "w-12 sm:w-14",
+}: JacketInfo & {
   title: string;
   author: string;
   score: string;
@@ -151,7 +166,7 @@ export function CoverScore({
   const shown = /^-?\d+\.\d\d$/.test(score) ? fmt(Number(score)) : score;
   return (
     <span className={`cover-score ${className}`}>
-      <BookCover title={title} author={author} className="w-full" />
+      <BookCover title={title} author={author} series={series} volume={volume} className="w-full" />
       {/* The caller's fill, but the ring shadow stays the class's (an inline
           boxShadow from tierCircleStyle would erase it). */}
       <span className="wa-badge cover-score-badge" style={{ ...badgeStyle, boxShadow: undefined }}>
@@ -179,10 +194,12 @@ export function TierTag({ tier, fill }: { tier: string; fill: string }) {
  */
 export function CoverStack({
   volumes,
+  series,
   score,
   badgeStyle,
   className = "w-10 sm:w-11",
 }: {
+  series?: string;
   volumes: { title: string; author: string }[];
   score?: string;
   badgeStyle?: React.CSSProperties;
@@ -203,7 +220,7 @@ export function CoverStack({
         </span>
       ))}
       <span className={`cover-stack-front ${className}`} style={{ marginLeft: behind.length * step }}>
-        <BookCover title={shown[0]?.title ?? ""} author={shown[0]?.author ?? ""} className="w-full" />
+        <BookCover series={series} title={shown[0]?.title ?? ""} author={shown[0]?.author ?? ""} className="w-full" />
         {score && (
           <span className="wa-badge cover-score-badge" style={{ ...badgeStyle, boxShadow: undefined }}>
             {score}

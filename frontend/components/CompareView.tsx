@@ -144,7 +144,7 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
 
   const head = (bk: Book) => (
     <div className="min-w-0 flex-1 flex flex-col items-center text-center gap-1.5">
-      <CoverScore title={bk.title} author={bk.author} score={bk.wa.toFixed(2)} className="w-16" />
+      <CoverScore title={bk.title} author={bk.author} series={bk.series} volume={bk.series_number} score={bk.wa.toFixed(2)} className="w-16" />
       <span className="font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{bk.title}</span>
       <span className="text-xs" style={{ color: "var(--color-muted)" }}>{bk.prediction && "Predicted "}#{bk.rank} · {bk.genre}</span>
       {bk.prediction && (

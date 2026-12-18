@@ -127,6 +127,8 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                 <CoverScore
                   title={rec.title}
                   author={rec.author}
+                  series={rec.series}
+                  volume={rec.series_number}
                   score={rec.wa != null ? rec.wa.toFixed(2) : "—"}
                   badgeStyle={tierCircleStyle(rec)}
                 />
@@ -212,6 +214,8 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
       kind={kind}
       title={r.title}
       author={r.author}
+      series={r.series}
+      volume={r.series_number}
       score={r.wa != null ? r.wa.toFixed(2) : "—"}
       scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
       badgeStyle={tierCircleStyle(r)}

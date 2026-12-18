@@ -95,6 +95,7 @@ export function SeriesQueueList<R extends QueueRec, I extends { rec: R }>({
                 <CoverScore
                   title={first.title}
                   author={first.author}
+                  series={g.name}
                   score={g.avgWa != null ? g.avgWa.toFixed(2) : "—"}
                 />
                 <span className="min-w-0 flex-1">

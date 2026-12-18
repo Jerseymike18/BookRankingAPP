@@ -1157,6 +1157,8 @@ function BookMobileList<T>({
           kind={openItem.kind}
           title={openItem.book.title}
           author={openItem.book.author}
+          series={openItem.book.series}
+          volume={openItem.book.series_number}
           score={primaryScore(openItem.book).toFixed(2)}
           scoreLabel="WA"
           badgeStyle={{ background: fillOf(openItem), color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" }}
@@ -1229,6 +1231,8 @@ function BookMobileList<T>({
                   <CoverScore
                     title={book.title}
                     author={book.author}
+                    series={book.series}
+                    volume={book.series_number}
                     score={primaryScore(book).toFixed(2)}
                     badgeStyle={{
                       background: fill,

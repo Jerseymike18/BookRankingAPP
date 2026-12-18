@@ -414,7 +414,7 @@ select:not([multiple]):not([size]) {
   box-shadow: var(--shadow-card);
   animation: detail-cover-in 360ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
 }
-@media (min-width: 640px) { .detail-hero-cover { width: 8rem; } }
+@media (min-width: 640px) { .detail-hero-cover { width: 9rem; } }
 .detail-hero-text { animation: row-enter 320ms 60ms ease-out backwards; }
 /* A long fact (a series name) shortens with an ellipsis instead of widening the sheet. */
 .detail-hero .genre-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1266,7 +1266,14 @@ select:not([multiple]):not([size]) {
   overflow: hidden;
   border-radius: var(--radius-cover);
   background: var(--color-surface-2);
-  box-shadow: var(--shadow-cover);
+  box-shadow: var(--shadow-cover), 0 4px 7px rgb(17 26 23 / 12%);
+}
+.book-cover:has(img)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 22%), transparent 4%, rgb(0 0 0 / 14%) 6%, rgb(255 255 255 / 10%) 8%, transparent 11%);
 }
 .book-cover img {
   position: absolute;
@@ -1318,6 +1325,15 @@ select:not([multiple]):not([size]) {
   text-align: center;
   overflow: hidden;
 }
+.book-jacket-volume {
+  max-width: 100%;
+  font: 600 8cqw/1 var(--font-display);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
 .book-jacket-orn { width: 5cqw; height: 5cqw; transform: rotate(45deg); background: var(--cover-rule); flex-shrink: 0; }
 .book-jacket-title {
   font-family: var(--font-display);
@@ -1333,6 +1349,8 @@ select:not([multiple]):not([size]) {
 }
 .book-jacket-rule { width: 28cqw; height: 1px; background: var(--cover-rule); flex-shrink: 0; }
 .book-jacket-author {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
   font-size: 7cqw;
   font-weight: 600;
   letter-spacing: 0.1em;

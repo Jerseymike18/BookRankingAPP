@@ -230,7 +230,7 @@ function ScoreBreakdown({
                   : setUnreadSheet(v)
               }
             >
-              <BookCover title={v.title} author={v.author} className="w-full" />
+              <BookCover title={v.title} author={v.author} series={s.series} volume={v.num} className="w-full" />
               <span className="series-shelf-num">{v.num ?? i + 1}</span>
             </button>
           ))}
@@ -242,6 +242,8 @@ function ScoreBreakdown({
           kind={kind}
           title={unreadSheet.title}
           author={unreadSheet.author}
+          series={s.series}
+          volume={unreadSheet.num}
           score={unreadSheet.wa != null ? unreadSheet.wa.toFixed(2) : "—"}
           scoreLabel="Predicted WA"
           kicker="To read"
@@ -566,6 +568,7 @@ function RankingsTab({
                 >
                   <span className={`rank-num${podium && i + skip < 3 ? " is-podium" : ""}`}>{i + skip + 1}</span>
                   <CoverStack
+                    series={s.series}
                     volumes={bestFirst(volumes[s.series])}
                     score={s.adjusted_wa != null ? s.adjusted_wa.toFixed(2) : undefined}
                     badgeStyle={

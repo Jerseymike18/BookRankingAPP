@@ -11,6 +11,9 @@ import type { TypeScope } from "@/lib/scope";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
 import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary, type GenreCount } from "./StatsClient";
 import Glyph from "@/components/Glyph";
+import MonthlyActivity from "./MonthlyActivity";
+import BookCover from "@/components/BookCover";
+import { useReadOnly } from "@/lib/readonly-context";
 import ReadingGoal from "@/components/ReadingGoal";
 import YearGlance from "./YearGlance";
 import { biggestYearLine } from "@/lib/year-glance";
@@ -26,12 +29,14 @@ import { biggestYearLine } from "@/lib/year-glance";
  */
 export default function StatsBrowser({
   stats,
+  period,
   fiction,
   nonfiction,
   combined,
   tiers,
   initialType = "all",
 }: {
+  period: { year: number; month: number };
   stats: CombinedStatsResponse;
   fiction: BooksResponse;
   nonfiction: BooksResponse;
@@ -40,6 +45,8 @@ export default function StatsBrowser({
   initialType?: TypeScope;
 }) {
   useFillPages();
+  const readOnly = useReadOnly();
+  const books = useMemo(() => [...fiction.books, ...nonfiction.books], [fiction.books, nonfiction.books]);
   const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null, genre: null });
   // Fiction books per genre per year — the genre bands in each fiction stack.
   const genreCounts = useMemo<GenreCount[]>(() => {
@@ -102,12 +109,18 @@ export default function StatsBrowser({
     return (
       <EmptyState
         title="Your library is empty"
-        body="Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."
-        action={{ label: "Add a book", href: "/add-book" }}
-        secondary={{ label: "Import from Goodreads", href: "/import" }}
+        body={readOnly ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+        action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
+        secondary={readOnly ? undefined : { label: "Import from Goodreads", href: "/import" }}
       />
     );
   }
+
+  const year = sel.year ?? latestYear?.year;
+  const jump = (selection: ChartSelection) => {
+    setSel(selection);
+    document.getElementById("rankings")?.focus();
+  };
 
   return (
     <div>
@@ -119,7 +132,7 @@ export default function StatsBrowser({
           prevBooks={prevBooks}
           fiction={fiction.books}
           nonfiction={nonfiction.books}
-          pace={paceLine([...fiction.books, ...nonfiction.books], latestYear.year)}
+          pace={paceLine(books, latestYear.year)}
           goal={
             <ReadingGoal
               year={latestYear.year}
@@ -133,6 +146,12 @@ export default function StatsBrowser({
             />
           }
         />
+      )}
+      {year != null ? (
+        <MonthlyActivity books={books} year={year} period={period}
+          onFocusYear={() => jump({ ...NO_SELECTION, year })} />
+      ) : (
+        <p className="text-sm text-(--color-muted) mb-4">No reading years recorded. All-time rankings are available below.</p>
       )}
       {stats.per_year.length > 0 && (
         <div className="mb-8">
@@ -157,7 +176,23 @@ export default function StatsBrowser({
         </div>
       )}
 
-      <section id="rankings" className="scroll-mt-24">
+      {combined.length > 0 && (
+        <button type="button" onClick={() => jump(NO_SELECTION)}
+          className="w-full flex items-center justify-between gap-3 mb-5 text-left">
+          <span className="shrink-0 text-sm font-semibold">
+            All-time leaders
+            <span className="block text-(--color-sage) mt-1">View all →</span>
+          </span>
+          <span className="flex gap-2 min-w-0 overflow-hidden py-1">
+            {combined.slice(0, 5).map(b => (
+              <span key={b.rank} className="shrink-0" title={b.title}>
+                <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
+              </span>
+            ))}
+          </span>
+        </button>
+      )}
+      <section id="rankings" tabIndex={-1} className="scroll-mt-24">
         <div className="flex items-center justify-between gap-3 mb-3">
           <h2 className="section-title">Rankings</h2>
           {active && (

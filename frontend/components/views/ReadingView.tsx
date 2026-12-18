@@ -93,9 +93,9 @@ function SlotCard({
       {kicker}
       <div className="flex items-start gap-3">
         {slot.wa != null ? (
-          <CoverScore title={slot.title} author={slot.author} score={slot.wa.toFixed(2)} className="w-14" />
+          <CoverScore title={slot.title} author={slot.author} series={slot.series} volume={slot.series_number} score={slot.wa.toFixed(2)} className="w-14" />
         ) : (
-          <BookCover title={slot.title} author={slot.author} className="w-14" />
+          <BookCover title={slot.title} author={slot.author} series={slot.series} volume={slot.series_number} className="w-14" />
         )}
         <div className="min-w-0">
           <p className="font-display font-bold text-base leading-tight line-clamp-2" style={{ color: "var(--color-ink)" }}>
@@ -180,7 +180,7 @@ function FeaturedCard({
       )}
       {slot ? (
         <div className="flex gap-4 sm:gap-6 items-start">
-          <BookCover title={slot.title} author={slot.author} className="w-20 lg:w-28 flex-shrink-0" />
+          <BookCover title={slot.title} author={slot.author} series={slot.series} volume={slot.series_number} className="w-20 lg:w-28 flex-shrink-0" />
           <div className="min-w-0 flex-1 flex flex-col gap-3">
             <div className="min-w-0">
               <p className="hero-label">{kicker}</p>
@@ -296,6 +296,8 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
       kind={kind}
       title={slot.title}
       author={slot.author}
+      series={slot.series}
+      volume={slot.series_number}
       score={slot.wa != null ? slot.wa.toFixed(2) : "—"}
       scoreLabel="Predicted WA"
       kicker={slot.rank != null ? `${lead} · predicted #${slot.rank} of ${slot.total}` : lead}
@@ -367,7 +369,7 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
   const [stopBusy, setStopBusy] = useState(false);
   const [stopError, setStopError] = useState<{ title: string; msg: string } | null>(null);
   const [stopped, setStopped] = useState<string[]>([]);
-  const currents = (status.reading_now ?? (status.currently_reading ? [status.currently_reading] : []))
+  const currents = (status.reading_now?.length ? status.reading_now : (status.currently_reading ? [status.currently_reading] : []))
     .filter((c) => !stopped.includes(c.title));
   const last = status.last_read;
   const next = status.reading_next;
@@ -532,9 +534,10 @@ export default function ReadingStatusPanel({
   nonfiction: ReadingStatusResponse | null;
   best?: { fiction: YearBest | null; nonfiction: YearBest | null };
 }) {
-  const showFiction = hasAny(fiction);
+  const router = useRouter();
+  const showFiction = hasAny(fiction) || (!!fiction && !hasAny(nonfiction));
   const showNon = isReading(nonfiction) || (!showFiction && hasAny(nonfiction));
-  if (!showFiction && !showNon) return null;
+
   const rows: { kind: BookKind; status: ReadingStatusResponse }[] = [
     ...(showFiction ? [{ kind: "fiction" as const, status: fiction! }] : []),
     ...(showNon ? [{ kind: "nonfiction" as const, status: nonfiction! }] : []),
@@ -542,6 +545,12 @@ export default function ReadingStatusPanel({
   if (rows.length === 2 && isReading(nonfiction) && !isReading(fiction)) rows.reverse();
   return (
     <section aria-label="Reading" className="mb-8 flex flex-col gap-4">
+      {(!fiction || !nonfiction) && (
+        <p role="status" className="text-sm" style={{ color: "var(--color-muted)" }}>
+          Reading status unavailable for {!fiction && !nonfiction ? "both shelves" : !fiction ? "fiction" : "nonfiction"}.{" "}
+          <button type="button" onClick={() => router.refresh()} className="underline">Retry</button>
+        </p>
+      )}
       {rows.map(({ kind, status }) => (
         <div key={kind}>
           {rows.length > 1 && (

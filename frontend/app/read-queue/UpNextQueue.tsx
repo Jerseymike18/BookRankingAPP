@@ -192,12 +192,14 @@ function QueueCard({
           <CoverScore
             title={title}
             author={rec.author}
+            series={rec.series}
+            volume={rec.series_number}
             score={rec.wa.toFixed(2)}
             badgeStyle={tierCircleStyle(rec)}
             className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"}
           />
         ) : (
-          <BookCover title={title} author={rec?.author ?? ""} className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
+          <BookCover title={title} author={rec?.author ?? ""} series={rec?.series} volume={rec?.series_number} className={next ? "w-14 sm:w-16" : "w-10 sm:w-11"} />
         )}
 
         {/* Title / author / series */}

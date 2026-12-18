@@ -44,7 +44,9 @@ export default async function StatsPage({
   // The latest year read's best book on each track, for the gold side card
   // beside the featured one (it shows while nothing is on the go).
   const latest = stats.per_year.reduce((m, r) => Math.max(m, r.year), 0);
-  const bestLabel = latest === new Date().getFullYear() ? "Best this year" : `Best of ${latest}`;
+  const today = new Date();
+  const period = { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1 };
+  const bestLabel = latest === period.year ? "Best this year" : `Best of ${latest}`;
   const yearBest = (books: Book[]) => {
     const book = latest ? bestOfYear(books, latest) : null;
     return book && { label: bestLabel, book, total: books.length };
@@ -52,9 +54,20 @@ export default async function StatsPage({
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Stats
-        </h1>
+        <div>
+          <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "var(--color-muted)" }}>
+            <span className="md:hidden">The Reading Ledger · </span>{today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+          </p>
+          <h1 className="font-display text-3xl font-bold leading-tight mt-1">Stats</h1>
+          {stats.totals.total_books > 0 && (
+            <p className="mt-1 text-sm text-(--color-muted)">
+              {stats.totals.total_books.toLocaleString("en-US")} {stats.totals.total_books === 1 ? "book" : "books"} in your ledger
+            </p>
+          )}
+        </div>
+        {stats.totals.total_books > 0 && (
+          <a href="#rankings" className="ml-auto shrink-0 text-sm font-semibold text-(--color-sage)">Rankings ↓</a>
+        )}
         {/* Phones have no top-bar search; desktop does (⌘K too). */}
         <SearchButton className="md:hidden" />
       </div>
@@ -70,6 +83,7 @@ export default async function StatsPage({
           Rankings below it (StatsBrowser). */}
       <ChartReveal>
         <StatsBrowser
+          period={period}
           stats={stats}
           fiction={fiction}
           nonfiction={nonfiction}
