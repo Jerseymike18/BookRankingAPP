@@ -52,7 +52,7 @@ K_GENRE = 6.0
 # K_AUTHOR=1). The residual top bias (+0.53) is irreducible: a new book can't be
 # known to exceed its author baseline before it's read (the interval carries it).
 # Two constants, fully reversible. K_GENRE stays 6.0 (lowering it hurt).
-K_AUTHOR = 0.5
+K_AUTHOR = 1.0
 
 # SLOPE_LIFT blends the fitted per-genre regression (you ~ a + b*llm, whose slope
 # b<1 makes it compressive) toward the slope-1 deviation model (llm + genre_dev),

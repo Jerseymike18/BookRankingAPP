@@ -15,7 +15,7 @@
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.071,
+    "slope_wa_per_dex": 1.079,
     "source": "fitted"
   },
   "genre_category_weights": {
@@ -737,7 +737,7 @@
   "shrinkage": {
     "corr_blend": 0.2,
     "estimator": "n / (n + k)",
-    "k_author": 0.5,
+    "k_author": 1.0,
     "k_genre": 6.0,
     "slope_lift": 0.5
   },
