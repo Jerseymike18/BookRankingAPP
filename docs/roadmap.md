@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 complete locally. Continue on `dev/visual-polish` at implementation `a80ecf8`, based on GitHub main `a260855`. Retained Claude’s forest design and year tiles. Row 06 adds guided Predict examples, processed counts, server tiers and an expandable score explanation. Row 07 unifies book details and groups the available actions. Next is row 08, To-Read toolbar and layout (brief 13). No push or deployment from this branch. Row 07 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 complete locally. Continue on `dev/visual-polish` at implementation `a80ecf8`, based on GitHub main `a260855`. Retained Claude’s forest design and year tiles. Row 06 adds guided Predict examples, processed counts, server tiers and an expandable score explanation. Row 07 unifies book details and groups the available actions. Owner authorized publishing rows 01–07 before starting row 08. GitHub rejected the push with HTTP 403. Resume release first, then row 08 (To-Read toolbar and layout). Row 07 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
