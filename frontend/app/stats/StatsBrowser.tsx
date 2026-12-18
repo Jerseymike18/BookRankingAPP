@@ -12,6 +12,8 @@ import RankingsView, { type RankingsTiers } from "@/components/views/RankingsVie
 import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary, type GenreCount } from "./StatsClient";
 import Glyph from "@/components/Glyph";
 import ReadingGoal from "@/components/ReadingGoal";
+import YearGlance from "./YearGlance";
+import { biggestYearLine } from "@/lib/year-glance";
 
 /**
  * The /stats page body: the books-per-year chart on top, and the Rankings list
@@ -54,6 +56,8 @@ export default function StatsBrowser({
   }, [fiction.books]);
   const latestYear = stats.per_year.reduce<(typeof stats.per_year)[number] | null>(
     (m, r) => (m == null || r.year > m.year ? r : m), null);
+  const prevBooks = latestYear ? stats.per_year.find((r) => r.year === latestYear.year - 1)?.books ?? 0 : 0;
+  const headline = biggestYearLine(stats.per_year);
   const active = sel.kind !== "all" || sel.year != null || sel.genre != null;
   const label = [
     sel.genre ? sel.genre : sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
@@ -105,6 +109,29 @@ export default function StatsBrowser({
 
   return (
     <div>
+      {/* The latest year's four numbers, with the pace and the goal under them. */}
+      {latestYear != null && (
+        <YearGlance
+          year={latestYear.year}
+          books={latestYear.books}
+          prevBooks={prevBooks}
+          fiction={fiction.books}
+          nonfiction={nonfiction.books}
+          pace={paceLine([...fiction.books, ...nonfiction.books], latestYear.year)}
+          goal={
+            <ReadingGoal
+              year={latestYear.year}
+              totals={{
+                // The strip's own count, so the goal and the big number agree.
+                books: latestYear.books,
+                words: [...fiction.books, ...nonfiction.books]
+                  .filter((b) => readIn(b, latestYear.year))
+                  .reduce((n, b) => n + (b.words ?? 0), 0),
+              }}
+            />
+          }
+        />
+      )}
       {stats.per_year.length > 0 && (
         <div className="mb-8">
           <YearChart
@@ -113,18 +140,15 @@ export default function StatsBrowser({
             onSelect={setSel}
             summary={summary}
             genres={genreCounts}
-            headlineNote={latestYear != null ? paceLine([...fiction.books, ...nonfiction.books], latestYear.year) : null}
-            goal={latestYear != null && (
-              <ReadingGoal
-                year={latestYear.year}
-                totals={{
-                  // The card's own count, so the goal and the big number agree.
-                  books: latestYear.books,
-                  words: [...fiction.books, ...nonfiction.books]
-                    .filter((b) => readIn(b, latestYear.year))
-                    .reduce((n, b) => n + (b.words ?? 0), 0),
-                }}
-              />
+            headline={headline && (
+              <>
+                <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+                  Books by year
+                </p>
+                <p className="font-display text-xl sm:text-2xl font-semibold leading-snug mt-1" style={{ color: "var(--color-ink)" }}>
+                  {headline}
+                </p>
+              </>
             )}
           />
           <DnfYearCount year={sel.year} className="mt-3" />

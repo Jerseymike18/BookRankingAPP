@@ -16,7 +16,7 @@ const TIER_COLORS: Record<string, string> = {
   C: "var(--color-spine-c)", D: "var(--color-spine-d)", F: "var(--color-spine-f)",
 };
 
-function fmtWords(w: number | null) {
+export function fmtWords(w: number | null) {
   if (!w) return "—";
   if (w >= 1_000_000) return `${(w / 1_000_000).toFixed(1)}M`;
   if (w >= 1_000) return `${Math.round(w / 1_000)}K`;
@@ -218,8 +218,7 @@ export function YearChart({
   selection = NO_SELECTION,
   onSelect,
   summary,
-  goal,
-  headlineNote,
+  headline,
   genres,
 }: {
   rows: { year: number; fiction: number; nonfiction: number; books: number }[];
@@ -231,10 +230,9 @@ export function YearChart({
   /** Small strips under the chart: all time, or whatever is selected (a
    *  picked year gets one strip per track). */
   summary?: ChartSummary[];
-  /** Shown under the headline number (the reading goal on /stats). */
-  goal?: React.ReactNode;
-  /** A line under "Read in <year>" (the year's reading pace on /stats). */
-  headlineNote?: string | null;
+  /** Replaces the "Read in <year>" number on /stats, where the year's figures
+   *  sit in the strip above the chart and the chart leads with a sentence. */
+  headline?: React.ReactNode;
 }) {
   const data = [...rows].sort((a, b) => a.year - b.year);
   const max = Math.max(1, ...data.map((r) => r.books));
@@ -311,8 +309,10 @@ export function YearChart({
   };
   return (
     <div className="rounded-2xl p-4 sm:p-5" style={tileStyle}>
-      <div className="flex items-end justify-between gap-3 mb-4">
-        {latest && (
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+        {headline ? (
+          <div className="min-w-0">{headline}</div>
+        ) : latest && (
           <div className="min-w-0">
             <p className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>Read in {latest.year}</p>
             <p className="font-display text-5xl font-extrabold leading-none tabular-nums mt-1" style={{ color: "var(--color-ink)" }}>
@@ -322,9 +322,6 @@ export function YearChart({
               <p className="text-xs mt-1.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
                 {delta === 0 ? "Same as" : `${delta > 0 ? "+" : "−"}${Math.abs(delta)} vs`} {prev!.year}
               </p>
-            )}
-            {headlineNote && (
-              <p className="text-xs mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>{headlineNote}</p>
             )}
           </div>
         )}
@@ -351,7 +348,6 @@ export function YearChart({
           <Legend />
         )}
       </div>
-      {goal && <div className="-mt-1 mb-4">{goal}</div>}
       <div
         className="chart-anim flex items-end gap-2 h-48 overflow-x-auto pt-1"
         style={{ scrollbarWidth: "none" }}

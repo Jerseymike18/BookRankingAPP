@@ -1,0 +1,82 @@
+"use client";
+
+import { useMemo } from "react";
+import StatTile from "@/components/StatTile";
+import { useFmtScore } from "@/lib/use-appearance";
+import { countDelta, glanceTrack, percentDelta, scoreDelta, yearFigures, type Delta } from "@/lib/year-glance";
+import type { Book } from "@/lib/types";
+import { fmtWords } from "./StatsClient";
+
+/**
+ * YEAR AT A GLANCE — direction A's strip of four big numbers for the latest
+ * year read, each with its change on the year before: books (the chart's own
+ * count), words, one track's average score and authors. Shared StatTiles, so
+ * the numbers look like every other page's headline numbers. The reading
+ * pace and the reading goal sit under it.
+ */
+export default function YearGlance({
+  year,
+  books,
+  prevBooks,
+  fiction,
+  nonfiction,
+  pace,
+  goal,
+}: {
+  year: number;
+  /** The year's reads, from /api/stats per_year (the chart's bar). */
+  books: number;
+  /** The calendar year before's reads (0 when none). */
+  prevBooks: number;
+  fiction: Book[];
+  nonfiction: Book[];
+  /** The year's reading pace line (lib/reading-pace), if any. */
+  pace?: string | null;
+  goal?: React.ReactNode;
+}) {
+  const fmt = useFmtScore();
+  const prevYear = year - 1;
+  const { track, cur, prev } = useMemo(() => {
+    const track = glanceTrack(fiction, year);
+    return {
+      track,
+      cur: yearFigures(fiction, nonfiction, year, track),
+      prev: yearFigures(fiction, nonfiction, prevYear, track),
+    };
+  }, [fiction, nonfiction, year, prevYear]);
+
+  return (
+    <section aria-label={`${year} at a glance`} className="mb-8">
+      <h2 className="section-title mb-3">{year} at a glance</h2>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <StatTile label="Books read" value={books.toLocaleString()} note={<Change d={countDelta(books, prevBooks, prevYear)} />} />
+        <StatTile label="Words read" value={fmtWords(cur.words)} note={<Change d={percentDelta(cur.words, prev.words, prevYear)} />} />
+        <StatTile
+          label={track === "fiction" ? "Fiction average" : "Nonfiction average"}
+          value={cur.avg != null ? fmt(cur.avg) : "—"}
+          note={<Change d={scoreDelta(cur.avg, prev.avg, prevYear)} />}
+        />
+        <StatTile label="Authors" value={cur.authors.toLocaleString()} note={<Change d={countDelta(cur.authors, prev.authors, prevYear)} />} />
+      </div>
+      {pace && (
+        <p className="text-xs mt-2.5 tabular-nums" style={{ color: "var(--color-faint)" }}>{pace}</p>
+      )}
+      {/* ReadingGoal renders nothing off its own year or without an account. */}
+      {goal && <div className="mt-3 empty:hidden">{goal}</div>}
+    </section>
+  );
+}
+
+/** A tile's change on last year: emerald when up, muted otherwise (fewer
+ *  books isn't an error, so it never takes the danger colour). */
+function Change({ d }: { d: Delta | null }) {
+  if (!d) return null;
+  return (
+    <span
+      className="font-semibold tabular-nums"
+      style={{ color: d.dir === "up" ? "var(--color-sage)" : "var(--color-muted)" }}
+    >
+      {d.text}
+    </span>
+  );
+}

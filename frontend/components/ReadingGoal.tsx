@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * READING GOAL — part of the "Read in <year>" card atop Stats (YearChart's
+ * READING GOAL — under the year-at-a-glance strip atop Stats (YearGlance's
  * `goal` slot). A books and/or words target for this calendar year, with
- * progress and pace (lib/reading-goal.ts), counted against the card's own
+ * progress and pace (lib/reading-goal.ts), counted against the strip's own
  * numbers so the two can never disagree.
  *
  * The goal lives on the reader's Supabase account (user_metadata.reading_goal,
