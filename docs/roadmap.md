@@ -2,10 +2,12 @@
 
 ## Resume here
 
-**Phase 3 • Five reading journeys verified and pushed.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–04 complete locally. Continue on `dev/visual-polish` at implementation `a30a05c`, based on GitHub main `a260855`. Claude’s forest navigation, scroll-aware actions, featured card and year tiles supersede overlapping parts of rows 01–03. Monthly detail and ranking shortcuts remain. Row 04 extends the existing jackets with series colors, volume labels and high-resolution image fallback. Next audit row 05 against the new tier colors and gold #1 treatment. No push or deployment from this branch. Verified 243 frontend tests, 53 reading-date checks, TypeScript, constraint lint and showcase build with local fonts.
+
+**Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next review release scope. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 and Phases 2–3 are on GitHub, pending production release.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next repeat public HTTP checks from an allowed network. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 and Phases 2–3 are in production.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -36,7 +38,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
 | 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
 | 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [x] | [x] |
-| 08b Store and retrieve distinct attributed research for same-title works | [x] | [x] | [ ] |
+| 08b Store and retrieve distinct attributed research for same-title works | [x] | [x] | [x] |
 | 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
 | 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
 | 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [x] |
@@ -54,24 +56,24 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
-| Task 3a • resume review tracking after a reload without submitting another save | [x] | [x] | [ ] |
-| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [x] | [ ] |
+| Task 3a • resume review tracking after a reload without submitting another save | [x] | [x] | [x] |
+| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [x] | [x] |
 
 ## Phases 2–3 verified locally • Phases 4 and 5 deferred
 
 | Step | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
-| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [x] | [ ] |
-| 2.2 Summarize taste and changes over time | [x] | [x] | [ ] |
-| 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [x] | [ ] |
-| 2.3b Verify add-book reveal | [x] | [x] | [ ] |
-| 2.3c Verify links to notes and series | [x] | [x] | [ ] |
-| 2.4a Filter by Up Next and show manual position on To-Read | [x] | [x] | [ ] |
+| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [x] | [x] |
+| 2.2 Summarize taste and changes over time | [x] | [x] | [x] |
+| 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [x] | [x] |
+| 2.3b Verify add-book reveal | [x] | [x] | [x] |
+| 2.3c Verify links to notes and series | [x] | [x] | [x] |
+| 2.4a Filter by Up Next and show manual position on To-Read | [x] | [x] | [x] |
 | 2.4b Check export round trip | [x] | — | — |
-| 2.4c Mobile result focus, loading and recovery | [x] | [x] | [ ] |
+| 2.4c Mobile result focus, loading and recovery | [x] | [x] | [x] |
 | 3a [Measure five reading journeys](navigation.md) on phone and desktop | [x] | [x] | — |
-| 3b Queue a comparison choice without losing filters or manual order | [x] | [x] | [ ] |
-| 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [x] | [ ] |
+| 3b Queue a comparison choice without losing filters or manual order | [x] | [x] | [x] |
+| 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [x] | [x] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
@@ -159,3 +161,9 @@ evidence after each milestone. Preserve past release evidence on reopen.
   browser suite passed. SQLite only. No live provider or production writes.
 - Verified GitHub branch `dev/review-recovery` at `b704f02` after pushing
   08b, Task 3 and Phases 2–3. Main remained at `8a6338c`.
+- 2026-12-18 UTC • Fast-forwarded main from 8a6338c to 6a1dfb5. GitHub
+  backend, frontend and constraint checks passed on both branches.
+  Production success records for 6a1dfb5 include Vercel showcase 8653621453
+  at 04:18:47, Railway 8653612183 at 04:18:49 and personal Vercel 8653632842
+  at 04:19:31. The cloud proxy rejected HTTPS CONNECT with 403 for all
+  three hosts. Direct HTTP and authenticated production checks remain open.

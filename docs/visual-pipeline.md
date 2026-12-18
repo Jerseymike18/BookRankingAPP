@@ -1,0 +1,306 @@
+# The Reading Ledger • Visual polish pipeline
+
+## Resume in a new chat
+
+> Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
+
+**Current stage** • Rows 01–04 complete locally. Continue on `dev/visual-polish` at implementation `a30a05c`, based on GitHub main `a260855`. Claude’s forest navigation, scroll-aware actions, featured card and year tiles supersede overlapping parts of rows 01–03. Monthly detail and ranking shortcuts remain. Row 04 extends the existing jackets with series colors, volume labels and high-resolution image fallback. Next audit row 05 against the new tier colors and gold #1 treatment. No push or deployment from this branch. Commercial phases 4 and 5 stay deferred.
+
+[Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
+
+![55% Private Library and 45% Modern Ledger](visual-blend.png)
+
+The HTML opens on D. Select A, B, C or compare all. The preview uses illustrative values, original geometric artwork, system fonts and a shortened mobile Stats layout. Only the concept selector is interactive. The complete requirements below include features beyond this sample. Use this file alone as a portable text handoff or keep the companion files beside it.
+
+## Design decision
+
+| Study | Visual language | Role |
+|---|---|---|
+| A • Private Library | Parchment, deep green, restrained gold, serif titles, tactile covers | 55%. Owns brand, featured reading, typography, covers and special moments |
+| B • Modern Ledger | Clear grid, ivory surfaces, compact metrics, aligned numbers, quiet charts and controls | 45%. Owns information hierarchy, controls, analysis and interaction |
+| C • Literary Journal | Expressive magazine typography, saturated art, tilted books and storytelling | 0%. Retain only as an original comparison |
+| D • Preferred blend | Forest reading card, upright cover, gold detail, ivory canvas, crisp numeric strip and small green chart | Current preference. Treat the ratio as design direction, not pixel allocation |
+
+The owner's 55/45 preference supersedes the initial 60/30/10 suggestion. Refine the existing brand. Keep the warmth, book focus, four destinations, personalized recommendations, existing light and dark options, analytical depth and desktop information density. References from the audit include Apple Books for covers, Letterboxd for collection browsing, Stripe for analytics, editorial book reviews for typography and Linear for interactions. Create an original identity.
+
+## Delivery order and status
+
+Each priority maps to the original numbered design brief below. Check **Done** only after implementation and verification. Check **Pushed** after verifying the remote contains the implementation. Check **Live** after verifying each affected production target. Use — for inapplicable milestones. Record partial progress, implementation SHA, remote branch, release SHA, tests, evidence, limitations and next action in the log. Keep the short resume summary current. Follow repository rules for local commits. A request for a plan gives no permission to publish or change production.
+
+| # | Work | Brief | Impact | Effort | Done | Pushed | Live |
+|---|---|---|---|---|---|---|---|
+| 01 | Colors, type, spacing and surfaces | 2–4 | Very high | Medium | [x] | [ ] | [ ] |
+| 02 | Floating actions and mobile overlap | 25 | Very high | Low | [x] | [ ] | [ ] |
+| 03 | Stats homepage | 5–7 | Very high | High | [x] | [ ] | [ ] |
+| 04 | Covers and fallback artwork | 8 | Very high | Medium | [x] | [ ] | [ ] |
+| 05 | Scores and tiers | 9–10 | Very high | Medium | [ ] | [ ] | [ ] |
+| 06 | Predict and result presentation | 15–17 | Very high | High | [ ] | [ ] | [ ] |
+| 07 | Book detail consolidation | 18 | High | Medium | [ ] | [ ] | [ ] |
+| 08 | To-Read toolbar and layout | 13 | High | Medium | [ ] | [ ] | [ ] |
+| 09 | Comparisons | 19 | High | Medium | [ ] | [ ] | [ ] |
+| 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
+| 11 | Taste Lab | 21 | High | Medium | [ ] | [ ] | [ ] |
+| 12 | Chart consistency | 22 | High | High | [ ] | [ ] | [ ] |
+| 13 | Tier List | 24 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 14 | Add a Book | 28 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 15 | Mood controls | 14 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 17 | Navigation and desktop widths | 26–27 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 18 | Dark mode refinement | 2, 22 | High | Medium | [ ] | [ ] | [ ] |
+| 19 | Motion, language and feedback | 29–31 | Medium | Medium | [ ] | [ ] | [ ] |
+| 20 | Visual, accessibility and regression checks | 1–31 | Very high | Medium | [ ] | [ ] | [ ] |
+
+## 1. Review baseline
+
+The audit used the personal ledger locally at 390 × 844 and 1366 × 844. External cover requests were disabled. Assess actual artwork separately. Main issues were similar white cards, tiny muted text, inconsistent spacing and buttons, small covers and scores, spare desktop space, floating controls covering content, functional but plain charts, an underemphasized home screen and long administrative forms.
+
+Original subjective scores are a record of the design discussion, not release criteria.
+
+| Area | Review /10 | Potential /10 |
+|---|---:|---:|
+| Visual identity | 7.5 | 9.5 |
+| Typography | 7 | 9.5 |
+| Color palette | 7.5 | 9.5 |
+| Homepage | 6.5 | 9.5 |
+| Book presentation | 6 | 9.5 |
+| Mobile | 6.5 | 9 |
+| Desktop | 7 | 9.5 |
+| Charts and analytics | 6.5 | 9.5 |
+| Predict | 6 | 9.5 |
+| Consistency | 6.5 | 9.5 |
+| Dark mode | 7 | 9 |
+| Overall | 6.8 | 9.5 |
+
+## A • Visual identity
+
+### 2. Palette
+
+These are proposed starting tokens. Check foreground/background contrast before assigning roles. Reserve gold for exceptional scores, achievements, records and top ranks, with restrained decorative use in the featured book.
+
+| Light | Hex | Purpose |
+|---|---|---|
+| Warm parchment | #F7F4ED | Ground |
+| Ivory | #FFFDF9 | Cards and elevated surfaces |
+| Deep forest | #153F35 | Navigation and emphasis |
+| Emerald | #237A58 | Primary actions |
+| Soft sage | #E2EFE6 | Selected controls |
+| Antique gold | #B38B47 | Special recognition |
+| Charcoal ink | #242621 | Primary text |
+| Warm graphite | #646861 | Secondary text |
+| Soft sandstone | #E5DED2 | Dividers and borders |
+| Burgundy | #994C49 | Negative changes and destructive actions |
+
+| Dark | Hex |
+|---|---|
+| Midnight forest | #111A17 |
+| Elevated surface | #192520 |
+| Secondary surface | #22312B |
+| Primary text | #F2EFE6 |
+| Secondary text | #B1BEB5 |
+| Mint accent | #65C99A |
+| Gold accent | #D5B779 |
+
+Use a forest undertone in dark mode. Preserve auto, light and dark controls.
+
+### 3. Typography
+
+| Role | Typeface | Desktop size |
+|---|---|---|
+| Wordmark | Lora or Newsreader | 26–30 px |
+| Page title | Lora | 36–42 px |
+| Section title | Lora | 23–27 px |
+| Featured book | Lora | 26–32 px |
+| Standard book | Lora | 17–19 px |
+| Body | Inter | 15–16 px |
+| Secondary | Inter | 13–14 px |
+| Major scores | Inter, tabular figures | 32–48 px |
+| Small labels | Inter | 12–13 px |
+
+Improve author and series readability, secondary contrast and description line spacing. Use uppercase sparingly for small section labels. Standardize headings and numerical alignment. Honor text size settings.
+
+### 4. Surfaces and spacing
+
+Use three levels. Featured books and prediction reveals get rich backgrounds, larger type and cover art. Standard charts and details use ivory, subtle borders and restrained shadow. Rankings and small stats use lightweight rows and rules. Use consistent radii, a four-pixel spacing system, more space between sections and less within groups. Replace nested cards with dividers where practical.
+
+## B • Homepage
+
+### 5. Stats
+
+Keep Stats as home. Present the ledger title, current period and concise personal introduction. Feature Currently Reading with cover, title, author, series, elapsed reading days, Update progress and Rank it where supported. Stack Last Finished and Up Next beside it on desktop, showing actual score/rank and explicitly predicted score respectively. Stack responsively on mobile. Follow with yearly metrics, compact activity chart, personal insights and earlier access to rankings with a cover strip and View all. Retain chart-to-ranking filters. Possible insights include favorite genre, highest-rated author, biggest surprise and best book this year. Show only defensible findings.
+
+### 6. Empty states
+
+Replace the prominent empty green frame and dash with “Ready for your next book?”, the real To-Read count and Choose a book / See Up Next. Alternatively feature the first queued book. Give empty queues, search misses, missing forecast history, empty years, empty unfinished shelves and insufficient analytics a useful explanation and relevant next action. Distinguish errors from empty data.
+
+### 7. Yearly statistics
+
+Compact strip for books read, words read, average score and monthly pace. Include a large number, subdued icon, previous-year comparison, useful sparkline and relevant drill-down. The original layout also proposed genre count as a fourth metric. Pick the most useful fourth slot and retain the other in insights. Support monthly/yearly activity, genre distribution, words and average rating from existing data. Avoid a tall, sparse chart for two years. Retain interactive filtering.
+
+## C • Book presentation
+
+### 8. Cover art
+
+Prefer larger, high-resolution 2:3 covers with realistic shadows, slight spine detail, consistent corners, soft loading transitions and cover-first browsing. Create deterministic typographic fallbacks with title, author, coordinated series design, color, fine border/rule and subtle ornament. Example fallback uses Jade Legacy, Fonda Lee and Green Bone III. Test lost artwork, delayed loads, long titles and series consistency.
+
+### 9. Score hierarchy
+
+Use a large feature score on home, bold right-aligned values in rankings, restrained uncertainty on To-Read, a score and tier emblem in details, paired prominent numbers in comparisons, brief reveals in Predict and supporting scores on Tier List. Example layout shows 9.28, Predicted score, S tier, rank #4 and a marked 7.94–10.00 range. Use actual server values and appropriate coverage labels. Distinguish ratings, predictions, refinements, mood fit and frozen history through labels, typography and borders. Preserve the meaning of existing score colors.
+
+### 10. Tier identity
+
+Proposed tier hues are S+ antique gold, S deep emerald, A rich teal, B muted blue, C warm bronze, D terracotta and F burgundy. Coordinate both themes. Apply subtle S+ borders, restrained highest-rated emblems, consistent badges, personal top-ten recognition and distinct predicted versus achieved treatment. Keep thresholds and rank logic intact.
+
+## D • Rankings and To-Read
+
+### 11. Browsing modes
+
+Offer a compact list with rank, cover, title, author, genre, right-aligned score and tier. Offer a cover grid with scores and a detailed table with rank, title, author, genre, year, weighted average, selected components and prediction differences where available. Remember the preferred mode. Keep sorting, filtering and details accessible in each mode.
+
+### 12. Top books
+
+Develop the existing top three into a collapsible featured section. Use second, first, third order with a slightly larger center cover, restrained gold, coordinated accents, authors and scores. Keep a compact phone option. Reuse for year, genre and author rankings.
+
+### 13. To-Read controls
+
+Move result count into the heading. Put search first, then Books / Series and a styled Up Next filter chip, then Mood / Filters / Sort with direction. Show active badges only as needed. Reduce vertical gaps and test sticky controls. Expose more results immediately on mobile. Preserve combining the Up Next filter with books or series, all advanced filters, full-precision ordering, mood clearing, shelf switching and separate deliberate queue order.
+
+### 14. Mood controls
+
+Provide selectable tiles with coordinated line icons, clear active states, weight sliders, selected-mood summaries, visible reset and an indication when rankings change. Optional gentle reorder movement. Illustrative themes include action, mystery, emotional, worldbuilding, atmospheric, fast-paced, complex and beautiful prose. Map to supported moods and keep existing scoring behavior.
+
+## E • Prediction experience
+
+### 15. Predict
+
+Center a focused “What should you read next?” composition. Present A book / A series / Recommendations, an inviting title, author or request box, shelf selector, prominent Predict action, useful example chips and recent predictions. Examples include fantasy with exceptional endings, a book like Toll the Hounds and underrated science fiction. Prefer “Get a prediction based on your ratings, preferences and reading history.” Keep technical depth available. Preserve single-title resolution, author clarification, discovery, refresh and nonfiction.
+
+### 16. Progress
+
+Show only known milestones such as book identification, existing research found, preference application, ranking, confirmed save and additional reviews. For lists show real completed/total counts, titles and scores as they arrive, and pending research. Keep Stop, partial failure, retry, resume and Undo available. Never invent percentages, add waiting time or imply research ran on skipped paths.
+
+### 17. Prediction reveal
+
+Use a featured cover with subtle color tint, title, author, score, predicted tier, expected rank, interval visualization and confirmed save status. Include Why this score? and Add to Up Next for eligible saved works. Brief score count-up, cover fade, badge reveal and smooth refinement transition should respect reduced motion. Preserve immediate visibility, missing/stale cases and truthful status.
+
+## F • Detail and comparison
+
+### 18. Book details
+
+Remove the repeated score, range, genre, series and word count observed in the Jade Legacy sheet. Give them one authoritative header with cover, title, author, series position, score, tier and ranking. Group Up Next, Compare, Rank it and secondary actions. Organize Overview / Scores / Prediction / History where applicable. Keep description, reasons, components, related series, notes, read dates, editing and history accessible with existing shelf, completion, privacy and read-only conditions.
+
+### 19. Comparison
+
+Align covers, titles and large scores. Highlight the overall difference, provide mirrored horizontal category bars, subtle winner and near-tie treatments, an overlap graphic where intervals exist, and clear mood and category winners. Keep book identifiers visible on scroll. Retain expandable component details and a numerical table. Keep direct queue actions, picker, return to details and existing finished-book comparison. Never infer unavailable ranges or declare certainty from a small gap.
+
+### 20. Post-rating reveal
+
+After submitting ratings, let the reader reveal the frozen forecast and recorded rating side by side, signed difference and concise takeaway. Show range inclusion and largest component disagreement only where recorded. Highlight close predictions, surprises and top-ten finishes subtly. Link Track Record. Label live, workbook, reconstructed, unknown and later recalculated values separately. A reader-facing “above forecast” uses actual minus predicted. Explicitly distinguish the Delta Log's opposite convention.
+
+## G • Analytics
+
+### 21. Taste Lab
+
+Place Your reading profile ahead of the filter wall. Lead with a grounded personal summary and book, author and genre totals, then strongest preferences and year-over-year comparisons. Any descriptive profile name requires evidence. Use a searchable mobile genre selector with frequent genres exposed. Keep existing filters, strongest findings, five dimensions, correlations, sample sizes, detailed analytics and expandable technical explanations.
+
+### 22. Charts
+
+Share chart rules for Stats, Taste Lab, Breakdowns, Track Record, Genre Prediction, Calibration, Year in Review, Wrapped and series analysis. Standardize colors, legends, labels, tabular numbers, tooltips, touch targets, height, margins and gridline restraint. Provide a short evidence-based takeaway and subtle entrance motion. Check contrast and interaction in both themes. Preserve all drill-downs.
+
+### 23. Delta Log
+
+Consider Prediction History as the reader-facing title while preserving the route and technical terminology. Lead with average error, within-range rate for eligible records and forecast count. Follow with trend, All / Surprises / Disappointments and recent book rows with cover, prediction, rating and labeled gap. Move the long component drift stack into an expandable chart. Preserve detailed records, source filtering and historical sign convention. Avoid mixing reconstructions with live accuracy claims.
+
+### 24. Tier List
+
+Larger covers, polished sticky tier identifiers, collapsible tiers, lightly tinted backgrounds, featured top tier, compact distribution, cover/title modes, efficient large-tier browsing and better share-image formatting. Retain existing year selection and tier math. Keep books visually dominant.
+
+## H • Mobile and desktop
+
+### 25. Floating buttons
+
+Observed overlap on To-Read, Up Next removal buttons, Taste Lab, rankings and Tier List. Preserve direct Predict and Add a Book actions. Preferred option C keeps both buttons smaller, hides on downward scroll, restores on upward scroll, reserves bottom space and repositions for expanded books. Alternative A uses an integrated two-action dock above navigation. Alternative B uses a compact expanding menu. Test keyboard access, safe areas, first and last rows, open sheets and touch targets before selecting.
+
+### 26. Desktop header
+
+Consider a custom book/ledger mark, stronger wordmark, clearer groups and active state, refined dropdowns, prominent search, visible Predict and Add Book, and discreet profile/settings access. Use coordinated icons. Preserve Stats, Reading, Explore, More, shortcuts, routes, floating mobile actions and read-only behavior.
+
+### 27. Proposed desktop maximum widths
+
+| Page | Width |
+|---|---|
+| Predict | 760–860 px |
+| Add a Book | 820–960 px |
+| Stats | 1,200 px |
+| To-Read | 1,160 px |
+| Rankings | 1,200 px |
+| Taste Lab | 1,200 px |
+| Comparisons | 1,040 px |
+| Advanced analytics | 1,280 px |
+
+Keep forms readable and allow room for tables, side-by-side information and cover grids. Adapt to smaller screens and zoom.
+
+### 28. Add a Book
+
+Keep one continuous form with navigable Book details / Ratings / Finish sections. Include a cover preview, sticky progress, clearer categories and completion counts, refined sliders and aligned numeric inputs. Allow collapsing completed sections. Keep sticky save, existing standing preview, current weighted average, estimated rank, optional-field labels, validation, draft safety and seeded details. Keep historical forecasts hidden until after rating.
+
+## I • Finishing details
+
+### 29. Motion
+
+| Interaction | Proposed duration |
+|---|---|
+| Hover | 120 ms |
+| Filter selection | 150 ms |
+| Dropdown | 180 ms |
+| Card expansion | 220 ms |
+| Bottom sheet | 250 ms |
+| Book reordering | 250–350 ms |
+| Score reveal | 300–450 ms |
+
+Most motion should take 150–350 ms. Add subtle cover elevation, tab transitions, consistent skeletons, save confirmations, Undo notices, gentle charts, focus indicators and reduced-motion equivalents. Timing must never delay access to a streamed score.
+
+### 30. Language
+
+| Current | Proposed reader label |
+|---|---|
+| Pred WA | Predicted score |
+| WA | Score |
+| Delta Log | Prediction History |
+| Component correlation with WA | What drives your ratings |
+| Re-predict | Refresh prediction |
+| 80% likely | Prediction range |
+| LLM | AI research |
+| Predicted rank | Expected ranking |
+| Baseline re-prediction | Updated recommendations |
+
+Retain Weighted Average in explanations, distinguish different scoring metrics and disclose uncertainty coverage. Keep refresh costs and research scope clear.
+
+### 31. Feedback
+
+Green checkmarks for confirmed saves, amber for missing or recoverable information, burgundy for failures. Combine color with text and icons. Use subtle skeletons, inline retries, consistent notices and readable offline states. Explicitly distinguish saving, saved, queued, updated, unchanged, skipped and unavailable. Keep Undo truthful.
+
+## Constraints and acceptance
+
+Avoid excessive glass effects, neon, purple AI gradients, oversized decoration, heavy gamification, animated backgrounds, ubiquitous carousels, hidden analytics, generic dashboard typography, extra navigation destinations or lower desktop information density. Preserve model quality, personalized calculations, calibration, forecast history, access controls and personal data. No artificial progress, assumed accuracy or invented user insights. The examples are design references only.
+
+For each applicable row, capture before/after screens at 390 and 1366 px in both themes. Exercise narrow widths, text scaling, long titles, cover failures, keyboard order, focus, touch targets, contrast, reduced motion, empty/loading/error/success states and desktop density. Check personal and read-only views. Re-run the five navigation journeys in docs/navigation.md, including the one-tap comparison queue action, preserved filters, draft protection, finish and reveal. Check both shelves and active/cleared moods. Use disposable data. Compare fixed prediction outputs and timing if affected. Run relevant automated tests, TypeScript, build and constraint checks. Record any limitations. Never mark an unverified release live.
+
+## Progress log
+
+- 2026-12-18 · Proposal review at `d4c3e7f` on `dev/review-recovery`. Offline Chromium loaded the HTML in memory because local file navigation was blocked. At 390 × 844 and 1366 × 844, D opened by default and A, B, C, Compare all and return to D passed. C remains comparison only. Await explicit instructions before row 01 (brief 2–4). No implementation or release.
+
+- Design review and A/B/C studies completed. Owner leaned toward a 55% Private Library and 45% Modern Ledger direction. D added for review. No redesign work shipped.
+- 2026-12-18 · Row 01 (brief 2–4) · `a194f11` on local `dev/review-recovery`. Applied D to shared light/dark tokens, headings, card spacing, score figures and featured reading. Darkened light emerald for contrast. Kept white tier labels separate from mint action text. No scoring or data changes.
+  - Chromium Stats before/after at 390 and 1366 × 844 in both themes on the read-only snapshot and disposable personal ledger. Also checked 320 px with large text, reduced motion and missing artwork. Verified populated forest card and fixed a clipped desktop title. Sampled text contrasts ≥4.87:1 on plain surfaces. Real cover tints and a full accessibility audit remain unverified.
+  - Mobile To-Read search → compare → one-tap queue (#12) retained the search. Restored 14 draft scores, finished and revealed forecast 9.04 vs rating 8.00. Desktop dark mode activated and reset both shelves’ moods. Floating buttons still cover some content (row 02).
+  - 226 standard frontend tests passed. Showcase flags hide Up Next and cause one personal-navigation test to fail if carried into Vitest. TypeScript and showcase Webpack build used temporary local Lora/Inter files for unavailable Google Fonts. Constraint lint had only the existing stale backtest warning. No push or deployment.
+- 2026-12-18 · Row 02 (brief 25) · `ce2ae3e` on local `dev/review-recovery`. Chose a variant of dock A beside the four tabs. Scroll hiding alone leaves initial overlap. Tablet layouts reserve only the space missing from the outer margin. Desktop keeps the floating stack. No push or deployment.
+  - Chromium personal copy, light and dark Stats at 320, 390, 768, 1024 and 1366 px. Phone actions measured 44 × 44. At 320 px with simulated 34 px bottom and 8 px side insets all labels fit and first/last Up Next removal controls passed hit tests. Also checked expansion, To-Read, Taste Lab, Tier List, Rankings, menu dismissal and keyboard Add. Predict navigation initially hit a temporary local fetch error. Retest verified both sheets opened. Read-only Stats omitted both links.
+  - 226 tests, TypeScript and showcase Webpack build passed using the local font setup above. Constraint lint retained the stale backtest warning. Physical devices remain untested. Next review Stats populated and empty states (03).
+- 2026-12-18 · Row 03 (brief 5–7) · `fa9421b` on local `dev/review-recovery`. Stats features the current read or first queued book. Kept Check in, Prediction and Rank it. Added yearly comparisons, pace, monthly detail, genre insight and ranking shortcuts. Each finish uses the latest WA. Missing months stay out of the monthly chart. No push or deployment.
+  - Chromium checked personal and read-only Stats at 320 (large text), 390, 768 and 1366 px in both themes, including year selection, clearing, monthly detail and ranking jumps. Disposable showcase fixtures passed empty, failed status and multiple current reads. Personal mobile journey passed Check in, Prediction, compare, one-tap queue with retained search, draft recovery, finish and reveal (8.97 forecast vs 8.00 rating).
+  - 228 frontend tests, TypeScript and showcase Webpack build passed with local Lora/Inter. Existing stale backtest warning only. No authenticated goal edits, physical-device checks or live artwork verification. Next inspect missing and delayed covers in row 04.
+- 2026-12-18 · Row 04 (brief 8) · `a30a05c` on local `dev/visual-polish`. Owner requested continuing from Claude’s changes. Reviewed 13 main commits since `6a1dfb5`, including refreshed data, Stop reading, To-Read sheet, cover art and the Private Library direction. Use the main design for existing surfaces and the 55/45 blend for remaining details. Earlier work preserved at `checkpoint/visual-before-main` (`ae6cdf3`). Separate CI branches excluded.
+  - Kept the six jacket colors and Plain mode. Coordinated series artwork, added Roman volumes and a subtle spine, and retried medium artwork when large images failed. Preserved existing image lookup and scoring. Restored monthly Stats and year ranking links alongside the new tiles.
+  - 243 frontend tests, 53 reading-date checks, TypeScript, constraint lint and showcase Webpack build passed with local Lora/Inter. Chromium checked both themes at 320, 390, 768 and 1366 px, year selection, clearing and ranking links. Simulated missing, delayed and failed images, medium retry and Plain mode. Disposable personal ledger passed start, cancel, Check in, Prediction, Stop reading, compare, queue with retained search, draft recovery, ranking and forecast reveal. Physical devices and live artwork remain unchecked. No push or deployment. Next review row 05.
+- New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
