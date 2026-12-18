@@ -1242,6 +1242,16 @@ select:not([multiple]):not([size]) {
 }
 :root[data-motion="reduce"] .book-cover img { transition: none; }
 
+/* ── Floating buttons (components/Nav.tsx: AddBookFab, PredictFab) ─────────
+   They slip down and out while the reader scrolls down (useHideOnScroll) so
+   they stop covering the rows' right edge, and return on any scroll up. A
+   keyboard user tabbing onto one brings it back. */
+.fab { transition: transform 200ms ease, opacity 200ms ease; }
+.fab:active { transform: scale(0.95); }
+.fab.is-away { transform: translateY(1.75rem) scale(0.9); opacity: 0; pointer-events: none; }
+.fab.is-away:focus-visible { transform: none; opacity: 1; pointer-events: auto; }
+:root[data-motion="reduce"] .fab { transition: none; }
+
 /* Cover + score: the .wa-badge pinned to the jacket's bottom-right corner,
    ringed in the row surface so it reads as sitting ON the cover. */
 .cover-score {

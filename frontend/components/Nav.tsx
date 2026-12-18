@@ -725,6 +725,50 @@ function fabHidden(path: string): boolean {
 const FAB_POSITION =
   "[--fab-bottom:calc(4.5rem+env(safe-area-inset-bottom))] md:[--fab-bottom:1.5rem] [--fab-right:max(1rem,env(safe-area-inset-right))] md:[--fab-right:1.5rem]";
 
+/** The floating buttons step aside while the reader scrolls DOWN a page —
+ *  otherwise they sit over the right edge of every row they pass (scores, the
+ *  Up Next remove control), which the page's bottom padding can't help with —
+ *  and come back on any scroll up, near the top, and at the very bottom (where
+ *  that padding keeps the last row clear). A route change brings them back.
+ *  Both buttons run this on the same scroll, so they move together. */
+function useHideOnScroll(path: string): boolean {
+  const [hidden, setHidden] = useState(false);
+  const [shownOn, setShownOn] = useState(path);
+  if (shownOn !== path) {     // a new page: show them again (during render, no effect)
+    setShownOn(path);
+    setHidden(false);
+  }
+  useEffect(() => {
+    let anchor = window.scrollY;   // where the current scroll run started
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        const doc = document.documentElement;
+        const nearTop = y < 96;
+        const atBottom = window.innerHeight + y >= doc.scrollHeight - 8;
+        if (nearTop || atBottom) {
+          anchor = y;
+          setHidden(false);
+          return;
+        }
+        // A few pixels either way is a jitter or a momentum tail, not intent.
+        if (Math.abs(y - anchor) < 12) return;
+        setHidden(y > anchor);
+        anchor = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return hidden;
+}
+
 /** Floating action button for the most common write: Add a Book. It opens the
  *  form as a slide-up sheet over the current page (app/@modal/(.)add-book) —
  *  it is the only way in now that Add a Book has left the nav. Above the tab
@@ -732,12 +776,13 @@ const FAB_POSITION =
  *  build (where /add-book doesn't exist). */
 export function AddBookFab() {
   const path = usePathname();
+  const away = useHideOnScroll(path);
   if (fabHidden(path)) return null;
   return (
     <Link
       href="/add-book"
       aria-label="Add a book"
-      className={`app-chrome fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
+      className={`app-chrome fab fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline${away ? " is-away" : ""} ${FAB_POSITION}`}
       style={{
         right: "var(--fab-right)",
         bottom: "var(--fab-bottom)",
@@ -755,26 +800,28 @@ export function AddBookFab() {
 
 /** The secondary floating button, stacked above the "+": Predict a book. Opens
  *  the Predict flow as a sheet over the current page (app/@modal/(.)predict) —
- *  Predict has no nav tab. Same size as the "+", on the surface colour so the
- *  "+" stays the primary action. Dropped on the read-only build. */
+ *  Predict has no nav tab. A size smaller than the "+", on the surface colour so
+ *  the "+" stays the primary action. Dropped on the read-only build. */
 export function PredictFab() {
   const path = usePathname();
+  const away = useHideOnScroll(path);
   if (fabHidden(path)) return null;
   return (
     <Link
       href="/predict"
       aria-label="Predict a book"
-      className={`app-chrome fixed z-50 flex items-center justify-center w-14 h-14 rounded-full no-underline transition-transform active:scale-95 ${FAB_POSITION}`}
+      className={`app-chrome fab fixed z-50 flex items-center justify-center w-12 h-12 rounded-full no-underline${away ? " is-away" : ""} ${FAB_POSITION}`}
       style={{
-        // Same size as the "+", directly above it with a 0.75rem gap.
-        right: "var(--fab-right)",
+        // A size down from the "+" (the secondary action, a smaller footprint
+        // over the rows), centred on the same axis, 0.75rem above it.
+        right: "calc(var(--fab-right) + 0.25rem)",
         bottom: "calc(var(--fab-bottom) + 4.25rem)",
         background: "var(--color-surface)",
         color: "var(--color-sage)",
         boxShadow: "var(--shadow-card)",
       }}
     >
-      <Icon name="predict" size={26} />
+      <Icon name="predict" size={22} />
     </Link>
   );
 }
