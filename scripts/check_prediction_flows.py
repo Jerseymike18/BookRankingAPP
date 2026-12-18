@@ -14,7 +14,7 @@ from benchmark_predict import CACHE, ROOT, TITLE, prepare, serve
 
 
 def check(browser, case, count):
-    page = browser.new_page()
+    page = browser.new_page(viewport={"width": 390, "height": 844}) if case == "mood" else browser.new_page()
     page.set_default_timeout(16000)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(
         ("http://localhost:3000/", "http://localhost:8000/")) else r.abort())
@@ -84,6 +84,10 @@ def check(browser, case, count):
             for stage in ("score.ok", "save.ok", "score.visible"):
                 ids = page.evaluate(f"performance.getEntriesByName('ledger.{stage}').map(m=>m.detail.candidate)")
                 assert sorted(ids) == list(range(1, count + 1))
+            if case == "mood":
+                page.get_by_role("button", name="View predictions (5)").click()
+                assert page.locator("h2:focus").count() == 1
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             table = "nonfiction_recommendations" if case == "nonfiction" else "recommendations"
             with sqlite3.connect("books.db") as db:
                 assert db.execute(f"SELECT count(*) FROM {table} WHERE title LIKE ?",
@@ -115,6 +119,41 @@ def check(browser, case, count):
         page.close()
 
 
+def check_reveal(browser, width):
+    """Exercise the confirmation with fixed responses, without adding a real book."""
+    page = browser.new_page(viewport={"width": width, "height": 844})
+    page.set_default_timeout(12000)
+    origin = "http://localhost:3000"
+    api = "http://localhost:8000"
+    headers = {"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true"}
+
+    def intercept(route):
+        req = route.request
+        if req.url == api + "/api/books" and req.method == "POST":
+            return route.fulfill(headers=headers, json={"ok": True, "standing": {"wa": 8, "rank": 2, "of": 3}})
+        if req.url == api + "/api/delta-log":
+            return route.fulfill(headers=headers, json={"entries": [{
+                "title": "Reveal fixture", "forecast_source": "live", "pred_wa": 7.25, "act_wa": 8,
+            }]})
+        if req.url.startswith((origin + "/", api + "/")) and req.method == "GET":
+            return route.continue_()
+        return route.abort()
+
+    page.route("**/*", intercept)
+    page.goto(origin + "/add-book")
+    page.get_by_placeholder("Book title").fill("Reveal fixture")
+    page.get_by_placeholder("Author name").fill("Fixture")
+    for field in page.locator('input[aria-label$=" score"]').all():
+        field.fill("8")
+        field.blur()
+    page.get_by_text("Add book to ledger", exact=True).click()
+    page.get_by_text("Show forecast and rating").click()
+    page.get_by_text("Forecast at finish 7.25").wait_for()
+    page.get_by_text("Rating on record 8.00").wait_for()
+    page.close()
+    print("reveal passed", width, flush=True)
+
+
 def main():
     os.environ["LEDGER_TIMING"] = "1"
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
@@ -144,6 +183,8 @@ def main():
             for case, count in [("stop", 0), ("retry", 1), ("lost", 1), ("reload", 1), ("nonfiction", 1), ("mood", 5), ("series", 2)]:
                 check(browser, case, count)
                 release.set()
+            for width in (390, 1366):
+                check_reveal(browser, width)
             browser.close()
         finally:
             release.set()

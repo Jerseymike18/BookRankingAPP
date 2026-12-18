@@ -204,6 +204,7 @@ function PredictFlow({
   const pending = (candidates ?? []).filter(
     (c) => !scoredTitles.has(c.title) && !removed.has(c.title),
   );
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   useFlip(listRef);
   const nRemoved = removed.size;
@@ -388,6 +389,18 @@ function PredictFlow({
             <PredictNotifyToggle />
           </span>
         </div>
+        <div role="status" className="sr-only">
+          {genLoading ? "Finding books…" : kept.length ? `${kept.length} prediction${kept.length === 1 ? "" : "s"} ready` : scoring ? "Scoring books…" : ""}
+        </div>
+        {kept.length > 0 && (
+          <button type="button" className="btn-quiet mt-2 min-h-11 text-sm sm:hidden"
+            onClick={() => {
+              resultsHeading.current?.focus({ preventScroll: true });
+              resultsHeading.current?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+            }}>
+            View predictions ({kept.length})
+          </button>
+        )}
         {genError && (
           <div className="mt-3">
             <ErrorBox
@@ -444,13 +457,13 @@ function PredictFlow({
       {(okScored.length > 0 || pending.length > 0) && (
         <div className="space-y-4">
           <div>
-            <h2 className="section-title">
+            <h2 ref={resultsHeading} tabIndex={-1} className="section-title scroll-mt-24">
               {scoringDone ? `Ranked by your predicted ${config.primaryLabel}` : "Predicting…"}
             </h2>
             <p className="text-xs mt-1" style={{ color: "var(--color-muted)" }}>
               {config.showGroundingBadge
-                ? "Each book is saved to your To-Read as soon as it's scored, as a quick estimate. When available, reader reviews can update the saved score in the background."
-                : "Each book is saved to your To-Read as soon as it's scored. Low-confidence estimates — the rated nonfiction library is still small."}
+                ? "Check each book’s save status below. When available, reader reviews can update the saved score in the background."
+                : "Check each book’s save status below. Low-confidence estimates — the rated nonfiction library is still small."}
             </p>
           </div>
 

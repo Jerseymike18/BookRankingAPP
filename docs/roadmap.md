@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 2 • Unread comparison verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Phase 2 • Prediction recovery, comparison, taste, forecast and queue checks passed locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next verify the post-save reveal and mobile flows. Ordinary-use timings remain open. Task 3 onward is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next verify notes and series links, then measure end-to-end journeys. Ordinary-use timings remain open. Task 3 onward is local only.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -64,10 +64,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [ ] | [ ] |
 | 2.2 Summarize taste and changes over time | [x] | [ ] | [ ] |
 | 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [ ] | [ ] |
-| 2.3b Verify add-book reveal and links to notes and series | [ ] | [ ] | [ ] |
+| 2.3b Verify add-book reveal | [x] | [ ] | [ ] |
+| 2.3c Verify links to notes and series | [ ] | [ ] | [ ] |
 | 2.4a Filter by Up Next and show manual position on To-Read | [x] | [ ] | [ ] |
 | 2.4b Check export round trip | [x] | — | — |
-| 2.4c Mobile result focus, loading and recovery | [ ] | [ ] | [ ] |
+| 2.4c Mobile result focus, loading and recovery | [x] | [ ] | [ ] |
 | 3 Test core journeys on mobile and desktop before consolidating navigation | [ ] | [ ] | [ ] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
@@ -133,7 +134,14 @@ evidence after each milestone. Preserve past release evidence on reopen.
 - 2.3a • Frozen workbook forecast and rating displayed in Stats at 390 and
   1366 px. Source classification and deduplication tested for live, imported
   and reconstructed rows. Older servers use a neutral label. Added the
-  reveal to fiction save confirmation. Browser verification there pending.
+  reveal to fiction save confirmation. See 2.3b below.
 - 2.4a–b • Up Next filter on both shelves passed at 390 and 1366 px.
   Manual positions remain visible in prediction order. CSV round trip
   passed 77 checks offline. No external import performed.
+- 2.3b and 2.4c • Chromium showed the fixed live forecast (7.25) and rating
+  (8.00) after a simulated add at 390 and 1366 px. Seven disposable prediction
+  flows passed, including focus on the results heading at 390 px. TypeScript,
+  225 frontend tests and the production build passed. Browser checks used the
+  development server because production CSP blocks a separate HTTP loopback API.
+  Constraint lint flags an older walk-forward engine hash. Public validation
+  figures remain unchanged pending owner review.
