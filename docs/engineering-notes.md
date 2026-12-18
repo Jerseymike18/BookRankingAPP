@@ -1280,7 +1280,32 @@ engine features must beat, and the raw dataset for a future public track-record 
   baseline fell too — so part of that gain is the library growing more predictable, not
   only the engine. Treat the *gap* to naive (0.8702 − 0.5860) as the honest read, not the
   absolute drop.
-- **One book is unscoreable: `Ender in Exile`** — 142 of 143 are in the research cache, so
+- **Regenerated 2026-12-18** (engine `9265cce1`, 156 books, **138 folds**, burn-in 15,
+  determinism check PASS), forced by the Codex `research_predict.py` update bumping
+  `backtest_engine_hash`:
+
+  | variant | 2026-09-07 (143 books, 127 folds) | 2026-12-18 (156 books, 138 folds) |
+  |---|---|---|
+  | raw | 0.7779 | **0.7835** |
+  | honest (the baseline to beat) | 0.5895 | **0.6086** |
+  | hybrid (the served headline) | 0.5570 | **0.5771** |
+  | leaky (today's config, not a baseline) | 0.5438 | **0.5586** |
+  | naive "predict the mean" | 0.8698 | **0.8925** |
+
+  **Again, no part of this is the code change.** The same run on the pre-Codex code
+  (`88d6718`) and the same `books.db` writes a byte-identical folds file. All of the
+  movement is data: on the 127 books both runs score, 59 have a different actual WA today
+  and 14 moved Hard → Soft sci-fi (the 2026-12-13 reweight + reclassification), which takes
+  those same books from hybrid 0.557 to 0.593. The 11 new books (eight Discworld City
+  Watch novels, The Black Company, Shadows Linger, Dune) score an easy 0.394, which
+  softens the headline. The naive baseline rose too (0.870 → 0.893): the library got
+  harder to predict, not the engine worse, and the gap to naive (0.8925 − 0.5771 = 0.315 vs 0.313) is unchanged. Served
+  conformal coverage on the honest errors: 82.6% (was 82.7%).
+- **Three books are unscoreable now (was one):** `Ender in Exile`; `The Hitchhiker’s Guide
+  to the Galaxy`, which has no research-cache entry at all; and `Death’s End`, whose stored
+  title has a curly apostrophe while its cache entry is keyed `Death's End`. So
+  `n_in_cache` is 153 of 156.
+- **(2026-09-07) One book was unscoreable: `Ender in Exile`** — 142 of 143 are in the research cache, so
   it logs `SKIPPED_NO_CACHE` and sits outside the baseline. Not a defect (the harness is
   structurally zero-spend and refuses to research), but it is why `n_in_cache` is 142 and
   why the skip reasons read `{POOL_LT_BURN_IN: 15, SKIPPED_NO_CACHE: 1}` rather than being

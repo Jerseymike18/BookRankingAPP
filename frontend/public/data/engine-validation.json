@@ -2,22 +2,22 @@
   "available": true,
   "headline": {
     "burn_in": 15,
-    "honest_wa_mae": 0.557,
-    "n_books_total": 143,
-    "n_folds": 127,
-    "naive_wa_mae": 0.8698,
-    "raw_wa_mae": 0.7779
+    "honest_wa_mae": 0.5771,
+    "n_books_total": 156,
+    "n_folds": 138,
+    "naive_wa_mae": 0.8925,
+    "raw_wa_mae": 0.7835
   },
   "provenance": {
-    "backtest_generated_at": "2026-11-29T22:41:12-05:00",
+    "backtest_generated_at": "2026-12-18T00:22:56-05:00",
     "current_engine_hash": "sha256:9265cce1b14232ce",
-    "engine_hash": "sha256:4ad7c02b2b096c66",
-    "git_head": "8f9665a33803",
-    "stale": true
+    "engine_hash": "sha256:9265cce1b14232ce",
+    "git_head": "99c93f7ce276",
+    "stale": false
   },
   "served_coverage": {
-    "measured": 0.8425,
-    "n": 127,
+    "measured": 0.8696,
+    "n": 138,
     "nominal": 0.8
   }
 }
