@@ -77,6 +77,20 @@
   --genre-5: var(--color-spine-c);
   --genre-6: var(--color-spine-f);
 
+  /* Designed jackets for books with no cover (BookCover's CoverJacket): the
+     palette hues sunk into near-black, so they read as cloth bindings and stay
+     dark in both themes, with ground-coloured type and an amber rule. All
+     derived from the palette — no new colours. */
+  --cover-base: #1A1714;
+  --cover-ink:  #F7F3EC;
+  --cover-rule: color-mix(in srgb, var(--color-spine-b) 70%, transparent);
+  --cover-1: color-mix(in srgb, var(--color-spine-s) 50%, var(--cover-base));
+  --cover-2: color-mix(in srgb, var(--color-spine-sp) 52%, var(--cover-base));
+  --cover-3: color-mix(in srgb, var(--color-spine-c) 48%, var(--cover-base));
+  --cover-4: color-mix(in srgb, var(--color-spine-d) 45%, var(--cover-base));
+  --cover-5: color-mix(in srgb, var(--color-spine-b) 46%, var(--cover-base));
+  --cover-6: color-mix(in srgb, var(--color-spine-f) 40%, var(--cover-base));
+
   --color-danger:         #B91C1C;
   --color-danger-bg:      #FEF2F2;
   --color-danger-border:  #FCA5A5;
@@ -1210,11 +1224,13 @@ select:not([multiple]):not([size]) {
 /* ── Component score tile ───────────────────────────────────────────────── */
 /* ── Book cover (components/BookCover.tsx) ──────────────────────────────────
    2:3 jacket. Width comes from the caller's utilities; the placeholder (title
-   initial on surface-2) holds the shape until the image fades in. */
+   initial on surface-2) holds the shape until the image fades in. A size
+   container, so the designed jacket below scales with it. */
 .book-cover {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
+  container-type: inline-size;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius-cover);
@@ -1241,6 +1257,69 @@ select:not([multiple]):not([size]) {
   color: var(--color-faint);
 }
 :root[data-motion="reduce"] .book-cover img { transition: none; }
+
+/* The designed jacket a book gets when it has no cover (CoverJacket). Every
+   size is in container units of the cover's width, so one design reads the same
+   on a 3rem row cover and an 11rem podium cover. Colours: --cover-* tokens. */
+.book-jacket {
+  position: absolute;
+  inset: 0;
+  padding: 7cqw;
+  background: var(--cover-1);
+  color: var(--cover-ink);
+  box-shadow: inset 4cqw 0 0 rgba(0, 0, 0, 0.16);   /* the spine fold */
+}
+.book-jacket[data-hue="2"] { background: var(--cover-2); }
+.book-jacket[data-hue="3"] { background: var(--cover-3); }
+.book-jacket[data-hue="4"] { background: var(--cover-4); }
+.book-jacket[data-hue="5"] { background: var(--cover-5); }
+.book-jacket[data-hue="6"] { background: var(--cover-6); }
+.book-jacket-frame {
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--cover-rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqw;
+  padding: 8cqw 6cqw;
+  text-align: center;
+  overflow: hidden;
+}
+.book-jacket-orn { width: 5cqw; height: 5cqw; transform: rotate(45deg); background: var(--cover-rule); flex-shrink: 0; }
+.book-jacket-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12.5cqw;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+.book-jacket-rule { width: 28cqw; height: 1px; background: var(--cover-rule); flex-shrink: 0; }
+.book-jacket-author {
+  font-size: 7cqw;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.book-jacket-initial { display: none; font-family: var(--font-display); font-weight: 700; font-size: 42cqw; line-height: 1; }
+@container (max-width: 3.5rem) {
+  .book-jacket { padding: 6cqw; }
+  .book-jacket-frame { padding: 0; }
+  .book-jacket-frame > :not(.book-jacket-initial) { display: none; }
+  .book-jacket-initial { display: block; }
+}
 
 /* ── Floating buttons (components/Nav.tsx: AddBookFab, PredictFab) ─────────
    They slip down and out while the reader scrolls down (useHideOnScroll) so

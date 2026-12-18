@@ -6,10 +6,12 @@ import { knownCover, requestCover } from "@/lib/covers";
 
 /**
  * A book's cover, 2:3, looked up lazily (lib/covers.ts) once it nears the
- * viewport. Until a cover arrives — or when none exists, or in the static
- * showcase — it shows a quiet placeholder with the title's first letter, so rows
- * keep their shape and never jump. With the Appearance "Plain" cover style it
- * shows only that placeholder and never looks a cover up.
+ * viewport. While the lookup or the image is in flight it shows a quiet
+ * placeholder with the title's first letter, so rows keep their shape and never
+ * jump. Once it's known there is no cover — none exists, the image failed, or
+ * the static showcase (which never looks covers up) — it shows a designed
+ * jacket instead (`CoverJacket`). The Appearance "Plain" cover style keeps the
+ * initial placeholder and never looks a cover up.
  */
 export default function BookCover({
   title,
@@ -62,12 +64,16 @@ export default function BookCover({
   }, [title, author, url, plain]);
 
   const showImg = !plain && !!url && !failed;
+  // "Plain" keeps its promise of no cover art at all: the quiet initial stays.
+  const missing = !plain && (url === null || failed);
   return (
     <span ref={ref} className={`book-cover ${className}`} aria-hidden="true">
       {!(showImg && loaded) && (
-        placeholder ?? (
+        placeholder ?? (missing ? (
+          <CoverJacket title={title} author={author} />
+        ) : (
           <span className="book-cover-initial">{(title.trim()[0] ?? "").toUpperCase()}</span>
-        )
+        ))
       )}
       {showImg && (
         // Plain <img>: covers are third-party, already sized (-M), and lazy; the
@@ -84,6 +90,38 @@ export default function BookCover({
           style={{ opacity: loaded ? 1 : 0 }}
         />
       )}
+    </span>
+  );
+}
+
+/** One of the six jacket colours (`--cover-1`…`--cover-6`), picked from the
+ *  author so a series — and an author's whole shelf — shares a colour. */
+function jacketHue(author: string): number {
+  let h = 0;
+  for (const ch of author.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return (h % 6) + 1;
+}
+
+/**
+ * The cover a book gets when it has none: a typeset jacket in a deep palette
+ * colour — ornament, title, rule, author — inside a thin frame. It scales with
+ * the cover's width (container units in `.book-jacket`); below ~3.5rem wide,
+ * where a title can't be read, it keeps just the title's initial on the colour.
+ */
+function CoverJacket({ title, author }: { title: string; author: string }) {
+  // The head of the title ("Dune: Deluxe Edition" → "Dune") and the first
+  // author of several ("Jordan & Sanderson" → "Jordan").
+  const head = title.split(/:\s/)[0].trim() || title;
+  const byline = author.split(/\s+(?:&|and)\s+|,\s*/)[0].trim();
+  return (
+    <span className="book-jacket" data-hue={jacketHue(author)}>
+      <span className="book-jacket-frame">
+        <span className="book-jacket-orn" />
+        <span className="book-jacket-title">{head}</span>
+        <span className="book-jacket-rule" />
+        <span className="book-jacket-author">{byline}</span>
+        <span className="book-jacket-initial">{(head[0] ?? "").toUpperCase()}</span>
+      </span>
     </span>
   );
 }
