@@ -57,9 +57,10 @@ concurrency:
 jobs:
   walkforward-gate:
     runs-on: ubuntu-latest
-    # Measured: each walk-forward run ~14 s on a laptop; the whole job on a
-    # GitHub runner is set from its first measured run with 2x headroom.
-    timeout-minutes: 6
+    # Measured on ubuntu-latest (2026-12-18, both runs on a cold pip cache): the
+    # whole job 55 s and 63 s; the slower walk-forward step, pip install
+    # included, 37 s. Timeouts are about 2x those, rounded up to whole minutes.
+    timeout-minutes: 3
     steps:
       # The default pull_request ref: the PR merged into its base. Comparing that
       # with the base tip measures exactly what merging would change, even when
@@ -97,14 +98,14 @@ jobs:
       # research cache by a relative path.
       - name: Walk-forward, base code
         working-directory: base
-        timeout-minutes: 3
+        timeout-minutes: 2
         run: |
           pip install -r requirements.txt
           python walkforward.py --out-dir "$RUNNER_TEMP/wf-base"
 
       - name: Walk-forward, PR code
         working-directory: head
-        timeout-minutes: 3
+        timeout-minutes: 2
         run: |
           pip install -r requirements.txt
           python walkforward.py --out-dir "$RUNNER_TEMP/wf-head"
