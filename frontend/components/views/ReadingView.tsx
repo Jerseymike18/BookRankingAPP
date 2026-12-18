@@ -8,7 +8,7 @@ import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet"
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
 import { fetchReadQueue, fetchNonfictionReadQueue, stopReading } from "@/lib/api";
-import { noteReadingNow } from "@/components/ReadingNowButton";
+import ReadingNowButton, { noteReadingNow } from "@/components/ReadingNowButton";
 import {
   BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyBlurb,
 } from "@/app/read-queue/queue-parts";
@@ -112,6 +112,46 @@ function SlotCard({
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-1.5 mt-auto pt-0.5">{actions}</div>}
+    </div>
+  );
+}
+
+/* ── Nothing on the go ────────────────────────────────────────────────────
+   The middle card when no book is on Reading now. Rather than a lone "—" in
+   the most prominent spot on Stats, it says so, names the book at the head of
+   Up Next and offers to start it (ReadingNowButton: the same write as the
+   To-Read card's), with To-Read one tap away. Read-only pages (the showcase, a
+   public profile) get the words only — a write there would hit the viewer. */
+
+function EmptyCurrentCard({ kind, next }: { kind: BookKind; next: StatusSlot | null }) {
+  const readOnly = useReadOnly();
+  const queueHref = kind === "fiction" ? "/read-queue" : "/read-queue?type=nonfiction";
+  return (
+    <div
+      className="rounded-xl p-4 flex flex-col gap-1.5 min-w-0"
+      style={{ background: "var(--color-surface)", boxShadow: "0 0 0 1.5px var(--color-sage), var(--shadow-card)" }}
+    >
+      <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+        Currently Reading
+      </span>
+      <p className="font-display font-bold text-base leading-tight" style={{ color: "var(--color-ink)" }}>
+        Nothing on the go
+      </p>
+      <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+        {next ? (
+          <>Next up is <span className="font-semibold" style={{ color: "var(--color-ink)" }}>{next.title}</span>.</>
+        ) : (
+          "Pick your next book from To-Read."
+        )}
+      </p>
+      {!readOnly && (
+        <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-1.5">
+          {next && <ReadingNowButton kind={kind} title={next.title} />}
+          <Link href={queueHref} className={ACTION_BTN} style={QUIET}>
+            Browse To-Read
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -371,14 +411,16 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
       <SlotCard label="Last Read" slot={last} predicted={false} onTap={last ? () => setOpen("last") : undefined} />
       {currents.length > 1 ? (
         <SplitCurrentCard books={currents} dayOf={dayOf} actionsFor={actionsFor} />
-      ) : (
+      ) : currents.length === 1 ? (
         <SlotCard
-          label={currents[0] && dayOf(currents[0]) ? `Currently Reading · day ${dayOf(currents[0])}` : "Currently Reading"}
-          slot={currents[0] ?? null}
+          label={dayOf(currents[0]) ? `Currently Reading · day ${dayOf(currents[0])}` : "Currently Reading"}
+          slot={currents[0]}
           predicted={true}
           hero
-          actions={currents[0] && actionsFor(currents[0])}
+          actions={actionsFor(currents[0])}
         />
+      ) : (
+        <EmptyCurrentCard kind={kind} next={next} />
       )}
       <SlotCard label="Reading Next" slot={next} predicted={true} onTap={next ? () => setOpen("next") : undefined} />
       {open === "last" && last && (
