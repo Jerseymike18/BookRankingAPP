@@ -1513,6 +1513,12 @@ select:not([multiple]):not([size]) {
 }
 .podium-place.is-first .podium-cover { width: 88%; max-width: 8.5rem; }
 .podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
+/* The #1 is the one exceptional thing on a podium: a gold keyline round its
+   cover and a gold place number (direction A keeps gold for S+, the #1 and
+   records). */
+.podium-place.is-first .podium-cover .book-cover {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-gold), var(--shadow-card-hover);
+}
 .podium-cover .wa-badge.podium-badge {
   position: absolute;
   right: -0.5rem;
@@ -1532,7 +1538,7 @@ select:not([multiple]):not([size]) {
   line-height: 1;
   color: var(--color-muted);
 }
-.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-ink); }
+.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-gold-ink); }
 .podium-title {
   margin-top: 0.25rem;
   font-family: var(--font-display);
