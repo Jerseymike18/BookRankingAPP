@@ -1,6 +1,6 @@
 /** The year-at-a-glance strip atop Stats (`lib/year-glance`). */
 import { describe, expect, it } from "vitest";
-import { biggestYearLine, countDelta, glanceTrack, percentDelta, scoreDelta, yearFigures } from "@/lib/year-glance";
+import { bestOfYear, biggestYearLine, countDelta, glanceTrack, percentDelta, scoreDelta, yearFigures } from "@/lib/year-glance";
 
 const book = (author: string, wa: number, words: number | null, year_read: number, earlier: number[] = []) => ({
   author, wa, words, year_read, earlier_reads: earlier.map((y) => ({ year_read: y, read_month: null })),
@@ -69,5 +69,21 @@ describe("the chart's headline", () => {
   it("handles one year and none", () => {
     expect(biggestYearLine([{ year: 2026, books: 1 }])).toBe("1 book in 2026.");
     expect(biggestYearLine([])).toBeNull();
+  });
+});
+
+describe("the year's best", () => {
+  const lib = [
+    { title: "A", rank: 4, year_read: 2026 },
+    { title: "B", rank: 1, year_read: 2024, earlier_reads: [] },
+    { title: "C", rank: 2, year_read: 2025, earlier_reads: [{ year_read: 2026, read_month: 2 }] },
+    { title: "D", rank: 0, year_read: 2026 },
+  ];
+  it("takes the highest-ranked book read that year, rereads included", () => {
+    expect(bestOfYear(lib, 2026)?.title).toBe("C");
+    expect(bestOfYear(lib, 2024)?.title).toBe("B");
+  });
+  it("is null for a year with no ranked book", () => {
+    expect(bestOfYear(lib, 2020)).toBeNull();
   });
 });

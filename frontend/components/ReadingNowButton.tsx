@@ -47,11 +47,14 @@ export default function ReadingNowButton({
   kind,
   title,
   onStarted,
+  tone,
 }: {
   kind: BookKind;
   title: string;
   /** Called after a successful start (Up Next drops the card: the server took it out of the queue). */
   onStarted?: () => void;
+  /** "forest": on the Stats featured card — its light buttons (.featured-btn). */
+  tone?: "forest";
 }) {
   const ro = useReadOnly();
   const router = useRouter();
@@ -89,6 +92,7 @@ export default function ReadingNowButton({
     }
   };
 
+  const forest = tone === "forest";
   const when = since
     ? new Date(`${since}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : null;
@@ -96,8 +100,12 @@ export default function ReadingNowButton({
     <>
       {since ? (
         <>
-          <span className="text-xs font-semibold" style={{ color: "var(--color-sage)" }}>Reading since {when}</span>
-          <button type="button" onClick={() => run(false)} disabled={busy} className={`${BTN} disabled:opacity-40`} style={QUIET}>
+          <span className="text-xs font-semibold" style={{ color: forest ? "var(--color-on-forest-accent)" : "var(--color-sage)" }}>
+            Reading since {when}
+          </span>
+          <button type="button" onClick={() => run(false)} disabled={busy}
+                  className={forest ? "featured-btn is-quiet disabled:opacity-40" : `${BTN} disabled:opacity-40`}
+                  style={forest ? undefined : QUIET}>
             {busy ? "Stopping…" : "Stop reading"}
           </button>
         </>
@@ -106,13 +114,17 @@ export default function ReadingNowButton({
           type="button"
           onClick={() => run(true)}
           disabled={busy}
-          className={`${BTN} font-semibold disabled:opacity-40`}
-          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          className={forest ? "featured-btn is-primary disabled:opacity-40" : `${BTN} font-semibold disabled:opacity-40`}
+          style={forest ? undefined : { background: "var(--color-sage)", color: "var(--color-on-accent)" }}
         >
           {busy ? "Starting…" : "Start reading"}
         </button>
       )}
-      {error && <span className="text-xs" style={{ color: "var(--color-danger)" }} role="alert">{error}</span>}
+      {error && (
+        <span className="text-xs" style={{ color: forest ? "var(--color-on-forest)" : "var(--color-danger)" }} role="alert">
+          {error}
+        </span>
+      )}
     </>
   );
 }

@@ -92,3 +92,14 @@ export function biggestYearLine(rows: { year: number; books: number }[]): string
   }
   return `Your biggest year is ${tops[tops.length - 1].year}, with ${books(max)}.`;
 }
+
+/** The year's best book on one track: the library's highest-ranked book read
+ *  in `year` (the server's rank, never a re-scored one); null when none. */
+export function bestOfYear<B extends Pick<Book, "rank" | "year_read" | "earlier_reads">>(books: B[], year: number): B | null {
+  let best: B | null = null;
+  for (const b of books) {
+    if (!readIn(b, year) || !(b.rank > 0)) continue;
+    if (best == null || b.rank < best.rank) best = b;
+  }
+  return best;
+}

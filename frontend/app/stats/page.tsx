@@ -8,6 +8,8 @@ import { SearchButton } from "@/components/SearchOverlay";
 import ReadingStatusPanel from "@/components/views/ReadingView";
 import WrappedBanner from "@/components/WrappedBanner";
 import { readYears } from "@/lib/reads";
+import { bestOfYear } from "@/lib/year-glance";
+import type { Book } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,14 @@ export default async function StatsPage({
     status("fiction"),
     status("nonfiction"),
   ]);
+  // The latest year read's best book on each track, for the gold side card
+  // beside the featured one (it shows while nothing is on the go).
+  const latest = stats.per_year.reduce((m, r) => Math.max(m, r.year), 0);
+  const bestLabel = latest === new Date().getFullYear() ? "Best this year" : `Best of ${latest}`;
+  const yearBest = (books: Book[]) => {
+    const book = latest ? bestOfYear(books, latest) : null;
+    return book && { label: bestLabel, book, total: books.length };
+  };
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-3">
@@ -49,7 +59,11 @@ export default async function StatsPage({
       <WrappedBanner
         years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
       />
-      <ReadingStatusPanel fiction={fStatus} nonfiction={nStatus} />
+      <ReadingStatusPanel
+        fiction={fStatus}
+        nonfiction={nStatus}
+        best={{ fiction: yearBest(fiction.books), nonfiction: yearBest(nonfiction.books) }}
+      />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
       <ChartReveal>

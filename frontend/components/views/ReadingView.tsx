@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
 import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet";
 import Link from "next/link";
-import type { ReadingStatusResponse, StatusSlot, BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
+import type { Book, ReadingStatusResponse, StatusSlot, BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
 import { fetchReadQueue, fetchNonfictionReadQueue, stopReading } from "@/lib/api";
 import ReadingNowButton, { noteReadingNow } from "@/components/ReadingNowButton";
 import {
@@ -15,41 +15,47 @@ import {
 import { pagesLabel, seriesLabel } from "@/lib/format";
 import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
+import { ViewModeButtons } from "@/components/Switches";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { useCoverTint } from "@/lib/cover-tint";
 
-/* ── Status cards ─────────────────────────────────────────────────────────
+/* ── Side cards ───────────────────────────────────────────────────────────
    Compact on purpose: cover, title, author · genre, series, rank. Each card
-   is washed with its own cover's colour (the sanctioned cover tint). */
+   is washed with its own cover's colour (the sanctioned cover tint). They sit
+   in the column beside the featured card: Last Read, then Reading Next — or,
+   while the featured card shows Up Next, the year's best book in gold. */
 
 function SlotCard({
   label,
   slot,
   predicted,
-  hero = false,
+  accent,
+  className = "",
   onTap,
-  actions,
 }: {
   label: string;
   slot: StatusSlot | null;
   predicted: boolean;
-  /** The book in your hands right now — drawn with the sage ring. */
-  hero?: boolean;
+  /** "gold": the year's best book — a gold keyline and gold-ink label (direction
+   *  A keeps gold for exceptional things: S+, the #1, records). */
+  accent?: "gold";
+  className?: string;
   /** Makes the card tappable (opens the book's sheet). */
   onTap?: () => void;
-  /** A row of buttons along the card's foot (the current read's actions). */
-  actions?: React.ReactNode;
 }) {
   const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
   const cardStyle = {
     background: tint
       ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
       : "var(--color-surface)",
-    boxShadow: hero ? "0 0 0 1.5px var(--color-sage), var(--shadow-card)" : "var(--shadow-card)",
+    boxShadow: accent === "gold" ? "0 0 0 1.5px var(--color-gold), var(--shadow-card)" : "var(--shadow-card)",
   };
   const kicker = (
     <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+      <span
+        className="text-xs font-semibold uppercase tracking-widest"
+        style={{ color: accent === "gold" ? "var(--color-gold-ink)" : "var(--color-muted)" }}
+      >
         {label}
       </span>
       {predicted && slot?.wa != null && (
@@ -60,7 +66,7 @@ function SlotCard({
 
   if (!slot) {
     return (
-      <div className="rounded-xl p-4 flex flex-col gap-1.5" style={cardStyle}>
+      <div className={`rounded-xl p-4 flex flex-col gap-1.5 ${className}`} style={cardStyle}>
         {kicker}
         <p className="text-sm" style={{ color: "var(--color-faint)" }}>—</p>
       </div>
@@ -69,7 +75,7 @@ function SlotCard({
 
   return (
     <div
-      className={`rounded-xl p-4 flex flex-col gap-2.5 min-w-0${onTap ? " book-tap-card" : ""}`}
+      className={`rounded-xl p-4 flex flex-col gap-2.5 min-w-0${onTap ? " book-tap-card" : ""} ${className}`}
       style={cardStyle}
       {...(onTap && {
         role: "button",
@@ -111,122 +117,141 @@ function SlotCard({
           ) : null}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-1.5 mt-auto pt-0.5">{actions}</div>}
     </div>
   );
 }
 
-/* ── Nothing on the go ────────────────────────────────────────────────────
-   The middle card when no book is on Reading now. Rather than a lone "—" in
-   the most prominent spot on Stats, it says so, names the book at the head of
-   Up Next and offers to start it (ReadingNowButton: the same write as the
-   To-Read card's), with To-Read one tap away. Read-only pages (the showcase, a
-   public profile) get the words only — a write there would hit the viewer. */
+/* ── The featured card ────────────────────────────────────────────────────
+   Direction A's forest card, two columns wide: the book in your hands at full
+   size — cover, title, its predicted score with the served 80% band, and its
+   actions. Several books at once pick which one it shows with the shared
+   view-mode pills. With nothing on the go it says so and features the head
+   of Up Next, offering Start reading (the same write as the To-Read card's);
+   with no Up Next either, it points at To-Read. Read-only pages (the
+   showcase, a public profile) get no write buttons — a write there would hit
+   the viewer. No cover tint: the forest is the card's colour. */
 
-function EmptyCurrentCard({ kind, next }: { kind: BookKind; next: StatusSlot | null }) {
+const ON_FOREST_MUTED = { color: "var(--color-on-forest-muted)" } as const;
+/** A score's place on the 0–10 track, as a percentage. */
+const onTrack = (v: number) => Math.min(100, Math.max(0, v * 10));
+
+function FeaturedCard({
+  kind,
+  books,
+  next,
+  dayOf,
+  actionsFor,
+  onOpenNext,
+}: {
+  kind: BookKind;
+  /** The books on Reading now, earliest start first; empty = nothing on the go. */
+  books: StatusSlot[];
+  next: StatusSlot | null;
+  dayOf: (s: StatusSlot) => number | null;
+  actionsFor: (s: StatusSlot) => React.ReactNode;
+  /** Opens the Up Next book's prediction. */
+  onOpenNext: () => void;
+}) {
   const readOnly = useReadOnly();
+  const [picked, setPicked] = useState(0);
+  const reading = books.length > 0;
+  const at = Math.min(picked, books.length - 1);
+  const slot = reading ? books[at] : next;
+  const day = reading && slot ? dayOf(slot) : null;
   const queueHref = kind === "fiction" ? "/read-queue" : "/read-queue?type=nonfiction";
+  const kicker = reading
+    ? ["Currently reading", books.length > 1 ? `${books.length} books` : null, day ? `day ${day}` : null]
+        .filter(Boolean).join(" · ")
+    : next ? "Nothing on the go · Up next" : "Nothing on the go";
   return (
     <div
-      className="rounded-xl p-4 flex flex-col gap-1.5 min-w-0"
-      style={{ background: "var(--color-surface)", boxShadow: "0 0 0 1.5px var(--color-sage), var(--shadow-card)" }}
+      className="hero-card featured-card sm:col-span-2"
+      style={{ background: "var(--color-forest)", color: "var(--color-on-forest)" }}
     >
-      <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-        Currently Reading
-      </span>
-      <p className="font-display font-bold text-base leading-tight" style={{ color: "var(--color-ink)" }}>
-        Nothing on the go
-      </p>
-      <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        {next ? (
-          <>Next up is <span className="font-semibold" style={{ color: "var(--color-ink)" }}>{next.title}</span>.</>
-        ) : (
-          "Pick your next book from To-Read."
-        )}
-      </p>
-      {!readOnly && (
-        <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-1.5">
-          {next && <ReadingNowButton kind={kind} title={next.title} />}
-          <Link href={queueHref} className={ACTION_BTN} style={QUIET}>
-            Browse To-Read
-          </Link>
+      {books.length > 1 && (
+        <ViewModeButtons
+          className="featured-picker"
+          ariaLabel="Books being read"
+          modes={books.map((b, i) => ({ id: String(i), label: b.title }))}
+          value={String(at)}
+          onChange={(id) => setPicked(Number(id))}
+        />
+      )}
+      {slot ? (
+        <div className="flex gap-4 sm:gap-6 items-start">
+          <BookCover title={slot.title} author={slot.author} className="w-20 lg:w-28 flex-shrink-0" />
+          <div className="min-w-0 flex-1 flex flex-col gap-3">
+            <div className="min-w-0">
+              <p className="featured-kicker">{kicker}</p>
+              <p className="font-display text-xl sm:text-2xl lg:text-3xl font-semibold leading-tight mt-1.5 line-clamp-3">
+                {slot.title}
+              </p>
+              <p className="text-sm mt-1 truncate" style={ON_FOREST_MUTED}>
+                {[slot.author, slot.series ? seriesLabel(slot.series, slot.series_number) : null].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            <FeaturedScore slot={slot} />
+            <div className="flex flex-wrap items-center gap-2">
+              {reading ? actionsFor(slot) : (
+                <>
+                  {!readOnly && <ReadingNowButton kind={kind} title={slot.title} tone="forest" />}
+                  <button type="button" onClick={onOpenNext} className="featured-btn is-quiet">Prediction</button>
+                  {!readOnly && <Link href={queueHref} className="featured-btn is-quiet">Browse To-Read</Link>}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <p className="featured-kicker">{kicker}</p>
+          <p className="font-display text-xl sm:text-2xl font-semibold leading-tight mt-1.5">
+            Pick your next book from To-Read.
+          </p>
+          {!readOnly && (
+            <div className="mt-3">
+              <Link href={queueHref} className="featured-btn is-quiet">Browse To-Read</Link>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-/* ── Several books at once ─────────────────────────────────────────────────
-   ONE Currently Reading card, about the size of the single-book card, split
-   into halves — a smaller cover and title per book (more than two scroll
-   sideways, two at a time). Tap a half to choose it; the card's foot carries
-   the chosen book's actions and the card takes its cover colour. */
-
-function SplitCurrentCard({
-  books,
-  dayOf,
-  actionsFor,
-}: {
-  books: StatusSlot[];
-  dayOf: (s: StatusSlot) => number | null;
-  actionsFor: (s: StatusSlot) => React.ReactNode;
-}) {
-  const [picked, setPicked] = useState(0);
-  const sel = books[Math.min(picked, books.length - 1)];
-  const tint = useCoverTint(sel.title, sel.author);
+/** The featured book's predicted score, its place on Up Next's ranking and
+ *  the served 80% band (fiction only; omitted, never invented, without one). */
+function FeaturedScore({ slot }: { slot: StatusSlot }) {
+  if (slot.wa == null) {
+    return slot.has_prediction === false ? (
+      <Link href="/predict" className="text-sm underline self-start" style={{ color: "var(--color-on-forest-accent)" }}>
+        No prediction yet
+      </Link>
+    ) : null;
+  }
+  const lo = slot.wa_low;
+  const hi = slot.wa_high;
   return (
-    <div
-      className="rounded-xl p-4 flex flex-col gap-2.5 min-w-0"
-      style={{
-        background: tint
-          ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
-          : "var(--color-surface)",
-        boxShadow: "0 0 0 1.5px var(--color-sage), var(--shadow-card)",
-      }}
-    >
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-          Currently Reading
+    <div>
+      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <span className="font-display text-4xl sm:text-5xl font-bold leading-none tabular-nums">{slot.wa.toFixed(2)}</span>
+        <span className="text-sm tabular-nums" style={ON_FOREST_MUTED}>
+          predicted{slot.rank != null ? ` · #${slot.rank} of ${slot.total}` : ""}
         </span>
-        <span className="text-xs font-medium tabular-nums" style={{ color: "var(--color-sage)" }}>{books.length} books</span>
-      </div>
-      <div className="flex gap-2 overflow-x-auto -mx-1 px-1" role="radiogroup" aria-label="Books being read">
-        {books.map((b, i) => {
-          const on = b === sel;
-          const day = dayOf(b);
-          return (
-            <button
-              key={b.title}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setPicked(i)}
-              className="flex items-start gap-2 rounded-lg p-1.5 text-left min-w-0 flex-shrink-0 transition-colors"
-              style={{
-                flexBasis: "calc(50% - 0.25rem)",
-                background: on ? "var(--color-sage-light)" : "transparent",
-                boxShadow: on ? "inset 0 0 0 1px var(--color-sage)" : "none",
-              }}
-            >
-              {b.wa != null ? (
-                <CoverScore title={b.title} author={b.author} score={b.wa.toFixed(2)} className="w-10 flex-shrink-0" />
-              ) : (
-                <BookCover title={b.title} author={b.author} className="w-10 flex-shrink-0" />
-              )}
-              <span className="min-w-0">
-                <span className="block font-display font-bold text-sm leading-tight line-clamp-2" style={{ color: "var(--color-ink)" }}>
-                  {b.title}
-                </span>
-                <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>{b.author}</span>
-                {day != null && (
-                  <span className="block text-[11px] mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>day {day}</span>
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap gap-1.5 mt-auto pt-0.5">{actionsFor(sel)}</div>
+      </p>
+      {lo != null && hi != null && (
+        <div className="mt-3">
+          <div className="featured-range" role="img" aria-label={`80% likely between ${lo.toFixed(2)} and ${hi.toFixed(2)}`}>
+            <span className="featured-range-band" style={{ left: `${onTrack(lo)}%`, width: `${onTrack(hi) - onTrack(lo)}%` }} />
+            <span className="featured-range-dot" style={{ left: `${onTrack(slot.wa)}%` }} />
+          </div>
+          <p className="text-xs mt-2 tabular-nums" style={ON_FOREST_MUTED}>
+            80% range {lo.toFixed(2)}–{hi.toFixed(2)}
+            {slot.interval_label ? ` · ${slot.interval_label}` : ""}
+            {slot.interval_stale ? " · stale" : ""}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -236,18 +261,19 @@ function SplitCurrentCard({
    about it, as the To-Read panel shows it), Rank it (Add a Book, seeded
    with this book, for when it's finished) and Stop reading (off Reading now,
    back to plain To-Read; its start day is dropped, so starting it again
-   counts from day 1 — confirmed first). */
-
-const ACTION_BTN = "btn-quiet text-xs font-semibold px-3 py-1.5 rounded-lg";
-const QUIET = { color: "var(--color-ink)" } as const;
-const PRIMARY = { background: "var(--color-sage)", color: "var(--color-on-accent)" } as const;
-const DANGER = { background: "var(--color-danger)", color: "var(--color-on-accent)" } as const;
+   counts from day 1 — confirmed first). Light buttons on the forest card. */
 
 type AnyRec = (Recommendation & { kind: "fiction" }) | (NonfictionRecommendation & { kind: "nonfiction" });
 
 /** The current read's full prediction: the band, blurb, why-this-score and
  *  every predicted component — read from the To-Read payload, never re-derived. */
-function PredictionSheet({ slot, kind, onClose }: { slot: StatusSlot; kind: BookKind; onClose: () => void }) {
+function PredictionSheet({ slot, kind, lead, onClose }: {
+  slot: StatusSlot;
+  kind: BookKind;
+  /** The sheet's kicker: "Currently reading" or "Up next". */
+  lead: string;
+  onClose: () => void;
+}) {
   const [rec, setRec] = useState<AnyRec | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -273,7 +299,7 @@ function PredictionSheet({ slot, kind, onClose }: { slot: StatusSlot; kind: Book
       author={slot.author}
       score={slot.wa != null ? slot.wa.toFixed(2) : "—"}
       scoreLabel="Predicted WA"
-      kicker={slot.rank != null ? `Currently reading · predicted #${slot.rank} of ${slot.total}` : "Currently reading"}
+      kicker={slot.rank != null ? `${lead} · predicted #${slot.rank} of ${slot.total}` : lead}
       facts={[
         slot.genre,
         slot.series ? seriesLabel(slot.series, slot.series_number) : null,
@@ -325,16 +351,17 @@ function FictionPrediction({ rec }: { rec: Recommendation }) {
   );
 }
 
-function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: BookKind }) {
+function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind: BookKind; best: YearBest | null }) {
   // Checkpoints are a private journal: hidden on read-only deploys and on
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
   const router = useRouter();
-  // Several books can be read at once: one hero card per book on Reading now
+  // Several books can be read at once: the featured card shows one at a time
   // (older payloads carry just currently_reading).
   const [checkIn, setCheckIn] = useState<string | null>(null);
-  const [open, setOpen] = useState<"last" | "next" | null>(null);
-  const [openCurrent, setOpenCurrent] = useState<string | null>(null);
+  const [open, setOpen] = useState<"last" | "best" | null>(null);
+  // The book whose prediction sheet is open: one on Reading now, or Up Next's.
+  const [openPred, setOpenPred] = useState<string | null>(null);
   // Stop reading: the book asked about, the save in flight, a refusal, and the
   // books already stopped (hidden at once, before the refreshed status lands).
   const [stopAsk, setStopAsk] = useState<string | null>(null);
@@ -346,7 +373,8 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   const last = status.last_read;
   const next = status.reading_next;
   const checkInSlot = currents.find((c) => c.title === checkIn);
-  const predSlot = currents.find((c) => c.title === openCurrent);
+  const predCurrent = currents.find((c) => c.title === openPred);
+  const predSlot = predCurrent ?? (next && next.title === openPred ? next : undefined);
   const dayOf = (c: StatusSlot) => ("days_reading" in c && typeof c.days_reading === "number" ? c.days_reading : null);
   // Only a book with a start day is on Reading now (a legacy slot has none).
   const canStop = (c: StatusSlot) => !readOnly && "started_on" in c && !!c.started_on;
@@ -367,85 +395,108 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   };
   const actionsFor = (current: StatusSlot) => stopAsk === current.title ? (
     <>
-      <span className="text-xs self-center" style={{ color: "var(--color-danger)" }}>
+      <span className="text-xs self-center" style={{ color: "var(--color-on-forest)" }}>
         Stop reading? The day count resets.
       </span>
       <button type="button" onClick={() => stop(current.title)} disabled={stopBusy}
-              className={`${ACTION_BTN} disabled:opacity-40`} style={DANGER}>
+              className="featured-btn is-danger disabled:opacity-40">
         {stopBusy ? "Stopping…" : "Stop"}
       </button>
-      <button type="button" onClick={() => setStopAsk(null)} disabled={stopBusy} className={ACTION_BTN} style={QUIET}>
+      <button type="button" onClick={() => setStopAsk(null)} disabled={stopBusy} className="featured-btn is-quiet">
         Keep reading
       </button>
     </>
   ) : (
     <>
       {!readOnly && (
-        <button type="button" onClick={() => setCheckIn(current.title)} className={ACTION_BTN} style={QUIET}>
+        <button type="button" onClick={() => setCheckIn(current.title)} className="featured-btn is-quiet">
           Check in
         </button>
       )}
-      <button type="button" onClick={() => setOpenCurrent(current.title)} className={ACTION_BTN} style={QUIET}>
+      <button type="button" onClick={() => setOpenPred(current.title)} className="featured-btn is-quiet">
         Prediction
       </button>
       {!readOnly && (
-        <Link href={rankHref(current, kind)} className={ACTION_BTN} style={PRIMARY}>
+        <Link href={rankHref(current, kind)} className="featured-btn is-primary">
           Rank it
         </Link>
       )}
       {canStop(current) && (
         <button type="button" onClick={() => { setStopError(null); setStopAsk(current.title); }}
-                className={ACTION_BTN} style={QUIET}>
+                className="featured-btn is-quiet">
           Stop reading
         </button>
       )}
       {stopError?.title === current.title && (
-        <span className="text-xs self-center w-full" style={{ color: "var(--color-danger)" }} role="alert">
+        <span className="text-xs self-center w-full" style={{ color: "var(--color-on-forest)" }} role="alert">
           {stopError.msg}
         </span>
       )}
     </>
   );
+  // The year's best, as a side card and a library sheet.
+  const bestSlot: StatusSlot | null = best && {
+    title: best.book.title,
+    author: best.book.author,
+    genre: best.book.genre,
+    series: best.book.series,
+    series_number: best.book.series_number,
+    has_prediction: true,
+    wa: best.book.wa,
+    rank: best.book.rank,
+    total: best.total,
+    category_avgs: best.book.category_avgs,
+  };
+  const sheetBook = (b: StatusSlot) => ({
+    kind, title: b.title, author: b.author, wa: b.wa, rank: b.rank,
+    genre: b.genre, series: b.series || null, series_number: b.series_number,
+  });
   return (
-    <div className="grid sm:grid-cols-3 gap-3">
-      <SlotCard label="Last Read" slot={last} predicted={false} onTap={last ? () => setOpen("last") : undefined} />
-      {currents.length > 1 ? (
-        <SplitCurrentCard books={currents} dayOf={dayOf} actionsFor={actionsFor} />
-      ) : currents.length === 1 ? (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <FeaturedCard
+        kind={kind}
+        books={currents}
+        next={next}
+        dayOf={dayOf}
+        actionsFor={actionsFor}
+        onOpenNext={() => next && setOpenPred(next.title)}
+      />
+      <div className="flex flex-col gap-3 min-w-0">
         <SlotCard
-          label={dayOf(currents[0]) ? `Currently Reading · day ${dayOf(currents[0])}` : "Currently Reading"}
-          slot={currents[0]}
-          predicted={true}
-          hero
-          actions={actionsFor(currents[0])}
+          label="Last Read"
+          slot={last}
+          predicted={false}
+          className="sm:flex-1"
+          onTap={last ? () => setOpen("last") : undefined}
         />
-      ) : (
-        <EmptyCurrentCard kind={kind} next={next} />
-      )}
-      <SlotCard label="Reading Next" slot={next} predicted={true} onTap={next ? () => setOpen("next") : undefined} />
-      {open === "last" && last && (
-        <LibraryBookSheet
-          book={{
-            kind, title: last.title, author: last.author, wa: last.wa, rank: last.rank,
-            genre: last.genre, series: last.series || null, series_number: last.series_number,
-          }}
-          onClose={() => setOpen(null)}
-        />
-      )}
-      {open === "next" && next && (
-        <BookDetailSheet
-          kind={kind}
-          title={next.title}
-          author={next.author}
-          score={next.wa != null ? next.wa.toFixed(2) : "—"}
-          scoreLabel="Predicted WA"
-          kicker="Reading next"
-          facts={[next.genre, next.series ? seriesLabel(next.series, next.series_number) : null]}
-          onClose={() => setOpen(null)}
-        />
-      )}
+        {currents.length > 0 ? (
+          <SlotCard
+            label="Reading Next"
+            slot={next}
+            predicted={true}
+            className="sm:flex-1"
+            onTap={next ? () => setOpenPred(next.title) : undefined}
+          />
+        ) : bestSlot ? (
+          <SlotCard
+            label={best!.label}
+            slot={bestSlot}
+            predicted={false}
+            accent="gold"
+            className="sm:flex-1"
+            onTap={() => setOpen("best")}
+          />
+        ) : null}
+      </div>
+      {open === "last" && last && <LibraryBookSheet book={sheetBook(last)} onClose={() => setOpen(null)} />}
+      {open === "best" && bestSlot && <LibraryBookSheet book={sheetBook(bestSlot)} onClose={() => setOpen(null)} />}
       {predSlot && (
-        <PredictionSheet slot={predSlot} kind={kind} onClose={() => setOpenCurrent(null)} />
+        <PredictionSheet
+          slot={predSlot}
+          kind={kind}
+          lead={predCurrent ? "Currently reading" : "Up next"}
+          onClose={() => setOpenPred(null)}
+        />
       )}
       {checkInSlot && (
         <BottomSheet label={`Check in on ${checkInSlot.title}`} onClose={() => setCheckIn(null)}>
@@ -457,39 +508,51 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
 }
 
 /* ── Reading status panel ─────────────────────────────────────────────────
-   Last read / currently reading / reading next (the current read carries
-   Check in / Prediction / Rank it buttons). It leads the Stats page; /reading redirects there. No Fiction /
-   Nonfiction tabs: the fiction row always shows, and a nonfiction row joins
-   it only while a nonfiction book is actually being read (or when nonfiction
-   is the only track with anything to show). */
+   The featured card (the current read, or Up Next) with Last Read and Reading
+   Next — or the year's best — beside it. It leads the Stats page; /reading
+   redirects there. No Fiction / Nonfiction tabs: the fiction row always
+   shows, and a nonfiction row joins it only while a nonfiction book is
+   actually being read (or when nonfiction is the only track with anything
+   to show). With both rows up, each is named, and the track with a book on
+   the go leads. */
+
+/** The year's best book on one track, for the gold side card. */
+export type YearBest = { label: string; book: Book; total: number };
 
 const hasAny = (s: ReadingStatusResponse | null) =>
   !!s && !!(s.last_read || s.currently_reading || s.reading_next || s.reading_now?.length);
+const isReading = (s: ReadingStatusResponse | null) =>
+  !!s && !!(s.currently_reading || s.reading_now?.length);
 
 export default function ReadingStatusPanel({
   fiction,
   nonfiction,
+  best,
 }: {
   fiction: ReadingStatusResponse | null;
   nonfiction: ReadingStatusResponse | null;
+  best?: { fiction: YearBest | null; nonfiction: YearBest | null };
 }) {
   const showFiction = hasAny(fiction);
-  const showNon = !!nonfiction?.currently_reading || !!nonfiction?.reading_now?.length
-    || (!showFiction && hasAny(nonfiction));
+  const showNon = isReading(nonfiction) || (!showFiction && hasAny(nonfiction));
   if (!showFiction && !showNon) return null;
+  const rows: { kind: BookKind; status: ReadingStatusResponse }[] = [
+    ...(showFiction ? [{ kind: "fiction" as const, status: fiction! }] : []),
+    ...(showNon ? [{ kind: "nonfiction" as const, status: nonfiction! }] : []),
+  ];
+  if (rows.length === 2 && isReading(nonfiction) && !isReading(fiction)) rows.reverse();
   return (
     <section aria-label="Reading" className="mb-8 flex flex-col gap-4">
-      {showFiction && <StatusTab status={fiction!} kind="fiction" />}
-      {showNon && (
-        <div>
-          {showFiction && (
+      {rows.map(({ kind, status }) => (
+        <div key={kind}>
+          {rows.length > 1 && (
             <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-faint)" }}>
-              Nonfiction
+              {kind === "fiction" ? "Fiction" : "Nonfiction"}
             </p>
           )}
-          <StatusTab status={nonfiction!} kind="nonfiction" />
+          <StatusTab status={status} kind={kind} best={best?.[kind] ?? null} />
         </div>
-      )}
+      ))}
     </section>
   );
 }
