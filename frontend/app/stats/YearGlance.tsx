@@ -59,7 +59,7 @@ export default function YearGlance({
         <StatTile label="Authors" value={cur.authors.toLocaleString()} note={<Change d={countDelta(cur.authors, prev.authors, prevYear)} />} />
       </div>
       {pace && (
-        <p className="text-xs mt-2.5 tabular-nums" style={{ color: "var(--color-faint)" }}>{pace}</p>
+        <p className="text-xs mt-2.5 tabular-nums" style={{ color: "var(--color-muted)" }}>{pace}</p>
       )}
       {/* ReadingGoal renders nothing off its own year or without an account. */}
       {goal && <div className="mt-3 empty:hidden">{goal}</div>}

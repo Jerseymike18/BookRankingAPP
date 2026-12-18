@@ -25,7 +25,7 @@ const FIELD: React.CSSProperties = {
   color: "var(--color-ink)",
 };
 
-/** `year` is the card's year; the goal only shows when it is this calendar year. */
+/** `year` is the strip's year; the goal only shows when it is this calendar year. */
 export default function ReadingGoal({ year: cardYear, totals }: { year: number; totals: YearTotals }) {
   const ro = useReadOnly();
   const [now] = useState(() => new Date());

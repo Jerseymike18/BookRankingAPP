@@ -13,8 +13,10 @@ import type { Book } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// The merged Stats + Rankings page: the books-per-year chart on top, which
-// filters the Fiction / Nonfiction / All rankings beneath it. The headline tiles and tier summary live on
+// The merged Stats + Rankings page: the Reading panel on top (a forest featured
+// card for the current read or Up Next, with a side column), the year at a
+// glance, then the books-per-year chart, which filters the Fiction /
+// Nonfiction / All rankings beneath it. The headline tiles and tier summary live on
 // /profile (StatsClient section="summary"); this page renders only the chart
 // (section="years"), so the leaderboard isn't rendered twice. The former
 // /rankings route redirects here (see next.config.ts), seeding the ranking

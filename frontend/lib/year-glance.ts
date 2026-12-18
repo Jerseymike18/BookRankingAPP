@@ -59,9 +59,11 @@ export function countDelta(cur: number, prev: number, prevYear: number): Delta |
   return { text: `${d > 0 ? "+" : MINUS}${Math.abs(d).toLocaleString()} on ${prevYear}`, dir: d > 0 ? "up" : "down" };
 }
 
-/** "−12% on 2025" — a total's change as a whole percent. */
+/** "−12% on 2025" — a total's change as a whole percent. Null when either
+ *  year has no total (a year of books with no word counts shows "—", not a
+ *  −100% drop). */
 export function percentDelta(cur: number, prev: number, prevYear: number): Delta | null {
-  if (prev <= 0) return null;
+  if (prev <= 0 || cur <= 0) return null;
   const pct = Math.round(((cur - prev) / prev) * 100);
   if (pct === 0) return same(prevYear);
   return { text: `${pct > 0 ? "+" : MINUS}${Math.abs(pct)}% on ${prevYear}`, dir: pct > 0 ? "up" : "down" };

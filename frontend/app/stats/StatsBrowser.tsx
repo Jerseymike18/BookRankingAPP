@@ -16,8 +16,10 @@ import YearGlance from "./YearGlance";
 import { biggestYearLine } from "@/lib/year-glance";
 
 /**
- * The /stats page body: the books-per-year chart on top, and the Rankings list
- * under it filtered by whatever part of the chart is selected — a bar segment
+ * The /stats page body: the latest year at a glance (YearGlance — four numbers,
+ * the reading pace and the goal), the books-per-year chart under it with a
+ * sentence headline, and the Rankings list under that, filtered by whatever
+ * part of the chart is selected — a bar segment
  * ("Fiction · 2025"), a year, or a track. The chart replaces the old Fiction /
  * Nonfiction / All toggle and year tabs on this page. Selection is view state
  * only (not persisted); ?type= still seeds the starting track.

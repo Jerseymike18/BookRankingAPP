@@ -48,6 +48,8 @@ describe("deltas", () => {
     expect(percentDelta(150, 100, 2025)).toEqual({ text: "+50% on 2025", dir: "up" });
     expect(percentDelta(1004, 1000, 2025)).toEqual({ text: "Same as 2025", dir: "same" });
     expect(percentDelta(10, 0, 2025)).toBeNull();
+    // No word counts this year: the tile shows "—", never a −100% drop.
+    expect(percentDelta(0, 100, 2025)).toBeNull();
   });
   it("states a score's change to two places", () => {
     expect(scoreDelta(7.72, 7.5, 2025)).toEqual({ text: "+0.22 on 2025", dir: "up" });

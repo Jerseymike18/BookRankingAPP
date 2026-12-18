@@ -1486,34 +1486,20 @@ select:not([multiple]):not([size]) {
 
 /* The featured reading card atop Stats (components/views/ReadingView.tsx):
    a .hero-card on forest — the book in your hands, or with nothing on the go
-   the head of Up Next — with its predicted score, the 80% band drawn on a
-   0–10 track, and its actions as light buttons. */
+   the head of Up Next — with its predicted score, the served 80% band (the
+   shared IntervalBar, tone="forest"), and its actions as light buttons. Every
+   control in it takes a light focus ring (sage is 2.2:1 on forest). */
 .featured-card { padding: 1.25rem; gap: 0.75rem; min-height: 0; }
 @media (min-width: 640px) { .featured-card { padding: 1.5rem 1.75rem; } }
-.featured-kicker {
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--color-on-forest-accent);
-}
-.featured-card .book-cover { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
-.featured-range {
-  position: relative; height: 6px; max-width: 26rem; border-radius: 3px;
-  background: color-mix(in srgb, var(--color-on-forest) 14%, transparent);
-}
-.featured-range-band {
-  position: absolute; top: 0; bottom: 0; border-radius: 3px;
-  background: color-mix(in srgb, var(--color-on-forest-accent) 55%, transparent);
-}
-.featured-range-dot {
-  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-  background: var(--color-on-forest); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
+.featured-card .hero-label { color: var(--color-on-forest-accent); opacity: 1; }
+.featured-card .book-cover { box-shadow: var(--shadow-card-hover); }
+.featured-card :focus-visible { outline: 2px solid var(--color-on-forest); outline-offset: 2px; }
 .featured-btn {
   display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 600;
   padding: 0.45rem 0.85rem; border-radius: 0.6rem; text-decoration: none;
   transition: background-color 150ms ease, opacity 150ms ease, transform 120ms ease;
 }
 .featured-btn:active:not(:disabled) { transform: scale(0.97); }
-.featured-btn:focus-visible { outline: 2px solid var(--color-on-forest); outline-offset: 2px; }
 .featured-btn.is-primary { background: var(--color-on-forest); color: var(--color-forest); }
 .featured-btn.is-primary:hover:not(:disabled) { opacity: 0.9; }
 .featured-btn.is-quiet {
@@ -1523,15 +1509,15 @@ select:not([multiple]):not([size]) {
 .featured-btn.is-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-forest) 10%, transparent); }
 .featured-btn.is-danger { background: var(--color-danger); color: var(--color-on-accent); }
 /* Several books at once: the shared view-mode pills, skinned for forest, a
-   long title cut short. */
+   long title cut short. Full on-forest text: the muted shade on the wash is
+   under 4.5:1 in dark theme. */
 .featured-picker .view-mode {
   display: inline-block; height: 1.9rem; line-height: 1.9rem; max-width: 13rem; padding: 0 0.8rem;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem;
-  color: var(--color-on-forest-muted); background: color-mix(in srgb, var(--color-on-forest) 10%, transparent);
+  color: var(--color-on-forest); background: color-mix(in srgb, var(--color-on-forest) 10%, transparent);
 }
 .featured-picker .view-mode:hover:not(.is-on) { background: color-mix(in srgb, var(--color-on-forest) 16%, transparent); }
 .featured-picker .view-mode.is-on { background: var(--color-on-forest); color: var(--color-forest); }
-.featured-picker .view-mode:focus-visible { outline: 2px solid var(--color-on-forest); outline-offset: 2px; }
 
 /* Top-three podium (components/Podium.tsx): #2 · #1 · #3, the first raised. */
 .podium {
@@ -1570,8 +1556,8 @@ select:not([multiple]):not([size]) {
 .podium-place.is-first .podium-cover { width: 88%; max-width: 8.5rem; }
 .podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
 /* The #1 is the one exceptional thing on a podium: a gold keyline round its
-   cover and a gold place number (direction A keeps gold for S+, the #1 and
-   records). */
+   cover (direction A keeps gold for S+, the #1 and records). Its place number
+   stays ink — it sits on the faded cover image, where gold ink drops under 3:1. */
 .podium-place.is-first .podium-cover .book-cover {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-gold), var(--shadow-card-hover);
 }
@@ -1594,7 +1580,7 @@ select:not([multiple]):not([size]) {
   line-height: 1;
   color: var(--color-muted);
 }
-.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-gold-ink); }
+.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-ink); }
 .podium-title {
   margin-top: 0.25rem;
   font-family: var(--font-display);
@@ -1684,6 +1670,13 @@ select:not([multiple]):not([size]) {
   box-shadow: 0 0 0 2px var(--color-surface);
   transform: translate(-50%, -50%);
 }
+/* The same bar on a forest fill (the Stats featured card). */
+.interval-track.is-forest { background: color-mix(in srgb, var(--color-on-forest) 14%, transparent); box-shadow: none; }
+.interval-track.is-forest .interval-band {
+  background: color-mix(in srgb, var(--color-on-forest-accent) 30%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-on-forest-accent);
+}
+.interval-track.is-forest .interval-point { background: var(--color-on-forest); box-shadow: 0 0 0 2px var(--color-forest); }
 
 /* Series cover stack (components/BookCover.tsx CoverStack): volume one in
    front, up to two more peeking out behind it. */
@@ -2256,17 +2249,18 @@ select:not([multiple]):not([size]) {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-rule); border-radius: 3px; }
 
-/* Nav menus (components/Nav.tsx): a section's pages as rows — name, one-line
-   description, a check on the current page. */
-/* The desktop bar (components/Nav.tsx DesktopNav), direction A: forest, with
-   light tabs. Its dropdown menus are surface cards, so they keep the app's
-   own focus ring. */
+/* The desktop bar (components/Nav.tsx DesktopTopBar), direction A: forest,
+   with light tabs. Only the controls sitting on the forest take the light
+   focus ring; the dropdown menus and the predict-job pill are light surfaces
+   and keep the app's own sage one. */
 .app-bar { background: var(--color-forest); }
 .app-bar-tab { color: var(--color-on-forest-muted); }
 .app-bar-tab:hover { color: var(--color-on-forest); background: color-mix(in srgb, var(--color-on-forest) 8%, transparent); }
 .app-bar-tab.is-on { color: var(--color-on-forest); background: color-mix(in srgb, var(--color-on-forest) 14%, transparent); }
-.app-bar :focus-visible { outline-color: var(--color-on-forest); }
-.app-bar .nav-menu :focus-visible { outline-color: var(--color-sage); }
+.app-bar-tab:focus-visible, .app-bar-link:focus-visible { outline: 2px solid var(--color-on-forest); outline-offset: 2px; }
+
+/* Nav menus (components/Nav.tsx): a section's pages as rows — name, one-line
+   description, a check on the current page. */
 .nav-row { color: var(--color-ink); transition: background-color 0.15s ease; }
 @media (hover: hover) { .nav-row:hover { background: var(--color-surface-2); } }
 .nav-row[aria-current="page"] { background: var(--color-sage-light); }

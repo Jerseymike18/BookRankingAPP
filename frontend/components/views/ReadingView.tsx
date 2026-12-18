@@ -17,13 +17,15 @@ import { MidBookReviews } from "@/components/MidBookReviews";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ViewModeButtons } from "@/components/Switches";
 import BookCover, { CoverScore } from "@/components/BookCover";
+import IntervalBar from "@/components/IntervalBar";
 import { useCoverTint } from "@/lib/cover-tint";
 
 /* ── Side cards ───────────────────────────────────────────────────────────
    Compact on purpose: cover, title, author · genre, series, rank. Each card
    is washed with its own cover's colour (the sanctioned cover tint). They sit
    in the column beside the featured card: Last Read, then Reading Next — or,
-   while the featured card shows Up Next, the year's best book in gold. */
+   while the featured card shows Up Next, the year's best book in gold (plain
+   ivory, untinted, so its gold-ink label holds 4.9:1). */
 
 function SlotCard({
   label,
@@ -43,7 +45,8 @@ function SlotCard({
   /** Makes the card tappable (opens the book's sheet). */
   onTap?: () => void;
 }) {
-  const tint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
+  const coverTint = useCoverTint(slot?.title ?? "", slot?.author ?? "");
+  const tint = accent === "gold" ? null : coverTint;
   const cardStyle = {
     background: tint
       ? `linear-gradient(90deg, color-mix(in srgb, ${tint} var(--tint-row), var(--color-surface)), var(--color-surface) 100%)`
@@ -80,7 +83,7 @@ function SlotCard({
       {...(onTap && {
         role: "button",
         tabIndex: 0,
-        "aria-label": `Open ${slot.title}`,
+        "aria-label": `${label}: ${slot.title}`,
         onClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest("a")) onTap(); },
         onKeyDown: (e: React.KeyboardEvent) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); }
@@ -132,8 +135,6 @@ function SlotCard({
    the viewer. No cover tint: the forest is the card's colour. */
 
 const ON_FOREST_MUTED = { color: "var(--color-on-forest-muted)" } as const;
-/** A score's place on the 0–10 track, as a percentage. */
-const onTrack = (v: number) => Math.min(100, Math.max(0, v * 10));
 
 function FeaturedCard({
   kind,
@@ -182,7 +183,7 @@ function FeaturedCard({
           <BookCover title={slot.title} author={slot.author} className="w-20 lg:w-28 flex-shrink-0" />
           <div className="min-w-0 flex-1 flex flex-col gap-3">
             <div className="min-w-0">
-              <p className="featured-kicker">{kicker}</p>
+              <p className="hero-label">{kicker}</p>
               <p className="font-display text-xl sm:text-2xl lg:text-3xl font-semibold leading-tight mt-1.5 line-clamp-3">
                 {slot.title}
               </p>
@@ -204,7 +205,7 @@ function FeaturedCard({
         </div>
       ) : (
         <div>
-          <p className="featured-kicker">{kicker}</p>
+          <p className="hero-label">{kicker}</p>
           <p className="font-display text-xl sm:text-2xl font-semibold leading-tight mt-1.5">
             Pick your next book from To-Read.
           </p>
@@ -240,12 +241,10 @@ function FeaturedScore({ slot }: { slot: StatusSlot }) {
         </span>
       </p>
       {lo != null && hi != null && (
-        <div className="mt-3">
-          <div className="featured-range" role="img" aria-label={`80% likely between ${lo.toFixed(2)} and ${hi.toFixed(2)}`}>
-            <span className="featured-range-band" style={{ left: `${onTrack(lo)}%`, width: `${onTrack(hi) - onTrack(lo)}%` }} />
-            <span className="featured-range-dot" style={{ left: `${onTrack(slot.wa)}%` }} />
-          </div>
-          <p className="text-xs mt-2 tabular-nums" style={ON_FOREST_MUTED}>
+        <div className="mt-3 max-w-sm">
+          {/* The shared bar (5–10, as on Predict), so a band looks the same everywhere. */}
+          <IntervalBar point={slot.wa} low={lo} high={hi} tone="forest" />
+          <p className="text-xs mt-1 tabular-nums" style={ON_FOREST_MUTED}>
             80% range {lo.toFixed(2)}–{hi.toFixed(2)}
             {slot.interval_label ? ` · ${slot.interval_label}` : ""}
             {slot.interval_stale ? " · stale" : ""}

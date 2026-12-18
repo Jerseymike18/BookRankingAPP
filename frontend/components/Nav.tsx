@@ -101,7 +101,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 function Wordmark() {
   return (
-    <Link href="/" className="no-underline">
+    <Link href="/" className="app-bar-link no-underline rounded-md">
       <span
         className="font-display text-xl font-semibold leading-none"
         style={{ color: "var(--color-on-forest)" }}
@@ -686,7 +686,7 @@ export function DesktopTopBar() {
         <div className="max-w-5xl mx-auto px-8">
           <button
             onClick={() => router.back()}
-            className="-ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"
+            className="app-bar-link -ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"
             style={{ color: "var(--color-on-forest)" }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
