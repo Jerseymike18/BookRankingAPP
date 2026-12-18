@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–06 complete locally. Continue on `dev/visual-polish` at implementation `2bd7054`, based on GitHub main `a260855`. Retained Claude’s forest design and year tiles. Row 06 adds guided Predict examples, processed counts, server tiers and an expandable score explanation. Next is row 07, book detail consolidation (brief 18). No push or deployment from this branch. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 complete locally. Continue on `dev/visual-polish` at implementation `a80ecf8`, based on GitHub main `a260855`. Retained Claude’s forest design and year tiles. Row 06 adds guided Predict examples, processed counts, server tiers and an expandable score explanation. Row 07 unifies book details and groups the available actions. Next is row 08, To-Read toolbar and layout (brief 13). No push or deployment from this branch. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -35,7 +35,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 04 | Covers and fallback artwork | 8 | Very high | Medium | [x] | [ ] | [ ] |
 | 05 | Scores and tiers | 9–10 | Very high | Medium | [x] | [ ] | [ ] |
 | 06 | Predict and result presentation | 15–17 | Very high | High | [x] | [ ] | [ ] |
-| 07 | Book detail consolidation | 18 | High | Medium | [ ] | [ ] | [ ] |
+| 07 | Book detail consolidation | 18 | High | Medium | [x] | [ ] | [ ] |
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [ ] | [ ] | [ ] |
 | 09 | Comparisons | 19 | High | Medium | [ ] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
@@ -307,4 +307,6 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
   - 243 tests, TypeScript, constraint lint and showcase Webpack build passed using local fonts. Chromium checked ranking alignment and overflow in both themes at 320, 390, 768 and 1366 px, rated and predicted sheets, and two predicted comparison scores. No physical device or production checks. No push or deployment. Next review Predict and result presentation.
 - 2026-12-18 · Row 06 (briefs 15–17) · `2bd7054` on local `dev/visual-polish`. The three request guides change examples and prompts without rewriting drafts. The original discovery, score and save flow remains. Counts now say processed because skips and failures also advance the counter. Results show the server tier using fiction WA or nonfiction total average, expected rank, confirmed saves, stale calibration and Why this score? Older responses without tiers remain usable.
   - 243 frontend tests, 10 prediction speed tests, 43 re-prediction checks and 2 new tier tests passed. TypeScript, constraint lint and showcase Webpack build passed with local fonts. Chromium checked restored results on both shelves at 320, 390, 768 and 1366 px in both themes with reduced motion. Simulated a two-book run with a pending score, one successful save and one failed prediction. No paid research, live saves, physical device checks, push or deployment. Next consolidate book details.
+- 2026-12-18 · Row 07 (brief 18) · `a80ecf8` on local `dev/visual-polish`. Grouped eligible actions and moved series, rank and interval information into the shared header. Search reuses the To-Read sheet. Predict keeps neighboring books without a second copy of the selected result. Overview, Scores and private History sections keep existing editors and privacy checks. Prediction breakdown contains the detailed arithmetic.
+  - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium checked Jade Legacy on personal and read-only data at 320, 390, 768 and 1366 px in both themes, including compare and return with filter retained. Checked private history visibility, search and a simulated multi-book Predict result with stale calibration. Personal and showcase snapshots have different scores and ranks. Live cover and page lookups were unavailable. No physical device checks, push or deployment. Next review the To-Read toolbar and layout.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
