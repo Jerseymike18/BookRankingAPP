@@ -37,9 +37,9 @@ permissions:
 
 jobs:
   frontend-tests:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
-      - uses: actions/checkout@v4
+      - uses: useblacksmith/checkout@v1
         with:
           # Enough history to diff this push against its base. Shallow clones
           # cannot see `github.event.before`, and a missing base makes the
