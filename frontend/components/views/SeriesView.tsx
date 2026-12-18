@@ -245,6 +245,7 @@ function ScoreBreakdown({
           series={s.series}
           volume={unreadSheet.num}
           score={unreadSheet.wa != null ? unreadSheet.wa.toFixed(2) : "—"}
+          predicted
           scoreLabel="Predicted WA"
           kicker="To read"
           facts={[seriesLabel(s.series, unreadSheet.num), s.genre]}

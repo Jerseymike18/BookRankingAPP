@@ -1011,6 +1011,7 @@ function ScoredCard({
           title={result.title}
           author={result.author}
           score={primaryScore.toFixed(2)}
+          predicted
           scoreLabel={kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
           kicker={saved ? "Saved to To-Read" : "Prediction"}
           facts={[

@@ -1160,7 +1160,7 @@ function BookMobileList<T>({
           series={openItem.book.series}
           volume={openItem.book.series_number}
           score={primaryScore(openItem.book).toFixed(2)}
-          scoreLabel="WA"
+          scoreLabel="Rated WA"
           badgeStyle={{ background: fillOf(openItem), color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" }}
           kicker={`Ranked #${openItem.book.rank}${typeLabel ? ` · ${openItem.kind === "nonfiction" ? "Nonfiction" : "Fiction"}` : ""}`}
           tier={openTier?.tier}
@@ -1225,7 +1225,9 @@ function BookMobileList<T>({
                   type="button"
                   onClick={() => setExpandedKey(isExpanded ? null : key)}
                   aria-haspopup="dialog"
-                  className="app-row w-full flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5 text-left"
+                  data-tier={tierCls ? tierPos?.tier : undefined}
+                  data-top-ten={podiumCol?.key === primaryKey && i + skip < 10 || undefined}
+                  className="ranking-row app-row w-full flex items-center gap-2 sm:gap-3 pl-2 pr-3 py-2.5 text-left"
                 >
                   <span className={`rank-num${podium && i + skip < 3 ? " is-podium" : ""}`}>{i + skip + 1}</span>
                   <CoverScore
@@ -1278,7 +1280,7 @@ function BookMobileList<T>({
                   )}
                   <svg
                     width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-                    className="shrink-0 hidden sm:block"
+                    className="shrink-0 hidden sm:block order-last"
                     style={{
                       color: "var(--color-faint)",
                     }}

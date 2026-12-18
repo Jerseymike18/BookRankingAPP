@@ -299,6 +299,7 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
       series={slot.series}
       volume={slot.series_number}
       score={slot.wa != null ? slot.wa.toFixed(2) : "—"}
+      predicted
       scoreLabel="Predicted WA"
       kicker={slot.rank != null ? `${lead} · predicted #${slot.rank} of ${slot.total}` : lead}
       facts={[

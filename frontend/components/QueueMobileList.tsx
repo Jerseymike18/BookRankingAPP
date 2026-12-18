@@ -121,6 +121,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                 type="button"
                 onClick={() => onToggle(rec.title)}
                 aria-haspopup="dialog"
+                data-predicted="true"
                 className="app-row w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 text-left"
               >
                 <span className={`rank-num${podium && i < 3 ? " is-podium" : ""}`}>{i + 1}</span>
@@ -151,6 +152,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                       <span className="sm:hidden">{` · ${rec.genre}`}</span>
                     )}
                   </span>
+                  {rec.wa != null && <span className="sr-only">Predicted WA</span>}
                   {(rec.pages || interval?.(item)) && (
                     <span className="block text-[11px] mt-0.5 tabular-nums" style={{ color: "var(--color-faint)" }}>
                       {[pagesLabel(rec.pages), interval?.(item) ? `80% range ${interval(item)}` : null]
@@ -217,6 +219,7 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
       series={r.series}
       volume={r.series_number}
       score={r.wa != null ? r.wa.toFixed(2) : "—"}
+      predicted
       scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
       badgeStyle={tierCircleStyle(r)}
       kicker="To read"

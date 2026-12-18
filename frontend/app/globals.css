@@ -2293,3 +2293,40 @@ select:not([multiple]):not([size]) {
 .nav-menu { animation: nav-menu-in 0.14s ease-out; transform-origin: top right; }
 @keyframes nav-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 :root[data-motion="reduce"] .nav-menu { animation: none; }
+
+/* Keep the jacket badge on phones. With room, align the same score in
+   a trailing column, after any secondary sort value. */
+@media (min-width: 48rem) {
+  .ranking-row .cover-score { display: contents; }
+  .ranking-row .cover-score > .book-cover { width: 3.5rem; flex: none; }
+  .ranking-row .cover-score .wa-badge.cover-score-badge {
+    position: static;
+    order: 1;
+    width: 3rem;
+    height: 3rem;
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.ranking-row[data-top-ten] .rank-num {
+  color: var(--color-gold-ink);
+  text-decoration: underline var(--color-gold) 2px;
+  text-underline-offset: .32em;
+}
+.ranking-row[data-tier="S+"] { box-shadow: inset 3px 0 var(--color-gold); }
+.tier-tag[data-tier="S+"], .tier-wall-item.is-xl {
+  box-shadow: 0 0 0 1px var(--color-surface), 0 0 0 2px var(--color-gold);
+}
+[data-predicted] .wa-badge {
+  outline: 1px dashed var(--color-ink);
+  outline-offset: 2px;
+}
+.comparison-score {
+  width: min(100%, 9rem);
+  padding: .35rem .125rem;
+  border-block: 1px solid var(--color-sage);
+  font-size: .75rem;
+  color: var(--color-muted);
+}
+.comparison-score strong { color: var(--color-ink); }
+.comparison-score[data-predicted] { border-block-style: dashed; }

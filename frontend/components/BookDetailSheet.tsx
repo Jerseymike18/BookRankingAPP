@@ -43,6 +43,7 @@ export default function BookDetailSheet({
   volume,
   score,
   scoreLabel,
+  predicted = false,
   badgeStyle,
   kicker,
   tier,
@@ -63,6 +64,7 @@ export default function BookDetailSheet({
   score: string;
   /** What the score is: "WA", "Predicted WA", "Total avg". */
   scoreLabel: string;
+  predicted?: boolean;
   badgeStyle?: React.CSSProperties;
   /** Small line above the title, e.g. "#3 of 128" or "#12 to read". */
   kicker?: string;
@@ -100,6 +102,7 @@ export default function BookDetailSheet({
       <>
       <div
         ref={heroRef}
+        data-predicted={predicted || undefined}
         className="detail-hero detail-hero-tinted"
         style={{
           background: tint
@@ -403,7 +406,7 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       series={b.series}
       volume={b.series_number}
       score={wa != null ? wa.toFixed(2) : "—"}
-      scoreLabel="WA"
+      scoreLabel="Rated WA"
       badgeStyle={b.tierFill ? { background: b.tierFill, color: "var(--color-on-accent)", textShadow: "0 1px 2px rgba(0, 0, 0, 0.3)" } : undefined}
       kicker={b.rank != null ? `Ranked #${b.rank}` : undefined}
       tier={b.tier}

@@ -221,6 +221,7 @@ export default function SearchOverlay() {
           title={toReadSheet.title}
           author={toReadSheet.author}
           score={toReadSheet.wa != null ? toReadSheet.wa.toFixed(2) : "—"}
+          predicted
           scoreLabel="Predicted WA"
           kicker="To read"
           facts={[

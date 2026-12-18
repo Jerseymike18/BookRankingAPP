@@ -180,7 +180,7 @@ export function CoverScore({
  *  on every fill — see globals.css). Only for SERVER tiers; never a guessed band. */
 export function TierTag({ tier, fill }: { tier: string; fill: string }) {
   return (
-    <span className="tier-tag" style={{ background: fill }}>
+    <span className="tier-tag" data-tier={tier} style={{ background: fill }}>
       {tier}
     </span>
   );

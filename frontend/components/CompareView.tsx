@@ -2,7 +2,8 @@
 
 import QueueAction from "./QueueAction";
 import { useMemo, useState } from "react";
-import { CoverScore } from "@/components/BookCover";
+import { useFmtScore } from "@/lib/use-appearance";
+import BookCover from "@/components/BookCover";
 import { compareBooks, EVEN, type Side } from "@/lib/compare";
 import { componentLabel } from "@/lib/format";
 import { genreHasWorldbuilding, useWorldbuildingGenres, WB_CATEGORY } from "@/lib/worldbuilding";
@@ -138,13 +139,18 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
     () => compareBooks(a, b, order, (bk, cat) => cat !== WB_CATEGORY || genreHasWorldbuilding(bk.genre, wb, kind)),
     [a, b, order, wb, kind],
   );
+  const fmt = useFmtScore();
   const outlook = tradeoff(a, b);
   const scoredCats = c.leads.a + c.leads.b + c.leads.even;
   const ahead = Math.abs(c.waDiff) < EVEN ? null : c.waDiff > 0 ? a : b;
 
   const head = (bk: Book) => (
     <div className="min-w-0 flex-1 flex flex-col items-center text-center gap-1.5">
-      <CoverScore title={bk.title} author={bk.author} series={bk.series} volume={bk.series_number} score={bk.wa.toFixed(2)} className="w-16" />
+      <BookCover title={bk.title} author={bk.author} series={bk.series} volume={bk.series_number} className="w-16" />
+      <div className="comparison-score" data-predicted={bk.prediction ? true : undefined}>
+        <strong className="block text-2xl font-display tabular-nums">{fmt(bk.wa)}</strong>
+        {bk.prediction ? "Predicted WA" : "Rated WA"}
+      </div>
       <span className="font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{bk.title}</span>
       <span className="text-xs" style={{ color: "var(--color-muted)" }}>{bk.prediction && "Predicted "}#{bk.rank} · {bk.genre}</span>
       {bk.prediction && (
