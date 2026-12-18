@@ -5,13 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import BookCover from "@/components/BookCover";
-import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
+import { QueueBookSheet, type QueueRec } from "@/components/QueueMobileList";
+import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import Glyph from "@/components/Glyph";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { fetchBooks, fetchNonfictionReadQueue, fetchReadQueue } from "@/lib/api";
 import { isChromeless } from "@/components/nav-config";
 import { searchItems } from "@/lib/search";
-import { seriesLabel } from "@/lib/format";
 import type { Book, BookKind } from "@/lib/types";
 
 /**
@@ -29,8 +29,7 @@ export function openSearch() {
 
 type Hit =
   | { type: "read"; kind: BookKind; title: string; author: string; series: string | null; book: Book }
-  | { type: "toread"; kind: BookKind; title: string; author: string; series: string | null;
-      genre: string; wa: number | null; series_number: number | null };
+  | ({ type: "toread"; kind: BookKind } & QueueRec);
 
 let libraryPromise: Promise<Hit[]> | null = null;
 function loadLibrary(): Promise<Hit[]> {
@@ -46,6 +45,10 @@ function loadLibrary(): Promise<Hit[]> {
       ).then((recs) => recs.map((r): Hit => ({
         type: "toread", kind, title: r.title, author: r.author, series: r.series || null,
         genre: r.genre, wa: r.wa ?? null, series_number: r.series_number,
+        tier: r.tier, tier_index: r.tier_index, tier_count: r.tier_count,
+        predicted_rank: r.predicted_rank, pages: r.pages, words: r.words,
+        wa_low: r.wa_low, wa_high: r.wa_high, interval_label: r.interval_label,
+        interval_stale: "interval_stale" in r ? r.interval_stale : undefined,
       }))).catch(() => [] as Hit[]);
     libraryPromise = Promise.all([read("fiction"), read("nonfiction"), toRead("fiction"), toRead("nonfiction")])
       .then((parts) => parts.flat());
@@ -216,18 +219,9 @@ export default function SearchOverlay() {
       {overlay && createPortal(overlay, document.body)}
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
       {toReadSheet && (
-        <BookDetailSheet
+        <QueueBookSheet
           kind={toReadSheet.kind}
-          title={toReadSheet.title}
-          author={toReadSheet.author}
-          score={toReadSheet.wa != null ? toReadSheet.wa.toFixed(2) : "—"}
-          predicted
-          scoreLabel="Predicted WA"
-          kicker="To read"
-          facts={[
-            toReadSheet.genre,
-            toReadSheet.series ? seriesLabel(toReadSheet.series, toReadSheet.series_number) : null,
-          ]}
+          item={{ rec: toReadSheet }}
           onClose={() => setToReadSheet(null)}
         />
       )}

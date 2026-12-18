@@ -20,7 +20,7 @@ import Glyph from "@/components/Glyph";
 import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
-import { componentLabel, seriesLabel } from "@/lib/format";
+import { componentLabel } from "@/lib/format";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import BookCover from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
@@ -824,40 +824,43 @@ function ScoredCard({
       )}
       {/* The reveal: the score counts up, the served 80% band draws out
           from it, and (fiction) the two books it would sit between. */}
-      <div className="predict-reveal prediction-summary">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          {result.tier && tierClass && (
-            <span>Predicted tier <TierTag tier={result.tier} fill={tierBadgeFill(tierClass, 0, 1)} /></span>
-          )}
-          {result.rank > 0 && <span>Expected rank #{result.rank}{result.total > 0 && ` of ${result.total}`}</span>}
-          {saved && <span className="text-(--color-sage)">Saved to To-Read</span>}
-        </div>
-        <div className="flex items-end gap-3">
-          <span className="predict-reveal-score">
-            <CountUp text={primaryScore.toFixed(2)} />
-          </span>
-          <span className="text-xs leading-snug pb-1" style={{ color: "var(--color-muted)" }}>
-            {kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
-            {hasBand && kind === "fiction" && (
-              <>
-                <br />
-                <span className="tabular-nums">80% range {result.wa_low!.toFixed(2)}–{result.wa_high!.toFixed(2)}</span>
-              </>
+      {!asSheet && (
+        <div className="predict-reveal prediction-summary">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            {result.tier && tierClass && (
+              <span>Predicted tier <TierTag tier={result.tier} fill={tierBadgeFill(tierClass, 0, 1)} /></span>
             )}
-          </span>
+            {result.rank > 0 && <span>Expected rank #{result.rank}{result.total > 0 && ` of ${result.total}`}</span>}
+            {saved && <span className="text-(--color-sage)">Saved to To-Read</span>}
+          </div>
+          <div className="flex items-end gap-3">
+            <span className="predict-reveal-score">
+              <CountUp text={primaryScore.toFixed(2)} />
+            </span>
+            <span className="text-xs leading-snug pb-1" style={{ color: "var(--color-muted)" }}>
+              {kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
+              {hasBand && kind === "fiction" && (
+                <>
+                  <br />
+                  <span className="tabular-nums">80% range {result.wa_low!.toFixed(2)}–{result.wa_high!.toFixed(2)}</span>
+                </>
+              )}
+            </span>
+          </div>
+          {/* Empirical 80% interval from LOO residuals at this data density. */}
+          {hasBand && (result.stale || result.bucket_label || result.pooled) && (
+            <p className="text-xs text-(--color-muted)">
+              {[result.stale && "Stale calibration", result.bucket_label, result.pooled && "Pooled range"].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
         </div>
-        {/* Empirical 80% interval from LOO residuals at this data density. */}
-        {hasBand && (result.stale || result.bucket_label || result.pooled) && (
-          <p className="text-xs text-(--color-muted)">
-            {[result.stale && "Stale calibration", result.bucket_label, result.pooled && "Pooled range"].filter(Boolean).join(" · ")}
-          </p>
-        )}
-        {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
-      </div>
-      {landing && <LandingLadder predicted title={result.title} author={result.author} standing={landing} />}
+      )}
+      {asSheet && hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
+      {landing && <LandingLadder neighboursOnly={asSheet} predicted title={result.title} author={result.author} standing={landing} />}
 
       <div className="flex items-center gap-3 text-sm flex-wrap">
-        {result.words && (
+        {!asSheet && !!result.words && (
           <span style={{ color: "var(--color-muted)" }}>
             ~{result.words.toLocaleString()} words
           </span>
@@ -1038,10 +1041,17 @@ function ScoredCard({
           volume={result.series_number}
           predicted
           scoreLabel={kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
-          kicker={saved ? "Saved to To-Read" : "Prediction"}
+          kicker={[saved ? "Saved to To-Read" : "Prediction", result.rank > 0 &&
+            `Expected rank #${result.rank}${result.total > 0 ? ` of ${result.total}` : ""}`].filter(Boolean).join(" · ")}
+          tier={result.tier ?? undefined}
+          tierFill={tierClass ? tierBadgeFill(tierClass, 0, 1) : undefined}
+          range={hasBand ? {
+            text: `${result.wa_low!.toFixed(2)}–${result.wa_high!.toFixed(2)}`,
+            basis: [result.bucket_label, result.pooled && "Pooled range"].filter(Boolean).join(" · "),
+            stale: result.stale,
+          } : undefined}
           facts={[
             result.genre,
-            result.series ? seriesLabel(result.series, result.series_number) : null,
             result.words ? `${Math.round(result.words / 1000)}k words` : null,
           ]}
           onClose={() => setOpen(false)}

@@ -49,6 +49,8 @@ export default function BookDetailSheet({
   tier,
   tierFill,
   facts,
+  actions,
+  range,
   onClose,
   children,
   related,
@@ -70,7 +72,9 @@ export default function BookDetailSheet({
   kicker?: string;
   tier?: string;
   tierFill?: string;
-  /** Short facts shown as chips: genre, series, length, year read. */
+  actions?: React.ReactNode;
+  range?: { text: string; basis?: string; stale?: boolean; directional?: boolean };
+  /** Series comes from the jacket metadata, shared by every entry point. */
   facts: (string | null | undefined)[];
   onClose: () => void;
   children?: React.ReactNode;
@@ -82,6 +86,8 @@ export default function BookDetailSheet({
    *  the sheet's body for a head-to-head with another book on that shelf. */
   compare?: { book: ComparisonBook; library: ComparisonBook[] };
 }) {
+  const chips = [...new Set([seriesLabel(series, volume), ...facts].filter(Boolean))];
+  const canCompare = compare && compare.library.length > 1;
   const tint = useCoverTint(title, author);
   const readOnly = useReadOnly();
   // Which book the head-to-head is open for — a shelf swap to another book
@@ -129,38 +135,50 @@ export default function BookDetailSheet({
               )}
             </span>
           </div>
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {facts.filter(Boolean).map((f) => (
-              <span key={f} className="genre-chip">{f}</span>
-            ))}
+        </div>
+        {range && (
+          <p className="detail-range">
+            <strong>{range.directional ? "Directional range" : "80% range"} {range.text}</strong>
+            {range.basis && <span> · {range.basis}</span>}
+            {range.stale && <span> · Stale calibration</span>}
+          </p>
+        )}
+        {chips.length > 0 && (
+          <div className="detail-facts">
+            {chips.map((f) => <span key={f} className="genre-chip">{f}</span>)}
           </div>
-          {compare && compare.library.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setComparingFor(title)}
-              className="btn-quiet text-xs px-2 py-1 rounded-lg mt-3 -ml-2"
-            >
+        )}
+      </div>
+      {(actions || canCompare || (finished && !readOnly)) && (
+        <div className="detail-actions" role="group" aria-label="Book actions">
+          {actions}
+          {canCompare && (
+            <button type="button" onClick={() => setComparingFor(title)}
+              className="btn-quiet text-xs font-semibold px-2 rounded-lg">
               Compare with another book
             </button>
           )}
-          {/* Finished books only. */}
-          {finished && (
-            <div className="mt-1 -ml-2">
-              <ShareLinkButton path={(h) => sharePath.book(h, kind, title)} title={title} label="Share this book" />
-            </div>
-          )}
+          {finished && <ShareLinkButton path={(h) => sharePath.book(h, kind, title)} title={title} label="Share this book" />}
         </div>
-      </div>
+      )}
 
-      {/* Finished books only, and never on a read-only view.
-          Above the scores, so the dates are in view when the sheet opens. */}
-      {finished && kind === "fiction" && !readOnly && <ForecastHistory key={title} book={compare.book} />}
-      {finished && !readOnly && <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />}
+      {finished && !readOnly && (
+        <section className="detail-section">
+          <h3>History</h3>
+          <ReadingDatesEditor key={`dates:${kind}:${title}`} kind={kind} book={compare.book} />
+          {kind === "fiction" && <ForecastHistory key={title} book={compare.book} />}
+          <ReadHistory key={`history:${kind}:${title}`} kind={kind} book={compare.book} />
+        </section>
+      )}
 
-      {children && <div className="detail-body">{children}</div>}
+      {children && (
+        <section className="detail-section">
+          <h3>{predicted ? "Overview" : "Scores"}</h3>
+          <div className="detail-body">{children}</div>
+        </section>
+      )}
 
       {finished && !readOnly && <NotesEditor key={`notes:${kind}:${title}`} kind={kind} title={title} />}
-      {finished && <ReadHistory key={`history:${kind}:${title}`} kind={kind} book={compare.book} />}
 
       {related && <RelatedShelves title={title} author={author} related={related} onOpen={onOpenRelated} />}
 
@@ -413,7 +431,6 @@ export function LibraryBookSheet({ book: initial, onClose }: { book: SheetBook; 
       tierFill={b.tierFill}
       facts={[
         b.genre ? genreChipLabel(b.genre, genreRank.get(b.title)) : null,
-        b.series ? seriesLabel(b.series, b.series_number ?? null) : null,
         b.words ? `${Math.round(b.words / 1000)}k words` : null,
         pagesLabel(b.pages ?? found?.pages),
         b.year_read ? `Read ${b.year_read}` : null,

@@ -32,6 +32,11 @@ export type QueueRec = {
   series_number?: number | string | null;
   genre: string;
   wa: number | null;
+  predicted_rank?: number | null;
+  interval_label?: string;
+  interval_stale?: boolean;
+  wa_low?: number;
+  wa_high?: number;
   /** Server-banded tier the predicted score would take today (colours the circle). */
   tier?: string;
   tier_index?: number;
@@ -146,7 +151,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
                     {positions?.has(rec.title.trim().toLowerCase()) && <strong>Up Next #{positions.get(rec.title.trim().toLowerCase())} · </strong>}
                     {rec.author}
                     {rec.series ? (
-                      ` · ${seriesLabel(rec.series, rec.series_number as never)}`
+                      ` · ${seriesLabel(rec.series, rec.series_number)}`
                     ) : (
                       // Wider screens show the genre chip at the row's end; don't say it twice.
                       <span className="sm:hidden">{` · ${rec.genre}`}</span>
@@ -201,7 +206,7 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
   item: I;
   interval?: (item: I) => string | null;
   onClose: () => void;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const r = item.rec;
   const positions = useContext(QueuePositions);
@@ -209,7 +214,8 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
   const library = useMemo(() => shelf(), [shelf]);
   const book = library.find(b => b.title === r.title);
   const cls = r.tier ? tierSpineClass(r.tier) : undefined;
-  const range = interval?.(item);
+  const range = interval?.(item) ?? (r.wa_low != null && r.wa_high != null
+    ? `${r.wa_low.toFixed(2)}–${r.wa_high.toFixed(2)}` : null);
   return (
     <BookDetailSheet
       compare={book ? { book, library } : undefined}
@@ -220,25 +226,25 @@ export function QueueBookSheet<R extends QueueRec, I extends { rec: R }>({
       volume={r.series_number}
       score={r.wa != null ? r.wa.toFixed(2) : "—"}
       predicted
-      scoreLabel={range ? `Predicted WA · 80% range ${range}` : "Predicted WA"}
+      scoreLabel="Predicted WA"
+      range={range ? { text: range, basis: r.interval_label, stale: r.interval_stale, directional: kind === "nonfiction" } : undefined}
       badgeStyle={tierCircleStyle(r)}
-      kicker="To read"
+      kicker={r.predicted_rank ? `To read · predicted #${r.predicted_rank}` : "To read"}
       tier={cls ? r.tier : undefined}
       tierFill={cls ? tierBadgeFill(cls, r.tier_index ?? 0, r.tier_count ?? 1) : undefined}
       facts={[
         r.genre,
-        r.series ? seriesLabel(r.series, r.series_number as never) : null,
         r.words ? `${Math.round(r.words / 1000)}k words` : null,
         pagesLabel(r.pages),
       ]}
       onClose={onClose}
-    >
-      {positions && (
-        <div className="flex items-center gap-3 px-4 py-2">
+      actions={positions && (
+        <>
           <QueueAction key={r.title} title={r.title} kind={kind} />
-          <Link className="btn-quiet text-xs font-semibold px-2 py-3" href={rankHref(r, kind)}>Rank it</Link>
-        </div>
+          <Link className="btn-quiet rounded-lg text-xs font-semibold px-2 py-3" href={rankHref(r, kind)}>Rank it</Link>
+        </>
       )}
+    >
       {children}
     </BookDetailSheet>
   );

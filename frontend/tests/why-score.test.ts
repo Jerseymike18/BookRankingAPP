@@ -14,7 +14,7 @@ const why = {
 describe("whyView", () => {
   it("gives a verdict against the genre average", () => {
     const v = whyView(why, "Epic Fantasy", 8.313)!;
-    expect(v.verdict).toBe("Predicted 8.31 — 0.21 above your usual Epic Fantasy book.");
+    expect(v.verdict).toBe("0.21 above your usual Epic Fantasy book.");
     expect(v.gap).toBe("+0.21");
     expect(v.start).toEqual({ label: "Your usual Epic Fantasy (60 books)", value: "8.10" });
     expect(v.total).toBe("8.31");
@@ -28,7 +28,7 @@ describe("whyView", () => {
   });
   it("calls a near-zero gap in line", () => {
     const v = whyView({ ...why, parts: { Story: 0.01 } }, "Epic Fantasy", 8.12)!;
-    expect(v.verdict).toBe("Predicted 8.12 — right in line with your usual Epic Fantasy book.");
+    expect(v.verdict).toBe("Right in line with your usual Epic Fantasy book.");
     expect(v.reason).toBeNull();
   });
   it("orders pulls by size, drops tiny ones and carries the two averages", () => {
@@ -45,6 +45,7 @@ describe("whyView", () => {
     expect(v.start).toBeNull();
     expect(v.pulls).toEqual([]);
     expect(v.verdict).toMatch(/haven't rated a Horror book/);
+    expect(v.verdict).not.toContain(v.total);
     expect(v.notes).toEqual(["You haven't read this author yet."]);
   });
   it("flags a thin genre average", () => {

@@ -5,11 +5,11 @@
  */
 export function seriesLabel(
   series: string | null | undefined,
-  seriesNumber: number | null | undefined,
+  seriesNumber: number | string | null | undefined,
 ): string {
   const name = (series ?? "").trim();
   if (!name) return "";
-  if (seriesNumber == null) return name;
+  if (seriesNumber == null || seriesNumber === "") return name;
   return `${name} #${seriesNumber}`;
 }
 

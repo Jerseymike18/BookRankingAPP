@@ -15,16 +15,27 @@ export function LandingLadder({
   author,
   standing,
   predicted = false,
+  neighboursOnly = false,
 }: {
   title: string;
   author: string;
   standing: BookStanding;
   /** A prediction, not a save: "Would land around #N". */
   predicted?: boolean;
+  neighboursOnly?: boolean;
 }) {
   const fmt = useFmtScore();
   const { above, below, rank, of, tier } = standing;
   if (!above && !below) return null;
+  if (neighboursOnly) return (
+    <section>
+      <h3 className="text-xs font-semibold mb-2">Nearby in your rankings</h3>
+      <ul>
+        {above && <Neighbour n={above} />}
+        {below && <Neighbour n={below} />}
+      </ul>
+    </section>
+  );
   const cls = tier ? tierSpineClass(tier) : undefined;
   const fill = cls ? tierBadgeFill(cls, standing.tier_index ?? 0, standing.tier_count ?? 1) : null;
   // A saved book that lands at #1 or in S+ gets a small moment: the card is

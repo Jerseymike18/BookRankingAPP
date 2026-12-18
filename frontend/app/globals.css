@@ -408,7 +408,36 @@ select:not([multiple]):not([size]) {
 
 /* ── Book detail sheet (components/BookDetailSheet.tsx) ─────────────────
    A large cover leading the book's facts, then the page's own panel. */
-.detail-hero { display: flex; gap: 1rem; align-items: flex-start; padding-bottom: 1rem; }
+.detail-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .75rem 1rem;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.detail-facts, .detail-range { grid-column: 1 / -1; }
+.detail-facts, .detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.detail-range { font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.detail-range strong { color: var(--color-ink); }
+.detail-actions {
+  padding: .25rem .5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border-radius: .875rem;
+}
+.detail-actions > :is(button, a) { min-height: 2.75rem; }
+.detail-actions > :first-child { color: var(--color-sage); }
+.detail-section { margin-top: 1rem; }
+.detail-section > h3 {
+  font: 700 1.125rem/1.4 var(--font-display);
+  margin-bottom: .5rem;
+  color: var(--color-ink);
+}
+@media (max-width: 24rem) {
+  .detail-hero { column-gap: .75rem; }
+  .detail-hero .detail-hero-cover { width: 5rem; }
+  .detail-hero-text > div { flex-wrap: wrap; }
+}
 .detail-hero-cover {
   width: 6.5rem;
   box-shadow: var(--shadow-card);
@@ -416,8 +445,7 @@ select:not([multiple]):not([size]) {
 }
 @media (min-width: 640px) { .detail-hero-cover { width: 9rem; } }
 .detail-hero-text { animation: row-enter 320ms 60ms ease-out backwards; }
-/* A long fact (a series name) shortens with an ellipsis instead of widening the sheet. */
-.detail-hero .genre-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-hero .genre-chip { max-width: 100%; white-space: normal; height: auto; }
 .detail-kicker {
   font-size: 0.7rem;
   font-weight: 600;

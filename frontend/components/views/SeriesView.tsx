@@ -11,7 +11,7 @@ import { KindTitle, KindSwitchProvider, ViewModeButtons } from "@/components/Swi
 import { useSortable } from "@/components/SortableTable";
 import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
-import { componentLabel, seriesLabel } from "@/lib/format";
+import { componentLabel } from "@/lib/format";
 import type { ColDef } from "@/components/SortableTable";
 import { setSeriesComplete } from "@/lib/api";
 import { useReadOnly } from "@/lib/readonly-context";
@@ -248,7 +248,7 @@ function ScoreBreakdown({
           predicted
           scoreLabel="Predicted WA"
           kicker="To read"
-          facts={[seriesLabel(s.series, unreadSheet.num), s.genre]}
+          facts={[s.genre]}
           onClose={() => setUnreadSheet(null)}
         />
       )}

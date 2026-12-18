@@ -198,24 +198,9 @@ function RecExpandedPanel({
       className="px-5 py-4 space-y-4"
       style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}
     >
-      {/* Stats row */}
-      <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
-        {hasMoods && moodScore !== null && (
-          <span>
-            Mood score: <strong style={{ color: "var(--color-sage)" }}>{moodScore.toFixed(2)}</strong>
-          </span>
-        )}
-        {/* The score, its 80% range, genre, series, words and pages are the
-            sheet header's (QueueBookSheet). What the header leaves out stays
-            here: what the range rests on, and whether it was calibrated
-            against a superseded engine — the Predict page marks the same. */}
-        {(rec.interval_label || rec.interval_stale) && rec.wa_low != null && rec.wa_high != null && (
-          <span>
-            Range basis: <strong style={{ color: "var(--color-ink)" }}>{rec.interval_label || "—"}</strong>
-            {rec.interval_stale ? " · stale" : ""}
-          </span>
-        )}
-      </div>
+      {hasMoods && moodScore !== null && (
+        <p className="text-sm">Mood score <strong className="text-(--color-sage)">{moodScore.toFixed(2)}</strong></p>
+      )}
 
       <BuyLink title={rec.title} author={rec.author} />
 

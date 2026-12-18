@@ -1,5 +1,6 @@
 "use client";
 
+import { tierCircleStyle } from "@/lib/tier-tint";
 import { rankHref } from "@/lib/rank-href";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -290,6 +291,7 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
   }, [kind, slot.title]);
   const low = rec?.wa_low ?? slot.wa_low;
   const high = rec?.wa_high ?? slot.wa_high;
+  const badge = tierCircleStyle(rec);
   const label = rec?.interval_label ?? slot.interval_label;
   return (
     <BookDetailSheet
@@ -301,26 +303,23 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
       score={slot.wa != null ? slot.wa.toFixed(2) : "—"}
       predicted
       scoreLabel="Predicted WA"
+      tier={rec?.tier}
+      tierFill={typeof badge?.background === "string" ? badge.background : undefined}
+      badgeStyle={badge}
+      range={low != null && high != null ? {
+        text: `${low.toFixed(2)}–${high.toFixed(2)}`, basis: label,
+        stale: rec?.kind === "fiction" ? rec.interval_stale : slot.interval_stale,
+        directional: kind === "nonfiction",
+      } : undefined}
       kicker={slot.rank != null ? `${lead} · predicted #${slot.rank} of ${slot.total}` : lead}
       facts={[
         slot.genre,
-        slot.series ? seriesLabel(slot.series, slot.series_number) : null,
         rec?.words ? `${Math.round(rec.words / 1000)}k words` : null,
         pagesLabel(rec?.pages),
       ]}
       onClose={onClose}
     >
       <div className="space-y-4">
-        {low != null && high != null && (
-          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            80% likely{" "}
-            <strong className="tabular-nums" style={{ color: "var(--color-ink)" }}>
-              {low.toFixed(2)}–{high.toFixed(2)}
-            </strong>
-            {label ? ` (${label})` : ""}
-            {(rec?.kind === "fiction" ? rec.interval_stale : slot.interval_stale) ? " · stale" : ""}
-          </p>
-        )}
         {rec === undefined && (
           <p className="text-sm" style={{ color: "var(--color-faint)" }}>Loading the prediction…</p>
         )}

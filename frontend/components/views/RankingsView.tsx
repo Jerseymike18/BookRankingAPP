@@ -1167,7 +1167,6 @@ function BookMobileList<T>({
           tierFill={openTier ? fillOf(openItem) : undefined}
           facts={[
             genreLabel(openItem),
-            openItem.book.series ? seriesLabel(openItem.book.series, openItem.book.series_number) : null,
             openItem.book.words ? `${Math.round(openItem.book.words / 1000)}k words` : null,
             pagesLabel(openItem.book.pages),
             readYears(openItem.book).length ? `Read ${[...readYears(openItem.book)].sort().join(", ")}` : null,

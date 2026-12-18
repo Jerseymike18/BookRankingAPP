@@ -204,68 +204,71 @@ export function WhyThisScore({ why, genre, wa }: { why?: WhyBlock; genre: string
       </p>
       <p className="text-sm font-semibold" style={{ color: "var(--color-ink)" }}>{v.verdict}</p>
 
-      {v.how && (
-        <>
-          <p className={sub} style={{ color: "var(--color-faint)" }}>How it got there</p>
-          <div className="text-xs">
-            {sumRow("1 · The model's read of the book", v.how.modelWa)}
-            {sumRow("2 · Tuned to your taste", v.how.tuning, { tone: toneOf(v.how.tuningValue) })}
-            {v.adjust && sumRow("Small-library adjustment", v.adjust, { tone: "var(--color-muted)" })}
-            {sumRow("Predicted", v.total, { strong: true, rule: true })}
-          </div>
-          <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
-            The research model scores the book&apos;s 14 components from what it knows of it and its reviews.{" "}
-            {v.how.basis}
-          </p>
-          <div className="mt-2 text-xs">
-            {v.how.rows.map((r) => (
-              <div key={r.category} className="py-1.5" style={{ borderTop: "1px solid var(--color-rule)" }}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span style={{ color: "var(--color-ink)" }}>{r.category}</span>
-                  <span className="tabular-nums">
-                    <span style={{ color: "var(--color-muted)" }}>model {r.model} → yours {r.tuned}</span>
-                    <span className="inline-block w-12 text-right font-semibold" style={{ color: toneOf(r.changeValue) }}>{r.change}</span>
-                  </span>
-                </div>
-                {r.habit && <p className="mt-0.5" style={{ color: "var(--color-faint)" }}>{r.habit}</p>}
+      {v.reason && <p className="text-sm mt-1 text-(--color-muted)">{v.reason}</p>}
+      {(v.how || v.start) && (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-2 text-sm font-semibold">Prediction breakdown</summary>
+          {v.how && (
+            <>
+              <p className={sub} style={{ color: "var(--color-faint)" }}>How it got there</p>
+              <div className="text-xs">
+                {sumRow("1 · The model's read of the book", v.how.modelWa)}
+                {sumRow("2 · Tuned to your taste", v.how.tuning, { tone: toneOf(v.how.tuningValue) })}
+                {v.adjust && sumRow("Small-library adjustment", v.adjust, { tone: "var(--color-muted)" })}
+                {sumRow("Predicted", v.total, { strong: true, rule: true })}
               </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {v.start && (
-        <>
-          <p className={sub} style={{ color: "var(--color-faint)" }}>Against your usual {genre}</p>
-          {v.reason && (
-            <p className="text-sm mb-1.5" style={{ color: "var(--color-muted)" }}>{v.reason}</p>
+              <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                The research model scores the book&apos;s 14 components from what it knows of it and its reviews.{" "}
+                {v.how.basis}
+              </p>
+              <div className="mt-2 text-xs">
+                {v.how.rows.map((r) => (
+                  <div key={r.category} className="py-1.5" style={{ borderTop: "1px solid var(--color-rule)" }}>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span style={{ color: "var(--color-ink)" }}>{r.category}</span>
+                      <span className="tabular-nums">
+                        <span style={{ color: "var(--color-muted)" }}>model {r.model} → yours {r.tuned}</span>
+                        <span className="inline-block w-12 text-right font-semibold" style={{ color: toneOf(r.changeValue) }}>{r.change}</span>
+                      </span>
+                    </div>
+                    {r.habit && <p className="mt-0.5" style={{ color: "var(--color-faint)" }}>{r.habit}</p>}
+                  </div>
+                ))}
+              </div>
+            </>
           )}
-          <div className="text-xs">
-            {sumRow(v.start.label, v.start.value)}
-            {v.pulls.map((p) => {
-              const up = p.value >= 0;
-              const pct = v.maxPull > 0 ? (Math.abs(p.value) / v.maxPull) * 50 : 0;
-              const tone = toneOf(p.value);
-              return (
-                <div key={p.category} className="grid items-center gap-2 py-1" style={rowGrid}>
-                  <span className="min-w-0">
-                    <span style={{ color: "var(--color-ink)" }}>{p.category}</span>
-                    {p.detail && <span style={{ color: "var(--color-faint)" }}> · {p.detail}</span>}
-                  </span>
-                  <span className="relative block h-1.5 rounded-full" style={{ background: "var(--color-rule)" }} aria-hidden="true">
-                    <span
-                      className="absolute top-0 h-full rounded-full"
-                      style={{ background: tone, left: up ? "50%" : `${50 - pct}%`, width: `${pct}%` }}
-                    />
-                  </span>
-                  <span className="text-right tabular-nums font-semibold" style={{ color: tone }}>{p.label}</span>
-                </div>
-              );
-            })}
-            {v.adjust && sumRow("Small-library adjustment", v.adjust, { tone: "var(--color-muted)" })}
-            {sumRow("Predicted", v.total, { strong: true, rule: true })}
-          </div>
-        </>
+
+          {v.start && (
+            <>
+              <p className={sub} style={{ color: "var(--color-faint)" }}>Against your usual {genre}</p>
+              <div className="text-xs">
+                {sumRow(v.start.label, v.start.value)}
+                {v.pulls.map((p) => {
+                  const up = p.value >= 0;
+                  const pct = v.maxPull > 0 ? (Math.abs(p.value) / v.maxPull) * 50 : 0;
+                  const tone = toneOf(p.value);
+                  return (
+                    <div key={p.category} className="grid items-center gap-2 py-1" style={rowGrid}>
+                      <span className="min-w-0">
+                        <span style={{ color: "var(--color-ink)" }}>{p.category}</span>
+                        {p.detail && <span style={{ color: "var(--color-faint)" }}> · {p.detail}</span>}
+                      </span>
+                      <span className="relative block h-1.5 rounded-full" style={{ background: "var(--color-rule)" }} aria-hidden="true">
+                        <span
+                          className="absolute top-0 h-full rounded-full"
+                          style={{ background: tone, left: up ? "50%" : `${50 - pct}%`, width: `${pct}%` }}
+                        />
+                      </span>
+                      <span className="text-right tabular-nums font-semibold" style={{ color: tone }}>{p.label}</span>
+                    </div>
+                  );
+                })}
+                {v.adjust && sumRow("Small-library adjustment", v.adjust, { tone: "var(--color-muted)" })}
+                {sumRow("Predicted", v.total, { strong: true, rule: true })}
+              </div>
+            </>
+          )}
+        </details>
       )}
 
       {v.notes.map((n) => (

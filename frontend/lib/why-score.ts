@@ -75,7 +75,7 @@ export type WhyPull = {
 export type WhyView = {
   /** How it got there (null without a `how` block). */
   how: HowView | null;
-  /** "Predicted 8.31 — 0.21 above your usual Epic Fantasy book." */
+  /** "0.21 above your usual Epic Fantasy book." */
   verdict: string;
   /** "Lifted most by its Character and Aesthetics; Story holds it back a little." */
   reason: string | null;
@@ -131,11 +131,11 @@ export function whyView(why: WhyBlock | undefined | null, genre: string, wa: num
 
   let verdict: string;
   if (gapV == null) {
-    verdict = `Predicted ${wa.toFixed(2)}. You haven't rated a ${genre} book yet, so there's no genre average to compare it with.`;
+    verdict = `You haven't rated a ${genre} book yet, so there's no genre average to compare it with.`;
   } else if (Math.abs(gapV) < 0.05) {
-    verdict = `Predicted ${wa.toFixed(2)} — right in line with your usual ${genre} book.`;
+    verdict = `Right in line with your usual ${genre} book.`;
   } else {
-    verdict = `Predicted ${wa.toFixed(2)} — ${Math.abs(gapV).toFixed(2)} ${gapV > 0 ? "above" : "below"} your usual ${genre} book.`;
+    verdict = `${Math.abs(gapV).toFixed(2)} ${gapV > 0 ? "above" : "below"} your usual ${genre} book.`;
   }
 
   // Which categories carry the gap, and which push against it.

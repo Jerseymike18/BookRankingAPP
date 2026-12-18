@@ -1,6 +1,6 @@
 "use client";
 
-import { formatInterval, DANGER, NonfictionComponentScores, BuyLink } from "./queue-parts";
+import { DANGER, NonfictionComponentScores, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
 import DnfButton from "@/components/DnfButton";
 import ReadingNowButton from "@/components/ReadingNowButton";
@@ -110,19 +110,11 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
     <div className="px-5 py-4 space-y-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
       {/* Stats row */}
       <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
-        {/* The score, its range, genre, series, words and pages are the sheet
-            header's (QueueBookSheet); only what it leaves out stays here. */}
-        {formatInterval(rec) && rec.interval_label && (
-          <span>Range basis: <strong style={{ color: "var(--color-ink)" }}>{rec.interval_label}</strong></span>
-        )}
         {rec.upside != null && (
           <span>Upside: <strong style={{ color: "var(--color-ink)" }}>{rec.upside.toFixed(2)}</strong></span>
         )}
         {moodScore != null && (
           <span>Mood score: <strong style={{ color: "var(--color-sage)" }}>{moodScore.toFixed(2)}</strong></span>
-        )}
-        {rec.predicted_rank != null && (
-          <span>Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
         )}
       </div>
 
