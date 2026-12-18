@@ -2,10 +2,10 @@
 
 ## Resume here
 
-**Phase 3 • Five reading journeys verified locally.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
+**Phase 3 • Five reading journeys verified and pushed.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next review local release scope. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 onward is local only.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next review release scope. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 and Phases 2–3 are on GitHub, pending production release.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -36,7 +36,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 06 Preserve mood, list, multi-book, series and nonfiction discovery | [x] | [x] | [x] |
 | 07 Reject known author conflicts and ask for disambiguation | [x] | [x] | [x] |
 | 08a Reject multiple known authors with ambiguous legacy file cache and verify discovery conflicts | [x] | [x] | [x] |
-| 08b Store and retrieve distinct attributed research for same-title works | [x] | [ ] | [ ] |
+| 08b Store and retrieve distinct attributed research for same-title works | [x] | [x] | [ ] |
 | 09 Research from file or durable cache, backfill words, preserve misses and forced refresh | [x] | [x] | [x] |
 | 10 Avoid unnecessary clients, rewrites and correction rebuilds, merge concurrent cache updates | [x] | [x] | [x] |
 | 11 Verify components, weighted score, rank, intervals and stored scores on fixed replay | [x] | [x] | [x] |
@@ -54,24 +54,24 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
-| Task 3a • resume review tracking after a reload without submitting another save | [x] | [ ] | [ ] |
-| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [ ] | [ ] |
+| Task 3a • resume review tracking after a reload without submitting another save | [x] | [x] | [ ] |
+| Task 3b • verify interrupted saves with lost acknowledgements and truthful Undo failure handling | [x] | [x] | [ ] |
 
 ## Phases 2–3 verified locally • Phases 4 and 5 deferred
 
 | Step | Finished | Pushed | Deployed |
 |---|:---:|:---:|:---:|
-| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [ ] | [ ] |
-| 2.2 Summarize taste and changes over time | [x] | [ ] | [ ] |
-| 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [ ] | [ ] |
-| 2.3b Verify add-book reveal | [x] | [ ] | [ ] |
-| 2.3c Verify links to notes and series | [x] | [ ] | [ ] |
-| 2.4a Filter by Up Next and show manual position on To-Read | [x] | [ ] | [ ] |
+| 2.1 Compare unread predictions with uncertainty and mood tradeoffs | [x] | [x] | [ ] |
+| 2.2 Summarize taste and changes over time | [x] | [x] | [ ] |
+| 2.3a Label forecast sources and show recorded ratings in fiction details | [x] | [x] | [ ] |
+| 2.3b Verify add-book reveal | [x] | [x] | [ ] |
+| 2.3c Verify links to notes and series | [x] | [x] | [ ] |
+| 2.4a Filter by Up Next and show manual position on To-Read | [x] | [x] | [ ] |
 | 2.4b Check export round trip | [x] | — | — |
-| 2.4c Mobile result focus, loading and recovery | [x] | [ ] | [ ] |
-| 3a [Measure five reading journeys](navigation.md) on phone and desktop | [x] | [ ] | — |
-| 3b Queue a comparison choice without losing filters or manual order | [x] | [ ] | [ ] |
-| 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [ ] | [ ] |
+| 2.4c Mobile result focus, loading and recovery | [x] | [x] | [ ] |
+| 3a [Measure five reading journeys](navigation.md) on phone and desktop | [x] | [x] | — |
+| 3b Queue a comparison choice without losing filters or manual order | [x] | [x] | [ ] |
+| 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [x] | [ ] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
@@ -157,3 +157,5 @@ evidence after each milestone. Preserve past release evidence on reopen.
   four destinations, direct routes and floating actions. 226 frontend tests,
   10 prediction speed tests, TypeScript, production build and the expanded
   browser suite passed. SQLite only. No live provider or production writes.
+- Verified GitHub branch `dev/review-recovery` at `b704f02` after pushing
+  08b, Task 3 and Phases 2–3. Main remained at `8a6338c`.
