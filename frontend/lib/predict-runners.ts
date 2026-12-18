@@ -54,7 +54,7 @@ export function flattenScores(
 function nfToScored(p: NonfictionPrediction): ScoredCandidate {
   return {
     title: p.title, author: p.author, genre: p.genre,
-    wa: p.wa, total_average: p.total_average,
+    wa: p.wa, total_average: p.total_average, tier: p.tier,
     rank: p.rank, total: p.total,
     n_genre: p.n_genre ?? 0, n_author: p.n_author ?? 0,
     conf: p.confidence, from_cache: p.from_cache ?? false,

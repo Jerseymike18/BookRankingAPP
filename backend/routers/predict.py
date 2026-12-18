@@ -257,6 +257,7 @@ def _build_research_response(user_id, title, author, eff_genre, genre_auto_detec
     resp = {
         "title": res["title"], "author": res["author"], "genre": res["genre"],
         "wa": round(res["wa"], 4),
+        "tier": core.views_mod.tier_for(res["wa"]),
         "rank": res["rank"], "total": res["total"],
         "n_genre": res["n_genre"], "n_author": res["n_author"],
         "conf": res["conf"],

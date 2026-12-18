@@ -24,6 +24,7 @@ export interface InstantPrediction {
 }
 
 export interface ResearchResult {
+  tier?: string | null;
   title: string;
   author: string;
   genre: string;
@@ -73,6 +74,7 @@ export type DemoPrediction =
     };
 
 export interface NonfictionPrediction {
+  tier?: string | null;
   title: string;
   author: string;
   genre: string;

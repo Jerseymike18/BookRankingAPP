@@ -17,7 +17,8 @@ import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJo
 import { ProgressBar } from "@/components/ProgressBar";
 import { KindTitle } from "@/components/Switches";
 import Glyph from "@/components/Glyph";
-import { CoverScore } from "@/components/BookCover";
+import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
+import { CoverScore, TierTag } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
 import { componentLabel, seriesLabel } from "@/lib/format";
 import BookDetailSheet from "@/components/BookDetailSheet";
@@ -180,6 +181,9 @@ function PredictFlow({
   // One run per kind: the provider refuses to start a second while this one is
   // live (an abandoned loop would write into the new run), so the buttons that
   // start work say why instead of silently no-op-ing.
+  // Guidance only. Keep discovery and title resolution on the original request.
+  const [guide, setGuide] = useState<"A book" | "A series" | "Recommendations">("A book");
+  const examples = config.examples[guide];
   const busy = isRunBusy(run);
   const scoring = scoringCount !== null;
   const refiningTitles = useMemo(() => new Set(run.refining), [run.refining]);
@@ -300,14 +304,22 @@ function PredictFlow({
       )}
 
       {/* Request input */}
-      <Card>
-        <h2 className="section-title mb-1">
-          {config.requestTitle}
-        </h2>
-        <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-          {config.requestHelp}
+      <Card className="predict-request mx-auto max-w-3xl">
+        <h2 className="section-title text-center">What should you read next?</h2>
+        <p className="text-sm text-center mt-2 mb-4 text-(--color-muted)">
+          Get a prediction based on your ratings, preferences and reading history.
         </p>
+        <div role="group" aria-label="Request examples" className="predict-guides">
+          {(["A book", "A series", "Recommendations"] as const).map((label) => (
+            <button type="button" key={label} aria-pressed={guide === label}
+              onClick={() => setGuide(label)}>{label}</button>
+          ))}
+        </div>
+        <label htmlFor="prediction-request" className="block mt-4 mb-1 text-sm font-semibold">
+          {guide === "A book" ? "Title and optional author" : guide === "A series" ? "Series name and how many books" : "What are you in the mood for?"}
+        </label>
         <textarea
+          id="prediction-request"
           ref={requestBoxRef}
           className="w-full px-4 py-3 rounded-xl text-base border focus:outline-none focus:ring-2 resize-none"
           style={{ ...inputStyle, minHeight: "5.5rem" }}
@@ -320,52 +332,9 @@ function PredictFlow({
               jobs.generate(kind);
             }
           }}
-          placeholder={config.placeholder}
+          placeholder={examples[0]}
         />
-        {/* Your last few requests, one tap to run again or tweak. */}
-        {recent.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Recent requests">
-            <span className="text-xs font-medium" style={{ color: "var(--color-faint)" }}>Recent</span>
-            {recent.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => {
-                  jobs.setRequest(kind, q);
-                  requestBoxRef?.current?.focus();
-                }}
-                disabled={busy}
-                className="btn-quiet px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 max-w-full truncate"
-                style={{ color: "var(--color-ink)" }}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
-        {/* Tap to fill — one of each kind of request the flow understands. */}
-        <div className="flex flex-wrap gap-2 mt-3" aria-label="Example requests">
-          {config.examples.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => {
-                jobs.setRequest(kind, ex);
-                requestBoxRef?.current?.focus();
-              }}
-              disabled={busy}
-              // Same example-chip look as the /try page's suggestions.
-              className="px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 transition-colors"
-              style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
-            >
-              {ex}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs mt-3 mb-3" style={{ color: "var(--color-faint)" }}>
-          {config.countHint}
-        </p>
-        <div className="flex items-center gap-4 mt-3">
+        <div className="predict-actions flex flex-wrap items-center gap-3 mt-3">
           <SageButton
             onClick={() => jobs.generate(kind)}
             disabled={busy || !request.trim()}
@@ -389,6 +358,49 @@ function PredictFlow({
             <PredictNotifyToggle />
           </span>
         </div>
+        {/* Your last few requests, one tap to run again or tweak. */}
+        {recent.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Recent requests">
+            <span className="text-xs font-medium" style={{ color: "var(--color-faint)" }}>Recent</span>
+            {recent.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => {
+                  jobs.setRequest(kind, q);
+                  requestBoxRef?.current?.focus();
+                }}
+                disabled={busy}
+                className="btn-quiet px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 max-w-full truncate"
+                style={{ color: "var(--color-ink)" }}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* Tap to fill — one of each kind of request the flow understands. */}
+        <div className="flex flex-wrap gap-2 mt-3" aria-label="Example requests">
+          {examples.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => {
+                jobs.setRequest(kind, ex);
+                requestBoxRef?.current?.focus();
+              }}
+              disabled={busy}
+              // Same example-chip look as the /try page's suggestions.
+              className="px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-40 transition-colors"
+              style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs mt-3 mb-3" style={{ color: "var(--color-faint)" }}>
+          {config.countHint}
+        </p>
         <div role="status" className="sr-only">
           {genLoading ? "Finding books…" : kept.length ? `${kept.length} prediction${kept.length === 1 ? "" : "s"} ready` : scoring ? "Scoring books…" : ""}
         </div>
@@ -440,7 +452,7 @@ function PredictFlow({
       {candidates && candidates.length > 0 && (
         <div className="text-xs -mt-2" style={{ color: "var(--color-muted)" }}>
           {multi ? <>{candidates.length} candidates for <em>{requestLabel}</em></> : <em>{requestLabel}</em>}
-          {" · "}{nCached} already researched{nNew > 0 ? ` · ${nNew} new (${config.newCostHint})` : ""}
+          {" · "}{nCached} cache matches{nNew > 0 ? ` · ${nNew} without a match (${config.newCostHint})` : ""}
           <SeriesSources sources={genSources} />
         </div>
       )}
@@ -557,7 +569,7 @@ function PendingCard({ title, author, onRemove }: { title: string; author: strin
         <p className="font-display font-semibold leading-tight text-base truncate" style={{ color: "var(--color-ink)" }}>{title}</p>
         <p className="text-sm truncate" style={{ color: "var(--color-muted)" }}>
           {author}
-          <span className="ml-2 text-xs animate-pulse" style={{ color: "var(--color-faint)" }}>scoring…</span>
+          <span className="ml-2 text-xs animate-pulse" style={{ color: "var(--color-faint)" }}>awaiting score</span>
         </p>
       </div>
       <button
@@ -628,8 +640,8 @@ function RunStrip({
       <ProgressBar
         value={scoringCount}
         max={nCandidates}
-        label={`Scored ${scoringCount} of ${nCandidates}`}
-        hint={nNew > 0 ? `${nNew} never researched before — those are the slow ones. Several run at once.` : undefined}
+        label={`Processed ${scoringCount} of ${nCandidates}`}
+        hint={nNew > 0 ? `Research may take longer for the ${nNew} without a cache match.` : undefined}
       />
     );
   } else if (saving && saveProgress.total > 0) {
@@ -760,7 +772,8 @@ function ScoredCard({
   const scoreNode = useRef<HTMLSpanElement>(null);
   useEffect(() => watchScore(scoreNode.current?.querySelector<HTMLElement>(".cover-score-badge"), result.components),
     [result.components]);
-  const hasBand = result.wa_low != null && result.wa_high != null;
+  const hasBand = kind === "fiction" && result.wa_low != null && result.wa_high != null;
+  const tierClass = result.tier && tierSpineClass(result.tier);
   void onRefine;   // grounding now happens after save, server-side
   const [upNext, setUpNext] = useState<"idle" | "adding" | "added" | "error">("idle");
   const addToUpNext = () => {
@@ -811,7 +824,14 @@ function ScoredCard({
       )}
       {/* The reveal: the score counts up, the served 80% band draws out
           from it, and (fiction) the two books it would sit between. */}
-      <div className="predict-reveal">
+      <div className="predict-reveal prediction-summary">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          {result.tier && tierClass && (
+            <span>Predicted tier <TierTag tier={result.tier} fill={tierBadgeFill(tierClass, 0, 1)} /></span>
+          )}
+          {result.rank > 0 && <span>Expected rank #{result.rank}{result.total > 0 && ` of ${result.total}`}</span>}
+          {saved && <span className="text-(--color-sage)">Saved to To-Read</span>}
+        </div>
         <div className="flex items-end gap-3">
           <span className="predict-reveal-score">
             <CountUp text={primaryScore.toFixed(2)} />
@@ -827,6 +847,11 @@ function ScoredCard({
           </span>
         </div>
         {/* Empirical 80% interval from LOO residuals at this data density. */}
+        {hasBand && (result.stale || result.bucket_label || result.pooled) && (
+          <p className="text-xs text-(--color-muted)">
+            {[result.stale && "Stale calibration", result.bucket_label, result.pooled && "Pooled range"].filter(Boolean).join(" · ")}
+          </p>
+        )}
         {hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
       </div>
       {landing && <LandingLadder predicted title={result.title} author={result.author} standing={landing} />}
@@ -873,28 +898,20 @@ function ScoredCard({
         />
       )}
 
-      {result.wa_low != null && result.wa_high != null && (
-        <p className="text-sm" style={{ color: "var(--color-ink)" }}>
-          <strong>{result.wa.toFixed(2)}</strong>{" "}
-          <span style={{ color: "var(--color-muted)" }}>
-            ({result.wa_low.toFixed(2)}–{result.wa_high.toFixed(2)}, 80% interval)
-          </span>
-          {result.bucket_label && (
-            <span style={{ color: "var(--color-faint)" }}>
-              {" · "}{result.bucket_label}
-              {result.pooled && " (pooled)"}
-              {result.stale && " · stale"}
-            </span>
-          )}
+      <details className="prediction-why">
+        <summary className="cursor-pointer font-semibold py-3">Why this score?</summary>
+        <p className="text-sm mb-3 text-(--color-muted)">
+          {kind === "fiction"
+            ? "Your genre weights combine the component scores into the predicted weighted average."
+            : "The predicted total average combines the nonfiction category scores."}
         </p>
-      )}
+        <p className="text-xs" style={{ color: "var(--color-faint)" }}>
+          Model self-confidence: {result.conf}
+          {showGroundingBadge && " — less reliable than the grounding signal above."}
+        </p>
 
-      <p className="text-xs" style={{ color: "var(--color-faint)" }}>
-        Model self-confidence: {result.conf}
-        {showGroundingBadge && " — less reliable than the grounding signal above."}
-      </p>
-
-      <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} genre={result.genre} />
+        <ComponentGrid components={result.components} categoryOrder={categoryOrder} kind={kind} genre={result.genre} />
+      </details>
 
       {result.blurb && (
         <div>
@@ -931,24 +948,26 @@ function ScoredCard({
         className="app-row flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3 cursor-pointer"
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={`rank-num${lead ? " is-podium" : ""}`}>{rank}</span>
+        {asSheet && <span className={`rank-num${lead ? " is-podium" : ""}`}>{rank}</span>}
         <span ref={scoreNode} className={refining || repredicting ? "animate-pulse" : undefined}>
           <CoverScore
             title={result.title}
             author={result.author}
             score={primaryScore.toFixed(2)}
-            className={lead ? "w-14 sm:w-16" : "w-10 sm:w-11"}
+            series={result.series}
+            volume={result.series_number}
+            className={!asSheet ? "w-16 sm:w-24" : lead ? "w-14 sm:w-16" : "w-10 sm:w-11"}
           />
         </span>
         <div className="flex-1 min-w-0">
           {lead && <p className="queue-next-label">Best match</p>}
           <p
-            className={`font-display font-semibold leading-tight ${lead ? "text-lg line-clamp-2" : "text-base truncate"}`}
+            className={`font-display font-semibold leading-tight ${!asSheet ? "text-lg break-words" : lead ? "text-lg line-clamp-2" : "text-base truncate"}`}
             style={{ color: "var(--color-ink)" }}
           >
             {result.title}
           </p>
-          <p className="text-sm truncate" style={{ color: "var(--color-muted)" }}>
+          <p className={asSheet ? "text-sm truncate" : "text-sm break-words"} style={{ color: "var(--color-muted)" }}>
             {result.author}
             {status && (
               <span
@@ -963,7 +982,7 @@ function ScoredCard({
         <div className="hidden sm:flex flex-col items-end gap-1 flex-shrink-0">
           <span className="genre-chip">{result.genre}</span>
           {/* Open, the card shows where it would land in full — don't say it twice. */}
-          {!(open && landing) && (
+          {!open && result.rank > 0 && (
             <span className="text-xs" style={{ color: "var(--color-faint)" }}>
               rank ~{result.rank} of {result.total}
             </span>
@@ -977,16 +996,20 @@ function ScoredCard({
             {status.text}
           </span>
         )}
-        <svg
-          className="w-4 h-4 flex-shrink-0 transition-transform"
-          style={{
-            color: "var(--color-faint)",
-            transform: open ? "rotate(180deg)" : "none",
-          }}
-          fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 8.5l7 7 7-7" />
-        </svg>
+        <button type="button" aria-expanded={open}
+          aria-label={`${open ? "Hide" : "Show"} prediction for ${result.title}`}
+          className="btn-quiet shrink-0 p-1">
+          <svg
+            className="w-4 h-4 flex-shrink-0 transition-transform"
+            style={{
+              color: "var(--color-faint)",
+              transform: open ? "rotate(180deg)" : "none",
+            }}
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 8.5l7 7 7-7" />
+          </svg>
+        </button>
         {/* ✕: before its save, drops the book; after, takes it off the to-read list. */}
         <button
           onClick={(e) => {
@@ -1011,6 +1034,8 @@ function ScoredCard({
           title={result.title}
           author={result.author}
           score={primaryScore.toFixed(2)}
+          series={result.series}
+          volume={result.series_number}
           predicted
           scoreLabel={kind === "nonfiction" ? "Predicted total average" : "Predicted WA"}
           kicker={saved ? "Saved to To-Read" : "Prediction"}
@@ -1089,12 +1114,9 @@ interface PredictFlowConfig {
   primaryScore: (r: ScoredCandidate) => number;
   /** Fiction shows the grounding badge; nonfiction shows the low-confidence note. */
   showGroundingBadge: boolean;
-  requestTitle: string;
-  requestHelp: string;
-  placeholder: string;
   countHint: string;
   /** Tap-to-fill example requests under the box (a series, a mood, one book). */
-  examples: string[];
+  examples: Record<"A book" | "A series" | "Recommendations", string[]>;
   /** Per-new-candidate cost phrase in the candidate-table footer. */
   newCostHint: string;
   saveButtonNoun: string;  // "Save N to {saveButtonNoun}"
@@ -1115,22 +1137,14 @@ function makeFictionConfig(categoryOrder: string[]): PredictFlowConfig {
     primaryLabel: "WA",
     primaryScore: PREDICT_RUNNERS.fiction.primaryScore,
     showGroundingBadge: true,
-    requestTitle: "What are you in the mood for?",
-    requestHelp:
-      "Ask in plain language. The LLM proposes candidates — avoiding what you've " +
-      "already read — then your engine scores and ranks each one.",
-    placeholder:
-      "e.g. recommend 5 epic fantasy books · something like Toll the Hounds " +
-      "but in a different genre · underrated sci-fi from the 2010s",
     countHint:
       "State how many you want in your request (e.g. “the 5 main books of …”, “a few " +
       "cozy mysteries”) — or name a single book to predict it directly.",
-    examples: [
-      "The main books of the Stormlight Archive",
-      "5 epic fantasies with great endings",
-      "Underrated sci-fi from the 2010s",
-      "Hyperion",
-    ],
+    examples: {
+      "A book": ["Hyperion by Dan Simmons", "Jade City by Fonda Lee"],
+      "A series": ["The main books of the Stormlight Archive", "The first 3 books of Malazan"],
+      Recommendations: ["5 epic fantasies with exceptional endings", "A book like Toll the Hounds", "Underrated sci-fi from the 2010s"],
+    },
     newCostHint: "~1¢ and a few seconds each",
     saveButtonNoun: "To-Read",
     queueHref: "/read-queue",
@@ -1146,22 +1160,14 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
     primaryLabel: "Total Average",
     primaryScore: PREDICT_RUNNERS.nonfiction.primaryScore,
     showGroundingBadge: false,
-    requestTitle: "What are you in the mood for?",
-    requestHelp:
-      "Ask in plain language. The LLM proposes real nonfiction books — avoiding what " +
-      "you've already read — then your engine scores and ranks each one.",
-    placeholder:
-      "e.g. 5 books on behavioral economics · something like Sapiens but on economics · " +
-      "underrated popular science from the 2010s",
     countHint:
       "State how many you want in your request (e.g. “5 books on stoicism”, “a few " +
       "history books”) — or name a single book to predict it directly.",
-    examples: [
-      "5 books on behavioral economics",
-      "Something like Sapiens but about economics",
-      "The best military history of WWII",
-      "Thinking, Fast and Slow",
-    ],
+    examples: {
+      "A book": ["Thinking, Fast and Slow by Daniel Kahneman", "Sapiens by Yuval Noah Harari"],
+      "A series": ["The first 3 books of The Story of Civilization", "The Liberation Trilogy by Rick Atkinson"],
+      Recommendations: ["5 books on behavioral economics", "Something like Sapiens but about economics", "The best military history of WWII"],
+    },
     newCostHint: "one Opus call each",
     saveButtonNoun: "To-Read",
     queueHref: "/read-queue?type=nonfiction",
@@ -1216,7 +1222,7 @@ export default function PredictClient({
   return (
     <div>
       {/* Page header */}
-      <div className="mb-6">
+      <div className="mb-6 mx-auto max-w-3xl">
         <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
@@ -1224,7 +1230,7 @@ export default function PredictClient({
           onChange={(k) => setKind(k as BookKind)}
           counts={shelfCounts}
         >
-          Book Prediction
+          Predict
         </KindTitle>
       </div>
 
