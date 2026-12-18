@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Reading Ledger · Three directions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8e5df;font:14px Arial,sans-serif;color:#282724}header{text-align:center;padding:18px}button{border:1px solid #bbb6ae;border-radius:24px;padding:10px 16px;background:transparent;color:inherit;cursor:pointer;margin:2px}button[aria-pressed=true]{background:#232b29;color:white}main{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;padding:0 14px 22px}article{width:min(360px,100%);container-type:inline-size}article[hidden]{display:none}h2{text-align:center;font:600 18px Arial;margin:16px 0}h2 span{font-size:13px;color:#716e67;margin-right:8px}section{height:650px;display:flex;flex-direction:column;overflow:hidden;background:#faf6ec;color:#153f35;border-radius:18px;box-shadow:0 5px 14px #30251312;font:4cqw Arial;--gold:#bea16c;--line:#d8cebb}h1,h3,p{margin:0}h1,h3,.serif,strong{font-family:Georgia,"Liberation Serif",serif}h1{font-size:6.5cqw;text-align:center;letter-spacing:-.8px}h3{font-size:8cqw}small{font-size:3.2cqw}.cap{font-size:2.85cqw;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase}.bar,.row,nav,.stats,.hero,.line{display:flex;align-items:center;justify-content:space-between}.bar{padding:20px 5cqw 16px}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.book{display:block;width:27cqw;border-radius:2px 5px 5px 2px;box-shadow:1px 3px 3px #21120233,3px 8px 14px #21120222;flex-shrink:0}.hero{gap:5cqw;justify-content:flex-start}.hero p{margin:4px 0 14px}.btn{display:inline-block;padding:10px 14px;border-radius:5px;background:#153f35;color:white;font-size:3.5cqw;font-weight:bold}.stats{padding:17px 0;text-align:center}.stats div{width:33%}.stats div+div{border-left:1px solid var(--line)}strong{display:block;font-size:7.4cqw;font-weight:500}.stats small{display:block;margin-top:3px}.content{margin:0 5cqw}.row{gap:12px;padding:12px 0;border-top:1px solid var(--line)}.row div{flex:1}.row b{font-size:4.5cqw;display:block;margin:3px 0}.row strong{font-size:6cqw;font-weight:bold}.tile{width:11cqw;height:15cqw;border-radius:2px;display:grid;place-items:center;color:#f7dc95;background:repeating-radial-gradient(ellipse at 50% 140%,#26544a 0 4px,#beaa6880 5px,#17473c 6px);font-size:22px}.line{margin:12px 0}.line b{font-size:5.5cqw}nav{margin-top:auto;border-top:1px solid var(--line);padding:13px 6cqw 15px;font-size:3cqw}nav div{display:grid;gap:5px;justify-items:center}nav div:first-child{font-weight:bold}nav div:not(:first-child){opacity:.74}.a .panel{margin:0 4cqw;background:#133d33;color:#fbf1d9;outline:1px solid #c5a36588;outline-offset:-6px;padding:20px 5cqw 23px;border-radius:10px}.a .cap{color:#e3c58b;text-align:center;margin-bottom:16px}.a .hero{gap:4cqw}.a .btn{color:#153f35;background:#ecd5a4}.a .stats{border-bottom:1px solid var(--line)}.a .line{margin:20px 0 14px}.quote{text-align:center;font:italic 4cqw Georgia,serif;margin:20px 0;color:#75623c}
+.b section{background:#f5f8f7;color:#152e2b;--line:#dce5e1}.b h1,.b strong,.b h3{font-family:Arial;font-weight:bold;letter-spacing:-.8px}.b h1{font-size:5cqw;flex:1;text-align:left;margin-left:9px}.b>section>.bar,.b nav{background:white}.b .line{margin:19px 0 4px}.b .stats{text-align:left;gap:7px;padding:9px 0}.b .stats div,.b .hero,.b .row{background:white;border:1px solid var(--line);padding:12px 9px;border-radius:12px}.b .hero{padding:15px;margin:4px 0;gap:4cqw}.b .book{width:21cqw}.b .btn{background:#007853;border-radius:9px}.b .cap,.b nav div:first-child,.b .row strong{color:#007853}.b h3{font-size:6.2cqw}.b .row{padding:10px}.graph{background:white;border-radius:12px;border:1px solid var(--line);padding:10px 14px;margin:10px 0}.bars{height:51px;display:flex;align-items:flex-end;gap:6px;margin:7px 0 4px}.bars i{flex:1;background:#91c7b4;border-radius:3px 3px 0 0}.bars i:last-child{background:#007853}
+.c section{background:#fff6e9;color:#421c26;--line:#c6a99b}.c h1{font-weight:bold;font-size:7cqw;letter-spacing:-1.25px}.c .bar{padding-bottom:10px}.c .issue{border-top:2px solid;border-bottom:1px solid;padding:6px 0;display:flex;justify-content:space-between}.c .hero{position:relative;background:#f0b367;margin:14px 0 0;padding:18px 5cqw;overflow:hidden;gap:6cqw}.c .hero:before{content:"";position:absolute;width:310px;height:310px;border-radius:100%;background:#d35c3e;left:52%;top:9%}.c .hero div,.c .book{position:relative}.c .book{width:30cqw;transform:rotate(6deg)}.c h3{font-size:14cqw;letter-spacing:-2px;font-style:italic;margin-top:8px}.c .btn{background:#451625;border-radius:30px}.c .line b{font-style:italic;font-size:6.5cqw}.c .stats{border-bottom:2px solid}.c .row strong{color:#a23725}.c .row{padding:14px 0}
+footer{text-align:center;padding:0 10px 22px;color:#635e56;font-size:12px}@media print{header,footer{display:none}article{break-inside:avoid}}
+
+.d section{background:#f8f6ef;--line:#deddd1}
+.d .bar{padding:17px 5cqw 15px}
+.d .panel{margin:0 4cqw;padding:18px 5cqw;background:#153f35;color:#fffaf0;border-radius:13px}
+.d .hero{gap:4cqw}.d .book{width:24cqw}
+.d .cap{color:#e5ca91;letter-spacing:1.2px;margin-bottom:9px}
+.d .btn{color:#153f35;background:#f1e0b8;border-radius:7px}
+.d .stats{padding:15px 0 13px}
+.d .stats strong,.d .row strong{font:600 6.1cqw Arial;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.d .stats small,.d .row small{color:#52655b}
+.d .graph{margin:0;padding:12px 14px 9px;background:#fffdf9;border-color:var(--line)}
+.d .graph b{font:600 4.4cqw Georgia,serif}
+.d .bars i{background:#70a38d}.d .bars i:last-child{background:#153f35}
+.d .line{margin:14px 0 6px}.d .row{padding:8px 0}.d nav{background:#fffdf9}
+@media(max-width:370px){section{height:auto;min-height:625px}h2{font-size:16px}}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="dune" viewBox="0 0 160 240">
+<rect width="160" height="240" fill="#172334"/><circle cx="104" cy="116" r="45" fill="#f1bf70"/>
+<path fill="#cc6435" d="M0 85Q60 94 160 179V240H0"/><path fill="#ee9952" d="M0 182Q106 114 160 130V240H0"/><path fill="#9e4229" d="M0 161Q85 148 160 193V240H0"/><path fill="#391e25" d="M0 200Q72 190 160 163V240H0"/>
+<path d="M4 0V240" stroke="#0005" stroke-width="8"/><path d="M9 0V240" stroke="#fff3"/>
+<g fill="#ffe3a7" text-anchor="middle"><text x="82" y="48" font-family="serif" font-size="36" letter-spacing="4">DUNE</text><text x="82" y="219" font-size="11" letter-spacing="2">FRANK HERBERT</text><text x="50" y="79">✦</text></g></symbol>
+</defs></svg>
+<header aria-label="Choose a design"></header><main></main>
+<footer>Design study · Illustrative reading data · Use the buttons above to switch views. App controls are illustrative.</footer>
+<script>
+const names=['Private Library','Modern Ledger','Literary Journal'], paths=['M2 5q5-2 10 1q5-3 10-1v15q-5-2-10 1q-5-3-10-1ZM12 6v15','M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6','M4 20V11M12 20V4M20 20V8','M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M16 8l-3 6-5 2 3-6Z','M4 12h1m6 0h1m6 0h1']
+const icon=i=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
+const bar='<div class="bar">'+icon(0)+'<h1>The Reading Ledger</h1>'+icon(1)+'</div>'
+const book='<svg viewBox="0 0 160 240" class="book"><use href="#dune"/></svg>'
+const title='<h3>Dune</h3><p>Frank Herbert</p><small>Day 8 of reading</small><br><br><span class="btn">Update progress</span>'
+const stats='<div class="stats">'+['85','15.2M','7.84'].map((n,i)=>'<div><strong>'+n+'</strong><small>'+['Books read','Words read','Avg. score'][i]+'</small></div>').join('')+'</div>'
+const next='<div class="row"><span class="tile">✧</span><div><b>Jade Legacy</b><small>Fonda Lee</small></div><aside style="text-align:right"><strong>9.04</strong><small>Predicted</small></aside></div>'
+const nav='<nav>'+['Stats','Reading','Explore','More'].map((n,i)=>'<div>'+icon([2,0,3,4][i])+n+'</div>').join('')+'</nav>'
+const label='<div class="cap">Currently reading</div>', line=n=>'<div class="line"><b class="serif">'+n+'</b><small>View queue →</small></div>'
+const views=['<div class="panel"><div class="cap">✦　 Currently reading　 ✦</div><div class="hero">'+book+'<div>'+title+'</div></div></div><div class="content">'+stats+line('Up next')+next+'<div class="quote">Eight more books than last year.</div></div>',
+'<div class="content"><div class="line"><h3>Overview</h3><small>2026 ⌄</small></div>'+stats+'<div class="hero">'+book+'<div>'+label+title+'</div></div><div class="graph"><small><b>Books per month</b>　 +8 vs last year</small><div class="bars">'+[5,6,8,6,9,5,7,6,8,9,6,10].map(n=>'<i style="height:'+n*5+'px"></i>').join('')+'</div><div style="display:flex;justify-content:space-between"><small>Jan</small><small>Dec</small></div></div>'+next.replace('Fonda Lee','Up next · Fonda Lee')+'</div>',
+'<div class="content"><div class="issue cap">December 2026 <span>Reading notes　12</span></div></div><div class="hero"><div>'+label+title+'</div>'+book+'</div><div class="content">'+stats+line('On the horizon')+next+'</div>']
+names.push("55 / 45 blend")
+const graph=views[1].slice(views[1].indexOf('<div class="graph">'),views[1].indexOf('<div class="row">'))
+views.push('<div class="panel"><div class="hero">'+book+'<div>'+label+title+'</div></div></div><div class="content">'+stats+graph+line('Up next')+next+'</div>')
+const main=document.querySelector('main'),header=document.querySelector('header')
+main.innerHTML=views.map((v,i)=>'<article class="'+'abcd'[i]+'"><h2><span>'+'ABCD'[i]+'</span>'+names[i]+'</h2><section>'+bar+v+nav+'</section></article>').join('')
+function select(n){[...main.children].forEach((a,i)=>a.hidden=n>0&&n!==i+1);[...header.children].forEach((b,i)=>b.setAttribute('aria-pressed',n===i))}
+;['Compare all',...names].forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);header.append(b)})
+select(4)
+</script></html>

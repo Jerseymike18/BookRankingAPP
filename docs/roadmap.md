@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Visual design** • [Portable pipeline](visual-pipeline.md) and [demo](visual-demo.html). Owner prefers 55% Private Library and 45% Modern Ledger. Review blend D before implementation. No app changes yet.
+
 **Phase 3 • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
