@@ -59,6 +59,9 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    finish stamped when the book is added as read in the current month. A to-read book
    with a pending start (no finish) IS "Reading now": several books can be read at once,
    with no table of their own, and the head of Up Next no longer counts as being read;
+   Stop reading (the To-Read card or the Stats Currently Reading card), DNF and deleting
+   the to-read book all drop the pending start (`_drop_pending_start`), so a restart
+   counts from day 1 — never a library book's own dates;
    mid-book check-ins accept any book on Reading now; editable by hand on the book sheet and in a
    book's Edit details form (Rankings), both via `set_reading_dates`, which keeps the finish day inside the read's
    recorded year and month; year_read / read_month stay the source of

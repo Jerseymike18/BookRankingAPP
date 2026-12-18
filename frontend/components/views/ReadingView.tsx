@@ -2,11 +2,13 @@
 
 import { rankHref } from "@/lib/rank-href";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import BottomSheet from "@/components/BottomSheet";
 import BookDetailSheet, { LibraryBookSheet } from "@/components/BookDetailSheet";
 import Link from "next/link";
 import type { ReadingStatusResponse, StatusSlot, BookKind, Recommendation, NonfictionRecommendation } from "@/lib/types";
-import { fetchReadQueue, fetchNonfictionReadQueue } from "@/lib/api";
+import { fetchReadQueue, fetchNonfictionReadQueue, stopReading } from "@/lib/api";
+import { noteReadingNow } from "@/components/ReadingNowButton";
 import {
   BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyBlurb,
 } from "@/app/read-queue/queue-parts";
@@ -191,12 +193,15 @@ function SplitCurrentCard({
 
 /* ── The current read's actions ──────────────────────────────────────────
    Check in (the mid-book journal), Prediction (everything the engine said
-   about it, as the To-Read panel shows it) and Rank it (Add a Book, seeded
-   with this book, for when it's finished). */
+   about it, as the To-Read panel shows it), Rank it (Add a Book, seeded
+   with this book, for when it's finished) and Stop reading (off Reading now,
+   back to plain To-Read; its start day is dropped, so starting it again
+   counts from day 1 — confirmed first). */
 
 const ACTION_BTN = "btn-quiet text-xs font-semibold px-3 py-1.5 rounded-lg";
 const QUIET = { color: "var(--color-ink)" } as const;
 const PRIMARY = { background: "var(--color-sage)", color: "var(--color-on-accent)" } as const;
+const DANGER = { background: "var(--color-danger)", color: "var(--color-on-accent)" } as const;
 
 type AnyRec = (Recommendation & { kind: "fiction" }) | (NonfictionRecommendation & { kind: "nonfiction" });
 
@@ -284,18 +289,56 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
   // Checkpoints are a private journal: hidden on read-only deploys and on
   // another reader's public profile (a write there would hit the VIEWER's account).
   const readOnly = useReadOnly();
+  const router = useRouter();
   // Several books can be read at once: one hero card per book on Reading now
   // (older payloads carry just currently_reading).
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [open, setOpen] = useState<"last" | "next" | null>(null);
   const [openCurrent, setOpenCurrent] = useState<string | null>(null);
-  const currents = status.reading_now ?? (status.currently_reading ? [status.currently_reading] : []);
+  // Stop reading: the book asked about, the save in flight, a refusal, and the
+  // books already stopped (hidden at once, before the refreshed status lands).
+  const [stopAsk, setStopAsk] = useState<string | null>(null);
+  const [stopBusy, setStopBusy] = useState(false);
+  const [stopError, setStopError] = useState<{ title: string; msg: string } | null>(null);
+  const [stopped, setStopped] = useState<string[]>([]);
+  const currents = (status.reading_now ?? (status.currently_reading ? [status.currently_reading] : []))
+    .filter((c) => !stopped.includes(c.title));
   const last = status.last_read;
   const next = status.reading_next;
   const checkInSlot = currents.find((c) => c.title === checkIn);
   const predSlot = currents.find((c) => c.title === openCurrent);
   const dayOf = (c: StatusSlot) => ("days_reading" in c && typeof c.days_reading === "number" ? c.days_reading : null);
-  const actionsFor = (current: StatusSlot) => (
+  // Only a book with a start day is on Reading now (a legacy slot has none).
+  const canStop = (c: StatusSlot) => !readOnly && "started_on" in c && !!c.started_on;
+  const stop = async (title: string) => {
+    setStopBusy(true);
+    setStopError(null);
+    try {
+      await stopReading(kind, title);
+      noteReadingNow(kind, title, null);
+      setStopped((s) => [...s, title]);
+      setStopAsk(null);
+      router.refresh();
+    } catch (e) {
+      setStopError({ title, msg: e instanceof Error ? e.message : "Could not stop reading." });
+    } finally {
+      setStopBusy(false);
+    }
+  };
+  const actionsFor = (current: StatusSlot) => stopAsk === current.title ? (
+    <>
+      <span className="text-xs self-center" style={{ color: "var(--color-danger)" }}>
+        Stop reading? The day count resets.
+      </span>
+      <button type="button" onClick={() => stop(current.title)} disabled={stopBusy}
+              className={`${ACTION_BTN} disabled:opacity-40`} style={DANGER}>
+        {stopBusy ? "Stopping…" : "Stop"}
+      </button>
+      <button type="button" onClick={() => setStopAsk(null)} disabled={stopBusy} className={ACTION_BTN} style={QUIET}>
+        Keep reading
+      </button>
+    </>
+  ) : (
     <>
       {!readOnly && (
         <button type="button" onClick={() => setCheckIn(current.title)} className={ACTION_BTN} style={QUIET}>
@@ -309,6 +352,17 @@ function StatusTab({ status, kind }: { status: ReadingStatusResponse; kind: Book
         <Link href={rankHref(current, kind)} className={ACTION_BTN} style={PRIMARY}>
           Rank it
         </Link>
+      )}
+      {canStop(current) && (
+        <button type="button" onClick={() => { setStopError(null); setStopAsk(current.title); }}
+                className={ACTION_BTN} style={QUIET}>
+          Stop reading
+        </button>
+      )}
+      {stopError?.title === current.title && (
+        <span className="text-xs self-center w-full" style={{ color: "var(--color-danger)" }} role="alert">
+          {stopError.msg}
+        </span>
       )}
     </>
   );

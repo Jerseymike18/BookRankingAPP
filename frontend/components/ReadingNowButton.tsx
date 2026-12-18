@@ -7,7 +7,10 @@ import { useReadOnly } from "@/lib/readonly-context";
 import type { BookKind } from "@/lib/types";
 
 // One fetch of the reader's Reading-now list per page visit, shared by every
-// card; writes update it in place so the other cards stay in step.
+// card; writes update it in place so the other cards stay in step. "Per page
+// visit": the first card to mount on a page (no other card mounted) drops the
+// old list, so a book stopped, finished or marked DNF elsewhere (the Stats
+// Reading panel, the DNF list) never shows a stale "Reading since" here.
 let cache: Promise<ReadingNowList> | null = null;
 const listeners = new Set<() => void>();
 let current: ReadingNowList | null = null;
@@ -20,10 +23,14 @@ function load(): Promise<ReadingNowList> {
   }
   return cache;
 }
-function update(kind: BookKind, title: string, startedOn: string | null) {
-  const base = current ?? { fiction: [], nonfiction: [] };
-  const rest = base[kind].filter((x) => x.title !== title);
-  current = { ...base, [kind]: startedOn ? [...rest, { title, started_on: startedOn }] : rest };
+/** Record a start (today's date) or a stop (null) made anywhere in the app. */
+export function noteReadingNow(kind: BookKind, title: string, startedOn: string | null) {
+  if (!current) {     // nothing loaded yet: the next page visit fetches fresh
+    cache = null;
+    return;
+  }
+  const rest = current[kind].filter((x) => x.title !== title);
+  current = { ...current, [kind]: startedOn ? [...rest, { title, started_on: startedOn }] : rest };
   cache = Promise.resolve(current);
   listeners.forEach((f) => f());
 }
@@ -56,6 +63,7 @@ export default function ReadingNowButton({
     if (ro) return;
     let live = true;
     const sync = () => { if (live && current) setSince(current[kind].find((x) => x.title === title)?.started_on ?? null); };
+    if (listeners.size === 0) { cache = null; current = null; }   // a new page visit
     listeners.add(sync);
     load().then(sync);
     return () => { live = false; listeners.delete(sync); };
@@ -71,7 +79,7 @@ export default function ReadingNowButton({
       else await stopReading(kind, title);
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      update(kind, title, start ? today : null);
+      noteReadingNow(kind, title, start ? today : null);
       if (start) onStarted?.();
       router.refresh();
     } catch (e) {

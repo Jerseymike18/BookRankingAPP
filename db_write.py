@@ -1174,8 +1174,7 @@ def mark_dnf(kind, title, year, month=None, progress_pct=None, reason=None, user
              _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")))
         con.execute(f"DELETE FROM {_QUEUE_TABLE[kind]} WHERE user_id=? AND title=?", (uid, title))
         # A DNF book is no longer being read.
-        con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
-                    "AND finished_on IS NULL", (uid, kind, title))
+        _drop_pending_start(con, uid, kind, title)
         con.commit()
     except ValidationError as e:
         if con is not None:
@@ -1294,8 +1293,9 @@ def dnf_reasons(user_id=None):
 # for every year and month view.
 # Stamped (and editable by hand via set_reading_dates):
 #   * START: the day the reader presses "Start reading" (start_reading, below
-#     — several books can be read at once; see READING NOW). Stopping or
-#     marking the book DNF drops the pending start.
+#     — several books can be read at once; see READING NOW). Stopping,
+#     marking the book DNF or deleting it from To-Read drops the pending
+#     start (_drop_pending_start), so a later start begins again at day 1.
 #   * FINISH: the day the book is added as read, when its read month is the
 #     current month (a book logged for an earlier month gets no finish day,
 #     since the exact day is unknown).
@@ -1334,11 +1334,11 @@ def _today():
 # "being read" while it is an active recommendation (done=0, not DNF) with a
 # PENDING start — a current-read reading_dates row with started_on set and no
 # finished_on. No table of its own: the start day IS the flag. Set by the
-# "Start reading" button (start_reading), dropped by stop_reading or by
-# marking the book DNF; adding the book as read ends it (finish_reading_dates
-# stamps the finish day and the title joins the library). Up Next stays the
-# reader's plan: starting a book takes it out of the queue, and the queue's
-# head no longer starts anything by itself.
+# "Start reading" button (start_reading), dropped by stop_reading, by marking
+# the book DNF or by deleting it from To-Read; adding the book as read ends it
+# (finish_reading_dates stamps the finish day and the title joins the
+# library). Up Next stays the reader's plan: starting a book takes it out of
+# the queue, and the queue's head no longer starts anything by itself.
 
 
 def start_reading(kind, title, user_id=None):
@@ -1381,17 +1381,28 @@ def start_reading(kind, title, user_id=None):
     return True
 
 
+def _drop_pending_start(con, uid, kind, title):
+    """Delete a book's PENDING start (the current read, not finished) on an open
+    connection; the caller commits. The one statement every path that ends a
+    read without finishing it shares: stop_reading, mark_dnf and deleting the
+    to-read book. A later start begins again at day 1. Returns the row count."""
+    return con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
+                       "AND finished_on IS NULL", (uid, kind, title)).rowcount
+
+
 def stop_reading(kind, title, user_id=None):
-    """Take a book off Reading now (back to plain To-Read), dropping its start day."""
+    """Take a book off Reading now (back to plain To-Read), dropping its start day.
+    Only a book that IS on Reading now (an active to-read book with a pending
+    start): a library book's own dates are never touched here."""
     _ensure_reading_dates()
     uid = user_id or db_backend.DEFAULT_USER_ID
     con = _connect()
     try:
         if kind not in _REC_TABLE:
             raise ValidationError(f"Unknown kind '{kind}'.")
-        cur = con.execute("DELETE FROM reading_dates WHERE user_id=? AND kind=? AND title=? AND read_id IS NULL "
-                          "AND finished_on IS NULL", (uid, kind, title))
-        if not cur.rowcount:
+        on_list = con.execute(f"SELECT 1 FROM {_REC_TABLE[kind]} WHERE user_id=? AND title=? AND done=0",
+                              (uid, title)).fetchone()
+        if not on_list or not _drop_pending_start(con, uid, kind, title):
             raise ValidationError(f"You're not reading '{title}'.")
         con.commit()
     except ValidationError as e:
@@ -3136,7 +3147,7 @@ def delete_recommendation(title, user_id=None, save_id=None):
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
-        row = con.execute("SELECT id FROM recommendations WHERE user_id=? AND title=?",
+        row = con.execute("SELECT id, done FROM recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
         if not row and save_id:
             return True  # A previous DELETE may have lost its response.
@@ -3150,6 +3161,12 @@ def delete_recommendation(title, user_id=None, save_id=None):
                 raise ValidationError("Save changed or expired. Check To-Read before removing it.")
         _backup_once()
         con.execute("DELETE FROM recommendations WHERE user_id=? AND title=? AND id=?", (uid, title, row[0]))
+        # Deleting a book being read takes it off Reading now with its start
+        # day, so the title starts over at day 1 if it is ever added again.
+        # Only an unread one: a done rec's title is a library book whose own
+        # dates stay put.
+        if not row[1]:
+            _drop_pending_start(con, uid, "fiction", title)
         con.commit()
         print(f"  ✓ Deleted recommendation '{title}'.")
         return True
@@ -4557,7 +4574,7 @@ def delete_nonfiction_recommendation(title, user_id=None, save_id=None):
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     try:
-        row = con.execute("SELECT id FROM nonfiction_recommendations WHERE user_id=? AND title=?",
+        row = con.execute("SELECT id, done FROM nonfiction_recommendations WHERE user_id=? AND title=?",
                           (uid, title)).fetchone()
         if not row and save_id:
             return True  # A previous DELETE may have lost its response.
@@ -4571,6 +4588,8 @@ def delete_nonfiction_recommendation(title, user_id=None, save_id=None):
                 raise ValidationError("Save changed or expired. Check To-Read before removing it.")
         _backup_once()
         con.execute("DELETE FROM nonfiction_recommendations WHERE user_id=? AND title=? AND id=?", (uid, title, row[0]))
+        if not row[1]:      # being read → off Reading now (see delete_recommendation)
+            _drop_pending_start(con, uid, "nonfiction", title)
         con.commit()
         print(f"  ✓ Deleted nonfiction recommendation '{title}'.")
         return True

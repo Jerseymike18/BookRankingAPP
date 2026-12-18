@@ -171,6 +171,97 @@ def main():
                             (SEED, b + " (R)")).fetchone()[0]
             con.close()
             check("a rename moves the dates", n == 1)
+
+            # ── Taking a book off Reading now: the day count follows ──
+            def pending(kind, t):
+                c = sqlite3.connect(tmpdb)
+                k = c.execute("SELECT COUNT(*) FROM reading_dates WHERE user_id=? AND kind=? AND title=? "
+                              "AND read_id IS NULL AND finished_on IS NULL", (SEED, kind, t)).fetchone()[0]
+                c.close()
+                return k
+
+            def now_titles(path):
+                return [x["title"] for x in cl.get(path).json()["reading_now"]]
+
+            con = sqlite3.connect(tmpdb)
+            d4, e5 = [r[0] for r in con.execute(
+                "SELECT title FROM recommendations WHERE user_id=? AND done=0 AND title NOT IN (?,?,?) "
+                "ORDER BY id LIMIT 2", (SEED, a, b, c3))]
+            con.close()
+
+            # Stop reading from the Currently Reading card (DELETE /api/reading-now).
+            check("start over the API → 200",
+                  cl.post("/api/reading-now", json={"kind": "fiction", "title": d4}).status_code == 200)
+            st = cl.get("/api/reading/status").json()
+            check("…the Reading panel shows it at day 1",
+                  any(x["title"] == d4 and x["days_reading"] == 1 for x in st["reading_now"]),
+                  str([(x["title"], x.get("days_reading")) for x in st["reading_now"]]))
+            r = cl.delete("/api/reading-now", params={"kind": "fiction", "title": d4})
+            check("stop over the API → 200", r.status_code == 200, r.text[:160])
+            check("…it leaves the Reading panel", d4 not in now_titles("/api/reading/status"))
+            check("…and GET /api/reading-now", d4 not in [x["title"] for x in cl.get("/api/reading-now").json()["fiction"]])
+            check("…its start day is gone", pending("fiction", d4) == 0)
+            check("…and it stays on To-Read",
+                  any(x["title"] == d4 for x in cl.get("/api/read-queue").json()["recommendations"]))
+            check("stopping it again → 422",
+                  cl.delete("/api/reading-now", params={"kind": "fiction", "title": d4}).status_code == 422)
+            cl.post("/api/reading-now", json={"kind": "fiction", "title": d4})
+            check("starting it again counts from day 1",
+                  start_of(d4) == today.isoformat()
+                  and any(x["title"] == d4 and x["days_reading"] == 1
+                          for x in cl.get("/api/reading/status").json()["reading_now"]))
+
+            # Deleting a book being read takes it off Reading now with its start day.
+            db_write.start_reading("fiction", e5, user_id=SEED)
+            five_ago = (today - datetime.timedelta(days=5)).isoformat()
+            con = sqlite3.connect(tmpdb)
+            con.execute("UPDATE reading_dates SET started_on=? WHERE user_id=? AND kind='fiction' AND title=? "
+                        "AND read_id IS NULL", (five_ago, SEED, e5))
+            con.commit()
+            con.close()
+            check("a book started 5 days ago reads day 6",
+                  any(x["title"] == e5 and x["days_reading"] == 6
+                      for x in cl.get("/api/reading/status").json()["reading_now"]))
+            r5 = next(x for x in cl.get("/api/read-queue").json()["recommendations"] if x["title"] == e5)
+            r = cl.delete(f"/api/recommendations/{e5}")
+            check("deleting a to-read book being read → 200", r.status_code == 200, r.text[:160])
+            check("…drops its start day", pending("fiction", e5) == 0)
+            check("…and it leaves the Reading panel", e5 not in now_titles("/api/reading/status"))
+            db_write.add_recommendation(e5, r5["genre"], r5.get("author") or "X",
+                                        {k: (v if v else 7.0) for k, v in r5["components"].items()},
+                                        user_id=SEED)
+            check("added back, it is not on Reading now (the old start is not revived)",
+                  e5 not in now_titles("/api/reading/status") and pending("fiction", e5) == 0)
+
+            # A library book's own dates are never Reading now's to drop: c3 was
+            # logged for last year, so its read has a start and no finish, and
+            # its to-read row is done.
+            check("a book logged for an earlier month keeps its start", pending("fiction", c3) == 1)
+            check("stop_reading refuses a library book", not db_write.stop_reading("fiction", c3, user_id=SEED))
+            check("…and leaves its start alone", pending("fiction", c3) == 1)
+            check("deleting its done to-read row leaves the start too",
+                  db_write.delete_recommendation(c3, user_id=SEED) and pending("fiction", c3) == 1)
+
+            # Nonfiction follows the same rules.
+            con = sqlite3.connect(tmpdb)
+            nf = con.execute("SELECT title FROM nonfiction_recommendations WHERE user_id=? AND done=0 "
+                             "ORDER BY id LIMIT 2", (SEED,)).fetchall()
+            con.close()
+            check("nonfiction to-read books to test with", len(nf) == 2)
+            if len(nf) == 2:
+                n1, n2 = nf[0][0], nf[1][0]
+                for t in (n1, n2):
+                    cl.post("/api/reading-now", json={"kind": "nonfiction", "title": t})
+                check("nonfiction: both on the Reading panel",
+                      {n1, n2} <= set(now_titles("/api/nonfiction/reading/status")))
+                r = cl.delete("/api/reading-now", params={"kind": "nonfiction", "title": n1})
+                check("nonfiction: stop → 200, off the panel, start dropped",
+                      r.status_code == 200 and n1 not in now_titles("/api/nonfiction/reading/status")
+                      and pending("nonfiction", n1) == 0)
+                r = cl.delete(f"/api/nonfiction/recommendations/{n2}")
+                check("nonfiction: deleting a book being read drops its start",
+                      r.status_code == 200 and pending("nonfiction", n2) == 0
+                      and n2 not in now_titles("/api/nonfiction/reading/status"))
     finally:
         os.chdir(orig_cwd)
         db_write.DB = orig_db
