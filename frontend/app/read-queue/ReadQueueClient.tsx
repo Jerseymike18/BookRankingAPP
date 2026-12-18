@@ -12,7 +12,7 @@ import { generateRecommendationMeta, deleteRecommendation, updateRecommendationM
 import { usePredictJobs, queueRepredictKey } from "@/lib/predict-jobs";
 import { PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import type { RecommendationMetadataPayload } from "@/lib/api";
-import { seriesLabel, componentLabel } from "@/lib/format";
+import { componentLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
 import type { SortCategory } from "@/components/SortPicker";
@@ -205,31 +205,15 @@ function RecExpandedPanel({
             Mood score: <strong style={{ color: "var(--color-sage)" }}>{moodScore.toFixed(2)}</strong>
           </span>
         )}
-        <span>
-          Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong>
-          {rec.wa_low != null && rec.wa_high != null && (
-            <span style={{ color: "var(--color-faint)" }}>
-              {" "}· 80% likely {rec.wa_low.toFixed(2)}–{rec.wa_high.toFixed(2)}
-              {rec.interval_label ? ` (${rec.interval_label})` : ""}
-              {/* The payload has always carried this and this page never showed it,
-                  so a band calibrated against a superseded engine read here as if
-                  it were current — while the Predict page, showing the SAME number
-                  for the same book, marked it. */}
-              {rec.interval_stale ? " · stale" : ""}
-            </span>
-          )}
-        </span>
-        <span className="genre-chip">{rec.genre}</span>
-        {rec.words && (
+        {/* The score, its 80% range, genre, series, words and pages are the
+            sheet header's (QueueBookSheet). What the header leaves out stays
+            here: what the range rests on, and whether it was calibrated
+            against a superseded engine — the Predict page marks the same. */}
+        {(rec.interval_label || rec.interval_stale) && rec.wa_low != null && rec.wa_high != null && (
           <span>
-            Words: <strong style={{ color: "var(--color-ink)" }}>{rec.words.toLocaleString()}</strong>
+            Range basis: <strong style={{ color: "var(--color-ink)" }}>{rec.interval_label || "—"}</strong>
+            {rec.interval_stale ? " · stale" : ""}
           </span>
-        )}
-        {rec.pages != null && (
-          <span>Pages: <strong style={{ color: "var(--color-ink)" }}>{rec.pages.toLocaleString()}</strong></span>
-        )}
-        {rec.series && (
-          <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
         )}
       </div>
 

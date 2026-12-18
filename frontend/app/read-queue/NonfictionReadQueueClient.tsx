@@ -11,7 +11,7 @@ import type { NonfictionReadQueueResponse, NonfictionRecommendation } from "@/li
 import { deleteNonfictionRecommendation } from "@/lib/api";
 import { usePredictJobs, queueRepredictKey } from "@/lib/predict-jobs";
 import { PredictNotifyPrompt } from "@/components/PredictJobStatus";
-import { seriesLabel, componentLabel } from "@/lib/format";
+import { componentLabel } from "@/lib/format";
 import { useReadOnly } from "@/lib/readonly-context";
 import { ProgressBar } from "@/components/ProgressBar";
 import type { SortCategory } from "@/components/SortPicker";
@@ -110,14 +110,10 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
     <div className="px-5 py-4 space-y-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
       {/* Stats row */}
       <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
-        {rec.wa != null && (
-          <span>Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong></span>
-        )}
-        {formatInterval(rec) && (
-          <span>
-            Range: <strong style={{ color: "var(--color-ink)" }}>{formatInterval(rec)}</strong>
-            {rec.interval_label ? <span style={{ color: "var(--color-faint)" }}> ({rec.interval_label})</span> : null}
-          </span>
+        {/* The score, its range, genre, series, words and pages are the sheet
+            header's (QueueBookSheet); only what it leaves out stays here. */}
+        {formatInterval(rec) && rec.interval_label && (
+          <span>Range basis: <strong style={{ color: "var(--color-ink)" }}>{rec.interval_label}</strong></span>
         )}
         {rec.upside != null && (
           <span>Upside: <strong style={{ color: "var(--color-ink)" }}>{rec.upside.toFixed(2)}</strong></span>
@@ -127,16 +123,6 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
         )}
         {rec.predicted_rank != null && (
           <span>Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
-        )}
-        <span className="genre-chip">{rec.genre}</span>
-        {rec.words && (
-          <span>Words: <strong style={{ color: "var(--color-ink)" }}>{rec.words.toLocaleString()}</strong></span>
-        )}
-        {rec.pages != null && (
-          <span>Pages: <strong style={{ color: "var(--color-ink)" }}>{rec.pages.toLocaleString()}</strong></span>
-        )}
-        {rec.series && (
-          <span style={{ color: "var(--color-faint)" }}>Series: {seriesLabel(rec.series, rec.series_number)}</span>
         )}
       </div>
 
