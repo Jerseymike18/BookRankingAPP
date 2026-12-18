@@ -24,7 +24,9 @@ function fmtWords(w: number | null) {
 }
 
 const FICTION_COLOR = "var(--color-sage)";
-const NONFICTION_COLOR = "var(--color-spine-d)";
+// Nonfiction is blue on Stats (the genre bands leave blue out for it). Since
+// direction A (2026-12-18) the palette's blue is the B tier's spine.
+const NONFICTION_COLOR = "var(--color-spine-b)";
 
 const tileStyle = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
 

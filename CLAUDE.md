@@ -75,11 +75,15 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    `app_state` / `rate_limit_hits`.
 4. **`test_engine.py` must stay at a clean pass — currently 38/38, no `[FAIL]` lines.** The
    DB is the source of truth; Excel/DB drift prints as informational, not a failure.
-5. **No new visual styles.** Extend the "Fable" tokens in `frontend/app/globals.css` and
+5. **No new visual styles.** Extend the design tokens in `frontend/app/globals.css` and
    reuse existing primitives (`.wa-badge`, `.book-card`, `.genre-chip`, `.comp-tile`, the
    the `components/Switches.tsx` choice controls (no underline tabs), the app shell in `components/Nav.tsx`, `--shadow-card`, tier spine
    colors). No new colors, fonts or component patterns where one exists. The palette is
-   "Fable, turned up" (owner-chosen 2026-11-05); change it only on explicit request.
+   direction A, "The Private Library" (owner-chosen 2026-12-18, replacing "Fable, turned
+   up"): parchment ground, ivory surfaces, emerald actions (still named `--color-sage`),
+   `--color-forest` for navigation and emphasis, and `--color-gold` / `--color-gold-ink`
+   for exceptional things only (S+, the #1, personal records). Change it only on
+   explicit request.
    The one sanctioned colour from outside the palette is the **cover tint**
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` washes every book card with the
    book's own cover colour (`CoverTintWash`), fading across the row; the top-3
@@ -89,8 +93,8 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
    The **genre bands** in the Stats year chart (owner, 2026-12-13) reuse palette hues
-   through the `--genre-1…6` aliases (no blue — it means nonfiction there); they are
-   not tier colours and live on that chart only.
+   through the `--genre-1…6` aliases (no blue — it means nonfiction there, drawn in the
+   B spine's blue); they are not tier colours and live on that chart only.
 
 Rule of thumb: if it changes a number, it's math (read-only); if it changes how an existing
 number is shown or sorted, it's presentation (fair game).
@@ -108,8 +112,10 @@ Thought-Provokingness) · **Worldbuilding** (Depth2, Integration, Originality).
 - **Tier bands** (fixed score cutoffs, owner 2026-12-01; `views.TIER_CUTOFFS`): S+ ≥ 9.5
   (≥ 9.0 for series) · S ≥ 9.0 (≥ 8.85 for series) · A ≥ 8.5 · B ≥ 7.75 · C ≥ 7.1 · D ≥ 6.2 · F below. Fiction
   books band on WA; series and nonfiction on Total Average. The same cutoffs apply to every
-  reader, and a tier no longer moves when other books are added. Spine colors: S+ #7B3FA0 · S #1C8355 ·
-  A #8DB63C · B #F2B134 · C #EE7B4A · D #5B8DEF · F #B9AFA6.
+  reader, and a tier no longer moves when other books are added. Spine colors (direction A,
+  2026-12-18): S+ #B38B47 gold · S #237A58 emerald · A #3E9A8F teal · B #5B7FA6 blue ·
+  C #9C6234 bronze · D #C0664A terracotta · F #994C49 burgundy (dark theme: lighter
+  shades in `globals.css`).
 - **Stored 0 = "not scored"** (rendered "—"; masked to NaN in Total Average).
 - **Nonfiction** is a separate 12-component / 5-category schema with no Worldbuilding and no
   correction layer.

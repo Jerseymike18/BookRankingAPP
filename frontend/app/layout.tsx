@@ -56,14 +56,14 @@ export const metadata: Metadata = {
 };
 
 // `themeColor` is a viewport export, not metadata, since Next 14 (it is
-// deprecated on `metadata`). #FFFFFF is --color-surface — the sticky Nav's
+// deprecated on `metadata`). #FFFDF9 is --color-surface — the sticky Nav's
 // background — so the browser/OS chrome blends into the header.
 export const viewport: Viewport = {
   // Matches the surface behind the status bar in each scheme (--color-surface
   // light / dark), so the OS chrome blends into the app in both.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#1C1916" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFDF9" },
+    { media: "(prefers-color-scheme: dark)", color: "#192520" },
   ],
   // Edge-to-edge on notched phones: the page draws under the status bar / home
   // indicator area and the shell pads itself with env(safe-area-inset-*) (top

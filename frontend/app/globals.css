@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 /* ── Design tokens ──────────────────────────────────────────────────────────
-   Warm, editorial, Fable-inspired — "turned up" (2026-11): a more saturated
-   sage anchor and brighter tier spines on the same parchment ground.
+   Direction A, "The Private Library" (owner, 2026-12-18; replaced "Fable,
+   turned up"): warm parchment ground, ivory surfaces, an emerald action
+   colour, deep forest for emphasis and antique gold kept for exceptional
+   books (S+, the #1, records). The token NAMES are unchanged ("sage" is the
+   action green), so every page moved with no per-page code.
    ──────────────────────────────────────────────────────────────────────── */
 @theme inline {
   /* Colors */
-  --color-ground:      #F7F3EC;
-  --color-surface:     #FFFFFF;
-  --color-surface-2:   #F0EAE0;
-  --color-ink:         #1A1714;
-  --color-muted:       #6F665E;
-  --color-faint:       #A39A91;
-  --color-rule:        #E6DFD3;
+  --color-ground:      #F7F4ED;   /* warm parchment */
+  --color-surface:     #FFFDF9;   /* ivory */
+  --color-surface-2:   #EFE9DE;
+  --color-ink:         #242621;   /* charcoal ink */
+  --color-muted:       #646861;   /* warm graphite — 5.2:1 on the ground */
+  --color-faint:       #7A7D75;   /* 3.8:1 on the ground (was 2.6:1) */
+  --color-rule:        #E5DED2;   /* soft sandstone */
 
-  /* Sage green — signature accent */
-  --color-sage:        #1C8355;
-  --color-sage-light:  #DDF3E6;
-  --color-sage-hover:  #156B45;
+  /* Emerald — the action colour (named "sage" since Fable) */
+  --color-sage:        #237A58;
+  --color-sage-light:  #E2EFE6;
+  --color-sage-hover:  #1B6247;
 
-  /* Spine colors by WA tier — one distinct hue per tier (2026-11-13: S+ moved
-     off green to violet and A to lime so S+/S/A no longer read as three greens). */
-  --color-spine-sp:    #7B3FA0;
-  --color-spine-s:     #1C8355;
-  --color-spine-a:     #8DB63C;
-  --color-spine-b:     #F2B134;
-  --color-spine-c:     #EE7B4A;
-  --color-spine-d:     #5B8DEF;
-  --color-spine-f:     #B9AFA6;
+  /* Spine colors by WA tier (direction A, 2026-12-18): muted and coordinated,
+     gold reserved for S+. C is a deep bronze, not a light one, so it can't be
+     mistaken for the gold; white text holds >= 3:1 on every one. */
+  --color-spine-sp:    #B38B47;   /* antique gold */
+  --color-spine-s:     #237A58;   /* emerald */
+  --color-spine-a:     #3E9A8F;   /* teal */
+  --color-spine-b:     #5B7FA6;   /* muted blue */
+  --color-spine-c:     #9C6234;   /* bronze */
+  --color-spine-d:     #C0664A;   /* terracotta */
+  --color-spine-f:     #994C49;   /* burgundy */
 
   /* Typography */
   --font-display: var(--font-lora), Georgia, serif;
@@ -67,33 +71,42 @@
 :root {
   color-scheme: light;
 
+  /* Direction A's own colours beyond the action green (2026-12-18). Forest is
+     for primary navigation and emphasis panels; gold is for genuinely
+     exceptional things only (S+, the #1, personal records), and gold-ink is
+     its shade for TEXT, which antique gold itself is too light to carry. */
+  --color-forest:   #153F35;
+  --color-gold:     #B38B47;
+  --color-gold-ink: #8A6A2F;
+
   /* Genre bands in the Stats year chart (owner, 2026-12-13): the palette's own
      hues, ordered so neighbours contrast. Blue is left out — it means nonfiction
-     there. Aliases, so they follow the dark theme with the spines. */
+     there (StatsClient's NONFICTION_COLOR, the B spine's blue since direction
+     A). Aliases, so they follow the dark theme with the spines. */
   --genre-1: var(--color-sage);
-  --genre-2: var(--color-spine-b);
-  --genre-3: var(--color-spine-sp);
+  --genre-2: var(--color-spine-sp);
+  --genre-3: var(--color-spine-f);
   --genre-4: var(--color-spine-a);
-  --genre-5: var(--color-spine-c);
-  --genre-6: var(--color-spine-f);
+  --genre-5: var(--color-spine-d);
+  --genre-6: var(--color-spine-c);
 
   /* Designed jackets for books with no cover (BookCover's CoverJacket): the
      palette hues sunk into near-black, so they read as cloth bindings and stay
-     dark in both themes, with ground-coloured type and an amber rule. All
+     dark in both themes, with ground-coloured type and a gold rule. All
      derived from the palette — no new colours. */
   --cover-base: #1A1714;
-  --cover-ink:  #F7F3EC;
-  --cover-rule: color-mix(in srgb, var(--color-spine-b) 70%, transparent);
-  --cover-1: color-mix(in srgb, var(--color-spine-s) 50%, var(--cover-base));
-  --cover-2: color-mix(in srgb, var(--color-spine-sp) 52%, var(--cover-base));
-  --cover-3: color-mix(in srgb, var(--color-spine-c) 48%, var(--cover-base));
-  --cover-4: color-mix(in srgb, var(--color-spine-d) 45%, var(--cover-base));
-  --cover-5: color-mix(in srgb, var(--color-spine-b) 46%, var(--cover-base));
-  --cover-6: color-mix(in srgb, var(--color-spine-f) 40%, var(--cover-base));
+  --cover-ink:  #F7F4ED;
+  --cover-rule: color-mix(in srgb, var(--color-gold) 75%, transparent);
+  --cover-1: color-mix(in srgb, var(--color-spine-s) 62%, var(--cover-base));
+  --cover-2: color-mix(in srgb, var(--color-spine-f) 62%, var(--cover-base));
+  --cover-3: color-mix(in srgb, var(--color-spine-b) 55%, var(--cover-base));
+  --cover-4: color-mix(in srgb, var(--color-spine-a) 52%, var(--cover-base));
+  --cover-5: color-mix(in srgb, var(--color-spine-c) 60%, var(--cover-base));
+  --cover-6: color-mix(in srgb, var(--color-spine-d) 52%, var(--cover-base));
 
-  --color-danger:         #B91C1C;
-  --color-danger-bg:      #FEF2F2;
-  --color-danger-border:  #FCA5A5;
+  --color-danger:         #994C49;   /* burgundy: failures and destructive actions */
+  --color-danger-bg:      #F6E9E7;
+  --color-danger-border:  #DDB3AE;
   --color-warning:        #92400E;
   --color-warning-bg:     #FFFBEB;
   --color-warning-border: #FCD34D;
@@ -107,48 +120,57 @@
      Their fill keeps the tier hue but the lighter spines are mixed with just
      enough black for white to reach >= 3:1 at the circle's lightest (its tier's
      lowest book); the best book's circle is 12 points deeper still. */
+  /* Direction A's light spines all carry white at >= 3:1 as they are, so every
+     tier's lowest book is its plain spine and its best is 12 points deeper. */
   --circle-hi-spine-sp: color-mix(in srgb, var(--color-spine-sp) 88%, #000000);
   --circle-lo-spine-sp: var(--color-spine-sp);
   --circle-hi-spine-s: color-mix(in srgb, var(--color-spine-s) 88%, #000000);
   --circle-lo-spine-s: var(--color-spine-s);
-  --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 76%, #000000);
-  --circle-lo-spine-a: color-mix(in srgb, var(--color-spine-a) 88%, #000000);
-  --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 67%, #000000);
-  --circle-lo-spine-b: color-mix(in srgb, var(--color-spine-b) 79%, #000000);
-  --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 83%, #000000);
-  --circle-lo-spine-c: color-mix(in srgb, var(--color-spine-c) 95%, #000000);
+  --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 88%, #000000);
+  --circle-lo-spine-a: var(--color-spine-a);
+  --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 88%, #000000);
+  --circle-lo-spine-b: var(--color-spine-b);
+  --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 88%, #000000);
+  --circle-lo-spine-c: var(--color-spine-c);
   --circle-hi-spine-d: color-mix(in srgb, var(--color-spine-d) 88%, #000000);
   --circle-lo-spine-d: var(--color-spine-d);
-  --circle-hi-spine-f: color-mix(in srgb, var(--color-spine-f) 72%, #000000);
-  --circle-lo-spine-f: color-mix(in srgb, var(--color-spine-f) 84%, #000000);
+  --circle-hi-spine-f: color-mix(in srgb, var(--color-spine-f) 88%, #000000);
+  --circle-lo-spine-f: var(--color-spine-f);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-ground:      #12100E;
-  --color-surface:     #1C1916;
-  --color-surface-2:   #27231F;
-  --color-ink:         #F1ECE4;
-  --color-muted:       #A79F95;
-  --color-faint:       #7A7269;
-  --color-rule:        #34302A;
+  /* Direction A's dark: a midnight forest rather than brown-black, so the
+     dark theme carries the brand's green. */
+  --color-ground:      #111A17;
+  --color-surface:     #192520;
+  --color-surface-2:   #22312B;
+  --color-ink:         #F2EFE6;
+  --color-muted:       #B1BEB5;
+  --color-faint:       #7F8D85;
+  --color-rule:        #2C3A34;
 
-  --color-sage:        #2FA36E;
-  --color-sage-light:  #163325;
-  --color-sage-hover:  #3DBA80;
+  /* Deep enough for white button text (>= 3:1), light enough to read as text. */
+  --color-sage:        #36A574;
+  --color-sage-light:  #1A3A2D;
+  --color-sage-hover:  #48B985;
 
-  --color-spine-sp:    #A56CD0;
-  --color-spine-s:     #2FA36E;
-  --color-spine-a:     #A3CC55;
-  --color-spine-b:     #F2B134;
-  --color-spine-c:     #EE7B4A;
-  --color-spine-d:     #6E9BF2;
-  --color-spine-f:     #7D756C;
+  --color-forest:   #1E4A3D;
+  --color-gold:     #D5B779;
+  --color-gold-ink: #D5B779;
 
-  --color-danger:         #F87171;
-  --color-danger-bg:      #3A1A1A;
-  --color-danger-border:  #7F2D2D;
+  --color-spine-sp:    #D5B779;
+  --color-spine-s:     #3FAE7C;
+  --color-spine-a:     #5FB8AD;
+  --color-spine-b:     #7F9FC6;
+  --color-spine-c:     #C08A55;
+  --color-spine-d:     #D98266;
+  --color-spine-f:     #C27470;
+
+  --color-danger:         #D27470;
+  --color-danger-bg:      #3A1F1E;
+  --color-danger-border:  #7A3B38;
   --color-warning:        #FBBF24;
   --color-warning-bg:     #33270F;
   --color-warning-border: #7A5A16;
@@ -156,18 +178,20 @@
   --color-info-bg:        #172437;
   --color-info-border:    #2D4A75;
 
-  --circle-hi-spine-sp: color-mix(in srgb, var(--color-spine-sp) 88%, #000000);
-  --circle-lo-spine-sp: var(--color-spine-sp);
-  --circle-hi-spine-s: color-mix(in srgb, var(--color-spine-s) 88%, #000000);
-  --circle-lo-spine-s: var(--color-spine-s);
-  --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 66%, #000000);
-  --circle-lo-spine-a: color-mix(in srgb, var(--color-spine-a) 78%, #000000);
-  --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 67%, #000000);
-  --circle-lo-spine-b: color-mix(in srgb, var(--color-spine-b) 79%, #000000);
-  --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 83%, #000000);
-  --circle-lo-spine-c: color-mix(in srgb, var(--color-spine-c) 95%, #000000);
-  --circle-hi-spine-d: color-mix(in srgb, var(--color-spine-d) 83%, #000000);
-  --circle-lo-spine-d: color-mix(in srgb, var(--color-spine-d) 95%, #000000);
+  /* The dark spines are lighter, so each is mixed with just enough black for
+     white to reach 3:1 at its tier's lowest book, 12 points deeper at its best. */
+  --circle-hi-spine-sp: color-mix(in srgb, var(--color-spine-sp) 68%, #000000);
+  --circle-lo-spine-sp: color-mix(in srgb, var(--color-spine-sp) 80%, #000000);
+  --circle-hi-spine-s: color-mix(in srgb, var(--color-spine-s) 84%, #000000);
+  --circle-lo-spine-s: color-mix(in srgb, var(--color-spine-s) 96%, #000000);
+  --circle-hi-spine-a: color-mix(in srgb, var(--color-spine-a) 76%, #000000);
+  --circle-lo-spine-a: color-mix(in srgb, var(--color-spine-a) 88%, #000000);
+  --circle-hi-spine-b: color-mix(in srgb, var(--color-spine-b) 83%, #000000);
+  --circle-lo-spine-b: color-mix(in srgb, var(--color-spine-b) 95%, #000000);
+  --circle-hi-spine-c: color-mix(in srgb, var(--color-spine-c) 87%, #000000);
+  --circle-lo-spine-c: color-mix(in srgb, var(--color-spine-c) 99%, #000000);
+  --circle-hi-spine-d: color-mix(in srgb, var(--color-spine-d) 85%, #000000);
+  --circle-lo-spine-d: color-mix(in srgb, var(--color-spine-d) 97%, #000000);
   --circle-hi-spine-f: color-mix(in srgb, var(--color-spine-f) 88%, #000000);
   --circle-lo-spine-f: var(--color-spine-f);
 
@@ -298,10 +322,10 @@ html { background-color: var(--color-ground); }
    background longhands on purpose: most selects set `background` inline,
    whose shorthand would otherwise reset the image to none. */
 :root {
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%236F665E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%23646861' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] {
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%23A79F95' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 8.5l7 7 7-7' stroke='%23B1BEB5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 select:not([multiple]):not([size]) {
   -webkit-appearance: none;
@@ -327,7 +351,7 @@ select:not([multiple]):not([size]) {
   font-weight: 700;
   font-size: 0.8rem;
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(28, 131, 85, 0.35);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-sage) 35%, transparent);
 }
 
 /* ── Book spine ── left-border colour strip by tier ────────────────────── */

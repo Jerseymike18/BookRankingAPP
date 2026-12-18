@@ -788,7 +788,7 @@ export function AddBookFab() {
         bottom: "var(--fab-bottom)",
         background: "var(--color-sage)",
         color: "var(--color-surface)",
-        boxShadow: "0 4px 14px rgba(28, 131, 85, 0.35), 0 1px 3px rgba(26, 23, 20, 0.12)",
+        boxShadow: "0 4px 14px color-mix(in srgb, var(--color-sage) 35%, transparent), 0 1px 3px rgba(26, 23, 20, 0.12)",
       }}
     >
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
