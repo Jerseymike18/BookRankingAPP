@@ -2258,6 +2258,15 @@ select:not([multiple]):not([size]) {
 
 /* Nav menus (components/Nav.tsx): a section's pages as rows — name, one-line
    description, a check on the current page. */
+/* The desktop bar (components/Nav.tsx DesktopNav), direction A: forest, with
+   light tabs. Its dropdown menus are surface cards, so they keep the app's
+   own focus ring. */
+.app-bar { background: var(--color-forest); }
+.app-bar-tab { color: var(--color-on-forest-muted); }
+.app-bar-tab:hover { color: var(--color-on-forest); background: color-mix(in srgb, var(--color-on-forest) 8%, transparent); }
+.app-bar-tab.is-on { color: var(--color-on-forest); background: color-mix(in srgb, var(--color-on-forest) 14%, transparent); }
+.app-bar :focus-visible { outline-color: var(--color-on-forest); }
+.app-bar .nav-menu :focus-visible { outline-color: var(--color-sage); }
 .nav-row { color: var(--color-ink); transition: background-color 0.15s ease; }
 @media (hover: hover) { .nav-row:hover { background: var(--color-surface-2); } }
 .nav-row[aria-current="page"] { background: var(--color-sage-light); }

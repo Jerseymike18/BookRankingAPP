@@ -104,7 +104,7 @@ function Wordmark() {
     <Link href="/" className="no-underline">
       <span
         className="font-display text-xl font-semibold leading-none"
-        style={{ color: "var(--color-ink)" }}
+        style={{ color: "var(--color-on-forest)" }}
       >
         The Reading Ledger
       </span>
@@ -587,21 +587,17 @@ export function DesktopTopBar() {
   const detail = isDetailRoute(NAV_GROUPS, path);
   const moreActive = moreOpen || (!!group && !group.tab);
 
-  const tabStyle = (active: boolean) => ({
-    color: active ? "var(--color-sage)" : "var(--color-muted)",
-    background: active ? "var(--color-sage-light)" : "transparent",
-  });
-  const tabCls = "flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg text-sm font-medium no-underline transition-colors";
+  // Direction A's forest bar: light tabs, the active one on a light wash
+  // (.app-bar-tab in globals.css); the menus below stay on the surface.
+  const tabCls = (active: boolean) =>
+    `app-bar-tab${active ? " is-on" : ""} flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg text-sm font-medium no-underline transition-colors`;
 
   return (
-    <header
-      className="app-chrome hidden md:block sticky top-0 z-50 border-b"
-      style={{ background: "var(--color-surface)", borderColor: "var(--color-rule)" }}
-    >
+    <header className="app-chrome app-bar hidden md:block sticky top-0 z-50">
       <div className="max-w-5xl mx-auto px-8 h-14 flex items-center gap-4">
         <Wordmark />
         <nav aria-label="Main" className="ml-auto flex items-center gap-1">
-          <SearchButton label className="mr-1" />
+          <SearchButton label tone="forest" className="mr-1" />
           {TAB_GROUPS.map((g) => {
             const active = group?.id === g.id;
             // A section with several pages opens a menu of them, exactly like More.
@@ -616,8 +612,7 @@ export function DesktopTopBar() {
                     aria-haspopup="menu"
                     aria-label={g.label}
                     title={g.label}
-                    className={tabCls}
-                    style={tabStyle(active || open)}
+                    className={tabCls(active || open)}
                   >
                     <Icon name={g.icon} size={18} />
                     <span className="hidden lg:inline">{g.label}</span>
@@ -644,8 +639,7 @@ export function DesktopTopBar() {
                 aria-current={active ? "page" : undefined}
                 aria-label={g.label}
                 title={g.label}
-                className={tabCls}
-                style={tabStyle(active)}
+                className={tabCls(active)}
               >
                 <Icon name={g.icon} size={18} />
                 {/* Icons only on tablet widths, where five labels + the wordmark don't fit. */}
@@ -661,8 +655,7 @@ export function DesktopTopBar() {
               aria-haspopup="menu"
               aria-label="More"
               title="More"
-              className={tabCls}
-              style={tabStyle(moreActive)}
+              className={tabCls(moreActive)}
             >
               <Icon name="more" size={18} />
               <span className="hidden lg:inline">More</span>
@@ -694,7 +687,7 @@ export function DesktopTopBar() {
           <button
             onClick={() => router.back()}
             className="-ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"
-            style={{ color: "var(--color-sage)" }}
+            style={{ color: "var(--color-on-forest)" }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

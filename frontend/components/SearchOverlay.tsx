@@ -235,15 +235,20 @@ export default function SearchOverlay() {
 }
 
 /** The magnifier button that opens search (top bars, the Stats header). */
-export function SearchButton({ className = "", label = false }: { className?: string; label?: boolean }) {
+export function SearchButton({ className = "", label = false, tone }: {
+  className?: string;
+  label?: boolean;
+  /** "forest": in the desktop bar, coloured by its .app-bar-tab class. */
+  tone?: "forest";
+}) {
   return (
     <button
       type="button"
       onClick={openSearch}
       aria-label="Search your books"
       title="Search (⌘K)"
-      className={`inline-flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium ${label ? "px-3" : "w-9"} ${className}`}
-      style={{ color: "var(--color-muted)" }}
+      className={`${tone === "forest" ? "app-bar-tab " : ""}inline-flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium ${label ? "px-3" : "w-9"} ${className}`}
+      style={tone === "forest" ? undefined : { color: "var(--color-muted)" }}
     >
       <Glyph name="search" size={18} strokeWidth={2} />
       {label && <span className="hidden lg:inline">Search</span>}
