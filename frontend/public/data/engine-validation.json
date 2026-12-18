@@ -10,10 +10,10 @@
   },
   "provenance": {
     "backtest_generated_at": "2026-11-29T22:41:12-05:00",
-    "current_engine_hash": "sha256:4ad7c02b2b096c66",
+    "current_engine_hash": "sha256:9265cce1b14232ce",
     "engine_hash": "sha256:4ad7c02b2b096c66",
     "git_head": "8f9665a33803",
-    "stale": false
+    "stale": true
   },
   "served_coverage": {
     "measured": 0.8425,
