@@ -334,7 +334,7 @@ the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
 `stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
-`u` (`/u/[handle]` public profile), plus the `/` home. `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus `/`, which redirects to `/stats` (the home screen). `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via
 `lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,

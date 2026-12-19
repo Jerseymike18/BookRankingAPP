@@ -26,11 +26,6 @@ export function driftColor(v: number | null): string {
   return "var(--color-spine-c)";
 }
 
-/** The most recently read book with both a forecast and a rating. Entries
- *  arrive most-recently-read first (delta_log_view). */
-export function latestVerdict(rows: DeltaLogEntry[]) {
-  return rows.find(r => ratingGap(r) != null) ?? null;
-}
 
 export function forecastLabel(entry: DeltaLogEntry) {
   switch (entry.forecast_source) {

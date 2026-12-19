@@ -28,7 +28,7 @@ export type NavGroup = {
 
 export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "library" | "nerds" | "more";
 
-// Stats — the merged Rankings + Stats page.
+// Stats — the merged Rankings + Stats page, the home screen (/ redirects here).
 const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats", blurb: "Rankings, reading and totals" }];
 
 // Reading — To-Read (the mood-scored list) and (write-only) Up Next (the
