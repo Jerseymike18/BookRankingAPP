@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accuracyOf, bestBet, latestYear, readingPanelTitles, seriesToContinue, topSeries, topThree,
+  accuracyOf, bestBet, latestYear, seriesToContinue, titlesToSkip, topSeries, topThree,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse, Recommendation, SeriesEntry, TrackRecord } from "@/lib/types";
 
@@ -11,13 +11,14 @@ const rec = (title: string, wa: number, series = "Standalone", n: number | null 
 const slot = (title: string) => ({ title }) as unknown as ReadingStatusResponse["reading_next"];
 
 describe("home glimpses", () => {
-  it("skips what the Reading panel shows", () => {
+  it("skips books already read and what the Reading panel shows, however the title is spelled", () => {
     const status = { last_read: slot("Dune"), currently_reading: slot("Now"), reading_now: [slot("Also now")], reading_next: slot("Next") } as unknown as ReadingStatusResponse;
-    expect([...readingPanelTitles(status, null)].sort()).toEqual(["Also now", "Next", "Now"]);
+    const read = [book("The Hitchhiker’s Guide to the Galaxy", "Hitchhiker", 1, 2026, 10)];
+    expect([...titlesToSkip(read, status, null)].sort()).toEqual(["also now", "hitchhikers guide to the galaxy", "next", "now"]);
   });
 
   it("picks the best bet by predicted WA, ties to the better rank", () => {
-    const skip = new Set(["Top"]);
+    const skip = titlesToSkip([], { reading_next: slot("Top") } as unknown as ReadingStatusResponse);
     expect(bestBet([rec("Top", 9.5), rec("B", 8.9, undefined, null, 4), rec("C", 8.9, undefined, null, 2), rec("D", 7)], skip)?.title).toBe("C");
     expect(bestBet([], skip)).toBe(null);
   });
@@ -37,13 +38,25 @@ describe("home glimpses", () => {
       rec("Unstarted #1", 9, "Other", 1),
       rec("Solo 2", 9, "Standalone", null),
     ];
-    const rows = seriesToContinue(books, recs, new Set());
+    const rows = seriesToContinue(books, recs, titlesToSkip(books));
     expect(rows.map((r) => [r.series, r.next.title, r.read])).toEqual([
       ["Black Company", "The White Rose", 2],
       ["Dune", "Dune Messiah", 1],
     ]);
     // Up Next already shows The White Rose, so the series offers the one after.
-    expect(seriesToContinue(books, recs, new Set(["The White Rose"]))[0].next.title).toBe("The Silver Spike");
+    const skipRose = titlesToSkip(books, { reading_next: slot("The White Rose") } as unknown as ReadingStatusResponse);
+    expect(seriesToContinue(books, recs, skipRose)[0].next.title).toBe("The Silver Spike");
+  });
+
+  it("never offers a book already read, even when the to-read row spells it differently", () => {
+    const books = [book("The Hitchhiker’s Guide to the Galaxy", "Hitchhiker", 1, 2026, 10)];
+    const recs = [
+      rec("The Hitchhiker's Guide to the Galaxy", 7.2, "Hitchhiker", 1),
+      rec("The Restaurant at the End of the Universe", 7, "Hitchhiker", 2),
+    ];
+    expect(seriesToContinue(books, recs, titlesToSkip(books))[0].next.title).toBe("The Restaurant at the End of the Universe");
+    // A different title in an already-read slot is the same book under another name.
+    expect(seriesToContinue(books, [rec("Hitchhiker (omnibus ed.)", 9, "Hitchhiker", 1)], new Set())).toEqual([]);
   });
 
   it("reads the top three, latest year, top series and accuracy as their pages show them", () => {

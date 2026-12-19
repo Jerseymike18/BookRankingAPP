@@ -14,6 +14,7 @@ import type {
   SeriesEntry,
   TrackRecord,
 } from "@/lib/types";
+import { normTitle } from "@/lib/norm-title";
 
 export type BestBet = { title: string; author: string; wa: number };
 export type ContinueRow = {
@@ -37,14 +38,16 @@ export type Glimpses = {
 
 const inSeries = (s: string | null | undefined): s is string => !!s && s !== "Standalone";
 
-/** Titles the Reading panel already shows (being read now, up next), so a
- *  glimpse never repeats one of them. */
-export function readingPanelTitles(...statuses: (ReadingStatusResponse | null)[]): Set<string> {
-  const out = new Set<string>();
+/** Titles (normalised, lib/norm-title) a To-Read glimpse must never offer:
+ *  books already read — a to-read row can outlive its book being read when the
+ *  two titles differ only in an apostrophe — and those the Reading panel
+ *  already shows (being read now, up next). */
+export function titlesToSkip(read: Book[], ...statuses: (ReadingStatusResponse | null)[]): Set<string> {
+  const out = new Set(read.map((b) => normTitle(b.title)));
   for (const s of statuses) {
     if (!s) continue;
     for (const slot of [s.currently_reading, s.reading_next, ...(s.reading_now ?? [])]) {
-      if (slot?.title) out.add(slot.title);
+      if (slot?.title) out.add(normTitle(slot.title));
     }
   }
   return out;
@@ -65,12 +68,12 @@ export function latestYear(stats: CombinedStatsResponse): YearCount | null {
   return { year: cur.year, books: cur.books, prevBooks: prev?.books ?? 0 };
 }
 
-/** The highest-predicted book on To-Read (its served WA), skipping any the
- *  Reading panel shows. Ties go to the better predicted rank. */
+/** The highest-predicted book on To-Read (its served WA), skipping titles in
+ *  `skip` (titlesToSkip). Ties go to the better predicted rank. */
 export function bestBet(recs: Recommendation[], skip: Set<string>): BestBet | null {
   let best: Recommendation | null = null;
   for (const r of recs) {
-    if (skip.has(r.title) || !Number.isFinite(r.wa)) continue;
+    if (skip.has(normTitle(r.title)) || !Number.isFinite(r.wa)) continue;
     if (!best || r.wa > best.wa || (r.wa === best.wa && r.predicted_rank < best.predicted_rank)) best = r;
   }
   return best && { title: best.title, author: best.author, wa: best.wa };
@@ -92,16 +95,18 @@ export function accuracyOf(tr: TrackRecord | null): Accuracy | null {
 }
 
 /** Series the reader has started whose next unread book is on To-Read, most
- *  recently read series first. "Next" is the lowest-numbered unread book of the
- *  series on the list (unnumbered ones last), skipping any the Reading panel
- *  shows and any already read. */
+ *  recently read series first. "Next" is the lowest-numbered book of the
+ *  series on the list (unnumbered ones last), skipping titles in `skip`
+ *  (titlesToSkip) and any whose number in the series has already been read. */
 export function seriesToContinue(
   books: Book[],
   recs: Recommendation[],
   skip: Set<string>,
   limit = 3,
 ): ContinueRow[] {
-  const readTitles = new Set(books.map((b) => b.title));
+  const readSlots = new Set(
+    books.filter((b) => inSeries(b.series) && b.series_number != null).map((b) => `${b.series}#${b.series_number}`),
+  );
   const started = new Map<string, { read: number; last: string }>();
   for (const b of books) {
     if (!inSeries(b.series)) continue;
@@ -114,7 +119,8 @@ export function seriesToContinue(
   }
   const next = new Map<string, Recommendation>();
   for (const r of recs) {
-    if (!inSeries(r.series) || !started.has(r.series) || readTitles.has(r.title) || skip.has(r.title)) continue;
+    if (!inSeries(r.series) || !started.has(r.series) || skip.has(normTitle(r.title))) continue;
+    if (r.series_number != null && readSlots.has(`${r.series}#${r.series_number}`)) continue;
     const cur = next.get(r.series);
     const n = r.series_number ?? Infinity;
     const c = cur ? cur.series_number ?? Infinity : Infinity;

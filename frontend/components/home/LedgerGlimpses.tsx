@@ -1,6 +1,6 @@
 import { fetchReadQueue, fetchSeries, fetchTrackRecord } from "@/lib/api";
 import {
-  accuracyOf, bestBet, latestYear, readingPanelTitles, seriesToContinue, topSeries, topThree,
+  accuracyOf, bestBet, latestYear, seriesToContinue, titlesToSkip, topSeries, topThree,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse } from "@/lib/types";
 import type { ServerToken } from "@/lib/api/http";
@@ -31,7 +31,7 @@ export default async function LedgerGlimpses({
     fetchSeries("fiction", token).catch(() => null),
     fetchTrackRecord(token).catch(() => null),
   ]);
-  const skip = readingPanelTitles(...statuses);
+  const skip = titlesToSkip(fiction, ...statuses);
   const recs = queue?.recommendations ?? [];
   return (
     <GlimpseCards
