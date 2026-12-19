@@ -4,7 +4,7 @@
 
 **Personal cards** · First released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–17 live at `6c976ef`. Owner requested continuous work with deployments every five rows. Rows 18–20 complete locally on `dev/visual-polish`. The table ends at 20. Hold the three remaining rows for the next five-row deployment or explicit approval to release a partial batch.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -80,6 +80,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Owner authorized the final three rows. Pushed `3e9a775` to `dev/visual-polish` and promoted it to `main` after GitHub tests, constraint lint and both previews passed. Vercel production succeeded for book-ranking-app 8680150777 and the-reading-ledger 8680141302. Public Chromium checks passed on /try and showcase /analytics at 390 and 1366 px in both themes. Verified colors, page width, offline and reconnect notices, chart accessibility label and read-only guards. No hosted private account writes. Railway remained healthy at `6c976ef` with unchanged backend code. All 20 rows are live.
 
 - 2026-12-19 UTC · Rows 18–20 · Local only. `b69c444` improves theme contrast. `a75b1bc` and `ad839bf` clarify prediction, connection, Undo and note feedback. `6070ec1` adds local browser checks. Both frontend modes passed 252 tests. TypeScript, constraint lint and the showcase build passed. See the pipeline for coverage and limits.
 
