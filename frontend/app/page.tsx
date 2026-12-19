@@ -2,7 +2,6 @@ import { OptionalCard } from "@/components/PageCards";
 import EmptyState from "@/components/EmptyState";
 import ReadingStatusPanel from "@/components/views/ReadingView";
 import WrappedBanner from "@/components/WrappedBanner";
-import { LatestYearGlance } from "@/app/stats/YearGlance";
 import { fetchBooks, fetchReadingStatus, fetchStats } from "@/lib/api";
 import { READONLY } from "@/lib/readonly";
 import { readYears } from "@/lib/reads";
@@ -12,10 +11,10 @@ import type { Book } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// The home screen: what used to lead Stats. The Wrapped banner (in season),
-// the Reading panel — a forest featured card for the current read or Up Next,
-// with a side column of last read, next and the year's best — and the latest
-// year at a glance with its pace and goal. Stats keeps the charts and rankings.
+// The home screen: the Wrapped banner (in season) and the Reading panel — a
+// forest featured card for the current read or Up Next, with a side column of
+// last read, next and the year's best. Stats has the year at a glance and the
+// charts; Rankings has the ranked list.
 export default async function Home() {
   const token = await getServerAccessToken();
   // The reading status is optional, so a failure there never takes the page down.
@@ -60,7 +59,6 @@ export default async function Home() {
         nonfiction={nStatus}
         best={{ fiction: yearBest(fiction.books), nonfiction: yearBest(nonfiction.books) }}
       />
-      <LatestYearGlance stats={stats} fiction={fiction.books} nonfiction={nonfiction.books} />
       {total === 0 && (
         <EmptyState
           title="Your library is empty"

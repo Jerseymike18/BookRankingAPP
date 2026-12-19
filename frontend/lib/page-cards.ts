@@ -9,18 +9,20 @@ export const cardsByPage = {
     "nonfiction-now": "Nonfiction · current or upcoming",
     "nonfiction-last": "Nonfiction · last read",
     "nonfiction-next": "Nonfiction · reading next",
-    "nonfiction-best": "Nonfiction · best of the year",
+    "nonfiction-best": "Nonfiction · best of the year"
+  },
+  "/stats": {
     "books": "Books read",
     "words": "Words read",
     "avg": "Average rating",
     "authors": "Authors",
     "pace": "Reading pace",
-    "goal": "Reading goal"
-  },
-  "/stats": {
+    "goal": "Reading goal",
     "month": "Monthly activity",
     "year": "Books by year",
-    "leaders": "All-time leaders",
+    "leaders": "All-time leaders"
+  },
+  "/rankings": {
     "podium": "Rankings podium"
   },
   "/profile": {

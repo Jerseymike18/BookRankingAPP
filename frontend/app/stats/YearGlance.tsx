@@ -12,9 +12,9 @@ import type { Book, CombinedStatsResponse } from "@/lib/types";
 import { fmtWords } from "./StatsClient";
 
 /**
- * The latest year read at a glance, with its pace and goal — the home
- * screen's strip under the Reading panel. Its book count is /api/stats
- * per_year's, the same number as the Stats chart's bar for that year.
+ * The latest year read at a glance, with its pace and goal — the top of
+ * Stats. Its book count is /api/stats per_year's, the same number as the
+ * year chart's bar for that year.
  */
 export function LatestYearGlance({ stats, fiction, nonfiction }: {
   stats: CombinedStatsResponse;

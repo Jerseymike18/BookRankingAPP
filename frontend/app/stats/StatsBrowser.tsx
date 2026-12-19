@@ -6,23 +6,25 @@ import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
 import EmptyState from "@/components/EmptyState";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { Book, BooksResponse, CombinedRankRow, CombinedStatsResponse } from "@/lib/types";
 import type { TypeScope } from "@/lib/scope";
-import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
+import { filterLabel, rankingsHref } from "@/lib/rankings-link";
 import { YearChart, NO_SELECTION, type ChartSelection, type ChartSummary, type GenreCount } from "./StatsClient";
-import Glyph from "@/components/Glyph";
 import MonthlyActivity from "./MonthlyActivity";
+import { LatestYearGlance } from "./YearGlance";
 import BookCover from "@/components/BookCover";
 import { useReadOnly } from "@/lib/readonly-context";
 import { biggestYearLine } from "@/lib/year-glance";
 
 /**
- * The /stats page body: the month-by-month strip, the books-per-year chart
- * with a sentence headline, and the Rankings list under that, filtered by whatever
- * part of the chart is selected — a bar segment
- * ("Fiction · 2025"), a year, or a track. The chart replaces the old Fiction /
- * Nonfiction / All toggle and year tabs on this page. Selection is view state
- * only (not persisted); ?type= still seeds the starting track.
+ * The /stats page body: the latest year at a glance (four numbers, the pace
+ * and the goal), the month-by-month strip, the books-per-year chart with a
+ * sentence headline and the all-time leaders. Picking part of the chart — a
+ * bar segment ("Fiction · 2025"), a year or a track — sets the summary strip
+ * under it, and its link opens /rankings filtered the same way
+ * (lib/rankings-link). Selection is view state only (not persisted); ?type=
+ * seeds the starting track.
  */
 export default function StatsBrowser({
   stats,
@@ -30,7 +32,6 @@ export default function StatsBrowser({
   fiction,
   nonfiction,
   combined,
-  tiers,
   initialType = "all",
 }: {
   period: { year: number; month: number };
@@ -38,13 +39,11 @@ export default function StatsBrowser({
   fiction: BooksResponse;
   nonfiction: BooksResponse;
   combined: CombinedRankRow[];
-  tiers: RankingsTiers;
   initialType?: TypeScope;
 }) {
   useFillPages();
   const readOnly = useReadOnly();
   const books = useMemo(() => [...fiction.books, ...nonfiction.books], [fiction.books, nonfiction.books]);
-  const [rankingReset, setRankingReset] = useState(0);
   const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null, genre: null });
   // Fiction books per genre per year — the genre bands in each fiction stack.
   const genreCounts = useMemo<GenreCount[]>(() => {
@@ -65,10 +64,7 @@ export default function StatsBrowser({
     (m, r) => (m == null || r.year > m.year ? r : m), null);
   const headline = biggestYearLine(stats.per_year);
   const active = sel.kind !== "all" || sel.year != null || sel.genre != null;
-  const label = [
-    sel.genre ? sel.genre : sel.kind === "fiction" ? "Fiction" : sel.kind === "nonfiction" ? "Nonfiction" : "All books",
-    sel.year != null ? String(sel.year) : null,
-  ].filter(Boolean).join(" · ");
+  const label = filterLabel(sel);
 
   // The strip under the chart follows the selection: every read book when
   // nothing is picked, else just the picked track and/or year.
@@ -114,21 +110,17 @@ export default function StatsBrowser({
   }
 
   const year = sel.year ?? latestYear?.year;
-  const jump = (selection: ChartSelection) => {
-    // The headline shortcuts promise the entire cohort in WA order.
-    setRankingReset(n => n + 1);
-    setSel(selection);
-    document.getElementById("rankings")?.focus();
-  };
 
   return (
     <div>
+      {/* The latest year's four numbers, with the pace and the goal under them. */}
+      <LatestYearGlance stats={stats} fiction={fiction.books} nonfiction={nonfiction.books} />
       <OptionalCard id="month">
         {year != null ? (
           <MonthlyActivity books={books} year={year} period={period}
-            onFocusYear={() => jump({ ...NO_SELECTION, year })} />
+            rankings={rankingsHref({ ...NO_SELECTION, year })} />
         ) : (
-          <p className="text-sm text-(--color-muted) mb-4">No reading years recorded. All-time rankings are available below.</p>
+          <p className="text-sm text-(--color-muted) mb-4">No reading years recorded yet. <Link href="/rankings" className="font-semibold text-(--color-sage)">See your rankings →</Link></p>
         )}
       </OptionalCard>
       <OptionalCard id="year">
@@ -151,15 +143,20 @@ export default function StatsBrowser({
                 </>
               )}
             />
-            <DnfYearCount year={sel.year} className="mt-3" />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <DnfYearCount year={sel.year} />
+              <Link href={rankingsHref(sel)} className="ml-auto text-sm font-semibold text-(--color-sage) py-1">
+                {active ? `${label} in Rankings →` : "See all rankings →"}
+              </Link>
+            </div>
           </div>
         )}
       </OptionalCard>
 
       <OptionalCard id="leaders">
         {combined.length > 0 && (
-          <button type="button" onClick={() => jump(NO_SELECTION)}
-            className="w-full flex items-center justify-between gap-3 mb-5 text-left">
+          <Link href="/rankings"
+            className="w-full flex items-center justify-between gap-3 mb-5 text-left no-underline text-(--color-ink)">
             <span className="shrink-0 text-sm font-semibold">
               All-time leaders
               <span className="block text-(--color-sage) mt-1">View all →</span>
@@ -171,35 +168,9 @@ export default function StatsBrowser({
                 </span>
               ))}
             </span>
-          </button>
+          </Link>
         )}
       </OptionalCard>
-      <section id="rankings" tabIndex={-1} className="scroll-mt-24">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 className="section-title">Rankings</h2>
-          {active && (
-            <button
-              type="button"
-              onClick={() => setSel(NO_SELECTION)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold"
-              style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}
-              aria-label={`Showing ${label} — clear`}
-            >
-              {label}
-              <Glyph name="close" size={12} strokeWidth={2.5} />
-            </button>
-          )}
-        </div>
-        <RankingsView
-          key={rankingReset}
-          embedded
-          fiction={fiction}
-          nonfiction={nonfiction}
-          combined={combined}
-          tiers={tiers}
-          selection={sel}
-        />
-      </section>
     </div>
   );
 }

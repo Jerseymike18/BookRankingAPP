@@ -506,13 +506,12 @@ export default function StatsClient({
 }: {
   data: CombinedStatsResponse;
   /** Which part to render. "summary" (headline tiles + tiers, no title) is
-   *  the reader's own summary on /profile; "years" (the per-year chart) sits
-   *  under the Rankings list on /stats. "all" — the public-profile Stats tab —
+   *  the reader's own summary on /profile; "years" is the per-year chart
+   *  alone (/stats draws YearChart itself). "all" — the public-profile Stats tab —
    *  renders everything in one piece, title included. */
   section?: "all" | "summary" | "years";
   // The cross-type "all books" table. On by default (the public-profile Stats
-  // tab keeps its own copy); the merged /stats page passes false because its
-  // Rankings section below already renders this leaderboard.
+  // tab keeps its own copy); pass false where a Rankings list already shows it.
   showRanking?: boolean;
 }) {
   const { totals, by_type, tier_distribution, per_year, combined_ranking } = data;
@@ -602,8 +601,8 @@ export default function StatsClient({
         </>
       )}
 
-      {/* Combined cross-type ranking (by WA). Suppressed on the merged /stats
-          page (showRanking={false}), where the Rankings section renders the same
+      {/* Combined cross-type ranking (by WA). Suppressed with
+          showRanking={false} where a Rankings list renders the same
           leaderboard; shown standalone e.g. on the public-profile Stats tab. */}
       {showRanking && all && (
         <>

@@ -1,5 +1,4 @@
-import { fetchBooks, fetchStats, fetchTiers } from "@/lib/api";
-import { loadFictionTiers } from "@/lib/tiers-load";
+import { fetchBooks, fetchStats } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
@@ -7,14 +6,12 @@ import ChartReveal from "@/components/ChartReveal";
 
 export const dynamic = "force-dynamic";
 
-// The merged Stats + Rankings page: the month-by-month strip and the
-// books-per-year chart, which filters the Fiction / Nonfiction / All rankings
-// beneath it. The Reading panel and the year at a glance that used to lead it
-// are the home screen now (app/page.tsx). The headline tiles and tier summary live on
+// Stats: the latest year at a glance, the month-by-month strip, the
+// books-per-year chart and the all-time leaders. Each links to /rankings,
+// filtered to what it shows (lib/rankings-link). The Reading panel is the home
+// screen (app/page.tsx). The headline tiles and tier summary live on
 // /profile (StatsClient section="summary"); this page renders only the chart
-// (section="years"), so the leaderboard isn't rendered twice. The former
-// /rankings route redirects here (see next.config.ts), seeding the ranking
-// table's type toggle via ?type=; #rankings jumps straight to the tables.
+// (section="years"). ?type= seeds the chart's starting track.
 export default async function StatsPage({
   searchParams,
 }: {
@@ -22,19 +19,16 @@ export default async function StatsPage({
 }) {
   const token = await getServerAccessToken();
   const { type } = await searchParams;
-  // Tiers ride along so the rankings band each book exactly as the Tier List does.
-  const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers] = await Promise.all([
+  const [fiction, nonfiction, stats] = await Promise.all([
     fetchBooks("fiction", token),
     fetchBooks("nonfiction", token),
     fetchStats(token),
-    loadFictionTiers(token),
-    fetchTiers(undefined, "nonfiction", token),
   ]);
   const today = new Date();
   const period = { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1 };
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6">
         <div>
           <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "var(--color-muted)" }}>
             {today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
@@ -46,12 +40,9 @@ export default async function StatsPage({
             </p>
           )}
         </div>
-        {stats.totals.total_books > 0 && (
-          <a href="#rankings" className="ml-auto shrink-0 text-sm font-semibold text-(--color-sage)">Rankings ↓</a>
-        )}
       </div>
-      {/* The year chart leads; tapping a bar, year or track filters the
-          Rankings below it (StatsBrowser). */}
+      {/* The year at a glance leads; tapping a bar, year or track of the year
+          chart sets its summary and its Rankings link (StatsBrowser). */}
       <ChartReveal>
         <StatsBrowser
           period={period}
@@ -59,7 +50,6 @@ export default async function StatsPage({
           fiction={fiction}
           nonfiction={nonfiction}
           combined={stats.combined_ranking}
-          tiers={{ fiction: fictionTiers, nonfiction: { allData: nonfictionTiers } }}
           initialType={parseTypeScope(type, "all", true)}
         />
       </ChartReveal>

@@ -11,7 +11,7 @@ describe("personal card preferences", () => {
   it("keeps only unique IDs belonging to the current page", () => {
     const choices = ["profile", "profile", "books", "retired"];
     expect(hiddenCards("/analytics", choices)).toEqual(["profile"]);
-    expect(hiddenCards("/", choices)).toEqual(["books"]);
+    expect(hiddenCards("/stats", choices)).toEqual(["books"]);
   });
 
   it("can hide every optional card and restore the defaults on every page", () => {

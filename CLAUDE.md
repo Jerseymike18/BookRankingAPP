@@ -332,14 +332,14 @@ the engine) [→ *Genre recommendation*]:
 ## Pages (frontend/app/)
 
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
-`stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
+`stats` · `rankings` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
-`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel and the year at a glance; Stats keeps the charts and rankings). `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel). Stats has the year at a glance, the monthly strip and the year chart; Rankings (its own tab) has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`). `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via
 `lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,
 no category breakdowns).
-`/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/`,
+`/fiction|nonfiction/rankings` redirect to `/rankings?type=` (`next.config.ts`); `reading` redirects to `/`,
 whose top is the Reading panel (`ReadingView.tsx`).
 
 Nav: `components/Nav.tsx` · API: `lib/api.ts` · types: `lib/types.ts` · read-only gating:

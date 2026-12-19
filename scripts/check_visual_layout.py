@@ -66,7 +66,7 @@ def check(browser, port, showcase):
         return route.continue_()
 
     page.route("**/*", intercept)
-    for path in ("", "stats", "analytics", "read-queue", "tier-list"):
+    for path in ("", "stats", "rankings", "analytics", "read-queue", "tier-list"):
         page.goto(f"http://127.0.0.1:{port}/{path}", wait_until="domcontentloaded", timeout=90000)
         expect(page.locator("main h1:visible").first).to_be_visible()
         page.wait_for_load_state("networkidle")

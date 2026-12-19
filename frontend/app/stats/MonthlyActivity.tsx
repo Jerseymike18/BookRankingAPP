@@ -3,15 +3,17 @@ import { yearOverview } from "@/lib/year-overview";
 import type { Book } from "@/lib/types";
 import { useFmtScore } from "@/lib/use-appearance";
 import Glyph from "@/components/Glyph";
+import Link from "next/link";
 import { fmtWords } from "./StatsClient";
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export default function MonthlyActivity({ books, year, period, onFocusYear }: {
+export default function MonthlyActivity({ books, year, period, rankings }: {
   books: Book[];
   year: number;
   period: { year: number; month: number };
-  onFocusYear: () => void;
+  /** The year's books on /rankings. */
+  rankings: string;
 }) {
   const score = useFmtScore();
   const now = useMemo(() => yearOverview(books, year, period), [books, year, period]);
@@ -24,9 +26,9 @@ export default function MonthlyActivity({ books, year, period, onFocusYear }: {
         <h3 className="font-display text-lg font-semibold">
           {year} · {pace(now.pace)} books per month
         </h3>
-        <button type="button" onClick={onFocusYear} className="text-sm font-semibold text-(--color-sage) py-2">
-          See {year} rankings ↓
-        </button>
+        <Link href={rankings} className="text-sm font-semibold text-(--color-sage) py-2">
+          See {year} rankings →
+        </Link>
       </div>
       {now.genres > 0 && (
         <p className="text-sm text-(--color-muted)">
