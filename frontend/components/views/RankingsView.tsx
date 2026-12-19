@@ -17,6 +17,8 @@ import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import BookDetailSheet, { LibraryBookSheet, type RelatedBook, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
+import RankingFilters, { useRankingFilters } from "@/components/RankingFilters";
+import { matchesFilters } from "@/lib/bookshelves";
 import React, { useState, useMemo, useCallback, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { editRating, deleteBook, restoreBook, logReread, fetchValidGenres, updateBookMetadata, setReadingDates, setBookPages, previewBookStanding, type BookStanding } from "@/lib/api";
@@ -1054,9 +1056,16 @@ function RankingBrowser<T>({
   const activeAuthor = authors.includes(author) ? author : "";
   // An author who leaves the list drops the filter for good (adjusted during render).
   if (author && !activeAuthor) setAuthor("");
-  const items = activeAuthor ? ranked.filter(it => it.book.author === activeAuthor) : ranked;
-  // Combined columns read the wrapper, single-track columns read the book.
-  const sortRows = activeAuthor ? sourceRows?.filter((_, i) => ranked[i].book.author === activeAuthor) : sourceRows;
+  const filters = useRankingFilters();
+  const { shelf, readCount, length, series } = filters;
+  const { items, sortRows } = useMemo(() => {
+    const selected = ranked.map(it => (!activeAuthor || it.book.author === activeAuthor)
+      && matchesFilters(it, shelf, readCount, length, series));
+    return {
+      items: ranked.filter((_, i) => selected[i]),
+      sortRows: sourceRows?.filter((_, i) => selected[i]),
+    };
+  }, [ranked, sourceRows, activeAuthor, shelf, readCount, length, series]);
   const sortCol = cols.find(c => c.key === sortState.key);
   const value = (key: string, i: number) => {
     const col = cols.find(c => c.key === key);
@@ -1159,6 +1168,7 @@ function RankingBrowser<T>({
         <SortPicker className="rank-sort" overall={pickerOverall} categories={pickerCategories}
           value={sortState} onChange={onSetSort} />
       </div>
+      <RankingFilters filters={filters} rows={ranked} count={items.length} resetAuthor={() => setAuthor("")} />
       {podium && mode === "list" && (
         <button type="button" className="rank-feature" aria-expanded={featured} onClick={() => setFeatured(!featured)}>
           <span>Top three · {sortLabel}</span>

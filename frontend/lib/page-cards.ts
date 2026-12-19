@@ -118,6 +118,7 @@ export const cardsByPage = {
     "drift": "Component drift"
   },
   "/timeline": {
+    "calendar": "Reading calendar",
     "years": "Year cards",
     "annual": "Category averages per year",
     "monthly": "Category averages per month"

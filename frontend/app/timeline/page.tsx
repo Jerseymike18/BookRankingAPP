@@ -1,3 +1,4 @@
+import { finishes } from "@/lib/reading-calendar";
 import { fetchBooks, fetchTimeline } from "@/lib/api";
 import ChartReveal from "@/components/ChartReveal";
 import type { Book, BookKind } from "@/lib/types";
@@ -30,6 +31,7 @@ export default async function TimelinePage({
   return (
     <ChartReveal>
       <TimelineView
+        reads={[...finishes(fBooks.books,"fiction"), ...finishes(nBooks.books,"nonfiction")]}
         fiction={fiction}
         nonfiction={nonfiction}
         booksByYear={{

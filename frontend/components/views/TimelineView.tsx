@@ -1,5 +1,7 @@
 "use client";
 
+import ReadingCalendar from "@/components/ReadingCalendar";
+import type { Finish } from "@/lib/reading-calendar";
 import { OptionalCard } from "@/components/PageCards";
 import { pagesLabel } from "@/lib/format";
 import EmptyState from "@/components/EmptyState";
@@ -457,6 +459,7 @@ function MonthlyTable({
 /* ── Main export ──────────────────────────────────────────────────────────── */
 
 function TimelineSingle({
+  reads,
   data,
   kind = "fiction",
   booksByYear = {},
@@ -464,6 +467,7 @@ function TimelineSingle({
   data: TimelineResponse;
   /** "all" = both tracks combined (mergeTimelines): no category breakdowns. */
   kind?: TypeScope;
+  reads?: Finish[];
   booksByYear?: Record<number, YearBook[]>;
 }) {
   const [sheet, setSheet] = useState<SheetBook | null>(null);
@@ -503,6 +507,7 @@ function TimelineSingle({
         </KindTitle>
       </div>
 
+      <OptionalCard id="calendar">{!!reads?.length && <ReadingCalendar reads={reads} open={openBook} />}</OptionalCard>
       <OptionalCard id="years">
         <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
       </OptionalCard>
@@ -566,6 +571,7 @@ function TimelineSingle({
    each track's own schema and live on the two single-track shelves. */
 
 export default function TimelineView({
+  reads = [],
   fiction,
   nonfiction,
   initialType = "all",
@@ -574,6 +580,7 @@ export default function TimelineView({
   fiction: TimelineResponse;
   nonfiction: TimelineResponse;
   initialType?: TypeScope;
+  reads?: Finish[];
   booksByYear?: { fiction: Record<number, YearBook[]>; nonfiction: Record<number, YearBook[]>; all?: Record<number, YearBook[]> };
 }) {
   const [type, setType] = useState<TypeScope>(initialType);
@@ -592,6 +599,7 @@ export default function TimelineView({
         counts={{ all: fCount + nCount, fiction: fCount, nonfiction: nCount }}
       >
         <TimelineSingle
+          reads={reads.filter(r => type === "all" || type === r.kind)}
           key={type}
           data={type === "all" ? merged : type === "nonfiction" ? nonfiction : fiction}
           kind={type}
