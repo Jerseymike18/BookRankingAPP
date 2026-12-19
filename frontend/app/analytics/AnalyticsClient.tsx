@@ -1,6 +1,5 @@
 "use client";
 
-import StatCard from "@/components/StatTile";
 import { useMemo, useRef, useState } from "react";
 import type { Book } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
@@ -14,7 +13,6 @@ import {
   discriminationProfile,
   categoryRadar,
   genreAffinity,
-  genresByVolume,
   authorLeaderboard,
   lengthSweetSpot,
   coMovement,
@@ -38,7 +36,7 @@ function fmtWords(w: number | null | undefined) {
   return `${w}`;
 }
 
-/* ── Shared primitives (StatCard / SectionHeading from StatsClient) ─────────── */
+/* ── Shared primitives ─────────────────────────────────────────────────── */
 
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
@@ -51,9 +49,10 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 
 function Caption({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-      {children}
-    </p>
+    <details className="taste-method">
+      <summary>How to read this</summary>
+      <p>{children}</p>
+    </details>
   );
 }
 
@@ -253,6 +252,7 @@ function RadarChart({ points }: { points: RadarPoint[] }) {
 
 function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: number | null }) {
   const { ref, tip, show, hide } = useChartTip();
+  if (!genres.length) return <p>Rate a book to see genre affinity.</p>;
   const W = 720, H = 380, padL = 46, padR = 20, padT = 18, padB = 40;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
@@ -348,7 +348,12 @@ function LengthScatter({ data }: { data: LengthSweetSpot }) {
   const words = points.map((p) => p.words);
   const wMin = Math.min(...words), wMax = Math.max(...words);
   const lgMin = Math.log(wMin), lgMax = Math.log(wMax);
-  const xOf = (w: number) => (lgMax === lgMin ? padL + plotW / 2 : padL + ((Math.log(w) - lgMin) / (lgMax - lgMin)) * plotW);
+  // Math.log can differ by a few ulps between Node and the browser.
+  // Round only the SVG coordinate so the server and client markup agree.
+  const xOf = (w: number) => {
+    const fraction = lgMax === lgMin ? 0.5 : (Math.log(w) - lgMin) / (lgMax - lgMin);
+    return Number((padL + fraction * plotW).toFixed(4));
+  };
 
   const was = points.map((p) => p.wa);
   const yMin = Math.max(0, Math.floor((Math.min(...was) - 0.3) * 2) / 2);
@@ -520,24 +525,49 @@ const AUTHOR_COLS: ColDef<AuthorStat>[] = [
   },
 ];
 
-/* ── Genre filter chip ─────────────────────────────────────────────────────── */
-
-function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function GenrePicker({ genres, selected, onSelect }: {
+  genres: GenreAffinity[];
+  selected: string | null;
+  onSelect: (genre: string | null) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const more = useRef<HTMLDetailsElement>(null);
+  const matches = genres.filter(g => g.genre.toLowerCase().includes(query.trim().toLowerCase()));
+  const frequent = genres.slice(0, 3).map(g => g.genre);
+  if (selected && !frequent.includes(selected)) frequent.push(selected);
+  function choose(name: string | null) {
+    if (more.current) more.current.open = false;
+    setQuery("");
+    onSelect(name);
+  }
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className="genre-chip"
-      style={{
-        cursor: "pointer",
-        border: "1px solid transparent",
-        background: active ? "var(--color-sage)" : "var(--color-sage-light)",
-        color: active ? "var(--color-on-accent)" : "var(--color-sage)",
-      }}
-    >
-      {label}
-    </button>
+    <section className="taste-filter" aria-label="Filter by genre">
+      <div className="taste-chips">
+        {[null, ...frequent].map(name => (
+          <button key={name ?? "all-genres"} type="button" aria-pressed={selected === name}
+            onClick={() => choose(name)}>{name ?? "All fiction"}</button>
+        ))}
+      </div>
+      <details ref={more} onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }}>
+        <summary>Find a genre ({genres.length})</summary>
+        <input type="search" aria-label="Search genres" placeholder="Search genres" value={query}
+          onChange={e => setQuery(e.target.value)} />
+        <div className="taste-options">
+          {matches.map(({ genre, count }) => (
+            <button key={genre} type="button" aria-pressed={genre === selected} onClick={() => choose(genre)}>
+              {genre}<span>{count} {count === 1 ? "book" : "books"}</span>
+            </button>
+          ))}
+          {!matches.length && <p role="status">No matching genres. Try a shorter name.</p>}
+        </div>
+      </details>
+    </section>
   );
 }
 
@@ -545,7 +575,8 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
 
 export default function AnalyticsClient({ books }: { books: Book[] }) {
   const [genre, setGenre] = useState<string | null>(null);
-  const allGenres = useMemo(() => genresByVolume(books), [books]);
+  const profile = useRef<HTMLElement>(null);
+  const allGenres = useMemo(() => genreAffinity(books), [books]);
 
   const filtered = useMemo(
     () => (genre ? books.filter((b) => b.genre === genre) : books),
@@ -561,52 +592,66 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
   const genres = useMemo(() => genreAffinity(filtered), [filtered]);
   const authors = useMemo(() => authorLeaderboard(filtered), [filtered]);
   const lengths: LengthSweetSpot = useMemo(() => lengthSweetSpot(filtered), [filtered]);
-  const leading = fingerprint.find(row => row.n >= 4 && row.r != null && row.r > 0);
+  const strongest = fingerprint.filter(row => row.n >= 4 && row.r != null && row.r > 0).slice(0, 3);
+  const leading = strongest[0];
   const trend = leading ? componentTrend(filtered, leading.comp) : [];
   const repeat = authors.filter(a => a.author && a.books >= 2).sort((a, b) => b.avgWA - a.avgWA)[0];
   const heat: CoMovement = useMemo(() => coMovement(filtered), [filtered]);
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Taste Lab
-        </h1>
-        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
-          What your ratings reveal about what you actually love.
+      <h1 className="font-display text-3xl font-bold mb-4">Taste Lab</h1>
+      <section className="taste-profile" tabIndex={-1} ref={profile} aria-labelledby="profile-heading">
+        <p className="detail-kicker">{genre ?? "All fiction"}</p>
+        <h2 id="profile-heading" className="font-display text-2xl font-bold">Your reading profile</h2>
+        <p className="taste-summary">
+          {header.books === 0 ? "Rate a fiction book to start your profile." : <>
+            {leading ? <><strong>{componentLabel(leading.comp.name)}</strong> tracks most closely with your overall ratings. </>
+              : !enoughForCorr ? "At least four rated books are needed to compare preferences. "
+              : "No clear positive correlation stands out in these ratings. "}
+            {!genre && genres.length > 1 && genres[0].count > genres[1].count &&
+              <>You read <strong>{genres[0].genre}</strong> most often ({genres[0].count} books). </>}
+            {repeat && <><strong>{repeat.author}</strong> leads repeat authors with an average of {f2(repeat.avgWA)} across {repeat.books} books.</>}
+          </>}
         </p>
-      </div>
-
-      {/* Genre filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <Chip label="All" active={genre === null} onClick={() => setGenre(null)} />
-        {allGenres.map((g) => (
-          <Chip key={g} label={g} active={genre === g} onClick={() => setGenre(g)} />
-        ))}
-      </div>
-
-      {leading && (
-        <div className="mb-5 rounded-xl p-4 text-sm leading-relaxed" style={{ background: "var(--color-surface-2)" }}>
-          <h2 className="font-display text-lg font-semibold">Your taste at a glance</h2>
-          <p><strong>{componentLabel(leading.comp.name)}</strong> tracks most closely with your overall scores
-            {" "}(r = {f2(leading.r!)}, {leading.n} books).
-            {!genre && genres.length > 1 && <> You read {genres[0].genre} most often ({genres[0].count} books).</>}
-            {repeat && <> Among authors you’ve read more than once, {repeat.author} has the highest average ({f2(repeat.avgWA)} across {repeat.books} books).</>}
-          </p>
-          {trend.length === 2 && <p className="mt-2">
-            Your average for {componentLabel(leading.comp.name)} was {f2(trend[0].average)} in {trend[0].year} ({trend[0].count} books)
-            {" "}and {f2(trend[1].average)} in {trend[1].year} ({trend[1].count} books).
-          </p>}
-        </div>
-      )}
-
-      {/* Header band */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Rated books" value={`${header.books}`} />
-        <StatCard label="Authors" value={`${header.authors}`} />
-        <StatCard label="Genres" value={`${header.genres}`} />
-        <StatCard label="Avg WA" value={header.avgWA != null ? f2(header.avgWA) : "—"} />
-      </div>
+        <dl className="taste-totals">
+          <div><dt>Rated books</dt><dd>{header.books}</dd></div>
+          <div><dt>Authors</dt><dd>{header.authors}</dd></div>
+          <div><dt>Genres</dt><dd>{header.genres}</dd></div>
+          <div><dt>Avg WA</dt><dd>{header.avgWA != null ? f2(header.avgWA) : "—"}</dd></div>
+        </dl>
+        {leading && <div className="taste-findings">
+          <div>
+            <h3>Strongest links to your ratings</h3>
+            {strongest.map(({ comp, r, n }) => (
+              <div key={comp.name} className="taste-link">
+                <strong>{componentLabel(comp.name)}</strong>
+                <span>{n} books</span><b>r = {f2(r!)}</b>
+              </div>
+            ))}
+          </div>
+          <div>
+            <h3>{componentLabel(leading.comp.name)} by year</h3>
+            {trend.length === 2 ? trend.map(year => (
+              <div className="taste-link" key={year.year}>
+                <strong>{year.year}</strong><span>{year.count} books</span><b>{f2(year.average)} / 10</b>
+              </div>
+            )) : <p>Yearly averages appear when two years each have at least four scores.</p>}
+          </div>
+        </div>}
+        {leading && <details className="taste-method">
+          <summary>How the profile works</summary>
+          <p>WA is your weighted average. Pearson’s r measures how closely a component moves with WA.
+            These components contribute to WA, so the links don’t prove cause and effect.
+            We show up to three positive correlations with at least four paired scores.
+            The two latest qualifying years use each book’s latest read year and positive component scores.</p>
+        </details>}
+      </section>
+      {allGenres.length > 0 && <GenrePicker genres={allGenres} selected={genre} onSelect={name => {
+        setGenre(name);
+        profile.current?.focus({ preventScroll: true });
+        profile.current?.scrollIntoView({ block: "start" });
+      }} />}
 
       {/* 1. Fingerprint */}
       <SectionHeading>What drives a favorite</SectionHeading>
@@ -626,7 +671,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       <SectionHeading>Where you rate sharply</SectionHeading>
       <Caption>
         Standard deviation of each component across the library. Tall bars are where your scores
-        swing widely; short bars are where you rate almost everything the same.
+        swing widely. Short bars are where you rate almost everything the same.
       </Caption>
       {enoughForCorr ? (
         <>
@@ -656,20 +701,20 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       {/* 4. Genre affinity */}
       <SectionHeading>Genre affinity</SectionHeading>
       <Caption>
-        Each bubble is a genre: how much you read it (x, and bubble size) against how highly you
-        rate it (y). The dashed line is your library-wide average WA.
+        Each bubble compares how much you read a genre (x and size) with how highly you rate it (y).
+        The dashed line shows the average WA for the current selection.
       </Caption>
       <Panel>
         <GenreScatter genres={genres} meanWA={meanWA} />
       </Panel>
 
       {/* 5. Author leaderboard */}
-      <SectionHeading>Authors: favorites &amp; reliability</SectionHeading>
+      <SectionHeading>Favorite authors and consistency</SectionHeading>
       <Caption>
         Favorite score weights an author&apos;s best work far above their weakest, so one dud
         doesn&apos;t sink a great catalog — with a small nudge toward steadier authors as a
         tie-breaker. Consistency (σ) is the spread of their ratings — lower is steadier. Shown
-        with at least 2 books.
+        for each author with at least one book.
       </Caption>
       <SortableTable
         columns={AUTHOR_COLS}
@@ -682,7 +727,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       {/* 6. Length sweet-spot */}
       <SectionHeading>Do you reward length?</SectionHeading>
       <Caption>
-        Each dot is a book: word count (x, log scale) against WA (y). The sage steps are your
+        Each dot compares a book’s word count (x, log scale) with WA (y). The sage steps are your
         average WA per word-count quartile. Books with no word count are omitted here.
       </Caption>
       {lengths.points.length > 0 ? (
@@ -698,8 +743,8 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       {/* 7. Co-movement */}
       <SectionHeading>What travels together</SectionHeading>
       <Caption>
-        Pairwise correlation between components. Sage cells are qualities that rise together;
-        terracotta cells are where one rises as the other falls. Hover any cell for the exact r.
+        Pairwise correlation between components. Sage cells are qualities that rise together.
+        Terracotta cells are where one rises as the other falls. Hover any cell for the exact r.
       </Caption>
       {enoughForCorr ? (
         <Panel>
