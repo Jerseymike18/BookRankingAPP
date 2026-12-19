@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Rows 08–11 verified locally on `dev/visual-polish` through Taste Lab at `c6d5566`. Next is row 12, Chart consistency. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Rows 08–12 verified locally on `dev/visual-polish` through Chart consistency at `3812490`. Next is row 13, Tier List. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -40,7 +40,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 09 | Comparisons | 19 | High | Medium | [x] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [x] | [ ] | [ ] |
 | 11 | Taste Lab | 21 | High | Medium | [x] | [ ] | [ ] |
-| 12 | Chart consistency | 22 | High | High | [ ] | [ ] | [ ] |
+| 12 | Chart consistency | 22 | High | High | [x] | [ ] | [ ] |
 | 13 | Tier List | 24 | Medium-high | Medium | [ ] | [ ] | [ ] |
 | 14 | Add a Book | 28 | Medium-high | Medium | [ ] | [ ] | [ ] |
 | 15 | Mood controls | 14 | Medium-high | Medium | [ ] | [ ] | [ ] |
@@ -324,4 +324,7 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-19 UTC · Row 11 (brief 21) · `c6d5566` local on `dev/visual-polish`. Taste Lab now leads with a fiction profile, counts, strongest correlations and qualifying years. Frequent genres and searchable filters update all seven analytics sections. No push or deployment.
   - Kept the existing calculations and four-book threshold. Added expandable explanations, a matching loading layout and stable SVG positions for the length chart after a server/browser rounding warning. No scoring changes.
   - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in both themes plus 320 px with large text. Personal and showcase checks covered 156 books, 62 Epic Fantasy, one Cyberpunk with no correlation summary, empty search results, keyboard selection, Escape, reset and expanding explanations. No physical device checks. Next is row 12, Chart consistency.
+- 2026-12-19 UTC · Row 12 (brief 22) · `3812490` local on `dev/visual-polish`. Shared chart controls and responsive plots, Stats genre picker, coverage and trust markers, month labels and series adjustment summaries. Corrected Track Record’s scatter legend and replaced unconditional improvement and coverage claims with measured values. No push or deployment.
+  - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Taste Lab before and after at 320, 390 and 1366 px in both themes. Verified new Track Record and Stats layouts at those widths. Chromium exercised five chart pickers, keyboard navigation, Escape, filter reset, year and genre drill-downs, 12 calibration bars and 27 series adjustments in personal and showcase builds. Touch emulation checked a genre point, series detail, Year in Review labels and 2025 Wrapped navigation.
+  - Genre Prediction used simulated responses with and without intervals to avoid a paid call. Verified the showcase read-only gate. External cover and page requests were blocked. No physical device or production tests. Next is row 13, Tier List.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
