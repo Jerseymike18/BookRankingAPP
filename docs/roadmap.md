@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · Direct × and matching page order are local at `aec3bb8`, pending release. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · Combined release authorized for the new library homepage `b0a687c` and direct card hiding `aec3bb8`. Verify both sites before marking live. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
