@@ -1,6 +1,6 @@
 // Stable keys are saved per page. Labels may change without resetting preferences.
 export const cardsByPage = {
-  "/stats": {
+  "/": {
     "wrap": "Reading Wrapped",
     "fiction-now": "Fiction · current or upcoming",
     "fiction-last": "Fiction · last read",
@@ -15,7 +15,9 @@ export const cardsByPage = {
     "avg": "Average rating",
     "authors": "Authors",
     "pace": "Reading pace",
-    "goal": "Reading goal",
+    "goal": "Reading goal"
+  },
+  "/stats": {
     "month": "Monthly activity",
     "year": "Books by year",
     "leaders": "All-time leaders",
@@ -161,7 +163,7 @@ export function hiddenCards(page: CardPage, value: unknown): string[] {
 // reading shelves changes with the reader's current books.
 export function cardChoices(page: CardPage, nonfictionFirst: boolean, visible: string[], hidden: string[]) {
   const entries = Object.entries(cardsByPage[page]);
-  if (page === "/stats" && nonfictionFirst) {
+  if (page === "/" && nonfictionFirst) {
     const shelf = entries.filter(([id]) => id.startsWith("nonfiction-"));
     const first = entries.findIndex(([id]) => id.startsWith("fiction-"));
     entries.splice(entries.indexOf(shelf[0]), shelf.length);

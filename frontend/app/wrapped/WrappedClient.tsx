@@ -141,7 +141,7 @@ export default function WrappedClient({
   // last card) goes back to wherever the reader came from.
   const close = () => {
     if (window.history.length > 1) router.back();
-    else router.push("/stats");
+    else router.push("/");
   };
 
   return (

@@ -59,7 +59,7 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    finish stamped when the book is added as read in the current month. A to-read book
    with a pending start (no finish) IS "Reading now": several books can be read at once,
    with no table of their own, and the head of Up Next no longer counts as being read;
-   Stop reading (the To-Read card or the Stats Currently Reading card), DNF and deleting
+   Stop reading (the To-Read card or the home screen's Currently Reading card), DNF and deleting
    the to-read book all drop the pending start (`_drop_pending_start`), so a restart
    counts from day 1 — never a library book's own dates;
    mid-book check-ins accept any book on Reading now; editable by hand on the book sheet and in a
@@ -89,7 +89,7 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    book's own cover colour (`CoverTintWash`), fading across the row; the top-3
    podium alone shows a faded IMAGE of the cover instead (`image`, `.cover-art-wash`,
    owner 2026-12-14 — on wide rows an image is a cropped or smeared slice) (library, series, To-Read, Predict, Year in Review and
-   Delta Log rows, Timeline year cards by their best book, search results, the reading side cards atop Stats — not the forest featured card nor the gold best-of-year card — and the top-3 podium — owner 2026-12-14)
+   Delta Log rows, Timeline year cards by their best book, search results, the reading side cards atop the home screen — not the forest featured card nor the gold best-of-year card — and the top-3 podium — owner 2026-12-14)
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
    The **genre bands** in the Stats year chart (owner, 2026-12-13) reuse palette hues
@@ -334,12 +334,12 @@ the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
 `stats` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
-`u` (`/u/[handle]` public profile), plus `/`, which redirects to `/stats` (the home screen). `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel and the year at a glance; Stats keeps the charts and rankings). `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via
 `lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,
 no category breakdowns).
-`/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/stats`,
+`/rankings` redirects to `/stats#rankings` (`next.config.ts`); `reading` redirects to `/`,
 whose top is the Reading panel (`ReadingView.tsx`).
 
 Nav: `components/Nav.tsx` · API: `lib/api.ts` · types: `lib/types.ts` · read-only gating:

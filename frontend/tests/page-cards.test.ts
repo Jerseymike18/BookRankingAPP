@@ -11,7 +11,7 @@ describe("personal card preferences", () => {
   it("keeps only unique IDs belonging to the current page", () => {
     const choices = ["profile", "profile", "books", "retired"];
     expect(hiddenCards("/analytics", choices)).toEqual(["profile"]);
-    expect(hiddenCards("/stats", choices)).toEqual(["books"]);
+    expect(hiddenCards("/", choices)).toEqual(["books"]);
   });
 
   it("can hide every optional card and restore the defaults on every page", () => {
@@ -23,13 +23,13 @@ describe("personal card preferences", () => {
   });
 });
 
-it("keeps both Stats shelves together in the current reading order, including hidden cards", () => {
+it("keeps both home reading shelves together in the current reading order, including hidden cards", () => {
   for (const first of [true, false]) {
-    const ids = cardChoices("/stats", first, [], []).map(([id]) => id);
+    const ids = cardChoices("/", first, [], []).map(([id]) => id);
     expect(ids[1]).toBe(first ? "nonfiction-now" : "fiction-now");
     expect(ids[5]).toBe(first ? "fiction-now" : "nonfiction-now");
-    expect(ids.slice(9)).toEqual(Object.keys(cardsByPage["/stats"]).slice(9));
-    expect(new Set(ids)).toEqual(new Set(Object.keys(cardsByPage["/stats"])));
+    expect(ids.slice(9)).toEqual(Object.keys(cardsByPage["/"]).slice(9));
+    expect(new Set(ids)).toEqual(new Set(Object.keys(cardsByPage["/"])));
   }
 });
 

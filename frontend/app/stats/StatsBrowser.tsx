@@ -2,7 +2,6 @@
 
 import { OptionalCard } from "@/components/PageCards";
 import { useFillPages } from "@/lib/use-fill-pages";
-import { paceLine } from "@/lib/reading-pace";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
 import EmptyState from "@/components/EmptyState";
@@ -15,14 +14,11 @@ import Glyph from "@/components/Glyph";
 import MonthlyActivity from "./MonthlyActivity";
 import BookCover from "@/components/BookCover";
 import { useReadOnly } from "@/lib/readonly-context";
-import ReadingGoal from "@/components/ReadingGoal";
-import YearGlance from "./YearGlance";
 import { biggestYearLine } from "@/lib/year-glance";
 
 /**
- * The /stats page body: the latest year at a glance (YearGlance — four numbers,
- * the reading pace and the goal), the books-per-year chart under it with a
- * sentence headline, and the Rankings list under that, filtered by whatever
+ * The /stats page body: the month-by-month strip, the books-per-year chart
+ * with a sentence headline, and the Rankings list under that, filtered by whatever
  * part of the chart is selected — a bar segment
  * ("Fiction · 2025"), a year, or a track. The chart replaces the old Fiction /
  * Nonfiction / All toggle and year tabs on this page. Selection is view state
@@ -67,7 +63,6 @@ export default function StatsBrowser({
   }, [fiction.books]);
   const latestYear = stats.per_year.reduce<(typeof stats.per_year)[number] | null>(
     (m, r) => (m == null || r.year > m.year ? r : m), null);
-  const prevBooks = latestYear ? stats.per_year.find((r) => r.year === latestYear.year - 1)?.books ?? 0 : 0;
   const headline = biggestYearLine(stats.per_year);
   const active = sel.kind !== "all" || sel.year != null || sel.genre != null;
   const label = [
@@ -128,29 +123,6 @@ export default function StatsBrowser({
 
   return (
     <div>
-      {/* The latest year's four numbers, with the pace and the goal under them. */}
-      {latestYear != null && (
-        <YearGlance
-          year={latestYear.year}
-          books={latestYear.books}
-          prevBooks={prevBooks}
-          fiction={fiction.books}
-          nonfiction={nonfiction.books}
-          pace={paceLine(books, latestYear.year)}
-          goal={
-            <ReadingGoal
-              year={latestYear.year}
-              totals={{
-                // The strip's own count, so the goal and the big number agree.
-                books: latestYear.books,
-                words: [...fiction.books, ...nonfiction.books]
-                  .filter((b) => readIn(b, latestYear.year))
-                  .reduce((n, b) => n + (b.words ?? 0), 0),
-              }}
-            />
-          }
-        />
-      )}
       <OptionalCard id="month">
         {year != null ? (
           <MonthlyActivity books={books} year={year} period={period}

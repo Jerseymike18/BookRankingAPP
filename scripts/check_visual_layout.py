@@ -74,7 +74,7 @@ def check(browser, port, showcase):
         if showcase:
             expect(page.get_by_text("Customize cards", exact=True)).to_have_count(0)
             expect(page.locator(".card-dismiss")).to_have_count(0)
-        elif path == "analytics":
+        elif path in ("", "analytics"):
             check_card_preferences(page)
         for width in (320, 390, 1024, 1366):
             page.set_viewport_size({"width": width, "height": 844})
@@ -83,11 +83,11 @@ def check(browser, port, showcase):
                 overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
                 assert overflow <= 1, (path, width, scale, overflow)
         if not path:
-            # / is the home screen, which is Stats; the wordmark lands there too.
-            page.wait_for_url(f"http://127.0.0.1:{port}/stats")
-            page.goto(f"http://127.0.0.1:{port}/analytics")
+            # The home screen: the Reading panel leads; the wordmark lands here.
+            expect(page.get_by_role("heading", name="Your library")).to_be_visible()
+            page.goto(f"http://127.0.0.1:{port}/stats")
             page.locator(".ledger-mark:visible").click()
-            page.wait_for_url(f"http://127.0.0.1:{port}/stats")
+            page.wait_for_url(f"http://127.0.0.1:{port}/")
         print(path or "Home", "layout passed")
 
     page.evaluate("document.documentElement.style.fontSize = ''")

@@ -3,10 +3,49 @@
 import { OptionalCard } from "@/components/PageCards";
 import { useMemo } from "react";
 import StatTile from "@/components/StatTile";
+import ReadingGoal from "@/components/ReadingGoal";
 import { useFmtScore } from "@/lib/use-appearance";
+import { paceLine } from "@/lib/reading-pace";
+import { readIn } from "@/lib/reads";
 import { countDelta, glanceTrack, percentDelta, scoreDelta, yearFigures, type Delta } from "@/lib/year-glance";
-import type { Book } from "@/lib/types";
+import type { Book, CombinedStatsResponse } from "@/lib/types";
 import { fmtWords } from "./StatsClient";
+
+/**
+ * The latest year read at a glance, with its pace and goal — the home
+ * screen's strip under the Reading panel. Its book count is /api/stats
+ * per_year's, the same number as the Stats chart's bar for that year.
+ */
+export function LatestYearGlance({ stats, fiction, nonfiction }: {
+  stats: CombinedStatsResponse;
+  fiction: Book[];
+  nonfiction: Book[];
+}) {
+  const latest = stats.per_year.reduce<(typeof stats.per_year)[number] | null>(
+    (m, r) => (m == null || r.year > m.year ? r : m), null);
+  if (latest == null) return null;
+  const books = [...fiction, ...nonfiction];
+  return (
+    <YearGlance
+      year={latest.year}
+      books={latest.books}
+      prevBooks={stats.per_year.find((r) => r.year === latest.year - 1)?.books ?? 0}
+      fiction={fiction}
+      nonfiction={nonfiction}
+      pace={paceLine(books, latest.year)}
+      goal={
+        <ReadingGoal
+          year={latest.year}
+          totals={{
+            // The strip's own count, so the goal and the big number agree.
+            books: latest.books,
+            words: books.filter((b) => readIn(b, latest.year)).reduce((n, b) => n + (b.words ?? 0), 0),
+          }}
+        />
+      }
+    />
+  );
+}
 
 /**
  * YEAR AT A GLANCE — direction A's strip of four big numbers for the latest

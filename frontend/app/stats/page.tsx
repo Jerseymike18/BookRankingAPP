@@ -1,22 +1,16 @@
-import { OptionalCard } from "@/components/PageCards";
-import { fetchBooks, fetchReadingStatus, fetchStats, fetchTiers } from "@/lib/api";
+import { fetchBooks, fetchStats, fetchTiers } from "@/lib/api";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
-import ReadingStatusPanel from "@/components/views/ReadingView";
-import WrappedBanner from "@/components/WrappedBanner";
-import { readYears } from "@/lib/reads";
-import { bestOfYear } from "@/lib/year-glance";
-import type { Book } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// The merged Stats + Rankings page: the Reading panel on top (a forest featured
-// card for the current read or Up Next, with a side column), the year at a
-// glance, then the books-per-year chart, which filters the Fiction /
-// Nonfiction / All rankings beneath it. The headline tiles and tier summary live on
+// The merged Stats + Rankings page: the month-by-month strip and the
+// books-per-year chart, which filters the Fiction / Nonfiction / All rankings
+// beneath it. The Reading panel and the year at a glance that used to lead it
+// are the home screen now (app/page.tsx). The headline tiles and tier summary live on
 // /profile (StatsClient section="summary"); this page renders only the chart
 // (section="years"), so the leaderboard isn't rendered twice. The former
 // /rankings route redirects here (see next.config.ts), seeding the ranking
@@ -29,28 +23,15 @@ export default async function StatsPage({
   const token = await getServerAccessToken();
   const { type } = await searchParams;
   // Tiers ride along so the rankings band each book exactly as the Tier List does.
-  // The reading status feeds the Reading panel on top (the former /reading
-  // page); it is optional, so a failure there never takes the page down.
-  const status = (kind: "fiction" | "nonfiction") => fetchReadingStatus(kind, token).catch(() => null);
-  const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers, fStatus, nStatus] = await Promise.all([
+  const [fiction, nonfiction, stats, fictionTiers, nonfictionTiers] = await Promise.all([
     fetchBooks("fiction", token),
     fetchBooks("nonfiction", token),
     fetchStats(token),
     loadFictionTiers(token),
     fetchTiers(undefined, "nonfiction", token),
-    status("fiction"),
-    status("nonfiction"),
   ]);
-  // The latest year read's best book on each track, for the gold side card
-  // beside the featured one (it shows while nothing is on the go).
-  const latest = stats.per_year.reduce((m, r) => Math.max(m, r.year), 0);
   const today = new Date();
   const period = { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1 };
-  const bestLabel = latest === period.year ? "Best this year" : `Best of ${latest}`;
-  const yearBest = (books: Book[]) => {
-    const book = latest ? bestOfYear(books, latest) : null;
-    return book && { label: bestLabel, book, total: books.length };
-  };
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-3">
@@ -69,16 +50,6 @@ export default async function StatsPage({
           <a href="#rankings" className="ml-auto shrink-0 text-sm font-semibold text-(--color-sage)">Rankings ↓</a>
         )}
       </div>
-      <OptionalCard id="wrap">
-        <WrappedBanner
-          years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
-        />
-      </OptionalCard>
-      <ReadingStatusPanel
-        fiction={fStatus}
-        nonfiction={nStatus}
-        best={{ fiction: yearBest(fiction.books), nonfiction: yearBest(nonfiction.books) }}
-      />
       {/* The year chart leads; tapping a bar, year or track filters the
           Rankings below it (StatsBrowser). */}
       <ChartReveal>

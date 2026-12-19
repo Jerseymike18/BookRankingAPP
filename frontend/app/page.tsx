@@ -1,7 +1,74 @@
-import { redirect } from "next/navigation";
+import { OptionalCard } from "@/components/PageCards";
+import EmptyState from "@/components/EmptyState";
+import ReadingStatusPanel from "@/components/views/ReadingView";
+import WrappedBanner from "@/components/WrappedBanner";
+import { LatestYearGlance } from "@/app/stats/YearGlance";
+import { fetchBooks, fetchReadingStatus, fetchStats } from "@/lib/api";
+import { READONLY } from "@/lib/readonly";
+import { readYears } from "@/lib/reads";
+import { getServerAccessToken } from "@/lib/supabase/server";
+import { bestOfYear } from "@/lib/year-glance";
+import type { Book } from "@/lib/types";
 
-/* The home screen is Stats: its top is the Reading panel and the year at a
-   glance. The wordmark links here, so it lands there too. */
-export default function Home() {
-  redirect("/stats");
+export const dynamic = "force-dynamic";
+
+// The home screen: what used to lead Stats. The Wrapped banner (in season),
+// the Reading panel — a forest featured card for the current read or Up Next,
+// with a side column of last read, next and the year's best — and the latest
+// year at a glance with its pace and goal. Stats keeps the charts and rankings.
+export default async function Home() {
+  const token = await getServerAccessToken();
+  // The reading status is optional, so a failure there never takes the page down.
+  const status = (kind: "fiction" | "nonfiction") => fetchReadingStatus(kind, token).catch(() => null);
+  const [fiction, nonfiction, stats, fStatus, nStatus] = await Promise.all([
+    fetchBooks("fiction", token),
+    fetchBooks("nonfiction", token),
+    fetchStats(token),
+    status("fiction"),
+    status("nonfiction"),
+  ]);
+  // The latest year read's best book on each track, for the gold side card
+  // beside the featured one (it shows while nothing is on the go).
+  const latest = stats.per_year.reduce((m, r) => Math.max(m, r.year), 0);
+  const today = new Date();
+  const bestLabel = latest === today.getUTCFullYear() ? "Best this year" : `Best of ${latest}`;
+  const yearBest = (books: Book[]) => {
+    const book = latest ? bestOfYear(books, latest) : null;
+    return book && { label: bestLabel, book, total: books.length };
+  };
+  const total = stats.totals.total_books;
+  return (
+    <div>
+      <div className="mb-6">
+        <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "var(--color-muted)" }}>
+          {today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+        </p>
+        <h1 className="font-display text-3xl font-bold leading-tight mt-1">Your library</h1>
+        {total > 0 && (
+          <p className="mt-1 text-sm text-(--color-muted)">
+            {total.toLocaleString("en-US")} {total === 1 ? "book" : "books"} in your ledger
+          </p>
+        )}
+      </div>
+      <OptionalCard id="wrap">
+        <WrappedBanner
+          years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
+        />
+      </OptionalCard>
+      <ReadingStatusPanel
+        fiction={fStatus}
+        nonfiction={nStatus}
+        best={{ fiction: yearBest(fiction.books), nonfiction: yearBest(nonfiction.books) }}
+      />
+      <LatestYearGlance stats={stats} fiction={fiction.books} nonfiction={nonfiction.books} />
+      {total === 0 && (
+        <EmptyState
+          title="Your library is empty"
+          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+          action={READONLY ? undefined : { label: "Add a book", href: "/add-book" }}
+          secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
+        />
+      )}
+    </div>
+  );
 }
