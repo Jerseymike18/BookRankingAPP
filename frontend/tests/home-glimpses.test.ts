@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accuracyOf, bestBet, latestYear, seriesToContinue, titlesToSkip, topSeries, topThree,
+  accuracyOf, bestBet, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse, Recommendation, SeriesEntry, TrackRecord } from "@/lib/types";
 
@@ -46,6 +46,18 @@ describe("home glimpses", () => {
     // Up Next already shows The White Rose, so the series offers the one after.
     const skipRose = titlesToSkip(books, { reading_next: slot("The White Rose") } as unknown as ReadingStatusResponse);
     expect(seriesToContinue(books, recs, skipRose)[0].next.title).toBe("The Silver Spike");
+  });
+
+  it("leaves out a series the Reading panel already has in hand", () => {
+    const books = [book("Dune", "Dune", 1, 2026, 10), book("Dune: Messiah", "Dune", 2, 2026, 12)];
+    const recs = [rec("Children of Dune", 7.9, "Dune", 3), rec("God Emperor of Dune", 7.7, "Dune", 4), rec("Heretics of Dune", 7.6, "Dune", 5)];
+    const status = {
+      currently_reading: { title: "Children of Dune", series: "Dune" },
+      reading_next: { title: "God Emperor of Dune", series: "Dune" },
+    } as unknown as ReadingStatusResponse;
+    // Without the rule it would skip #3 and #4 and offer #5 — the series is already in hand.
+    expect(seriesToContinue(books, recs, titlesToSkip(books, status), seriesInHand(status))).toEqual([]);
+    expect(seriesToContinue(books, recs, titlesToSkip(books))[0].next.title).toBe("Children of Dune");
   });
 
   it("never offers a book already read, even when the to-read row spells it differently", () => {

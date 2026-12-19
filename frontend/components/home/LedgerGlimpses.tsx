@@ -1,6 +1,6 @@
 import { fetchReadQueue, fetchSeries, fetchTrackRecord } from "@/lib/api";
 import {
-  accuracyOf, bestBet, latestYear, seriesToContinue, titlesToSkip, topSeries, topThree,
+  accuracyOf, bestBet, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse } from "@/lib/types";
 import type { ServerToken } from "@/lib/api/http";
@@ -40,7 +40,7 @@ export default async function LedgerGlimpses({
       bet={bestBet(recs, skip)}
       topSeries={topSeries(series?.series ?? [])}
       accuracy={accuracyOf(record)}
-      continueRows={seriesToContinue(fiction, recs, skip)}
+      continueRows={seriesToContinue(fiction, recs, skip, seriesInHand(...statuses))}
     />
   );
 }

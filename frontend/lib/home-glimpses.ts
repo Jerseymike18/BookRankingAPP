@@ -53,6 +53,19 @@ export function titlesToSkip(read: Book[], ...statuses: (ReadingStatusResponse |
   return out;
 }
 
+/** Series the Reading panel already has in hand (a book of it being read now
+ *  or up next). "Continue a series" leaves those out: they're being continued. */
+export function seriesInHand(...statuses: (ReadingStatusResponse | null)[]): Set<string> {
+  const out = new Set<string>();
+  for (const s of statuses) {
+    if (!s) continue;
+    for (const slot of [s.currently_reading, s.reading_next, ...(s.reading_now ?? [])]) {
+      if (slot && inSeries(slot.series)) out.add(slot.series);
+    }
+  }
+  return out;
+}
+
 /** The overall top three by WA, as Rankings orders them. */
 export function topThree(rows: CombinedRankRow[]): CombinedRankRow[] {
   return rows.filter((r) => r.wa != null).sort((a, b) => a.rank - b.rank).slice(0, 3);
@@ -95,13 +108,15 @@ export function accuracyOf(tr: TrackRecord | null): Accuracy | null {
 }
 
 /** Series the reader has started whose next unread book is on To-Read, most
- *  recently read series first. "Next" is the lowest-numbered book of the
- *  series on the list (unnumbered ones last), skipping titles in `skip`
- *  (titlesToSkip) and any whose number in the series has already been read. */
+ *  recently read series first, leaving out series already in hand
+ *  (seriesInHand). "Next" is the lowest-numbered book of the series on the
+ *  list (unnumbered ones last), skipping titles in `skip` (titlesToSkip) and
+ *  any whose number in the series has already been read. */
 export function seriesToContinue(
   books: Book[],
   recs: Recommendation[],
   skip: Set<string>,
+  inHand: Set<string> = new Set(),
   limit = 3,
 ): ContinueRow[] {
   const readSlots = new Set(
@@ -119,7 +134,7 @@ export function seriesToContinue(
   }
   const next = new Map<string, Recommendation>();
   for (const r of recs) {
-    if (!inSeries(r.series) || !started.has(r.series) || skip.has(normTitle(r.title))) continue;
+    if (!inSeries(r.series) || !started.has(r.series) || inHand.has(r.series) || skip.has(normTitle(r.title))) continue;
     if (r.series_number != null && readSlots.has(`${r.series}#${r.series_number}`)) continue;
     const cur = next.get(r.series);
     const n = r.series_number ?? Infinity;
