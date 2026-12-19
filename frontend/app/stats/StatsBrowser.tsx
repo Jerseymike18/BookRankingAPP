@@ -47,6 +47,7 @@ export default function StatsBrowser({
   useFillPages();
   const readOnly = useReadOnly();
   const books = useMemo(() => [...fiction.books, ...nonfiction.books], [fiction.books, nonfiction.books]);
+  const [rankingReset, setRankingReset] = useState(0);
   const [sel, setSel] = useState<ChartSelection>({ kind: initialType, year: null, genre: null });
   // Fiction books per genre per year — the genre bands in each fiction stack.
   const genreCounts = useMemo<GenreCount[]>(() => {
@@ -118,6 +119,8 @@ export default function StatsBrowser({
 
   const year = sel.year ?? latestYear?.year;
   const jump = (selection: ChartSelection) => {
+    // The headline shortcuts promise the entire cohort in WA order.
+    setRankingReset(n => n + 1);
     setSel(selection);
     document.getElementById("rankings")?.focus();
   };
@@ -209,6 +212,7 @@ export default function StatsBrowser({
           )}
         </div>
         <RankingsView
+          key={rankingReset}
           embedded
           fiction={fiction}
           nonfiction={nonfiction}

@@ -26,7 +26,8 @@ import SortPicker, { type SortCategory, type SortOption } from "@/components/Sor
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import type { ColDef } from "@/components/SortableTable";
 import { type TypeScope } from "@/lib/scope";
-import { KindTitle, YearBars } from "@/components/Switches";
+import RankingTable from "@/components/RankingTable";
+import { ViewModeButtons, KindTitle, YearBars } from "@/components/Switches";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import { tierBadgeFill, positionsInGroups, buildTierIndex, tierSpineClass, tierCircleStyle, tierNoticeStyle, tierButtonStyle, type TierIndex, type TierPos } from "@/lib/tier-tint";
@@ -998,17 +999,18 @@ function SubTabs({
   );
 }
 
-/* ── Book list ────────────────────────────────────────────────────────────
-   THE rankings format at every screen size (owner's call, 2026-11-05: the
-   list beat the wide table). Shared by the per-type and the All rankings: one
-   tappable row per book
-   (rank, WA badge, title + author, the active sort value when it isn't WA),
-   expanding into the same BookExpandedPanel the desktop table uses. */
+const rankingModes = [
+  { id: "list", label: "List" },
+  { id: "grid", label: "Grid" },
+  { id: "table", label: "Table" },
+] as const;
+type RankingMode = typeof rankingModes[number]["id"];
+const modeKey = "reading-ledger:ranking-mode";
 
 type BookListItem = { book: Book; kind: BookKind; categoryOrder: string[]; key: string };
 
-function BookMobileList<T>({
-  items,
+function RankingBrowser<T>({
+  items: ranked,
   cols,
   sortState,
   onSetSort,
@@ -1017,15 +1019,11 @@ function BookMobileList<T>({
   setExpandedKey,
   onRefresh,
   refreshing,
-  sortRows,
+  sortRows: sourceRows,
   typeLabel = false,
   tierPosOf,
   library,
-  sortable = true,
 }: {
-  /** Offer the Sort picker. Off on /stats, where the year chart's stacks are
-   *  the list's only control and it always ranks by WA. */
-  sortable?: boolean;
   /** Every rated book per track — the detail sheet's series / author shelves. */
   library?: Partial<Record<BookKind, Book[]>>;
   items: BookListItem[];
@@ -1047,12 +1045,34 @@ function BookMobileList<T>({
    *  absent the row falls back to the fixed-WA-cutoff bands. */
   tierPosOf?: (item: BookListItem) => TierPos | undefined;
 }) {
-  const sortCol = cols.find((c) => c.key === sortState.key);
+  const [mode, setMode] = useState<RankingMode>("list");
+  const [featured, setFeatured] = useState(true);
+  const [author, setAuthor] = useState("");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(modeKey);
+      if (saved === "grid" || saved === "table") setMode(saved);
+    } catch { /* Storage is optional. */ }
+  }, []);
+  const authors = useMemo(() => [...new Set(ranked.map(r => r.book.author).filter(Boolean))].sort(), [ranked]);
+  const activeAuthor = authors.includes(author) ? author : "";
+  useEffect(() => {
+    if (author && !activeAuthor) setAuthor("");
+  }, [author, activeAuthor]);
+  const items = activeAuthor ? ranked.filter(it => it.book.author === activeAuthor) : ranked;
+  // Combined columns read the wrapper, single-track columns read the book.
+  const sortRows = activeAuthor ? sourceRows?.filter((_, i) => ranked[i].book.author === activeAuthor) : sourceRows;
+  const sortCol = cols.find(c => c.key === sortState.key);
+  const value = (key: string, i: number) => {
+    const col = cols.find(c => c.key === key);
+    const n = Number(col?.getValue((sortRows ? sortRows[i] : items[i].book) as T));
+    return n ? n.toFixed(key.startsWith("comp:") ? 1 : 2) : "—";
+  };
   const showSortVal = !!sortCol && sortCol.type === "numeric" && sortCol.key !== primaryKey;
   // The podium follows the sort: any score, best first — "Top 3 by Prose" as
   // readily as by WA. (A text sort, or lowest-first, has no podium.)
   const podiumCol = sortCol && sortCol.type === "numeric" && sortState.dir === "desc" ? sortCol : null;
-  const podium = !!podiumCol;
+  const podium = !!podiumCol && items.length >= 3 && value(podiumCol.key, 2) !== "—";
   // What the picker offers, grouped: overall scores, then each category with
   // its components ("comp:<Category>:<Component>" columns) beneath it.
   const listKind: BookKind = items[0]?.kind ?? "fiction";
@@ -1080,9 +1100,11 @@ function BookMobileList<T>({
       .map((c) => ({ key: c.key, label: c.key === "title" ? "Title" : c.label }));
     return { pickerOverall: overall, pickerCategories: categories };
   }, [cols, listKind]);
+  const sortLabel = pickerCategories.flatMap(c => [c, ...c.components]).find(o => o.key === sortState.key)?.label
+    ?? sortCol?.label ?? sortState.key;
   // When the podium shows the top three, the list picks up at #4 rather than
   // repeating them; `skip` keeps ranks and sort-row alignment right.
-  const skip = podium && items.length >= 3 ? 3 : 0;
+  const skip = podium && featured && mode === "list" ? 3 : 0;
   const listItems = useMemo(() => items.slice(skip), [items, skip]);
   // Open short; the reader expands into the full library on request.
   const { visible, ...limit } = useRowLimit(listItems);
@@ -1132,10 +1154,27 @@ function BookMobileList<T>({
   };
   return (
     <div>
-      {podium && items.length >= 3 && (
+      <div className="rank-tools">
+        <ViewModeButtons modes={rankingModes} value={mode} ariaLabel="Ranking view" className="rank-modes"
+          onChange={next => {
+            setMode(next);
+            try { localStorage.setItem(modeKey, next); } catch { /* In-memory preference still works. */ }
+          }} />
+        <select aria-label="Filter rankings by author" value={activeAuthor} onChange={e => setAuthor(e.target.value)}>
+          <option value="">All authors</option>
+          {authors.map(name => <option key={name}>{name}</option>)}
+        </select>
+        <SortPicker className="rank-sort" overall={pickerOverall} categories={pickerCategories}
+          value={sortState} onChange={onSetSort} />
+      </div>
+      {podium && mode === "list" && (
+        <button type="button" className="rank-feature" aria-expanded={featured} onClick={() => setFeatured(!featured)}>
+          <span>Top three · {sortLabel}</span>
+          <span>{featured ? "Collapse −" : "Expand +"}</span>
+        </button>
+      )}
+      {skip > 0 && (
         <Podium
-          caption={podiumCol!.key === primaryKey ? undefined : `Top 3 by ${
-            pickerCategories.flatMap((c) => [c, ...c.components]).find((o) => o.key === podiumCol!.key)?.label ?? podiumCol!.label}`}
           entries={items.slice(0, 3).map((item, idx) => ({
             key: item.key,
             title: item.book.title,
@@ -1189,16 +1228,26 @@ function BookMobileList<T>({
           />
         </BookDetailSheet>
       )}
-      {sortable && (
-        <SortPicker
-          overall={pickerOverall}
-          categories={pickerCategories}
-          value={sortState}
-          onChange={onSetSort}
-        />
-      )}
       {items.length === 0 ? (
         <EmptyState compact title="No books here" body="Nothing you've rated matches this selection — try another year or type." />
+      ) : mode === "table" ? (
+        <RankingTable rows={visible} categories={pickerCategories} value={value} onOpen={setExpandedKey}
+          sortKey={sortState.key} sortLabel={sortLabel} />
+      ) : mode === "grid" ? (
+        <ul className="rank-grid">
+          {visible.map((item, i) => (
+            <li key={item.key}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setExpandedKey(item.key)}>
+                <CoverScore title={item.book.title} author={item.book.author} series={item.book.series}
+                  volume={item.book.series_number} className="w-full" score={item.book.wa.toFixed(2)}
+                  badgeStyle={{ background: fillOf(item), color: "var(--color-on-accent)" }} />
+                <strong className="line-clamp-2">#{i + 1} · {item.book.title}</strong>
+                <span className="block truncate">{item.book.author}</span>
+                {showSortVal && <span>{sortLabel} · {value(sortState.key, i)}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         // Each book is its own card, 6px apart — separated, not boxed in.
         // Keyed on the sort so a re-sort replays the staggered entrance.
@@ -1256,24 +1305,22 @@ function BookMobileList<T>({
                       )}
                       {book.author}
                       {typeLabel ? ` · ${kind === "nonfiction" ? "Nonfiction" : "Fiction"}` : ""}
-                      {book.series ? (
-                        ` · ${seriesLabel(book.series, book.series_number)}`
-                      ) : (
-                        // Wider screens show the genre chip at the row's end; don't say it twice.
-                        <span className="sm:hidden">{` · ${genreLabel(item)}`}</span>
-                      )}
+                      {book.series && ` · ${seriesLabel(book.series, book.series_number)}`}
+                    </span>
+                    <span className="block text-xs truncate sm:hidden" style={{ color: "var(--color-muted)" }}>
+                      {genreLabel(item)}
                     </span>
                   </span>
                   {/* The wrapper does the hiding: .genre-chip is unlayered CSS and its own
                     display would beat a `hidden` utility on the same element. */}
                 <span className="hidden sm:inline-flex shrink-0"><span className="genre-chip">{genreLabel(item)}</span></span>
                   {showSortVal && (
-                    <span className="shrink-0 text-right">
+                    <span className="shrink-0 max-w-[25%] break-words text-right">
                       <span className="block text-sm font-semibold tabular-nums" style={{ color: "var(--color-sage)" }}>
                         {sortVal ? sortVal.toFixed(sortCol!.key.startsWith("comp:") ? 1 : 2) : "—"}
                       </span>
                       <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>
-                        {sortCol!.label}
+                        {sortLabel}
                       </span>
                     </span>
                   )}
@@ -1313,7 +1360,7 @@ function PerTypeRankings({
 }: {
   /** A genre picked on the /stats chart (null = every genre). */
   genre?: string | null;
-  /** The genre / search / sort controls. Off when the /stats chart drives the list. */
+  /** The standalone genre and search controls. Off when the /stats chart drives the list. */
   controls?: boolean;
   data: BooksResponse;
   kind?: BookKind;
@@ -1511,7 +1558,7 @@ function PerTypeRankings({
 
       {/* Phones: one tappable row per book; tap opens the same panel the
           desktop table expands into. */}
-      <BookMobileList
+      <RankingBrowser
         items={sorted.map((book) => ({ book, kind, categoryOrder: category_order, key: book.title }))}
         library={{ [kind]: data.books }}
         tierPosOf={tierPosOf}
@@ -1524,7 +1571,6 @@ function PerTypeRankings({
         setExpandedKey={setExpandedTitle}
         onRefresh={onRefresh}
         refreshing={refreshing}
-        sortable={controls}
       />
 
     </div>
@@ -1625,7 +1671,7 @@ function CombinedRankings({
 }: {
   /** A genre picked on the /stats chart (null = every genre). */
   genre?: string | null;
-  /** The genre / search / sort controls. Off when the /stats chart drives the list. */
+  /** The standalone genre and search controls. Off when the /stats chart drives the list. */
   controls?: boolean;
   /** Only books read that year (null = every year) — the /stats year chart. */
   year?: number | null;
@@ -1723,7 +1769,7 @@ function CombinedRankings({
       </div>
       )}
 
-      <BookMobileList
+      <RankingBrowser
         items={sorted}
         library={{ fiction: fiction.books, nonfiction: nonfiction.books }}
         tierPosOf={(item) => tierIndex?.[item.kind][item.book.title]}
@@ -1738,7 +1784,6 @@ function CombinedRankings({
         onRefresh={onRefresh}
         refreshing={refreshing}
         typeLabel
-        sortable={controls}
       />
     </div>
   );
@@ -1746,7 +1791,7 @@ function CombinedRankings({
 
 /* ── Rankings view (wrapper) ──────────────────────────────────────────────
    Owns the page title and the Fiction / Nonfiction / All type toggle. "All"
-   shows the cross-type Total-Average ranking; a single type shows the full
+   shows the cross-type WA ranking; a single type shows the full
    per-track table. Default is All (seeded from ?type= on a redirect). */
 
 export default function RankingsView({
@@ -1759,9 +1804,7 @@ export default function RankingsView({
   selection,
 }: {
   /** Driven from outside (the /stats year chart): which track and year to show.
-   *  Replaces the Fiction / Nonfiction / All toggle and the year tabs, and the
-   *  stacks become the list's only control — no genre, search or sort picker;
-   *  it always ranks by WA (owner, 2026-12-13). */
+   *  Replaces the Fiction / Nonfiction / All toggle and the year tabs, and supplies the genre filter. Each mode defaults to WA. */
   selection?: { kind: TypeScope; year: number | null; genre?: string | null };
   fiction: BooksResponse;
   nonfiction: BooksResponse;
