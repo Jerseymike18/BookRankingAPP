@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · Owner request implemented locally in `14786d4` on `dev/visual-polish`. Readers can hide and restore optional cards across 12 pages, including Taste Lab. Review with two hosted accounts before release. No push or deployment. Visual row 13 remains next.
+**Personal cards** · `77d49c5` pushed to both branches. Railway and the showcase are live. Retrying the personal deployment after Vercel reported failure. Check two real accounts when available. Row 13 stays local.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live on both Vercel sites and Railway at `41a8247` on `main`. Next is row 13, Tier List. Row 12 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
@@ -80,6 +80,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · `77d49c5` passed all GitHub checks. Railway deployment `5f4d40aa-c3c9-4872-86ac-f0a30dcbd5e7` returned the expected version and healthy status after a transient 502. Vercel showcase 8679795638 succeeded. Personal deployment 8679784884 failed with no build details in GitHub. Retry the same application code with this release note.
 
 - 2026-12-19 UTC · `14786d4` · Customize cards saves per-page choices in signed-in reader metadata. Single-reader local builds use browser storage. Wrapped has a Cards button. Public profiles and the read-only showcase keep their layouts. No book, prediction or privacy data changes. See [visual pipeline](visual-pipeline.md) for checks and limits.
 
