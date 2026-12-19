@@ -13,8 +13,10 @@
 import { READONLY } from "@/lib/readonly";
 
 /** `short` is a tight-width label; `blurb` is the one-line description under
- *  the label in a section's menu. */
-export type NavItem = { href: string; label: string; short?: string; blurb?: string };
+ *  the label in a section's menu. `section` sorts a long menu into labelled
+ *  runs (see `navSections`): consecutive items with the same `section` sit
+ *  under one small header. */
+export type NavItem = { href: string; label: string; short?: string; blurb?: string; section?: string };
 
 /** A nav group. `tab` = it gets its own slot in the phone tab bar; groups
  *  without it live behind the "More" tab. `icon` keys into the shell's icon set. */
@@ -50,20 +52,24 @@ const READING_ITEMS: NavItem[] = [
 // Book prediction is not a nav item: the floating Predict button opens it as a
 // sheet from any page (components/Nav.tsx PredictFab), like Add a Book.
 
-// Explore — analytical views (each with its own in-page Fiction / Nonfiction
-// toggle; Breakdowns = genre leaderboards, category champions, then vs now), Taste Lab (patterns in the reader's own ratings), plus Genre
-// Prediction, which spends tokens and so is dropped on the read-only build.
+// Explore — eight pages, so its menu is sorted into three labelled runs:
+//   Your shelves — other ways to see the ranked books (each with its own
+//     in-page Fiction / Nonfiction toggle; Breakdowns = genre leaderboards,
+//     category champions, then vs now);
+//   Over time — the reading by year;
+//   Your taste — Taste Lab (patterns in the reader's own ratings) and Genre
+//     Prediction, which spends tokens and so is dropped on the read-only build.
 const EXPLORE_ITEMS: NavItem[] = [
-  { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
-  { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
-  { href: "/timeline", label: "Timeline", blurb: "What you read, and when" },
-  { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance" },
-  { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31" },
-  { href: "/breakdowns", label: "Breakdowns", blurb: "Rankings by genre, category and over time" },
-  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings" },
+  { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F", section: "Your shelves" },
+  { href: "/series", label: "Series", blurb: "Series ranked as a whole", section: "Your shelves" },
+  { href: "/breakdowns", label: "Breakdowns", blurb: "Rankings by genre, category and over time", section: "Your shelves" },
+  { href: "/timeline", label: "Timeline", blurb: "What you read, and when", section: "Over time" },
+  { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance", section: "Over time" },
+  { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31", section: "Over time" },
+  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings", section: "Your taste" },
   ...(READONLY
     ? []
-    : [{ href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy" }]),
+    : [{ href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy", section: "Your taste" }]),
 ];
 
 // Community — public profiles; needs the live backend + auth.
@@ -102,6 +108,21 @@ export const NAV_GROUPS: NavGroup[] = [
       ]),
   { id: "nerds", label: "For Nerds", items: NERD_ITEMS, icon: "nerds" },
 ];
+
+/** A group's items as consecutive runs by `section`, in order — what a menu
+ *  draws under small headers. Items with no `section` form an unlabelled run
+ *  (`label: null`), so a group that never sets one comes back as a single run
+ *  and draws exactly as before. */
+export function navSections(items: NavItem[]): { label: string | null; items: NavItem[] }[] {
+  const runs: { label: string | null; items: NavItem[] }[] = [];
+  for (const item of items) {
+    const label = item.section ?? null;
+    const last = runs[runs.length - 1];
+    if (last && last.label === label) last.items.push(item);
+    else runs.push({ label, items: [item] });
+  }
+  return runs;
+}
 
 /** Which item of a section the current path belongs to — LONGEST match wins.
  *

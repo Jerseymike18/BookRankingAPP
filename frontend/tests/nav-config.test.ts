@@ -13,6 +13,7 @@ import {
   isChromeless,
   isDetailRoute,
   isRememberablePath,
+  navSections,
 } from "@/components/nav-config";
 
 const groupOf = (p: string) => activeGroup(NAV_GROUPS, p)?.id ?? null;
@@ -104,3 +105,36 @@ describe("isRememberablePath", () => {
   });
 });
 
+
+describe("navSections", () => {
+  it("sorts Explore into Your shelves, Over time and Your taste, in that order", () => {
+    const explore = NAV_GROUPS.find((g) => g.id === "explore")!;
+    const runs = navSections(explore.items);
+    expect(runs.map((r) => r.label)).toEqual(["Your shelves", "Over time", "Your taste"]);
+    expect(runs.map((r) => r.items.map((i) => i.href))).toEqual([
+      ["/tier-list", "/series", "/breakdowns"],
+      ["/timeline", "/year-in-review", "/wrapped"],
+      // Genre Prediction spends tokens, so the read-only build drops it.
+      READONLY ? ["/analytics"] : ["/analytics", "/predict/genres"],
+    ]);
+  });
+
+  it("every Explore page has a section, so none falls into an unlabelled run", () => {
+    const explore = NAV_GROUPS.find((g) => g.id === "explore")!;
+    for (const item of explore.items) expect(item.section).toBeTruthy();
+  });
+
+  it("a group with no sections is one unlabelled run, drawn as a plain list", () => {
+    const books = NAV_GROUPS.find((g) => g.id === "books")!;
+    expect(navSections(books.items)).toEqual([{ label: null, items: books.items }]);
+  });
+
+  it("keeps the given order: a section that comes back later starts a new run", () => {
+    const runs = navSections([
+      { href: "/a", label: "A", section: "X" },
+      { href: "/b", label: "B", section: "Y" },
+      { href: "/c", label: "C", section: "X" },
+    ]);
+    expect(runs.map((r) => r.label)).toEqual(["X", "Y", "X"]);
+  });
+});

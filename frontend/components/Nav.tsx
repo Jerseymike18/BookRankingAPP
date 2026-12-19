@@ -38,6 +38,7 @@ import {
   isChromeless,
   isDetailRoute,
   isRememberablePath,
+  navSections,
   type IconName,
   type NavGroup,
 } from "@/components/nav-config";
@@ -224,18 +225,32 @@ function GroupList({
   return (
     <div>
       <GroupHeader group={group} title={title} />
-      <div className="space-y-0.5">
-        {group.items.map((item) => (
-          <RowLink
-            key={item.href}
-            href={item.href}
-            label={item.label}
-            blurb={item.blurb}
-            active={activeHref === item.href}
-            onNavigate={onNavigate}
-          />
-        ))}
-      </div>
+      {/* A long group (Explore) is sorted into labelled runs; a group with no
+          sections comes back as one unlabelled run and draws as a plain list. */}
+      {navSections(group.items).map((run, i) => (
+        <div key={i}>
+          {run.label && (
+            <div
+              className={`px-3 ${i === 0 ? "pt-1" : "pt-3"} pb-1 text-xs font-semibold uppercase tracking-wider`}
+              style={{ color: "var(--color-faint)" }}
+            >
+              {run.label}
+            </div>
+          )}
+          <div className="space-y-0.5">
+            {run.items.map((item) => (
+              <RowLink
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                blurb={item.blurb}
+                active={activeHref === item.href}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
