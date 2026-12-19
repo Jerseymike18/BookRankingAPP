@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Card ordering** · Implemented locally at `4a0358a` on `dev/visual-polish`. Pending release and signed-in cross-device verification. Next planned feature is personalized recommendations.
+
 **Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
@@ -79,7 +81,24 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
+## Reader improvements
+
+| Priority | Work | Status |
+|---|---|---|
+| 1 | Reorder cards within page sections | Local, pending release |
+| 2 | Personalized recommendations | Next · audit existing Home suggestions and To-Read first |
+| 3 | Reading calendar | Planned |
+| 4 | Custom bookshelves | Planned |
+| 5 | Advanced filtering | Planned |
+| 6 | Recommendation explanations | Planned |
+| 7 | Performance audit | Planned · include 21b, reconcile spend before paid tests |
+| 8 | New-reader experience | Planned · commercial work remains deferred |
+| 9 | Accessibility audit | Planned |
+| 10 | Backup and recovery verification | Planned |
+
 ## Evidence and release record
+
+- Reader improvements 1 · `4a0358a` · Customize cards uses up/down controls within sections. Reset order preserves visibility. Single cards and cards tied to separate headings stay in place. Hosted preferences use account metadata, local development uses tab storage. Verified with disposable data and Chromium keyboard and touch emulation. Cancel, save, reload, hide/restore and reset checked. 267 frontend tests, TypeScript, constraint lint, showcase build with local fonts and personal and read-only layout checks passed. Signed-in cross-device sync remains unverified. No production writes.
 
 - 2026-12-19 UTC · Card controls `7a8fe02` and `30b8cdc` pushed to dev/visual-polish and main. Both previews and GitHub checks passed. Vercel personal 8680482094 and showcase 8680475049 succeeded. Later production `fabcb70` retains both changes. Verified live styles, login redirect and showcase read-only controls. Gesture checks used local Chromium emulation and disposable data.
 
