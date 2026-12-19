@@ -101,7 +101,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 export function LedgerMain({ children }: { children: React.ReactNode }) {
   const segment = useSelectedLayoutSegment();
-  return <main data-page={segment} className="ledger-main flex-1 mx-auto w-full min-w-0 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-24">{children}</main>;
+  return <main id="ledger-content" tabIndex={-1} data-page={segment} className="ledger-main flex-1 mx-auto w-full min-w-0 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-24">{children}</main>;
 }
 
 function Wordmark() {

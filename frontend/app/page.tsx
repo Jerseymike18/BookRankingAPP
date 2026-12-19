@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { OptionalCard } from "@/components/PageCards";
 import EmptyState from "@/components/EmptyState";
@@ -53,6 +54,27 @@ export default async function Home() {
           </p>
         )}
       </div>
+      {total === 0 && (
+        <EmptyState
+          title="Your library is empty"
+          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+          action={READONLY ? undefined : { label: "Add a book", href: "/add-book" }}
+          secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
+        />
+      )}
+      {!READONLY && total < 3 && (
+        <OptionalCard id="start">
+          <section aria-label="Getting started" className="rounded-2xl p-5 mb-6 bg-(--color-surface) shadow-(--shadow-card)">
+            <h2 className="section-title">{total ? "Explore your first ratings" : "Get to know your ledger"}</h2>
+            <ul className="mt-3 space-y-3 text-sm">
+              <li><Link className="underline" href="/welcome">Take the tour</Link> and choose which qualities matter most to you.</li>
+              {total > 0 && <li><Link className="underline" href="/rankings">See your rankings</Link> or <Link className="underline" href="/add-book">rate another book</Link> to compare them.</li>}
+              <li><Link className="underline" href="/read-queue">Browse To-Read</Link> to plan what comes next.</li>
+              <li><Link className="underline" href="/timeline">Open Timeline</Link> to see finishes by month. Include a finish month when rating a book.</li>
+            </ul>
+          </section>
+        </OptionalCard>
+      )}
       <OptionalCard id="wrap">
         <WrappedBanner
           years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
@@ -67,14 +89,6 @@ export default async function Home() {
         <Suspense fallback={<GlimpsesLoading />}>
           <LedgerGlimpses token={token} stats={stats} fiction={fiction.books} statuses={[fStatus, nStatus]} />
         </Suspense>
-      )}
-      {total === 0 && (
-        <EmptyState
-          title="Your library is empty"
-          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
-          action={READONLY ? undefined : { label: "Add a book", href: "/add-book" }}
-          secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
-        />
       )}
     </div>
   );

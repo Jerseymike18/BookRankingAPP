@@ -1497,6 +1497,7 @@ function PerTypeRankings({
       {controls && (
       <div className="flex flex-wrap gap-3 mb-6">
         <select
+          aria-label="Filter rankings by genre"
           value={genreFilter}
           onChange={handleGenre}
           className="px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
@@ -1735,6 +1736,7 @@ function CombinedRankings({
       {controls && (
       <div className="flex flex-wrap gap-3 mb-6">
         <select
+          aria-label="Filter rankings by genre"
           value={genreFilter}
           onChange={(e) => setGenreFilter(e.target.value)}
           className="px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"

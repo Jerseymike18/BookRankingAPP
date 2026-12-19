@@ -61,14 +61,16 @@ export default function GlimpseCards({ top, year, picks, topSeries, accuracy, co
             {picks.length > 0 && (
               <Link href="/read-queue?type=fiction" className="block rounded-2xl p-4 no-underline" style={card}>
                 <CardHead label="Picked for you · Fiction" />
-                <p className="mt-1 text-xs text-(--color-muted)">From your To-Read list, with predicted scores</p>
+                <p className="mt-1 text-xs text-(--color-muted)">From To-Read, favoring different authors and the earliest available volume in each series.</p>
                 <ul className="mt-3 flex flex-col gap-3">
-                  {picks.map(({ title, author, wa }) => (
+                  {picks.map(({ title, author, wa, reason, range }) => (
                     <li key={title} className="flex items-center gap-3 min-w-0">
                       <BookCover title={title} author={author} className="w-7 shrink-0" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold wrap-anywhere">{title}</span>
                         <span className="block text-xs truncate text-(--color-muted)">{author}</span>
+                        <span className="block mt-1 text-xs wrap-anywhere">{reason}</span>
+                        {range && <span className="block mt-1 text-xs text-(--color-muted)">80% prediction range {fmt(range[0])}–{fmt(range[1])}</span>}
                       </span>
                       <span className="font-display font-bold tabular-nums text-(--color-gold-ink)">{fmt(wa)}</span>
                     </li>

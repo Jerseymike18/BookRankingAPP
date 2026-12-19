@@ -258,7 +258,7 @@ function TimelineTable({ rows, categories, booksByYear = {} }: {
   };
   return (
     <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-      <div style={{ overflowX: "auto" }}>
+      <div role="region" aria-label="Annual averages" tabIndex={0} style={{ overflowX: "auto" }}>
         <table className="w-full text-sm">
           <thead>
             <tr style={{ background: "var(--color-surface-2)" }}>
@@ -344,7 +344,7 @@ function MonthlyTable({
     });
   return (
     <div className="mb-8 rounded-xl overflow-hidden" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}>
-      <div style={{ overflowX: "auto" }}>
+      <div role="region" aria-label="Monthly averages" tabIndex={0} style={{ overflowX: "auto" }}>
         <table className="w-full text-sm">
           <thead>
             <tr style={{ background: "var(--color-surface-2)" }}>
@@ -370,7 +370,6 @@ function MonthlyTable({
               <tr
                 className={canOpen ? "app-row cursor-pointer" : undefined}
                 onClick={canOpen ? () => toggle(key) : undefined}
-                aria-expanded={canOpen ? isOpen : undefined}
                 style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}
               >
                 <td className="px-3 py-2.5 font-semibold whitespace-nowrap" style={{ color: "var(--color-ink)" }}>
@@ -381,7 +380,7 @@ function MonthlyTable({
                         <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     )}
-                    {monthLabel(r)}
+                    {canOpen ? <button type="button" aria-expanded={isOpen} onClick={event => { event.stopPropagation(); toggle(key); }}>{monthLabel(r)}</button> : monthLabel(r)}
                   </span>
                 </td>
                 <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{r.books}</td>

@@ -16,7 +16,10 @@ import type {
 } from "@/lib/types";
 import { normTitle } from "@/lib/norm-title";
 
-export type BestBet = { title: string; author: string; wa: number };
+export type BestBet = {
+  title: string; author: string; wa: number; reason: string;
+  range?: [number, number];
+};
 export type ContinueRow = {
   series: string;
   /** Books of the series already read. */
@@ -83,7 +86,7 @@ export function latestYear(stats: CombinedStatsResponse): YearCount | null {
 
 /** Shortlist existing fiction predictions. Choose the earliest available
  * volume before comparing scores, then prefer variety across authors. */
-export function readingPicks(recs: Recommendation[], skip: Set<string>, active: Set<string>): BestBet[] {
+export function readingPicks(recs: Recommendation[], skip: Set<string>, active: Set<string>, read: Book[] = []): BestBet[] {
   const candidates: Recommendation[] = [];
   const series = new Map<string, Recommendation>();
   const byScore = (a: Recommendation, b: Recommendation) =>
@@ -105,17 +108,30 @@ export function readingPicks(recs: Recommendation[], skip: Set<string>, active: 
   const titles = new Set<string>();
   const picks: BestBet[] = [];
   const repeats: BestBet[] = [];
-  for (const { title, author, wa } of candidates.sort(byScore)) {
+  for (const row of candidates.sort(byScore)) {
+    const { title, author, wa, wa_low, wa_high } = row;
     const key = normTitle(title) || title;
     if (titles.has(key)) continue;
     titles.add(key);
     const name = author.trim().toLowerCase();
-    if (authors.has(name)) repeats.push({ title, author, wa });
-    else picks.push({ title, author, wa });
+    const pick: BestBet = {
+      title, author, wa,
+      reason: picks.length === 0 ? "Highest predicted score among eligible titles"
+        : !authors.has(name) ? "A different author among your top predictions"
+        : "Another high prediction from this author",
+    };
+    if (wa_low != null && wa_high != null && Number.isFinite(wa_low) && Number.isFinite(wa_high)) {
+      pick.range = [wa_low, wa_high];
+    }
+    if (authors.has(name)) repeats.push(pick);
+    else picks.push(pick);
     authors.add(name);
     if (picks.length === 3) break;
   }
-  return picks.concat(repeats).slice(0, 3);
+  return picks.concat(repeats).slice(0, 3).map(pick => {
+    const sameAuthor = read.find(b => b.author && b.author.trim().toLowerCase() === pick.author.trim().toLowerCase());
+    return sameAuthor ? { ...pick, reason: pick.reason + ". You also read " + sameAuthor.title } : pick;
+  });
 }
 
 /** The series ranked first on the Series page (its adjusted score). */

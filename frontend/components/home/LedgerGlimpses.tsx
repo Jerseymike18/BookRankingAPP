@@ -38,7 +38,7 @@ export default async function LedgerGlimpses({
     <GlimpseCards
       top={topThree(stats.combined_ranking)}
       year={latestYear(stats)}
-      picks={readingPicks(recs, skip, active)}
+      picks={readingPicks(recs, skip, active, fiction)}
       topSeries={topSeries(series?.series ?? [])}
       accuracy={accuracyOf(record)}
       continueRows={seriesToContinue(fiction, recs, skip, active)}

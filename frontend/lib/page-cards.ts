@@ -1,6 +1,7 @@
 // Stable keys are saved per page. Labels may change without resetting preferences.
 export const cardsByPage = {
   "/": {
+    "start": "Getting started",
     "wrap": "Reading Wrapped",
     "fiction-now": "Fiction · current or upcoming",
     "fiction-last": "Fiction · last read",

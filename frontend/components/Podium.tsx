@@ -47,7 +47,7 @@ export function Podium({ entries, caption }: {
         >
           <span className="podium-cover">
             <BookCover title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} className="w-full" />
-            <span className="wa-badge podium-badge" style={{ background: e.fill }}>{e.score}</span>
+            <span className="wa-badge podium-badge" style={{ background: `color-mix(in srgb, ${e.fill} 76%, black)` }}>{e.score}</span>
           </span>
           <span className="podium-rank">{places[i]}</span>
           <span className="podium-title">{e.title}</span>

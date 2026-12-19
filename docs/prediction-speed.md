@@ -18,7 +18,7 @@ The two controlled comparisons capped discovery at one work, disabled background
 
 The initial unrestricted Mothtown run launched eight candidates. The first visible score took 5.469 s, first save 10.313 s. The harness closed the page after the first save, leaving four confirmed inserts and an incomplete batch. Its 18 observed calls cost about $0.549 combined. The server reported one review completion at 157.17 s including a 146.78 s web call. The stored score went from 6.4693 (rounded components) to 6.3588. See the later live refinement check below.
 
-[Provider calls](prediction-provider-calls.csv) lists 57 HTTP responses including three later refinement calls, all 200, no observed SDK retries. Call grouping uses model, token counts and timing where background calls overlapped. Include two initial browser origin failures and an interrupted series search followed by a successful rerun. Estimated cost **$2.01** including the later refinement check. Assumed per million input/output tokens USD 3/15 for Sonnet 4.6 and 5/25 for Opus 4.8 plus $0.01 per web search. These are planning rates, not a billing statement. Even pricing all observed tokens at 15/75 plus searches gives less than $7 of the approved $10.
+[Provider calls](prediction-provider-calls.csv) lists 57 HTTP responses including three later refinement calls, all 200, no observed SDK retries. Call grouping uses model, token counts and timing where background calls overlapped. Include two initial browser origin failures and an interrupted series search followed by a successful rerun. Estimated cost **$2.01** including the later refinement check. Assumed per million input/output tokens USD 3/15 for Sonnet 4.6 and 5/25 for Opus 4.8 plus $0.01 per web search. These are planning rates, not a billing statement. The conservative 15/75 calculation including searches is corrected below.
 
 ## Offline acceptance checks
 
@@ -47,3 +47,17 @@ The separate ten-case replay checked equal components, rank, WA and interval acr
 One live Mothtown run with a known author and disposable SQLite data saved at 136 ms and displayed 6.47 at 155 ms. Metadata finished at 7.21 s. The review completed at 122.43 s and Chromium showed 6.50 at 125.80 s. The first To-Read visit initially returned 6.1104 because the legacy migration applied the preference adjustment again. After moving the migration snapshot before insertion, replaying the captured review components on a fresh copy returned 6.4974. No second paid run was required. A first save can incur one-time migration work.
 
 Run `python scripts/check_prediction_reload.py` for the first-save regression and `python -m unittest test_prediction_speed` for process exit, tenant isolation, expiration and stale writes.
+
+## Reader improvements · 21b follow-up
+
+Three uncached fiction requests to the actual FastAPI research route via TestClient in a temporary SQLite copy. Each request used a known title and author, force=true, no grounded upgrade, the existing Opus 4.8 prompt, 800 output token limit and zero retries. All returned HTTP 200 with from_cache=false. These are total endpoint seconds, excluding discovery, browser rendering, saving and background reviews. Other local tests were running concurrently.
+
+| Book | Seconds | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| The Tainted Cup | 13.989 | 1693 | 353 |
+| Mothtown | 5.232 | 1688 | 322 |
+| Piranesi | 5.190 | 1687 | 325 |
+
+The median was 5.232 s. The first request included application warm-up. Provisional engineering targets for a known book with uncached research are a warm-process median below 6 s and a first request below 15 s. Retain the separate one-second save target. Use a larger idle-host sample before setting a percentile guarantee. Do not infer a change in model speed from these different workloads.
+
+Spend reconciliation used the original 57 recorded calls ($2.00655 at the stated rates, $7.35513 under the conservative 15/75 assumption, correcting the earlier under-$7 estimate). The three additional requests used 5,068 input and 1,000 output tokens, about $0.05034 at 5/25. Cumulative estimate $2.05689 or $7.50615 at 15/75, within the $10 ceiling. These are usage estimates only.

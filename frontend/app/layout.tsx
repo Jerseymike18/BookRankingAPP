@@ -91,6 +91,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen flex flex-col" suppressHydrationWarning>
+        <a href="#ledger-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:rounded-xl focus:p-3 focus:bg-(--color-surface) focus:text-(--color-ink)">Skip to main content</a>
         <ServiceWorkerRegistrar />
         {/* A prediction run is minutes of LLM calls. Its state lives in this
             provider — ABOVE {children} — so switching tabs unmounts the Predict

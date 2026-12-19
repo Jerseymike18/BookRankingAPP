@@ -23,6 +23,13 @@ describe("home glimpses", () => {
     expect(readingPicks([], skip, new Set())).toEqual([]);
   });
 
+  it("uses the supplied range and matches a real author from the ledger", () => {
+    const [pick] = readingPicks([{...rec("Next", 8), wa_low: 7, wa_high: 9}], new Set(), new Set(), [book("Earlier", "Standalone", null, 2025, 1)]);
+    expect(pick.reason).toContain("You also read Earlier");
+    expect(pick.range).toEqual([7, 9]);
+    expect(readingPicks([rec("New", 8)], new Set(), new Set())[0].range).toBeUndefined();
+  });
+
   it("keeps earlier volumes, skips active series and favors different authors", () => {
     const rows = [
       rec("Later", 10, "Saga", 2), rec("First", 9, "Saga", 1),

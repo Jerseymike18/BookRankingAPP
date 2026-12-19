@@ -26,9 +26,9 @@ describe("personal card preferences", () => {
 it("keeps both home reading shelves together in the current reading order, including hidden cards", () => {
   for (const first of [true, false]) {
     const ids = cardChoices("/", first).map(([id]) => id);
-    expect(ids[1]).toBe(first ? "nonfiction-now" : "fiction-now");
-    expect(ids[5]).toBe(first ? "fiction-now" : "nonfiction-now");
-    expect(ids.slice(9)).toEqual(Object.keys(cardsByPage["/"]).slice(9));
+    expect(ids[2]).toBe(first ? "nonfiction-now" : "fiction-now");
+    expect(ids[6]).toBe(first ? "fiction-now" : "nonfiction-now");
+    expect(ids.slice(10)).toEqual(Object.keys(cardsByPage["/"]).slice(10));
     expect(new Set(ids)).toEqual(new Set(Object.keys(cardsByPage["/"])));
   }
 });
