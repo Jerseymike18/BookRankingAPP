@@ -277,7 +277,8 @@ export default function YearInReviewClient({
           ].filter(Boolean).join(" · ") || undefined}
         >
           <div className="review-card">
-            <div className="chart-anim flex items-end gap-1.5 h-36">
+            <div className="chart-anim chart-months flex items-end gap-1.5" role="img"
+              aria-label={r.months.map((m, i) => MONTH_NAMES[i] + " " + (m?.books ?? 0)).join(", ")}>
               {r.months.map((m, i) => (
                 <div key={i} className="year-col flex flex-col items-center gap-1 flex-1 h-full justify-end min-w-0">
                   <span className="text-[11px] font-semibold tabular-nums" style={{ color: m ? "var(--color-ink)" : "transparent" }}>
@@ -293,7 +294,7 @@ export default function YearInReviewClient({
                       }}
                     />
                   </div>
-                  <span className="text-[10px]" style={{ color: "var(--color-faint)" }}>{MONTH_NAMES[i].slice(0, 1)}</span>
+                  <span className="text-xs" style={{ color: "var(--color-muted)" }}>{MONTH_NAMES[i].slice(0, 1)}</span>
                 </div>
               ))}
             </div>

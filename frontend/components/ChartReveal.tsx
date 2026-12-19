@@ -14,8 +14,8 @@ import { useEffect, useRef } from "react";
  * only after hydration, and not at all for readers who ask for reduced motion.
  */
 const SELECTOR = "svg[role='img'], svg.chart, .chart-anim";
-const STEP_MS = 16;
-const MAX_STEPS = 40;
+const STEP_MS = 10;
+const MAX_STEPS = 24;
 
 export default function ChartReveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export default function ChartReveal({ children, className = "" }: { children: Re
           el.classList.add("chart-in");
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.05 },
     );
     for (const c of charts) {
       c.classList.add("chart-pending");

@@ -49,7 +49,7 @@ function AdjustmentBar({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? (Math.abs(value) / max) * half : 0;
   return (
     <div
-      className="relative rounded-sm"
+      className="relative rounded-sm chart-adjustment"
       style={{ height: 8, minWidth: 90, background: "var(--color-surface-2)" }}
       aria-hidden
     >
@@ -313,7 +313,7 @@ export default function SeriesBreakdownClient({
           point of it, so it is expected to track quality.) Measured on this library:
         </p>
         <div style={{ overflowX: "auto" }}>
-          <table className="w-full text-sm" style={{ borderCollapse: "collapse", maxWidth: 620 }}>
+          <table className="w-full text-sm tabular-nums" style={{ borderCollapse: "collapse", maxWidth: 620 }}>
             <thead>
               <tr style={{ background: "var(--color-surface-2)" }}>
                 <th className="px-3 py-2 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>Candidate signal</th>
@@ -345,6 +345,7 @@ export default function SeriesBreakdownClient({
       </Section>
 
       <Section title="Every series, term by term">
+        <p className="chart-note">Right adds to the average. Left subtracts. The largest adjustment across all series is {maxAdj.toFixed(2)} points in magnitude.</p>
         <div className="flex items-center flex-wrap gap-3 mb-4">
           <button
             onClick={() => setShowOngoing((v) => !v)}

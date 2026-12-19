@@ -2735,3 +2735,88 @@ select:not([multiple]):not([size]) {
 .taste-options span { white-space: nowrap; font-weight: 400; font-size: .8125rem; }
 .taste-options button:is(:hover, [aria-pressed="true"]) { background: var(--color-sage-light); }
 .taste-filter + h3 { margin-top: 1rem; }
+
+/* Charts use the same text scale and tracks in both themes. */
+.chart-explorer, .chart-note, .chart-months, .chart-ranking, .year-chart, .year-bars {
+  font-variant-numeric: tabular-nums;
+}
+.chart-explorer { margin: .75rem auto; max-width: 48rem; }
+.chart-explorer[data-compact] { max-width: 35rem; }
+.chart-viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: .25rem;
+}
+.chart-viewport svg { min-width: 16rem; }
+.chart-viewport svg[aria-label="Component co-movement heatmap"] { min-width: 29rem; }
+.chart-viewport text, .chart-viewport polyline { pointer-events: none; }
+.chart-viewport line[stroke="var(--color-rule)"] { opacity: .7; }
+.chart-viewport [data-point] { cursor: pointer; }
+.chart-viewport [data-inspected] {
+  stroke: var(--color-ink) !important;
+  stroke-width: 2;
+  fill-opacity: 1;
+  vector-effect: non-scaling-stroke;
+}
+.chart-controls {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  gap: .375rem;
+  margin-top: .625rem;
+}
+.chart-controls > *, .chart-picker {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: .75rem;
+  padding-inline: .55rem;
+  font-size: .875rem;
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+}
+.chart-controls button { color: var(--color-sage); font-size: 1.125rem; }
+.chart-readout, .chart-note {
+  font-size: .875rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+  margin-bottom: .75rem;
+  overflow-wrap: anywhere;
+}
+.chart-readout { margin: .5rem 0 0; min-height: 2.9em; color: var(--color-ink); }
+.chart-ranking > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 29%) 1fr 3rem;
+  align-items: center;
+  gap: .6rem;
+  padding-block: .35rem;
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+.chart-ranking b { text-align: right; }
+.chart-track {
+  display: block;
+  position: relative;
+  min-width: 3rem;
+  height: .55rem;
+  border-radius: 1rem;
+  background: var(--color-rule);
+}
+.chart-track i, .chart-interval b {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: var(--color-sage);
+  border-radius: inherit;
+}
+.chart-interval b { inset-block: -.2rem; width: 3px; background: var(--color-ink); }
+.chart-interval { overflow: hidden; }
+.year-chart button:not(.year-seg), .year-bars button { min-height: 2.75rem; }
+.year-chart .chart-anim { height: 13rem; }
+.chart-months { height: 10rem; }
+.chart-months .year-col, .chart-months .wrapped-month { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) :is(.chart-track i, .chart-adjustment, .term-bar, .year-bars-bar, .wrapped-month-bar) {
+    animation: chart-appear 350ms ease-out backwards;
+  }
+}
+@keyframes chart-appear { from { opacity: .4; transform: translateY(2px); } }

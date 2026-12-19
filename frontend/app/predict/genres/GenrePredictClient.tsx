@@ -94,9 +94,15 @@ function GenrePickCard({
         </span>
       </div>
 
+      {pick.affinity != null && pick.band_low != null && pick.band_high != null && (
+        <div className="chart-track chart-interval mt-3" aria-hidden="true">
+          <i style={{ left: pick.band_low * 10 + "%", width: (pick.band_high - pick.band_low) * 10 + "%" }} />
+          <b style={{ left: pick.affinity * 10 + "%" }} />
+        </div>
+      )}
       {/* The evidence, straight from the payload. Deliberately above the prose:
           the numbers are the argument, the sentence is the gloss. */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 tabular-nums">
         {pick.affinity !== null && pick.band_low !== null && pick.band_high !== null && (
           <Figure label="80% band">
             {pick.band_low.toFixed(2)}–{pick.band_high.toFixed(2)}

@@ -170,6 +170,9 @@ export default function BreakdownsClient({
         />
       )}
 
+      <p className="chart-note">
+        {scoped.length} rated {scoped.length === 1 ? "book" : "books"} across {genres.length} {genres.length === 1 ? "genre" : "genres"} · {year ?? "All years"}
+      </p>
       {mode === "genre" && (genres.length === 0 ? empty("No rated books here yet.") : (
         <div className="grid gap-6 md:grid-cols-2">
           {genres.map((g) => {

@@ -252,6 +252,7 @@ function ScoreBreakdown({
           onClose={() => setUnreadSheet(null)}
         />
       )}
+      <p className="chart-note">Net adjustment {signed(adjustment(s))} · Right adds to the average. Left subtracts.</p>
       <div className="grid gap-4 mb-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
         <Term
           scale={scale}

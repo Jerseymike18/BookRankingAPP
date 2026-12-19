@@ -258,7 +258,8 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
               {" "}{fmtWords(w.monthWords[w.busiestMonth - 1])} words.
             </p>
           )}
-          <div className="wrapped-months" role="img" aria-label="Books per month">
+          <div className="wrapped-months chart-months" role="img"
+            aria-label={w.months.map((m, i) => MONTH_NAMES[i] + " " + m).join(", ")}>
             {w.months.map((m, i) => (
               <div key={i} className="wrapped-month">
                 <span className="wrapped-month-n" style={{ opacity: m ? 1 : 0 }}>{m}</span>

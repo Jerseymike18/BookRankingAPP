@@ -97,7 +97,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
       {/* ── Regression coefficients ── */}
       <SectionHeader>Regression coefficients</SectionHeader>
       <div
-        className="rounded-xl overflow-hidden text-sm"
+        className="rounded-xl overflow-x-auto text-sm tabular-nums"
         style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
       >
         <table className="w-full">
@@ -138,8 +138,9 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
 
       {/* ── Per-genre bias ── */}
       <SectionHeader>Per-genre bias &amp; trust</SectionHeader>
+      <p className="chart-note">{genres.length} genres · {genres.filter(([, g]) => g.trust >= 0.5).length} with at least 50% trust</p>
       <div
-        className="rounded-xl overflow-hidden text-sm"
+        className="rounded-xl overflow-x-auto text-sm tabular-nums"
         style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
       >
         <table className="w-full">
@@ -190,6 +191,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
                   style={{ color: "var(--color-ink)" }}
                 >
                   {(info.trust * 100).toFixed(0)}%
+                  <span className="chart-track mt-1" aria-hidden="true"><i style={{ width: info.trust * 100 + "%" }} /></span>
                 </td>
               </tr>
             ))}
@@ -294,7 +296,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
             Per-genre accuracy
           </h3>
           <div
-            className="rounded-xl overflow-hidden text-sm mb-6"
+            className="rounded-xl overflow-x-auto text-sm tabular-nums mb-6"
             style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">
@@ -347,7 +349,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
             High-MAE components are where researched scores add the most value.
           </p>
           <div
-            className="rounded-xl overflow-hidden text-sm"
+            className="rounded-xl overflow-x-auto text-sm tabular-nums"
             style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">
@@ -438,7 +440,7 @@ export default function CalibrationClient({ health }: { health: CalibrationHealt
           </div>
 
           <div
-            className="rounded-xl overflow-hidden text-sm mb-6"
+            className="rounded-xl overflow-x-auto text-sm tabular-nums mb-6"
             style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
           >
             <table className="w-full">

@@ -1,5 +1,7 @@
 "use client";
 
+import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
+
 import { useMemo, useRef, useState } from "react";
 import type { Book } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
@@ -61,7 +63,7 @@ function Panel({ children, label }: { children: React.ReactNode; label?: string 
     <div
       className="rounded-xl p-4"
       style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-      role={label ? "img" : undefined}
+      role={label ? "group" : undefined}
       aria-label={label}
     >
       {children}
@@ -80,53 +82,6 @@ function NotEnough({ n }: { n: number }) {
   );
 }
 
-/* ── Tooltip (plain absolutely-positioned div, no library) ─────────────────── */
-
-interface Tip { x: number; y: number; lines: string[]; flip: boolean }
-
-function useChartTip() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<Tip | null>(null);
-  function show(e: React.MouseEvent, lines: string[]) {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setTip({ x, y, lines, flip: x > rect.width * 0.6 });
-  }
-  const hide = () => setTip(null);
-  return { ref, tip, show, hide };
-}
-
-function TipBox({ tip }: { tip: Tip | null }) {
-  if (!tip) return null;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: tip.y + 14,
-        left: tip.x + (tip.flip ? -14 : 14),
-        transform: tip.flip ? "translateX(-100%)" : "none",
-        pointerEvents: "none",
-        background: "var(--color-ink)",
-        color: "var(--color-surface)",
-        padding: "5px 8px",
-        borderRadius: 6,
-        fontSize: 11,
-        lineHeight: 1.35,
-        whiteSpace: "nowrap",
-        zIndex: 30,
-        boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-      }}
-    >
-      {tip.lines.map((l, i) => (
-        <div key={i} style={{ fontVariantNumeric: "tabular-nums" }}>{l}</div>
-      ))}
-    </div>
-  );
-}
-
 /* ── 1 & 2. Horizontal bar ranking (fingerprint / discrimination) ──────────── */
 
 function HBarRanking({
@@ -138,59 +93,25 @@ function HBarRanking({
   color: string;
   format: (v: number) => string;
 }) {
-  const W = 720, rowH = 30, padT = 6, labelW = 178, valW = 52;
-  const trackX = labelW, trackW = W - labelW - valW;
-  const H = padT * 2 + rows.length * rowH;
-
-  const vals = rows.map((r) => r.value).filter((v): v is number => v != null);
-  const lo = Math.min(0, ...vals);
-  const hi = Math.max(0.0001, ...vals);
-  const xOf = (v: number) => trackX + ((v - lo) / (hi - lo)) * trackW;
-  const x0 = xOf(0);
-
+  const values = rows.map(r => r.value ?? 0);
+  const low = Math.min(0, ...values);
+  const span = Math.max(0.0001, ...values) - low;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img">
-      {rows.map((r, i) => {
-        const cy = padT + i * rowH + rowH / 2;
-        const barY = padT + i * rowH + 6;
-        const barH = rowH - 12;
-        const has = r.value != null;
-        const xv = has ? xOf(r.value as number) : x0;
-        const x1 = Math.min(x0, xv);
-        const x2 = Math.max(x0, xv);
-        const neg = has && (r.value as number) < 0;
-        return (
-          <g key={r.label}>
-            <text x={labelW - 10} y={cy} textAnchor="end" dominantBaseline="middle" fontSize={11.5} fill="var(--color-ink)">
-              {r.label}
-            </text>
-            {has && (
-              <rect
-                x={x1}
-                y={barY}
-                width={Math.max(1.5, x2 - x1)}
-                height={barH}
-                rx={3}
-                fill={neg ? "var(--color-spine-c)" : color}
-                opacity={0.9}
-              />
-            )}
-            <text
-              x={W - 8}
-              y={cy}
-              textAnchor="end"
-              dominantBaseline="middle"
-              fontSize={11.5}
-              fontWeight={600}
-              fill="var(--color-muted)"
-              style={{ fontVariantNumeric: "tabular-nums" }}
-            >
-              {has ? format(r.value as number) : "—"}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <div className="chart-ranking">
+      {rows.map(({ label, value }) => (
+        <div key={label}>
+          <span>{label}</span>
+          <span className="chart-track" aria-hidden="true">
+            {value != null && <i style={{
+              left: ((Math.min(0, value) - low) / span) * 100 + "%",
+              width: (Math.abs(value) / span) * 100 + "%",
+              background: value < 0 ? "var(--color-spine-c)" : color,
+            }} />}
+          </span>
+          <b>{value == null ? "—" : format(value)}</b>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -251,9 +172,9 @@ function RadarChart({ points }: { points: RadarPoint[] }) {
 /* ── 4. Genre affinity scatter ─────────────────────────────────────────────── */
 
 function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: number | null }) {
-  const { ref, tip, show, hide } = useChartTip();
+  const { svg, width: W } = usePlotWidth(720);
   if (!genres.length) return <p>Rate a book to see genre affinity.</p>;
-  const W = 720, H = 380, padL = 46, padR = 20, padT = 18, padB = 40;
+  const H = W < 460 ? 300 : 380, padL = 46, padR = 20, padT = 18, padB = 40;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
   const maxCount = Math.max(1, ...genres.map((g) => g.count));
@@ -267,27 +188,29 @@ function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: num
   const rOf = (c: number) => {
     if (maxCount === cMin) return 14;
     const t = (Math.sqrt(c) - Math.sqrt(cMin)) / (Math.sqrt(maxCount) - Math.sqrt(cMin));
-    return 7 + t * 19;
+    return W < 460 ? 5 + t * 9 : 7 + t * 19;
   };
 
-  const xTicks = Array.from({ length: 5 }, (_, i) => Math.round((maxCount * 1.08 * i) / 4));
+  const xTicks = [...new Set(Array.from({ length: 5 }, (_, i) => Math.round((maxCount * 1.08 * i) / 4)))];
   const yTicks = Array.from({ length: 5 }, (_, i) => yMin + ((yMax - yMin) * i) / 4);
 
   return (
-    <div ref={ref} style={{ position: "relative" }} onMouseLeave={hide}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Genre affinity scatter">
+    <div>
+      <p className="chart-note">{genres[0].genre} · {genres[0].count} {genres[0].count === 1 ? "book" : "books"} · {f2(genres[0].avgWA)} average WA</p>
+      <ChartExplorer name="Genre affinity" labels={genres.map(g => `${g.genre} · ${g.count} ${g.count === 1 ? "book" : "books"} · avg WA ${f2(g.avgWA)}`)}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Genre affinity scatter">
         {/* y grid + labels */}
         {yTicks.map((v, i) => (
           <g key={i}>
             <line x1={padL} y1={yOf(v)} x2={W - padR} y2={yOf(v)} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-faint)" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>
               {v.toFixed(1)}
             </text>
           </g>
         ))}
         {/* x ticks */}
         {xTicks.map((v, i) => (
-          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-faint)">
+          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)">
             {v}
           </text>
         ))}
@@ -304,9 +227,13 @@ function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: num
           </g>
         )}
         {/* bubbles */}
-        {genres.map((g) => {
+        {genres.map((g, i) => {
           const x = xOf(g.count), y = yOf(g.avgWA), r = rOf(g.count);
+          // Leave crowded points to the picker instead of overprinting names.
           const labelLeft = x > W * 0.62;
+          const room = labelLeft ? x - r - padL : W - padR - x - r;
+          const clear = genres.every((other, j) => j === i ||
+            Math.abs(yOf(other.avgWA) - y) > rOf(other.count) + 10);
           return (
             <g key={g.genre}>
               <circle
@@ -317,9 +244,9 @@ function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: num
                 fillOpacity={0.32}
                 stroke="var(--color-sage)"
                 strokeWidth={1.5}
-                onMouseMove={(e) => show(e, [g.genre, `${g.count} books`, `avg WA ${f2(g.avgWA)}`])}
+                data-point={i}
               />
-              <text
+              {clear && room > g.genre.length * 7 + 8 && <text
                 x={labelLeft ? x - r - 5 : x + r + 5}
                 y={y + 3.5}
                 textAnchor={labelLeft ? "end" : "start"}
@@ -327,12 +254,12 @@ function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: num
                 fill="var(--color-muted)"
               >
                 {g.genre}
-              </text>
+              </text>}
             </g>
           );
         })}
       </svg>
-      <TipBox tip={tip} />
+      </ChartExplorer>
     </div>
   );
 }
@@ -340,9 +267,9 @@ function GenreScatter({ genres, meanWA }: { genres: GenreAffinity[]; meanWA: num
 /* ── 6. Length sweet-spot scatter ──────────────────────────────────────────── */
 
 function LengthScatter({ data }: { data: LengthSweetSpot }) {
-  const { ref, tip, show, hide } = useChartTip();
   const { points, bins } = data;
-  const W = 720, H = 380, padL = 46, padR = 18, padT = 18, padB = 40;
+  const { svg, width: W } = usePlotWidth(720);
+  const H = W < 460 ? 300 : 380, padL = 46, padR = 18, padT = 18, padB = 40;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
   const words = points.map((p) => p.words);
@@ -360,25 +287,27 @@ function LengthScatter({ data }: { data: LengthSweetSpot }) {
   const yMax = Math.min(10, Math.ceil((Math.max(...was) + 0.3) * 2) / 2);
   const yOf = (w: number) => padT + ((yMax - w) / (yMax - yMin || 1)) * plotH;
 
-  const xTicks = Array.from({ length: 5 }, (_, i) => Math.exp(lgMin + ((lgMax - lgMin) * i) / 4));
+  const steps = W < 460 ? 2 : 4;
+  const xTicks = wMin === wMax ? [wMin] : Array.from({ length: steps + 1 }, (_, i) => Math.exp(lgMin + ((lgMax - lgMin) * i) / steps));
   const yTicks = Array.from({ length: 5 }, (_, i) => yMin + ((yMax - yMin) * i) / 4);
 
   // Step line through quartile means (contiguous ranges read as steps).
   const stepPts = bins.flatMap((b) => [`${xOf(b.loWords)},${yOf(b.avgWA)}`, `${xOf(b.hiWords)},${yOf(b.avgWA)}`]);
 
   return (
-    <div ref={ref} style={{ position: "relative" }} onMouseLeave={hide}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="WA versus word count scatter">
+    <div>
+      <ChartExplorer name="Word count and rating" labels={points.map(p => `${p.title} · ${p.words.toLocaleString("en-US")} words · WA ${f2(p.wa)}`)}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="WA versus word count scatter">
         {yTicks.map((v, i) => (
           <g key={i}>
             <line x1={padL} y1={yOf(v)} x2={W - padR} y2={yOf(v)} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-faint)" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>
               {v.toFixed(1)}
             </text>
           </g>
         ))}
         {xTicks.map((v, i) => (
-          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-faint)">
+          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)">
             {fmtWords(Math.round(v))}
           </text>
         ))}
@@ -394,7 +323,7 @@ function LengthScatter({ data }: { data: LengthSweetSpot }) {
             r={3.5}
             fill="var(--color-sage)"
             fillOpacity={0.45}
-            onMouseMove={(e) => show(e, [p.title, `${fmtWords(p.words)} words`, `WA ${f2(p.wa)}`])}
+            data-point={i}
           />
         ))}
         {/* quartile trend */}
@@ -410,7 +339,7 @@ function LengthScatter({ data }: { data: LengthSweetSpot }) {
           );
         })}
       </svg>
-      <TipBox tip={tip} />
+      </ChartExplorer>
     </div>
   );
 }
@@ -430,7 +359,6 @@ function cellColor(r: number | null) {
 }
 
 function Heatmap({ data }: { data: CoMovement }) {
-  const { ref, tip, show, hide } = useChartTip();
   const { labels, matrix } = data;
   const N = labels.length;
   const cell = 22, gutterL = 46, gutterT = 48, pad = 8;
@@ -438,7 +366,9 @@ function Heatmap({ data }: { data: CoMovement }) {
   const H = gutterT + N * cell + pad;
 
   return (
-    <div ref={ref} style={{ position: "relative" }} onMouseLeave={hide}>
+    <div>
+      <ChartExplorer compact name="Component correlations" labels={matrix.flatMap((row, i) => row.map((r, j) =>
+        `${componentLabel(labels[i].name)} × ${componentLabel(labels[j].name)} · ${i === j ? "self" : r == null ? "unavailable" : "r = " + f2(r)}`))}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Component co-movement heatmap">
         {/* top labels (angled) */}
         {labels.map((c, j) => (
@@ -470,16 +400,12 @@ function Heatmap({ data }: { data: CoMovement }) {
               width={cell - 1}
               height={cell - 1}
               style={{ fill: cellColor(r) }}
-              onMouseMove={(e) =>
-                show(e, [
-                  `${componentLabel(labels[i].name)} × ${componentLabel(labels[j].name)}`,
-                  i === j ? "self" : r != null ? `r = ${f2(r)}` : "r = —",
-                ])
-              }
+              data-point={i * N + j}
             />
           ))
         )}
       </svg>
+      </ChartExplorer>
       {/* legend */}
       <div className="flex items-center gap-2 mt-3 text-xs" style={{ color: "var(--color-muted)" }}>
         <span>−1</span>
@@ -493,9 +419,8 @@ function Heatmap({ data }: { data: CoMovement }) {
           }}
         />
         <span>+1</span>
-        <span className="ml-1" style={{ color: "var(--color-faint)" }}>terracotta = move apart · sage = move together</span>
+        <span className="ml-1" style={{ color: "var(--color-muted)" }}>Terracotta · move apart. Sage · move together.</span>
       </div>
-      <TipBox tip={tip} />
     </div>
   );
 }
@@ -676,9 +601,9 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       {enoughForCorr ? (
         <>
           <Panel label="Component standard deviation">
-            <HBarRanking rows={discrimination.map((r) => ({ label: componentLabel(r.comp.name), value: r.sd }))} color="var(--color-spine-d)" format={f2} />
+            <HBarRanking rows={discrimination.map((r) => ({ label: componentLabel(r.comp.name), value: r.sd }))} color="var(--color-sage)" format={f2} />
           </Panel>
-          <p className="text-xs mt-2" style={{ color: "var(--color-faint)" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
             The three Worldbuilding components (World Depth / Integration / Originality) sit high partly
             because Worldbuilding is only scored for some genres — so their spread is genre-mix, not
             just opinion.
@@ -705,7 +630,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
         The dashed line shows the average WA for the current selection.
       </Caption>
       <Panel>
-        <GenreScatter genres={genres} meanWA={meanWA} />
+        <GenreScatter key={genre} genres={genres} meanWA={meanWA} />
       </Panel>
 
       {/* 5. Author leaderboard */}
@@ -732,7 +657,10 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       </Caption>
       {lengths.points.length > 0 ? (
         <Panel>
-          <LengthScatter data={lengths} />
+          {lengths.bins.length === 4 && <p className="chart-note">
+            The shortest quarter averaged {f2(lengths.bins[0].avgWA)} WA and the longest averaged {f2(lengths.bins[3].avgWA)}.
+          </p>}
+          <LengthScatter key={genre} data={lengths} />
         </Panel>
       ) : (
         <div className="rounded-xl p-4 text-sm" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", color: "var(--color-muted)" }}>
@@ -744,11 +672,11 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       <SectionHeading>What travels together</SectionHeading>
       <Caption>
         Pairwise correlation between components. Sage cells are qualities that rise together.
-        Terracotta cells are where one rises as the other falls. Hover any cell for the exact r.
+        Terracotta cells are where one rises as the other falls. Choose a pair for the exact correlation.
       </Caption>
       {enoughForCorr ? (
         <Panel>
-          <Heatmap data={heat} />
+          <Heatmap key={genre} data={heat} />
         </Panel>
       ) : (
         <NotEnough n={filtered.length} />

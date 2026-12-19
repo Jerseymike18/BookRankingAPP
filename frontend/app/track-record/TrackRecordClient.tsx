@@ -1,8 +1,9 @@
 "use client";
 
+import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
+
 import EmptyState from "@/components/EmptyState";
 import Stat from "@/components/StatTile";
-import { useRef, useState } from "react";
 import type {
   TrackRecord,
   TrackRecordFold,
@@ -36,44 +37,11 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 }
 
 
-interface Tip { x: number; y: number; lines: string[]; flip: boolean }
-function useChartTip() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<Tip | null>(null);
-  function show(e: React.MouseEvent, lines: string[]) {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setTip({ x, y, lines, flip: x > rect.width * 0.6 });
-  }
-  return { ref, tip, show, hide: () => setTip(null) };
-}
-function TipBox({ tip }: { tip: Tip | null }) {
-  if (!tip) return null;
-  return (
-    <div
-      style={{
-        position: "absolute", top: tip.y + 14, left: tip.x + (tip.flip ? -14 : 14),
-        transform: tip.flip ? "translateX(-100%)" : "none", pointerEvents: "none",
-        background: "var(--color-ink)", color: "var(--color-surface)", padding: "5px 8px", borderRadius: 6,
-        fontSize: 11, lineHeight: 1.35, whiteSpace: "nowrap", zIndex: 30,
-        boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-      }}
-    >
-      {tip.lines.map((l, i) => (
-        <div key={i} style={{ fontVariantNumeric: "tabular-nums" }}>{l}</div>
-      ))}
-    </div>
-  );
-}
-
-/* ── 1. Rolling-MAE curve — "the engine getting sharper on your books" ──── */
+/* ── 1. Rolling-MAE curve ──── */
 function RollingChart({ series, lifetimeMae }: { series: TrackRecordRollingPoint[]; lifetimeMae: number }) {
-  const { ref, tip, show, hide } = useChartTip();
+  const { svg, width: W } = usePlotWidth(720);
   if (series.length < 2) return null;
-  const W = 720, H = 320, padL = 44, padR = 18, padT = 16, padB = 42;
+  const H = W < 460 ? 260 : 320, padL = 44, padR = 18, padT = 16, padB = 42;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
   const xs = series.map((s) => s.pool_size);
@@ -88,16 +56,17 @@ function RollingChart({ series, lifetimeMae }: { series: TrackRecordRollingPoint
   const xTicks = Array.from({ length: 5 }, (_, i) => Math.round(xMin + ((xMax - xMin) * i) / 4));
 
   return (
-    <div ref={ref} style={{ position: "relative" }} onMouseLeave={hide}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Rolling prediction error over your reading history">
+    <div>
+      <ChartExplorer name="Rolling prediction error" labels={series.map(s => `${s.title} · after ${s.pool_size} books · rolling MAE ${f3(s.honest_rolling_mae)}`)}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Rolling prediction error over your reading history">
         {yTicks.map((v, i) => (
           <g key={i}>
             <line x1={padL} y1={yOf(v)} x2={W - padR} y2={yOf(v)} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-faint)" style={{ fontVariantNumeric: "tabular-nums" }}>{v.toFixed(2)}</text>
+            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>{v.toFixed(2)}</text>
           </g>
         ))}
         {xTicks.map((v, i) => (
-          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-faint)">{v}</text>
+          <text key={i} x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{v}</text>
         ))}
         <text x={padL + plotW / 2} y={H - 4} textAnchor="middle" fontSize={11} fill="var(--color-muted)">books you had already read →</text>
         <text x={-(padT + plotH / 2)} y={13} transform="rotate(-90)" textAnchor="middle" fontSize={11} fill="var(--color-muted)">rolling WA error ({series[series.length - 1].window_n}-book window)</text>
@@ -110,26 +79,27 @@ function RollingChart({ series, lifetimeMae }: { series: TrackRecordRollingPoint
         <polyline points={line} fill="none" stroke="var(--color-sage)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {series.map((s, i) => (
           <circle key={i} cx={xOf(s.pool_size)} cy={yOf(s.honest_rolling_mae)} r={6} fill="transparent"
-            onMouseMove={(e) => show(e, [s.title, `after ${s.pool_size} books`, `rolling MAE ${f3(s.honest_rolling_mae)}`])} />
+            data-point={i} />
         ))}
         {series.map((s, i) => (
           <circle key={`d${i}`} cx={xOf(s.pool_size)} cy={yOf(s.honest_rolling_mae)} r={1.8} fill="var(--color-sage)" pointerEvents="none" />
         ))}
       </svg>
-      <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>
+      </ChartExplorer>
+      <p className="text-xs mt-1" style={{ color: "var(--color-muted)" }}>
         Each point is the trailing-window average error at that point in your reading history. Lower is better.
       </p>
-      <TipBox tip={tip} />
     </div>
   );
 }
 
 /* ── 2. Predicted vs actual scatter ─────────────────────────────────────── */
 function PredScatter({ folds }: { folds: TrackRecordFold[] }) {
-  const { ref, tip, show, hide } = useChartTip();
-  const W = 560, H = 520, padL = 44, padR = 16, padT = 16, padB = 42;
+  const { svg, width: W } = usePlotWidth(560);
+  const H = Math.max(280, W - 40), padL = 44, padR = 16, padT = 16, padB = 42;
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
+  if (!folds.length) return <p>No paired scores yet.</p>;
   const all = folds.flatMap((f) => [f.actual_wa, f.predicted_wa]);
   const lo = Math.floor(Math.min(...all) * 2) / 2;
   const hi = Math.ceil(Math.max(...all) * 2) / 2;
@@ -144,14 +114,15 @@ function PredScatter({ folds }: { folds: TrackRecordFold[] }) {
   const ticks = Array.from({ length: Math.max(0, tickHi - tickLo + 1) }, (_, i) => tickLo + i);
 
   return (
-    <div ref={ref} style={{ position: "relative", maxWidth: 560, margin: "0 auto" }} onMouseLeave={hide}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Predicted versus actual score, one point per book">
+    <div>
+      <ChartExplorer compact name="Prediction errors" labels={folds.map(f => `${f.title} · ${f.genre} · actual ${f2(f.actual_wa)} · predicted ${f2(f.predicted_wa)} · off by ${f2(f.abs_error)}`)}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Predicted versus actual score, one point per book">
         {ticks.map((v, i) => (
           <g key={i}>
             <line x1={padL} y1={yOf(v)} x2={W - padR} y2={yOf(v)} stroke="var(--color-rule)" strokeWidth={1} />
             <line x1={xOf(v)} y1={padT} x2={xOf(v)} y2={H - padB} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-faint)" style={{ fontVariantNumeric: "tabular-nums" }}>{v}</text>
-            <text x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-faint)">{v}</text>
+            <text x={padL - 6} y={yOf(v) + 3.5} textAnchor="end" fontSize={10} fill="var(--color-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>{v}</text>
+            <text x={xOf(v)} y={H - padB + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{v}</text>
           </g>
         ))}
         {/* perfect-prediction diagonal y = x */}
@@ -170,24 +141,21 @@ function PredScatter({ folds }: { folds: TrackRecordFold[] }) {
             style={{ fill: errColor(f.abs_error), stroke: errColor(f.abs_error) }}
             fillOpacity={0.72}
             strokeWidth={0.75}
-            onMouseMove={(e) => show(e, [f.title, f.genre, `actual ${f2(f.actual_wa)} · predicted ${f2(f.predicted_wa)}`, `off by ${f2(f.abs_error)}`])}
+            data-point={i}
           />
         ))}
       </svg>
-      <p className="text-xs mt-1 text-center" style={{ color: "var(--color-faint)" }}>
-        Each dot is one of your books. Green = close; terracotta = a bigger miss. Points below the line were over-predicted, above were under-predicted.
+      </ChartExplorer>
+      <p className="text-xs mt-1 text-center" style={{ color: "var(--color-muted)" }}>
+        Sage marks smaller errors and terracotta marks larger ones. Above the line, the prediction was too high. Below it, the prediction was too low.
       </p>
-      <TipBox tip={tip} />
     </div>
   );
 }
 
 /* ── 3. Interval coverage bar (served conformal only) ───────────────────── */
-function CoverageBar({ row, tone, verdict }: { row: TrackRecordIntervalRow; tone: string; verdict: string }) {
-  if (row.measured == null) return null;
-  const W = 560, H = 46, padL = 4, padR = 4, trackY = 14, trackH = 16;
-  const trackW = W - padL - padR;
-  const xOf = (frac: number) => padL + frac * trackW;
+function CoverageBar({ row, tone }: { row: TrackRecordIntervalRow; tone: string }) {
+  if (row.measured == null) return <p>No measured coverage yet.</p>;
   return (
     <div>
       <div className="flex items-baseline justify-between mb-1">
@@ -196,14 +164,13 @@ function CoverageBar({ row, tone, verdict }: { row: TrackRecordIntervalRow; tone
           {pct1(row.measured)}<span className="font-normal" style={{ color: "var(--color-muted)" }}> measured</span>
         </span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label={`${row.label}: claimed ${pct1(row.nominal)}, measured ${pct1(row.measured)}`}>
-        <rect x={padL} y={trackY} width={trackW} height={trackH} rx={4} fill="var(--color-surface-2)" />
-        <rect x={padL} y={trackY} width={Math.max(2, xOf(row.measured) - padL)} height={trackH} rx={4} fill={tone} opacity={0.85} />
-        {/* claimed-level marker */}
-        <line x1={xOf(row.nominal)} y1={trackY - 4} x2={xOf(row.nominal)} y2={trackY + trackH + 4} stroke="var(--color-ink)" strokeWidth={1.5} />
-        <text x={xOf(row.nominal)} y={trackY + trackH + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>claims {pct1(row.nominal)}</text>
-        <text x={W - padR} y={11} textAnchor="end" fontSize={10} fill={tone}>{verdict}</text>
-      </svg>
+      <div className="chart-track chart-interval my-2" aria-hidden="true">
+        <i style={{ width: row.measured * 100 + "%", background: tone }} />
+        <b style={{ left: row.nominal * 100 + "%" }} />
+      </div>
+      <p className="text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>
+        Target marker · {pct1(row.nominal)}
+      </p>
     </div>
   );
 }
@@ -230,6 +197,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
 
   const { headline, folds, rolling, mae_by_genre, interval_coverage, caveats } = data;
   const served = interval_coverage.served_conformal;
+  const latest = rolling.series.at(-1);
   const improvePct = headline.naive_wa_mae > 0
     ? Math.round(((headline.naive_wa_mae - headline.wa_mae) / headline.naive_wa_mae) * 100)
     : 0;
@@ -251,8 +219,9 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
           <span className="text-sm" style={{ color: "var(--color-ink)" }}>average error (WA points, 0–10 scale)</span>
         </div>
         <p className="text-sm mt-2" style={{ color: "var(--color-ink)" }}>
-          Across {headline.n_books} of your books, the engine&apos;s pre-read prediction landed within about <strong>{f2(headline.wa_mae)}</strong> of
-          the score you actually gave — {improvePct}% better than just guessing your average.
+          Across {headline.n_books} books, predictions differed from your ratings by <strong>{f2(headline.wa_mae)}</strong> points on average.
+          {headline.naive_wa_mae > 0 && improvePct !== 0 &&
+            <> Average error was {Math.abs(improvePct)}% {improvePct > 0 ? "lower" : "higher"} than using your average.</>}
         </p>
         <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
           Each prediction is <strong>frozen at forecast time</strong>: it&apos;s the score the engine served the day you were considering the book,
@@ -268,9 +237,10 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       </div>
 
       {/* ── Rolling curve ── */}
-      <SectionHeader>Getting sharper as your library grew</SectionHeader>
+      <SectionHeader>Prediction error over time</SectionHeader>
       <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
-        Trailing-window prediction error across your reading history. As the engine has more of your ratings to reason from, recent error trends down.
+        {latest ? <>The latest {latest.window_n}-book window averaged {f3(latest.honest_rolling_mae)} WA points of error,
+          compared with {f3(headline.wa_mae)} across all recorded forecasts.</> : "No rolling estimates yet."}
       </p>
       <RollingChart series={rolling.series} lifetimeMae={headline.wa_mae} />
 
@@ -286,7 +256,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
         Worst-predicted genres first — an honest look at where your taste is hardest to pin down. Small-<em>n</em> genres are noisy.
       </p>
-      <div className="rounded-xl overflow-hidden text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
+      <div className="rounded-xl overflow-x-auto text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
         <table className="w-full">
           <thead>
             <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
@@ -332,10 +302,10 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       {/* ── Interval coverage ── */}
       <SectionHeader>Is the confidence band honest?</SectionHeader>
       <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-        The band shown on the Predict page claims to contain the true score 80% of the time. Here&apos;s how often it actually did, across your books.
+        The target coverage for this prediction band is {pct1(served.nominal)}. Here&apos;s how often it actually did, across your books.
       </p>
       <div className="rounded-xl px-4 py-4" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
-        <CoverageBar row={served} tone="var(--color-sage)" verdict="on target ✓" />
+        <CoverageBar row={served} tone="var(--color-sage)" />
       </div>
       {served.measured != null && (
         <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
@@ -351,7 +321,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
         ))}
       </ul>
 
-      <p className="text-xs mt-8" style={{ color: "var(--color-faint)" }}>
+      <p className="text-xs mt-8" style={{ color: "var(--color-muted)" }}>
         Computed live from your prediction log ({headline.n_books} finished books). No walk-forward harness runs to serve this page.
       </p>
     </div>

@@ -308,7 +308,7 @@ export function YearChart({
     );
   };
   return (
-    <div className="rounded-2xl p-4 sm:p-5" style={tileStyle}>
+    <div className="year-chart rounded-2xl p-4 sm:p-5" style={tileStyle}>
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         {headline ? (
           <div className="min-w-0">{headline}</div>
@@ -406,6 +406,23 @@ export function YearChart({
           );
         })}
       </div>
+      {onSelect && genres && genres.length > 0 && (
+        <select className="chart-picker mt-3" aria-label="Choose a genre band"
+          value={genres.findIndex(g => g.year === selection.year && g.genre === selGenre)}
+          onChange={e => {
+            const g = genres[Number(e.target.value)];
+            onSelect(g ? { kind: "fiction", year: g.year, genre: g.genre } : NO_SELECTION);
+          }}>
+          <option value={-1}>{selGenre ? "Clear genre selection" : "Explore fiction by year and genre"}</option>
+          {data.map(r => (
+            <optgroup key={r.year} label={String(r.year)}>
+              {genres.map((g, i) => g.year === r.year && (
+                <option value={i} key={g.genre}>{g.genre} · {r.year} · {g.books} {g.books === 1 ? "book" : "books"}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      )}
       {/* The tapped genre band, named: its colour, name, year and count. */}
       {selGenre != null && genreOrder.includes(selGenre) && (() => {
         const n = selection.year != null
