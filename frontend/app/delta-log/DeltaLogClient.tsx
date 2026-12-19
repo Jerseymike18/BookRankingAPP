@@ -56,7 +56,7 @@ function DriftBar({
         className="text-xs font-semibold uppercase tracking-widest mb-4"
         style={{ color: "var(--color-muted)" }}
       >
-        Mean delta per component (predicted − actual, all-time)
+        Mean delta per component (actual − predicted, all-time)
       </h2>
       <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
         {components.map((c) => {
@@ -238,7 +238,7 @@ export default function DeltaLogClient() {
       <p className="text-sm mb-8" style={{ color: "var(--color-muted)" }}>
         Prediction accuracy for books that had a stored forecast before being rated,
         in reading order — most recently read first.
-        Delta = predicted − actual; positive means the model over-predicted.
+        Delta = actual − predicted. A positive value means the rating exceeded the forecast.
       </p>
 
       {data.entries.length > 0 && (
