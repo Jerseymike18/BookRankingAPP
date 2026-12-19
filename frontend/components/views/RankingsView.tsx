@@ -1,6 +1,6 @@
 "use client";
 
-import { useCards } from "@/components/PageCards";
+import { OptionalCard, useCards } from "@/components/PageCards";
 
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
@@ -1176,7 +1176,7 @@ function RankingBrowser<T>({
         </button>
       )}
       {skip > 0 && (
-        <Podium
+        <OptionalCard id="podium"><Podium
           entries={items.slice(0, 3).map((item, idx) => ({
             key: item.key,
             title: item.book.title,
@@ -1189,7 +1189,7 @@ function RankingBrowser<T>({
             fill: fillOf(item),
             onSelect: () => setExpandedKey(expandedKey === item.key ? null : item.key),
           }))}
-        />
+        /></OptionalCard>
       )}
       {shelfBook && <LibraryBookSheet book={shelfBook} onClose={() => setShelfBook(null)} />}
       {/* The open book — a podium entry or a list row — in the detail sheet. */}

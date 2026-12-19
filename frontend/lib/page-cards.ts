@@ -91,13 +91,13 @@ export const cardsByPage = {
     "naive": "vs. naive",
     "half": "Within ±0.5",
     "one": "Within ±1.0",
+    "correction": "Bias correction",
+    "accuracy": "Per-genre accuracy",
+    "components": "Per-component predictability",
     "memory": "WA MAE (memory)",
     "grounded": "WA MAE (grounded)",
     "sample": "Blind sample",
     "crowd": "Crowd / Reader / Neutral",
-    "correction": "Bias correction",
-    "accuracy": "Per-genre accuracy",
-    "components": "Per-component predictability",
     "comparison": "Researcher comparison table",
     "online": "Trust the crowd",
     "reader": "Trust the reader"
@@ -113,13 +113,13 @@ export const cardsByPage = {
     "monthly": "Category averages per month"
   },
   "/methodology": {
-    "spread": "Spread",
-    "layers": "Influence by layer",
     "genreWeight": "Genre to global weight",
     "authorWeight": "Author to genre weight",
     "reviews": "Reviews share",
     "taste": "Taste share",
     "move": "Average taste move",
+    "spread": "Spread",
+    "layers": "Influence by layer",
     "honest": "Honest MAE",
     "raw": "Raw MAE",
     "baseline": "Naïve baseline",
@@ -155,4 +155,29 @@ export type CardId = { [P in CardPage]: keyof typeof cardsByPage[P] }[CardPage];
 
 export function hiddenCards(page: CardPage, value: unknown): string[] {
   return Array.isArray(value) ? Object.keys(cardsByPage[page]).filter(id => value.includes(id)) : [];
+}
+
+// Keep hidden cards in their original slots. Only the order of the two
+// reading shelves changes with the reader's current books.
+export function cardChoices(page: CardPage, nonfictionFirst: boolean, visible: string[], hidden: string[]) {
+  const entries = Object.entries(cardsByPage[page]);
+  if (page === "/stats" && nonfictionFirst) {
+    const shelf = entries.filter(([id]) => id.startsWith("nonfiction-"));
+    const first = entries.findIndex(([id]) => id.startsWith("fiction-"));
+    entries.splice(entries.indexOf(shelf[0]), shelf.length);
+    entries.splice(first, 0, ...shelf);
+  }
+  // Wrapped shows a single slide at a time. Its registry follows the story.
+  if (page === "/wrapped") return entries;
+  const active = new Set([...visible, ...hidden]);
+  const live = [...new Set(visible)].filter(id => !hidden.includes(id) && entries.some(([key]) => key === id));
+  const labels: Record<string, string> = cardsByPage[page];
+  let index = 0;
+  return [
+    ...entries.filter(([id]) => active.has(id)).map(([id]) => {
+      const key = hidden.includes(id) ? id : live[index++];
+      return [key, labels[key]] as const;
+    }),
+    ...entries.filter(([id]) => !active.has(id)),
+  ];
 }

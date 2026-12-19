@@ -1,6 +1,6 @@
 "use client";
 
-import { useCards } from "@/components/PageCards";
+import { OptionalCard, useCards } from "@/components/PageCards";
 
 import { CoverTintWash } from "@/lib/cover-tint";
 import EmptyState from "@/components/EmptyState";
@@ -494,7 +494,7 @@ function RankingsTab({
           breakdown. */}
       <div>
         {podium && sorted.length >= 3 && (
-          <Podium
+          <OptionalCard id="podium"><Podium
             caption={sortState.key === "adjusted_wa" ? undefined : `Top 3 by ${scoreSortLabel ?? sortCol?.label}`}
             entries={sorted.slice(0, 3).map((s) => {
               const t = tierOf[s.series];
@@ -512,7 +512,7 @@ function RankingsTab({
                 onSelect: scored ? () => setOpen(open === s.series ? null : s.series) : undefined,
               };
             })}
-          />
+          /></OptionalCard>
         )}
         {/* A podium series' breakdown opens here, since it has no row of its own. */}
         {(() => {

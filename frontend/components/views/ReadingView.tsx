@@ -1,6 +1,6 @@
 "use client";
 
-import { useCards } from "@/components/PageCards";
+import { OptionalCard, useCards } from "@/components/PageCards";
 
 import { tierCircleStyle } from "@/lib/tier-tint";
 import { rankHref } from "@/lib/rank-href";
@@ -462,39 +462,39 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
   });
   return (
     <div className={featured && side ? "grid gap-3 sm:grid-cols-3" : "grid gap-3"}>
-      {featured && <FeaturedCard
+      {featured && <OptionalCard id={`${kind}-now`}><FeaturedCard
         kind={kind}
         books={currents}
         next={next}
         dayOf={dayOf}
         actionsFor={actionsFor}
         onOpenNext={() => next && setOpenPred(next.title)}
-      />}
+      /></OptionalCard>}
       {side && <div className="flex flex-col gap-3 min-w-0">
-        {lastVisible && <SlotCard
+        {lastVisible && <OptionalCard id={`${kind}-last`}><SlotCard
           label="Last Read"
           slot={last}
           predicted={false}
           className="sm:flex-1"
           onTap={last ? () => setOpen("last") : undefined}
-        />}
+        /></OptionalCard>}
         {otherVisible && (currents.length > 0 ? (
-          <SlotCard
+          <OptionalCard id={`${kind}-next`}><SlotCard
             label="Reading Next"
             slot={next}
             predicted={true}
             className="sm:flex-1"
             onTap={next ? () => setOpenPred(next.title) : undefined}
-          />
+          /></OptionalCard>
         ) : bestSlot ? (
-          <SlotCard
+          <OptionalCard id={`${kind}-best`}><SlotCard
             label={best!.label}
             slot={bestSlot}
             predicted={false}
             accent="gold"
             className="sm:flex-1"
             onTap={() => setOpen("best")}
-          />
+          /></OptionalCard>
         ) : null)}
       </div>}
       {open === "last" && last && <LibraryBookSheet book={sheetBook(last)} onClose={() => setOpen(null)} />}
@@ -560,7 +560,7 @@ export default function ReadingStatusPanel({
         </p>
       )}
       {rows.map(({ kind, status }) => (
-        <div key={kind} className="reading-shelf">
+        <div key={kind} data-reading-shelf={kind} className="reading-shelf">
           {rows.length > 1 && (
             <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-faint)" }}>
               {kind === "fiction" ? "Fiction" : "Nonfiction"}

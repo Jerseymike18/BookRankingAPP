@@ -2815,8 +2815,7 @@ select:not([multiple]):not([size]) {
 
 /* Collapse headings and margins when the last optional card goes away. */
 .reading-shelf:not(:has(> .grid)),
-.reading-slots:not(:has(> p, .reading-shelf > .grid)),
-.glance-slots:not(:has(> .grid > *, > p, > div:not(.grid) > *)) { display: none; }
+.reading-slots:not(:has(> p, .reading-shelf > .grid)) { display: none; }
 .reading-shelf > .grid > .featured-card:only-child { grid-column: 1 / -1; }
 
 /* Tier List — keep the letter within reach through long shelves. */
@@ -2992,3 +2991,33 @@ select:not([multiple]):not([size]) {
     outline-offset: 2px;
   }
 }
+
+/* Keep the hide control outside links and other interactive card content. */
+.optional-card { position: relative; min-width: 0; display: flow-root; }
+.grid > .optional-card, .reading-shelf .optional-card { display: grid; grid-template-columns: minmax(0, 1fr); }
+.optional-card:not(:has(> :not(.card-dismiss, .empty\:hidden:empty))),
+.glance-slots:not(:has(.optional-card > :not(.card-dismiss, .empty\:hidden:empty), > .grid > :not(.optional-card), > p, > div:not(.optional-card, .grid) > *)) { display: none; }
+.optional-card:has(> .col-span-2) { grid-column: span 2; }
+@media (min-width: 1024px) {
+  .optional-card:has(> .lg\:col-span-1) { grid-column: span 1; }
+}
+@media (min-width: 640px) {
+  .reading-shelf .optional-card:has(> .featured-card):not(:only-child) { grid-column: span 2; }
+  .reading-shelf .flex > .optional-card { flex: 1; }
+}
+.optional-card > .card-dismiss {
+  position: absolute; top: -9px; right: -7px; z-index: 2;
+  display: grid; place-items: center; width: 32px; height: 32px;
+}
+.optional-card > .card-dismiss span {
+  display: grid; place-items: center; width: 21px; height: 21px;
+  border-radius: 50%; background: var(--color-surface); color: var(--color-muted);
+  border: 1px solid var(--color-rule); font: 17px/1 var(--font-body);
+}
+.optional-card > .card-dismiss:is(:hover,:focus-visible) span {
+  color: var(--color-danger); border-color: currentColor;
+}
+.optional-card:is([data-card="predictions"],[data-card="pace"]) { padding-right: 30px; }
+.optional-card[data-card="pace"] > .card-dismiss { top: 0; }
+/* Column spans belong to the outer grid item when it has a dismiss control. */
+.grid > .optional-card > :is(.col-span-2, .sm\:col-span-2) { grid-column: 1; }

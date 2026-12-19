@@ -331,7 +331,7 @@ export default function YearInReviewClient({
         (r.surprise && !hidden.includes("surprise")) || (r.letdown && !hidden.includes("letdown"))) && (
           <Section
             title="How the predictions did"
-            note={hidden.includes("predictions") ? undefined : `${r.beat} of ${r.predicted} predicted book${r.predicted === 1 ? "" : "s"} finished above the prediction.`}
+            note={<OptionalCard id="predictions"><span>{`${r.beat} of ${r.predicted} predicted book${r.predicted === 1 ? "" : "s"} finished above the prediction.`}</span></OptionalCard>}
           >
             <div className="grid sm:grid-cols-2 gap-3">
               <OptionalCard id="surprise">
@@ -363,11 +363,11 @@ export default function YearInReviewClient({
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Section({ title, note, children }: { title: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="mb-10">
       <h2 className="section-title">{title}</h2>
-      {note && <p className="text-xs mt-1" style={{ color: "var(--color-faint)" }}>{note}</p>}
+      {note && <div className="text-xs mt-1 empty:hidden" style={{ color: "var(--color-faint)" }}>{note}</div>}
       <div className="mt-3">{children}</div>
     </section>
   );

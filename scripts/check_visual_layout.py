@@ -9,6 +9,28 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
+def check_card_preferences(page):
+    """Use a fresh local browser context with no hosted account."""
+    edit = page.get_by_role("button", name="Customize cards").first
+    buttons = page.locator(".card-dismiss:visible")
+    expect(buttons.first).to_be_visible()
+    names = buttons.evaluate_all("els => els.map(el => el.ariaLabel.slice(5))")
+    edit.click()
+    dialog = page.locator("dialog[open]")
+    assert dialog.locator("label").all_inner_texts()[:len(names)] == names
+    dialog.get_by_text("Cancel", exact=True).click()
+    hide = page.get_by_role("button", name="Hide " + names[0], exact=True)
+    hide.click()
+    expect(hide).to_have_count(0)
+    page.reload(wait_until="domcontentloaded")
+    edit.click()
+    box = dialog.get_by_role("checkbox", name=names[0], exact=True)
+    expect(box).not_to_be_checked()
+    box.check()
+    dialog.get_by_text("Save", exact=True).click()
+    expect(hide).to_be_visible()
+
+
 def check(browser, port, showcase):
     page = browser.new_page(reduced_motion="reduce", service_workers="block")
     expect.set_options(timeout=15000)
@@ -41,6 +63,9 @@ def check(browser, port, showcase):
         expect(page.locator("html")).to_have_attribute("data-motion", "reduce")
         if showcase:
             expect(page.get_by_text("Customize cards", exact=True)).to_have_count(0)
+            expect(page.locator(".card-dismiss")).to_have_count(0)
+        elif path == "analytics":
+            check_card_preferences(page)
         for width in (320, 390, 1024, 1366):
             page.set_viewport_size({"width": width, "height": 844})
             for scale in (100, 125):

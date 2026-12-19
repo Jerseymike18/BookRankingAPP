@@ -3,11 +3,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useReadOnly } from "@/lib/readonly-context";
-import { cardsByPage, hiddenCards, type CardId, type CardPage } from "@/lib/page-cards";
+import { cardChoices, cardsByPage, hiddenCards, type CardId, type CardPage } from "@/lib/page-cards";
 import { createSupabaseBrowserClient, SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase/client";
 
 const hosted = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
-const Cards = createContext<{ hidden: string[]; edit?: () => void; editing: boolean }>({ hidden: [], editing: false });
+const Cards = createContext<{ page?: CardPage; hide?: (id: string) => void; busy?: boolean; hidden: string[]; edit?: () => void; editing: boolean }>({ hidden: [], editing: false });
 
 export function useCards() {
   return useContext(Cards);
@@ -19,7 +19,28 @@ export function CardGroup({ ids, children }: { ids: CardId[]; children: ReactNod
 }
 
 export function OptionalCard({ id, children }: { id: CardId; children: ReactNode }) {
-  return useCards().hidden.includes(id) ? null : children;
+  const { page, hidden } = useCards();
+  if (!page || !Object.hasOwn(cardsByPage[page], id)) return children;
+  if (hidden.includes(id) || !children) return null;
+  return (
+    <div className="optional-card" data-card={id}>
+      {children}
+      <HideCard id={id} />
+    </div>
+  );
+}
+
+export function HideCard({ id }: { id: string }) {
+  const { page, hide, busy } = useCards();
+  if (!page || !hide || !Object.hasOwn(cardsByPage[page], id)) return null;
+  const labels: Record<string, string> = cardsByPage[page];
+  const label = "Hide " + labels[id];
+  return (
+    <button type="button" aria-label={label} title={label} disabled={busy}
+      className="card-dismiss" onClick={() => hide(id)}>
+      {page === "/wrapped" && "Hide "}<span aria-hidden="true">×</span>
+    </button>
+  );
 }
 
 export default function PageCards({ children }: { children: ReactNode }) {
@@ -37,6 +58,7 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
   const [draft, setDraft] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [choices, setChoices] = useState<ReturnType<typeof cardChoices>>([]);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -83,16 +105,31 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
   }
 
   const hidden = saved?.hidden ?? [];
+  const hide = saved ? (id: string) => {
+    if (!busy && !hidden.includes(id)) void save({ ...saved, hidden: [...hidden, id] });
+  } : undefined;
   const edit = saved ? () => {
+    if (busy) return;
+    const nonfictionFirst = document.querySelector("[data-reading-shelf]")?.getAttribute("data-reading-shelf") === "nonfiction";
+    const visible = Array.from(document.querySelectorAll<HTMLElement>("main .optional-card[data-card]"))
+      .filter(node => node.getClientRects().length > 0)
+      .map(node => node.dataset.card!);
+    setChoices(cardChoices(page, nonfictionFirst, visible, hidden));
     setError(false);
     setDraft(saved);
     dialog.current?.showModal();
   } : undefined;
   return (
-    <Cards.Provider value={{ hidden, edit, editing: !!draft }}>
+    <Cards.Provider value={{ page, hidden, hide, busy, edit, editing: !!draft || busy }}>
+      {error && !draft && (
+        <p role="alert" className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] rounded-xl bg-(--color-surface) text-(--color-danger) p-3 shadow-lg">
+          Couldn’t hide this card. Please try again.
+          <button type="button" className="underline ml-3" onClick={() => setError(false)}>Dismiss</button>
+        </p>
+      )}
       {saved && page !== "/wrapped" && (
         <div className="flex justify-end mb-2">
-          <button type="button" className="text-sm font-semibold text-(--color-sage) py-2" onClick={edit}>
+          <button type="button" className="text-sm font-semibold text-(--color-sage) py-2" disabled={busy} onClick={edit}>
             Customize cards{hidden.length > 0 && ` · ${hidden.length} hidden`}
           </button>
         </div>
@@ -105,7 +142,7 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
           <h2 className="section-title">Customize cards</h2>
           <p className="text-sm my-3">Choose what to show on this page{hosted ? " for your account" : " in this browser"}. Hidden cards keep their data. Some appear only when data is available.</p>
           <button type="button" className="underline py-2" onClick={() => setDraft({ ...draft, hidden: [] })}>Show all</button>
-          {Object.entries(cardsByPage[page]).map(([id, title]) => (
+          {choices.map(([id, title]) => (
             <label key={id} className="flex items-center gap-3 min-h-11 border-t border-(--color-rule) text-sm">
               <input type="checkbox" className="size-5 shrink-0 accent-(--color-sage)" checked={!draft.hidden.includes(id)}
                 onChange={event => setDraft({ ...draft, hidden: event.target.checked

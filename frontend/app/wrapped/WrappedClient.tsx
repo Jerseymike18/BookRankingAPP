@@ -1,6 +1,6 @@
 "use client";
 
-import { useCards } from "@/components/PageCards";
+import { HideCard, useCards } from "@/components/PageCards";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -737,6 +737,7 @@ function Story({ label, years, year, onPickYear, hold, onClose, children }: {
           <span className="wrapped-story-years">
             <span>Reading Wrapped{years.length <= 1 && label ? ` · ${label}` : ""}</span>
             {edit && <button type="button" aria-label="Customize cards" onClick={edit}>Cards</button>}
+            {isValidElement(items[i]) && <HideCard id={String(items[i].key)} />}
             {years.length > 1 && years.map((y) => (
               <button key={y} type="button" className={y === year ? "is-on" : ""} aria-pressed={y === year}
                 onClick={() => y !== year && onPickYear(y)}>{y}</button>
