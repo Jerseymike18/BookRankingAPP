@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–12 live on both Vercel sites and Railway at `41a8247` on `main`. Next is row 13, Tier List. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–12 and personal cards live. Row 13 verified locally at `cc952b0`. Next is row 14, Add a Book. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -41,7 +41,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 10 | Rankings and browsing modes | 11–12 | High | High | [x] | [x] | [x] |
 | 11 | Taste Lab | 21 | High | Medium | [x] | [x] | [x] |
 | 12 | Chart consistency | 22 | High | High | [x] | [x] | [x] |
-| 13 | Tier List | 24 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 13 | Tier List | 24 | Medium-high | Medium | [x] | [ ] | [ ] |
 | 14 | Add a Book | 28 | Medium-high | Medium | [ ] | [ ] | [ ] |
 | 15 | Mood controls | 14 | Medium-high | Medium | [ ] | [ ] | [ ] |
 | 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [ ] | [ ] | [ ] |
@@ -332,4 +332,8 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
   - Chromium checked one editor per page, hide all and restore on all 12 pages at 1366 px. At 390 px checked reload, restore one, cancel and show all on Stats, Profile, Taste Lab, Wrapped and Series. Confirmed Stats and Taste Lab in the read-only showcase have no editor. Simulated two accounts, switching during edit, sign-out, save failure and retry. Hosted accounts remain untested.
   - 246 frontend tests, TypeScript and showcase Webpack build with local fonts passed. Constraint lint flagged the unchanged calibration residual for review. It remains diagnostic only. Two existing React effect lint errors in RankingsView reproduced on the parent commit.
   - No push or deploy. Check two signed-in accounts before release. Next visual work is row 13.
+- 2026-12-19 UTC · Personal cards shipped at `77d49c5` on both branches. Railway serves that SHA. Both Vercel sites serve the same app after the docs-only retry `6841caf` on main. See roadmap for deployment IDs and check timing. No hosted account test.
+- 2026-12-19 UTC · Row 13 (brief 24) · `cc952b0` local on `dev/visual-polish`. Larger covers, featured highest populated tier, sticky collapsible markers, compact jump controls and cover/title browsing. Optional PNG summarizes the leading title and total in each populated tier for the selected shelf and year. Existing share links and scoring unchanged.
+  - Chromium showcase before and after at 320, 390 and 1366 px in both themes. Network calls for external covers blocked. Verified keyboard detail opening, collapse, jump and expand, sticky marker, 156 fiction books, 74 for 2025, download and 6 nonfiction books. No physical device test.
+  - 246 tests, TypeScript, changed-file ESLint, constraint lint and showcase Webpack build with local fonts passed. Final PNG color token cleanup checked with TypeScript, lint and repeat browser download. No push or deployment for this row. Next is row 14.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.

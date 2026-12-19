@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Personal cards** · `77d49c5` pushed to both branches. Railway and the showcase are live. Retrying the personal deployment after Vercel reported failure. Check two real accounts when available. Row 13 stays local.
+**Personal cards** · Live on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live on both Vercel sites and Railway at `41a8247` on `main`. Next is row 13, Tier List. Row 12 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live. Row 13, Tier List, verified locally in `cc952b0` on `dev/visual-polish`. Await release approval. Next is row 14, Add a Book.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -80,6 +80,9 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Row 13 `cc952b0` local. Verified shelf navigation, year changes, book details, Fiction and Nonfiction, PNG export and 246 tests. See the pipeline for checks.
+- 2026-12-19 UTC · Personal cards live. The docs-only retry `6841caf` was pushed to main before two required checks ran. All GitHub checks subsequently passed. Personal 8679813252 and showcase 8679823170 succeeded. Verified card styles on both domains, public Stats and Taste Lab, and Railway health at `77d49c5`. The first personal build failure remains unexplained.
 
 - 2026-12-19 UTC · `77d49c5` passed all GitHub checks. Railway deployment `5f4d40aa-c3c9-4872-86ac-f0a30dcbd5e7` returned the expected version and healthy status after a transient 502. Vercel showcase 8679795638 succeeded. Personal deployment 8679784884 failed with no build details in GitHub. Retry the same application code with this release note.
 
