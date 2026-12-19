@@ -10,9 +10,9 @@ it("does not imply a reconstructed or unclassified score was a live prediction",
   expect(forecastLabel({ ...entry, forecast_source: "reconstructed" })).toBe("Later reconstruction");
 });
 
-import { largestMiss, liveSummary, ratingGap, recordedRange } from "@/lib/forecast-history";
+import { bandRange, largestMiss, liveSummary, ratingGap } from "@/lib/forecast-history";
 const live = { id: 1, title: "Sample", logged_at: "", read_year: null, read_month: null,
-  pred_wa: 7, act_wa: 8, d_wa: 1, forecast_source: "live", ci_low: 6, ci_high: 8 };
+  pred_wa: 7, act_wa: 8, d_wa: 1, forecast_source: "live", wa_low: 6, wa_high: 8 };
 
 it("uses actual minus forecast and only recorded component pairs", () => {
   expect(ratingGap(live)).toBe(1);
@@ -21,10 +21,10 @@ it("uses actual minus forecast and only recorded component pairs", () => {
 });
 
 it("keeps unclassified, workbook and reconstructed forecasts out of live figures", () => {
-  const rows = [live, { ...live, id: 2, act_wa: 5, ci_low: null },
+  const rows = [live, { ...live, id: 2, act_wa: 5, wa_low: null },
     ...["workbook", "reconstructed", "unknown"].map(forecast_source => ({ ...live, forecast_source }))];
   expect(liveSummary(rows)).toMatchObject({ count: 2, eligible: 1, inside: 1, error: 1.5 });
   expect(liveSummary([]).error).toBeNull();
-  expect(recordedRange({ ...live, ci_low: 9 })).toBeNull();
-  expect(recordedRange({ ...live, act_wa: 5 })?.inside).toBe(false);
+  expect(bandRange({ ...live, wa_low: 9 })).toBeNull();
+  expect(bandRange({ ...live, act_wa: 5 })?.inside).toBe(false);
 });

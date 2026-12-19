@@ -20,6 +20,7 @@ import track_record as tr
 import engine_validation as ev
 import engine_parameters as ep
 import delta_log_view
+import intervals as _intervals
 from concurrent.futures import ThreadPoolExecutor as _ThreadPoolExecutor
 
 router = APIRouter()
@@ -426,7 +427,10 @@ def get_delta_log(user_id: str = Depends(auth.get_current_user_id)):
     pred_cols = [f'"pred_{_col(c)}" as "pred_{_col(c)}"' for c in COMPS]
     act_cols  = [f'"act_{_col(c)}"  as "act_{_col(c)}"'  for c in COMPS]
     d_cols    = [f'"d_{_col(c)}"    as "d_{_col(c)}"'    for c in COMPS]
-    base_cols = ["id", "title", "logged_at", "pred_wa", "act_wa", "d_wa", "ci_low", "ci_high", "pred_author"]
+    # `n_author` (the same-author analog count frozen at forecast time) keys the
+    # served conformal band below; it is stripped before the response. The stored
+    # ci_low/ci_high are the retired ±1.645·resid_sd fit band — never served.
+    base_cols = ["id", "title", "logged_at", "pred_wa", "act_wa", "d_wa", "pred_author", "n_author"]
     # `tag` is fetched only to classify rows (genuine vs re-prediction audit, and
     # backfill vs retro_sweep for dedup); it is stripped before the response.
     sel = ", ".join(base_cols + pred_cols + act_cols + d_cols + ["tag"])
@@ -483,6 +487,15 @@ def get_delta_log(user_id: str = Depends(auth.get_current_user_id)):
         yr, mo = read_when.get((e.get("title") or "").strip().lower(), (None, None))
         e["read_year"] = yr
         e["read_month"] = mo
+        # The served interval: the conformal 80% band, through the same
+        # intervals.interval_for lookup Predict and the Track Record use. Omitted
+        # (never invented) when no residual table loads or the row has no n_author.
+        n_author = e.pop("n_author", None)
+        iv = (_intervals.interval_for(core._RESIDUALS, n_author)
+              if n_author is not None and e.get("pred_wa") is not None else None)
+        if iv is not None:
+            e["wa_low"] = round(float(e["pred_wa"]) - iv["half_width"], 4)
+            e["wa_high"] = round(float(e["pred_wa"]) + iv["half_width"], 4)
 
     # Per-component mean delta across the shown (genuine, deduped) entries
     drift: dict = {}

@@ -1,7 +1,7 @@
 "use client";
 
 import { OptionalCard } from "@/components/PageCards";
-import { forecastLabel, liveSummary, ratingGap, recordedRange } from "@/lib/forecast-history";
+import { bandRange, forecastLabel, liveSummary, ratingGap } from "@/lib/forecast-history";
 import EmptyState from "@/components/EmptyState";
 import { useState, useEffect } from "react";
 import { fetchDeltaLog } from "@/lib/api";
@@ -114,7 +114,7 @@ function EntryCard({
   entry: DeltaLogEntry;
   components: string[];
 }) {
-  const range = recordedRange(entry);
+  const range = bandRange(entry);
   const [open, setOpen] = useState(false);
 
   return (
@@ -166,7 +166,7 @@ function EntryCard({
       </div>
       <PredActual pred={entry.pred_wa} act={entry.act_wa} color={driftColor(entry.d_wa)} />
 
-      {range && <p className="text-xs mt-2">{range.inside ? "Inside" : "Outside"} recorded range · {range.low.toFixed(2)}–{range.high.toFixed(2)}</p>}
+      {range && <p className="text-xs mt-2">{range.inside ? "Inside" : "Outside"} the 80% range · {range.low.toFixed(2)}–{range.high.toFixed(2)}</p>}
       {/* Toggle */}
       <button
         className="text-xs mt-3 inline-flex items-center gap-1"
@@ -255,8 +255,8 @@ export default function DeltaLogClient() {
           <h2 className="section-title">Forecasts at finish</h2>
           <dl className="history-totals">
             <div><dt>Mean absolute error</dt><dd>{summary.error?.toFixed(2) ?? "—"}</dd></div>
-            <div><dt>Within recorded range</dt><dd>{summary.eligible ? Math.round(100 * summary.inside / summary.eligible) + "%" : "—"}</dd>
-              <small>{summary.eligible ? `${summary.inside} of ${summary.eligible}` : "No recorded ranges"}</small></div>
+            <div><dt>Within the 80% range</dt><dd>{summary.eligible ? Math.round(100 * summary.inside / summary.eligible) + "%" : "—"}</dd>
+              <small>{summary.eligible ? `${summary.inside} of ${summary.eligible}` : "No ranges yet"}</small></div>
             <div><dt>Rated forecasts</dt><dd>{summary.count}</dd></div>
           </dl>
           <p className="text-xs text-(--color-muted) mb-4">Only live forecasts with both scores count here. Workbook, reconstructed and unknown sources appear in the log below.</p>
