@@ -1580,7 +1580,7 @@
       "authors": 2,
       "avg_total_average": 8.25,
       "avg_wa": 8.29,
-      "avg_words": 121250.0,
+      "avg_words": 123000.0,
       "books": 5,
       "character": 8.32,
       "genres": 2,
@@ -1589,7 +1589,7 @@
       "theme": 8.53,
       "top_book": "Dune",
       "top_wa": 9.05,
-      "total_words": 485000,
+      "total_words": 615000,
       "worldbuilding": 8.55,
       "year": 2026
     }
@@ -1609,7 +1609,7 @@
     {
       "aesthetics": 7.7,
       "avg_wa": 7.74,
-      "avg_words": 181142.0,
+      "avg_words": 180533.0,
       "books": 84,
       "character": 7.68,
       "story": 7.57,

@@ -314,7 +314,7 @@
     {
       "avg_total_average": 7.32,
       "avg_wa": 7.38,
-      "avg_words": 166338.0,
+      "avg_words": 165382.0,
       "books": 38,
       "genre": "Science Fiction (Soft)"
     },
@@ -358,7 +358,7 @@
     {
       "avg_total_average": 7.61,
       "avg_wa": 7.74,
-      "avg_words": 181142.0,
+      "avg_words": 180533.0,
       "books": 84,
       "year": 2026
     }
@@ -366,7 +366,7 @@
   "summary": {
     "avg_total_average": 7.45,
     "avg_wa": 7.62,
-    "avg_words": 192207.0,
+    "avg_words": 191814.0,
     "total_books": 158
   }
 }

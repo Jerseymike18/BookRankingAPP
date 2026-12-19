@@ -3,19 +3,19 @@
     "applied_when": "no same-author analog (same-author count = 0)",
     "author_prior": false,
     "carried_by": "components",
-    "center_words": 159902,
+    "center_words": 159688,
     "feature": "log10(word count), centered",
     "fit": "OLS on the reader's leave-one-out (actual − corrected) residuals",
     "fitted": true,
     "genre_prior": false,
     "genre_prior_source": "off",
     "min_books_to_fit": 25,
-    "n_books_fit": 154,
+    "n_books_fit": 155,
     "range_words": [
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.0663,
+    "slope_wa_per_dex": 1.0622,
     "source": "fitted"
   },
   "genre_category_weights": {

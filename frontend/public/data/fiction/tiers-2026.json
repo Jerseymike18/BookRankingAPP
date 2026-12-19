@@ -35,7 +35,7 @@
       "tier": "S+",
       "title": "Toll the Hounds",
       "wa": 9.6975,
-      "words": 389000.0,
+      "words": 389000,
       "year_read": 2026
     },
     {
@@ -73,7 +73,7 @@
       "tier": "S+",
       "title": "The Crippled God",
       "wa": 9.5425,
-      "words": 385000.0,
+      "words": 385000,
       "year_read": 2026
     },
     {
@@ -111,7 +111,7 @@
       "tier": "S",
       "title": "Deadhouse Gates",
       "wa": 9.196,
-      "words": 267000.0,
+      "words": 267000,
       "year_read": 2026
     },
     {
@@ -149,7 +149,7 @@
       "tier": "S",
       "title": "Hyperion",
       "wa": 9.1394,
-      "words": 235000.0,
+      "words": 235000,
       "year_read": 2026
     },
     {
@@ -187,7 +187,7 @@
       "tier": "S",
       "title": "Memories of Ice",
       "wa": 9.1392,
-      "words": 355000.0,
+      "words": 355000,
       "year_read": 2026
     },
     {
@@ -225,7 +225,7 @@
       "tier": "S",
       "title": "Dune",
       "wa": 9.0476,
-      "words": 188000.0,
+      "words": 188000,
       "year_read": 2026
     },
     {
@@ -263,7 +263,7 @@
       "tier": "S",
       "title": "A Storm of Swords",
       "wa": 9.0452,
-      "words": 424000.0,
+      "words": 424000,
       "year_read": 2026
     },
     {
@@ -301,7 +301,7 @@
       "tier": "S",
       "title": "Night Watch",
       "wa": 9.0448,
-      "words": 110000.0,
+      "words": 110000,
       "year_read": 2026
     },
     {
@@ -339,7 +339,7 @@
       "tier": "S",
       "title": "The Bonehunters",
       "wa": 9.0145,
-      "words": 355000.0,
+      "words": 355000,
       "year_read": 2026
     },
     {
@@ -377,7 +377,7 @@
       "tier": "A",
       "title": "Midnight Tides",
       "wa": 8.9698,
-      "words": 267000.0,
+      "words": 267000,
       "year_read": 2026
     },
     {
@@ -415,7 +415,7 @@
       "tier": "A",
       "title": "The Fall of Hyperion",
       "wa": 8.8557,
-      "words": 235000.0,
+      "words": 235000,
       "year_read": 2026
     },
     {
@@ -453,7 +453,7 @@
       "tier": "A",
       "title": "Reaper's Gale",
       "wa": 8.7764,
-      "words": 382000.0,
+      "words": 382000,
       "year_read": 2026
     },
     {
@@ -491,7 +491,7 @@
       "tier": "A",
       "title": "Men at Arms",
       "wa": 8.7602,
-      "words": 105000.0,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -529,7 +529,7 @@
       "tier": "A",
       "title": "Dust of Dreams",
       "wa": 8.7446,
-      "words": 382000.0,
+      "words": 382000,
       "year_read": 2026
     },
     {
@@ -567,7 +567,7 @@
       "tier": "A",
       "title": "The Heroes",
       "wa": 8.7427,
-      "words": 203000.0,
+      "words": 203000,
       "year_read": 2026
     },
     {
@@ -605,7 +605,7 @@
       "tier": "A",
       "title": "Guards! Guards!",
       "wa": 8.6618,
-      "words": 95000.0,
+      "words": 95000,
       "year_read": 2026
     },
     {
@@ -643,7 +643,7 @@
       "tier": "A",
       "title": "The Dark Forest",
       "wa": 8.644,
-      "words": 120000.0,
+      "words": 120000,
       "year_read": 2026
     },
     {
@@ -681,7 +681,7 @@
       "tier": "A",
       "title": "The Return of the King",
       "wa": 8.6426,
-      "words": 137000.0,
+      "words": 137000,
       "year_read": 2026
     },
     {
@@ -719,7 +719,7 @@
       "tier": "A",
       "title": "House of Chains",
       "wa": 8.6237,
-      "words": 302000.0,
+      "words": 302000,
       "year_read": 2026
     },
     {
@@ -757,7 +757,7 @@
       "tier": "A",
       "title": "The Two Towers",
       "wa": 8.6229,
-      "words": 143000.0,
+      "words": 143000,
       "year_read": 2026
     },
     {
@@ -795,7 +795,7 @@
       "tier": "A",
       "title": "Between Two Fires",
       "wa": 8.5867,
-      "words": 120000.0,
+      "words": 120000,
       "year_read": 2026
     },
     {
@@ -833,7 +833,7 @@
       "tier": "A",
       "title": "Children of Dune",
       "wa": 8.531,
-      "words": null,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -871,7 +871,7 @@
       "tier": "B",
       "title": "A Game of Thrones",
       "wa": 8.493,
-      "words": 298000.0,
+      "words": 298000,
       "year_read": 2026
     },
     {
@@ -909,7 +909,7 @@
       "tier": "B",
       "title": "The Fifth Elephant",
       "wa": 8.4295,
-      "words": 105000.0,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -947,7 +947,7 @@
       "tier": "B",
       "title": "A Clash of Kings",
       "wa": 8.4246,
-      "words": 326000.0,
+      "words": 326000,
       "year_read": 2026
     },
     {
@@ -985,7 +985,7 @@
       "tier": "B",
       "title": "Gardens of the Moon",
       "wa": 8.4058,
-      "words": 209000.0,
+      "words": 209000,
       "year_read": 2026
     },
     {
@@ -1023,7 +1023,7 @@
       "tier": "B",
       "title": "Frankenstein",
       "wa": 8.3973,
-      "words": 72000.0,
+      "words": 72000,
       "year_read": 2026
     },
     {
@@ -1061,7 +1061,7 @@
       "tier": "B",
       "title": "Lord of Emperors",
       "wa": 8.368,
-      "words": 175000.0,
+      "words": 175000,
       "year_read": 2026
     },
     {
@@ -1099,7 +1099,7 @@
       "tier": "B",
       "title": "Shadows Linger",
       "wa": 8.3268,
-      "words": 115000.0,
+      "words": 115000,
       "year_read": 2026
     },
     {
@@ -1137,7 +1137,7 @@
       "tier": "B",
       "title": "Thud!",
       "wa": 8.28,
-      "words": 105000.0,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -1175,7 +1175,7 @@
       "tier": "B",
       "title": "Momo",
       "wa": 8.2668,
-      "words": 100000.0,
+      "words": 100000,
       "year_read": 2026
     },
     {
@@ -1213,7 +1213,7 @@
       "tier": "B",
       "title": "A Dance with Dragons",
       "wa": 8.2501,
-      "words": 422000.0,
+      "words": 422000,
       "year_read": 2026
     },
     {
@@ -1251,7 +1251,7 @@
       "tier": "B",
       "title": "Jingo",
       "wa": 8.2009,
-      "words": 95000.0,
+      "words": 95000,
       "year_read": 2026
     },
     {
@@ -1289,7 +1289,7 @@
       "tier": "B",
       "title": "Feet of Clay",
       "wa": 8.1224,
-      "words": 100000.0,
+      "words": 100000,
       "year_read": 2026
     },
     {
@@ -1327,7 +1327,7 @@
       "tier": "B",
       "title": "Dune: Messiah",
       "wa": 8.1002,
-      "words": 75000.0,
+      "words": 75000,
       "year_read": 2026
     },
     {
@@ -1365,7 +1365,7 @@
       "tier": "B",
       "title": "The Wise Man's Fear",
       "wa": 8.0829,
-      "words": 395000.0,
+      "words": 395000,
       "year_read": 2026
     },
     {
@@ -1403,7 +1403,7 @@
       "tier": "B",
       "title": "The Last Argument of Kings",
       "wa": 8.0573,
-      "words": 234100.0,
+      "words": 234100,
       "year_read": 2026
     },
     {
@@ -1441,7 +1441,7 @@
       "tier": "B",
       "title": "Death’s End",
       "wa": 8.0385,
-      "words": 200000.0,
+      "words": 200000,
       "year_read": 2026
     },
     {
@@ -1479,7 +1479,7 @@
       "tier": "B",
       "title": "The Fellowship of the Ring",
       "wa": 8.0243,
-      "words": 177000.0,
+      "words": 177000,
       "year_read": 2026
     },
     {
@@ -1517,7 +1517,7 @@
       "tier": "B",
       "title": "Notes From a Dead House",
       "wa": 8.0167,
-      "words": 120000.0,
+      "words": 120000,
       "year_read": 2026
     },
     {
@@ -1555,7 +1555,7 @@
       "tier": "B",
       "title": "The Blade Itself",
       "wa": 7.9578,
-      "words": 191200.0,
+      "words": 191200,
       "year_read": 2026
     },
     {
@@ -1593,7 +1593,7 @@
       "tier": "B",
       "title": "Best Served Cold",
       "wa": 7.8329,
-      "words": 228000.0,
+      "words": 228000,
       "year_read": 2026
     },
     {
@@ -1631,7 +1631,7 @@
       "tier": "B",
       "title": "Before They Are Hanged",
       "wa": 7.8311,
-      "words": 198300.0,
+      "words": 198300,
       "year_read": 2026
     },
     {
@@ -1669,7 +1669,7 @@
       "tier": "B",
       "title": "The Hobbit",
       "wa": 7.8103,
-      "words": 95000.0,
+      "words": 95000,
       "year_read": 2026
     },
     {
@@ -1707,7 +1707,7 @@
       "tier": "B",
       "title": "This Inevitable Ruin",
       "wa": 7.8073,
-      "words": 220000.0,
+      "words": 220000,
       "year_read": 2026
     },
     {
@@ -1745,7 +1745,7 @@
       "tier": "B",
       "title": "Piranesi",
       "wa": 7.8059,
-      "words": 90000.0,
+      "words": 90000,
       "year_read": 2026
     },
     {
@@ -1783,7 +1783,7 @@
       "tier": "B",
       "title": "Picture of Dorian Gray",
       "wa": 7.7926,
-      "words": 55000.0,
+      "words": 55000,
       "year_read": 2026
     },
     {
@@ -1821,7 +1821,7 @@
       "tier": "B",
       "title": "The Butcher's Masquerade",
       "wa": 7.7646,
-      "words": 180000.0,
+      "words": 180000,
       "year_read": 2026
     },
     {
@@ -1859,7 +1859,7 @@
       "tier": "C",
       "title": "Snuff",
       "wa": 7.7118,
-      "words": 100000.0,
+      "words": 100000,
       "year_read": 2026
     },
     {
@@ -1897,7 +1897,7 @@
       "tier": "C",
       "title": "The Death of Ivan Ilyich",
       "wa": 7.7014,
-      "words": 34000.0,
+      "words": 34000,
       "year_read": 2026
     },
     {
@@ -1935,7 +1935,7 @@
       "tier": "C",
       "title": "The Rise of Endymion",
       "wa": 7.6864,
-      "words": 250000.0,
+      "words": 250000,
       "year_read": 2026
     },
     {
@@ -1973,7 +1973,7 @@
       "tier": "C",
       "title": "The Three-Body Problem",
       "wa": 7.656,
-      "words": 104000.0,
+      "words": 104000,
       "year_read": 2026
     },
     {
@@ -2011,7 +2011,7 @@
       "tier": "C",
       "title": "A Feast for Crows",
       "wa": 7.6198,
-      "words": 300000.0,
+      "words": 300000,
       "year_read": 2026
     },
     {
@@ -2049,7 +2049,7 @@
       "tier": "C",
       "title": "Blindsight",
       "wa": 7.6186,
-      "words": 90000.0,
+      "words": 90000,
       "year_read": 2026
     },
     {
@@ -2087,7 +2087,7 @@
       "tier": "C",
       "title": "The Lies of Locke Lamora",
       "wa": 7.4998,
-      "words": 180500.0,
+      "words": 180500,
       "year_read": 2026
     },
     {
@@ -2125,7 +2125,7 @@
       "tier": "C",
       "title": "A Parade of Horribles",
       "wa": 7.4715,
-      "words": 220000.0,
+      "words": 220000,
       "year_read": 2026
     },
     {
@@ -2163,7 +2163,7 @@
       "tier": "C",
       "title": "The Black Company",
       "wa": 7.4425,
-      "words": 107000.0,
+      "words": 107000,
       "year_read": 2026
     },
     {
@@ -2201,7 +2201,7 @@
       "tier": "C",
       "title": "The Name of the Wind",
       "wa": 7.4249,
-      "words": 259000.0,
+      "words": 259000,
       "year_read": 2026
     },
     {
@@ -2239,7 +2239,7 @@
       "tier": "C",
       "title": "The Eye of the Bedlam Bride",
       "wa": 7.309,
-      "words": 210000.0,
+      "words": 210000,
       "year_read": 2026
     },
     {
@@ -2277,7 +2277,7 @@
       "tier": "C",
       "title": "Endymion",
       "wa": 7.3085,
-      "words": 180000.0,
+      "words": 180000,
       "year_read": 2026
     },
     {
@@ -2315,7 +2315,7 @@
       "tier": "C",
       "title": "The Hitchhiker’s Guide to the Galaxy",
       "wa": 7.3023,
-      "words": 46000.0,
+      "words": 46000,
       "year_read": 2026
     },
     {
@@ -2353,7 +2353,7 @@
       "tier": "C",
       "title": "Red Country",
       "wa": 7.2712,
-      "words": 172000.0,
+      "words": 172000,
       "year_read": 2026
     },
     {
@@ -2391,7 +2391,7 @@
       "tier": "C",
       "title": "The Dungeon Anarchist's Cookbook",
       "wa": 7.2217,
-      "words": 150000.0,
+      "words": 150000,
       "year_read": 2026
     },
     {
@@ -2429,7 +2429,7 @@
       "tier": "C",
       "title": "Shadow of the Giant",
       "wa": 7.1851,
-      "words": 107000.0,
+      "words": 107000,
       "year_read": 2026
     },
     {
@@ -2467,7 +2467,7 @@
       "tier": "C",
       "title": "The Gate of the Feral Gods",
       "wa": 7.1423,
-      "words": 165000.0,
+      "words": 165000,
       "year_read": 2026
     },
     {
@@ -2505,7 +2505,7 @@
       "tier": "C",
       "title": "The Martian Chronicles",
       "wa": 7.1035,
-      "words": 64198.0,
+      "words": 64198,
       "year_read": 2026
     },
     {
@@ -2543,7 +2543,7 @@
       "tier": "D",
       "title": "Carl's Doomsday Scenario",
       "wa": 6.9709,
-      "words": 130000.0,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -2581,7 +2581,7 @@
       "tier": "D",
       "title": "The Fifth Season",
       "wa": 6.8731,
-      "words": 105000.0,
+      "words": 105000,
       "year_read": 2026
     },
     {
@@ -2619,7 +2619,7 @@
       "tier": "D",
       "title": "Red Seas Under Red Skies",
       "wa": 6.7731,
-      "words": 210000.0,
+      "words": 210000,
       "year_read": 2026
     },
     {
@@ -2657,7 +2657,7 @@
       "tier": "D",
       "title": "Rendezvous with Rama",
       "wa": 6.7653,
-      "words": 80000.0,
+      "words": 80000,
       "year_read": 2026
     },
     {
@@ -2695,7 +2695,7 @@
       "tier": "D",
       "title": "The Fires of Vengeance",
       "wa": 6.736,
-      "words": 130000.0,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -2733,7 +2733,7 @@
       "tier": "D",
       "title": "There Is No Antimemetics Division",
       "wa": 6.5657,
-      "words": 65000.0,
+      "words": 65000,
       "year_read": 2026
     },
     {
@@ -2771,7 +2771,7 @@
       "tier": "D",
       "title": "The Rage of Dragons",
       "wa": 6.5398,
-      "words": 130000.0,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -2809,7 +2809,7 @@
       "tier": "D",
       "title": "The Stone Sky",
       "wa": 6.5273,
-      "words": 110000.0,
+      "words": 110000,
       "year_read": 2026
     },
     {
@@ -2847,7 +2847,7 @@
       "tier": "D",
       "title": "Dungeon Crawler Carl",
       "wa": 6.4827,
-      "words": 100000.0,
+      "words": 100000,
       "year_read": 2026
     },
     {
@@ -2885,7 +2885,7 @@
       "tier": "D",
       "title": "The Republic of Thieves",
       "wa": 6.4416,
-      "words": 215000.0,
+      "words": 215000,
       "year_read": 2026
     },
     {
@@ -2923,7 +2923,7 @@
       "tier": "D",
       "title": "Shadow Puppets",
       "wa": 6.3878,
-      "words": 99000.0,
+      "words": 99000,
       "year_read": 2026
     },
     {
@@ -2961,7 +2961,7 @@
       "tier": "D",
       "title": "Shadow of the Hegemon",
       "wa": 6.3768,
-      "words": 95000.0,
+      "words": 95000,
       "year_read": 2026
     },
     {
@@ -2999,7 +2999,7 @@
       "tier": "F",
       "title": "To Green Angel Tower",
       "wa": 6.0286,
-      "words": 520000.0,
+      "words": 520000,
       "year_read": 2026
     },
     {
@@ -3037,7 +3037,7 @@
       "tier": "F",
       "title": "Einstein's Dreams",
       "wa": 5.9099,
-      "words": 44000.0,
+      "words": 44000,
       "year_read": 2026
     },
     {
@@ -3075,7 +3075,7 @@
       "tier": "F",
       "title": "The Obelisk Gate",
       "wa": 5.8425,
-      "words": 130000.0,
+      "words": 130000,
       "year_read": 2026
     },
     {
@@ -3113,7 +3113,7 @@
       "tier": "F",
       "title": "Ready Player One",
       "wa": 4.4922,
-      "words": 136500.0,
+      "words": 136500,
       "year_read": 2026
     },
     {
@@ -3151,7 +3151,7 @@
       "tier": "F",
       "title": "Ready Player Two",
       "wa": 3.937,
-      "words": 117000.0,
+      "words": 117000,
       "year_read": 2026
     },
     {
@@ -3189,7 +3189,7 @@
       "tier": "F",
       "title": "The Last Shadow",
       "wa": 3.7716,
-      "words": 100000.0,
+      "words": 100000,
       "year_read": 2026
     }
   ],
