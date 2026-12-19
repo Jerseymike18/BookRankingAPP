@@ -196,6 +196,13 @@ def main():
             check("…the Reading panel shows it at day 1",
                   any(x["title"] == d4 and x["days_reading"] == 1 for x in st["reading_now"]),
                   str([(x["title"], x.get("days_reading")) for x in st["reading_now"]]))
+            # "Rank it" pre-fills Add a Book from this slot, so it must carry the
+            # To-Read row's word count (Children of Dune came in with none).
+            rec_words = next(x for x in cl.get("/api/read-queue").json()["recommendations"]
+                             if x["title"] == d4).get("words")
+            slot_words = next(x for x in st["reading_now"] if x["title"] == d4).get("words")
+            check("…with its To-Read word count", rec_words and slot_words == rec_words,
+                  f"slot {slot_words} vs To-Read {rec_words}")
             r = cl.delete("/api/reading-now", params={"kind": "fiction", "title": d4})
             check("stop over the API → 200", r.status_code == 200, r.text[:160])
             check("…it leaves the Reading panel", d4 not in now_titles("/api/reading/status"))

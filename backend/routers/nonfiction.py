@@ -369,15 +369,16 @@ def get_nf_reading_status(user_id: str = Depends(auth.get_current_user_id)):
         wa_vals = bt["WA"].values
         reading_now = []
         for t, started in now:
-            r = con.execute(f"SELECT author, genre, series, series_number, {cols} FROM nonfiction_recommendations "
+            r = con.execute(f"SELECT author, genre, series, series_number, words, {cols} FROM nonfiction_recommendations "
                             f"WHERE user_id=? AND title=? AND done=0", (user_id, t)).fetchone()
             if r is None:
                 continue
-            sc = {c: float(v) for c, v in zip(comps, r[4:]) if v is not None and float(v) > 0}
+            sc = {c: float(v) for c, v in zip(comps, r[5:]) if v is not None and float(v) > 0}
             wa, cat_avgs = nfe.wa_from_components(sc, r[1] or "Nonfiction", gw, gcw) if sc else (None, {})
             reading_now.append({
                 "title": t, "author": r[0] or "", "genre": r[1] or "",
                 "series": (r[2] or "").strip().strip("'\""), "series_number": core._norm_snum(r[3]),
+                "words": int(r[4]) if r[4] else None,   # so "Rank it" pre-fills it
                 "has_prediction": wa is not None,
                 "wa": core._clean(round(float(wa), 2)) if wa is not None else None,
                 "rank": int((wa_vals > wa).sum() + 1) if wa is not None else None,
@@ -396,6 +397,7 @@ def get_nf_reading_status(user_id: str = Depends(auth.get_current_user_id)):
         if nq:
             next_slot = {"title": nq["title"], "author": nq.get("author") or "", "genre": nq.get("genre") or "",
                          "series": nq.get("series") or "", "series_number": nq.get("series_number"),
+                         "words": nq.get("words") or None,
                          "has_prediction": nq.get("wa") is not None,
                          "wa": core._clean(round(float(nq["wa"]), 2)) if nq.get("wa") is not None else None,
                          "rank": nq.get("predicted_rank"), "total": total, "category_avgs": nq.get("category_avgs") or {}}
