@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 built at `fed197c`. Signed-in cross-device verification remains open.
+**Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 released at `186c7d1`. Next is Phase 4 when authorized, followed by Phase 5. Physical signed-in sync and hosted disaster recovery remain unverified.
 
 **Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
@@ -11,7 +11,7 @@
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
 Task 1 deployed on main at fb2532f. Public access verified in a fresh runtime on 2026-12-16.
-Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next repeat public HTTP checks from an allowed network. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 and Phases 2–3 are in production.
+Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Public HTTP checks repeated at 186c7d1. Phases 4–5 remain deferred. Ordinary-use timings remain open. Task 3 and Phases 2–3 are in production.
 
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
@@ -56,7 +56,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [x] | [x] | [x] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
 | 21a Compare local and exported scores and ranks | [x] | — | — |
-| 21b Repeat live samples and set uncached targets | [x] | [ ] | — |
+| 21b Repeat live samples and set uncached targets | [x] | [x] | — |
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
@@ -90,13 +90,15 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 3 | Reading calendar | Live · 75ed3b0 |
 | 4 | Custom bookshelves | Live · 75ed3b0 |
 | 5 | Advanced filtering | Live · 75ed3b0 |
-| 6 | Recommendation explanations | Built · fed197c |
-| 7 | Performance audit | Built · fed197c |
-| 8 | New-reader experience | Built · fed197c |
-| 9 | Accessibility audit | Built · fed197c |
-| 10 | Backup and recovery verification | Built · fed197c |
+| 6 | Recommendation explanations | Live · 186c7d1 |
+| 7 | Performance audit | Verified · 21b API sample |
+| 8 | New-reader experience | Live · 186c7d1 |
+| 9 | Accessibility audit | Live fixes · 186c7d1 · three routes |
+| 10 | Backup and recovery verification | SQLite and export verified · hosted recovery open |
 
 ## Evidence and release record
+
+- Reader improvements 6–10 · `186c7d1` merged the concurrent Rank it word-count fix `23dfd9c` and passed both previews and all GitHub checks before main promotion. Both production Vercel projects and Railway succeeded. Public Home served explanations, /timeline the calendar and /rankings the new filters. Personal /try served the skip link and Railway /health returned 200. 273 frontend tests, TypeScript, targeted ESLint and constraints passed. Simulated reader switching, sign-out and failed shelf saves preserved isolation. No authenticated production changes.
 
 - Reader improvements 3–5 · `75ed3b0` pushed on development and main. All GitHub checks and both previews passed before promotion. Both Vercel projects and Railway succeeded. Personal /try, public /timeline (calendar present) and Railway /health returned 200.
 - Reader improvements 6–10 · `fed197c` adds Home selection reasons, prior reads and served ranges when available. [21b results and budget](prediction-speed.md) cover three uncached API samples. The optional guide appears below three ratings. Disposable empty Home verified links and hide/reload. Mobile Chromium axe WCAG A/AA checks on Home, Timeline and Rankings plus keyboard skip link passed after fixes. No full conformance claim.
