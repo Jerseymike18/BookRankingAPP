@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Rows 08–12 verified locally on `dev/visual-polish` through Chart consistency at `3812490`. Next is row 13, Tier List. Row 12 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live on both Vercel sites and Railway at `41a8247` on `main`. Next is row 13, Tier List. Row 12 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -78,6 +78,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Rows 08–12 pushed to `dev/visual-polish` at `41a8247`. Fast-forwarded main from `fd85e06` after successful previews. Frontend, backend and constraint checks passed on both branches. Vercel personal 8679525009 and showcase 8679531812 succeeded. Verified all five rows’ styles on /try and showcase /stats, plus showcase rankings, Taste Lab, To-Read and Track Record. No signed-in production test. Railway manually deployed `41a8247` to the existing service (821f5538-4393-42f6-bcf9-42ba4ec9d63a). Verified /api/version and /health. Automatic Railway deployment remains unconfirmed. Next is row 13, Tier List.
 
 - 2026-12-19 UTC · Row 12 (brief 22) · `3812490` local on `dev/visual-polish`. Shared chart controls and responsive plots, Stats genre picker, coverage and trust markers, month labels and series adjustment summaries. Corrected Track Record’s scatter legend and replaced unconditional improvement and coverage claims with measured values. No push or deployment.
 
