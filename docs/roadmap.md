@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · Combined release authorized for the new library homepage `b0a687c` and direct card hiding `aec3bb8`. Verify both sites before marking live. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
@@ -80,6 +80,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Combined release `233871a` pushed to `dev/visual-polish` and `main` after GitHub checks and both previews passed. Vercel production succeeded for book-ranking-app 8680345679 and the-reading-ledger 8680334824. The logo opens Your library at `/` on desktop and mobile. Stats remains at `/stats`. Home and Stats store independent hidden cards. The × hides a card and Customize cards restores it. 254 tests, constraint lint, local production build with substitute fonts and both browser modes passed. Verified live showcase navigation at 320, 390 and 1366 px, personal login redirect and both sites’ styles. Hide, reload and restore tested locally on disposable data. No hosted private account writes or backend changes.
 
 - 2026-12-19 UTC · Personal cards follow-up `aec3bb8` local on `dev/visual-polish`. The × saves the same per-page preference as Customize cards. Restore with the checkbox and Save. Visible choices follow page order, hidden choices retain their slots and unavailable choices follow. Wrapped keeps story order. Local Chromium verified hide, reload and restore on Stats, Taste Lab, Series, Year in Review and Wrapped. Checked read-only controls, TypeScript, constraint lint, showcase build with local fonts and 254 frontend tests. No hosted account writes. Await owner release instruction.
 
