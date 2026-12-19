@@ -2404,3 +2404,74 @@ select:not([multiple]):not([size]) {
   from { opacity: .65; transform: translateY(2px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* To-Read keeps the search and view selector in flow. Only the compact
+   controls follow the reader, below the measured navigation header. */
+.queue-count {
+  display: inline-flex;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  background: var(--color-sage-light);
+  color: var(--color-sage);
+  font: 700 .875rem/1.25 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.queue-views, .queue-tools { display: flex; align-items: center; gap: .4rem; }
+.queue-views { margin-top: .5rem; flex-wrap: wrap; }
+.queue-modes { gap: .2rem; }
+.queue-modes .view-mode, .queue-chip {
+  min-height: 2.5rem;
+  padding: 0 .75rem;
+  font-weight: 600;
+  font-size: .8125rem;
+}
+.queue-chip {
+  border: 1px solid var(--color-rule);
+  color: var(--color-muted);
+  border-radius: 999px;
+  margin-left: auto;
+}
+.queue-chip[aria-pressed="true"], .queue-modes .is-on {
+  background: var(--color-forest);
+  color: var(--color-on-forest);
+}
+.queue-tools {
+  position: sticky;
+  top: var(--queue-top, 0);
+  z-index: 20;
+  background: var(--color-ground);
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--color-rule);
+  margin-bottom: .5rem;
+  font-size: .8125rem;
+}
+.queue-tools .sort-trigger, .queue-sort > button:last-child {
+  min-height: 2.625rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.queue-tools > button[aria-expanded="true"] {
+  color: var(--color-sage);
+  background: var(--color-sage-light);
+}
+.queue-sort { margin-left: auto; min-width: 0; gap: .3rem; }
+.queue-sort > button:last-child { flex: 0 0 2.625rem; }
+.queue-sort .sort-trigger { min-width: 0; }
+.queue-sort .sort-trigger span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-results .app-row { scroll-margin-top: 8rem; }
+@media (max-width: 36rem) {
+  .queue-tools { gap: .25rem; }
+  .queue-tools .sort-trigger { padding: .375rem .5rem; font-size: .8125rem; }
+  .queue-tools .sort-trigger svg { display: none; }
+  .queue-sort .sort-trigger span:first-child { position: absolute; clip-path: inset(50%); }
+  .queue-sort .sort-trigger { flex: 1; justify-content: center; }
+  .queue-sort { flex: 1; }
+  .queue-modes .view-mode, .queue-chip { padding: 0 .625rem; }
+}
+@media (max-width: 23rem) {
+  .queue-modes svg { display: none; }
+  .queue-tools { flex-wrap: wrap; }
+  .queue-sort { min-width: 8rem; }
+}
+@media (max-height: 28rem) { .queue-tools { position: relative; top: auto; } }

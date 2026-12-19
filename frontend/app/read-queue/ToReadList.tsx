@@ -2,10 +2,10 @@
 
 import { QueuePositions } from "@/components/QueueAction";
 import { bookSortValue, sortBooks } from "@/lib/to-read-sort";
-import { SeriesQueueList } from "@/components/SeriesQueueList";
+import { SeriesQueueList, SERIES_SORT_LABEL } from "@/components/SeriesQueueList";
 import { matchesQuery, groupSeries, filterSeries, sortSeries, SERIES_COUNT_BANDS, SERIES_LENGTH_BANDS, type SeriesSortField } from "@/lib/series-queue";
 import { KindTitle, ViewModeButtons } from "@/components/Switches";
-import { MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
+import { QueueSearch, MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
 import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import type { BookKind } from "@/lib/types";
@@ -13,7 +13,7 @@ import { useReadOnly } from "@/lib/readonly-context";
 import { RESTORE_ROW_EVENT } from "@/components/DnfButton";
 import { comparisonBook } from "@/lib/prediction-comparison";
 import { QueueMobileList, ComparisonShelf } from "@/components/QueueMobileList";
-import type { SortCategory } from "@/components/SortPicker";
+import SortPicker, { type SortCategory } from "@/components/SortPicker";
 
 /**
  * THE TO-READ PAGE, for either library. Fiction and nonfiction share all of it —
@@ -197,12 +197,40 @@ export default function ToReadList<R extends ToReadRec>({
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
 
-  function handleSortClick(field: SortField) {
-    if (field === sortField) setSortDir((d) => (d === "desc" ? "asc" : "desc"));
-    else { setSortField(field); setSortDir("desc"); }
-  }
+  const [moodOpen, setMoodOpen] = useState(false);
+  const moodCount = Object.values(moodWeights).filter((v) => v > 0).length;
+  const toolbar = React.useRef<HTMLDivElement>(null);
+  const views = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    // The dials stay in document flow even when the toolbar sticks.
+    if (moodOpen && views.current && toolbar.current) {
+      const offset = views.current.getBoundingClientRect().bottom - toolbar.current.getBoundingClientRect().top;
+      if (offset < -1) window.scrollBy({ top: offset, behavior: "instant" });
+    }
+  }, [moodOpen]);
+  // The phone header can grow when a background prediction is running.
+  useEffect(() => {
+    const bar = toolbar.current;
+    if (!bar) return;
+    const headers = Array.from(document.querySelectorAll<HTMLElement>("header.app-chrome"));
+    const measure = () => bar.style.setProperty("--queue-top", Math.max(0, ...headers.map(h => h.offsetHeight)) + "px");
+    const observer = new ResizeObserver(measure);
+    headers.forEach(h => observer.observe(h));
+    measure();
+    return () => observer.disconnect();
+  }, [view, recommendations.length]);
 
   const fallback = sortField === "mood" && !hasMoods;
+  const bookKey = fallback ? "wa" : sortField;
+  const bookOptions = [
+    ...(hasMoods ? [{ key: "mood", label: "Mood" }] : []),
+    { key: "wa", label: "Pred WA" },
+    { key: "upside", label: "Upside" },
+  ];
+  const bookLabel = bookOptions.find(o => o.key === bookKey)?.label ??
+    sortCategories.flatMap(c => [c, ...c.components]).find(c => c.key === bookKey)?.label ?? "";
+  const seriesFields: SeriesSortField[] = [...(hasMoods ? (["mood"] as const) : []), "avg", "best", "books", "words"];
+  const resultCount = mode === "series" ? seriesGroups.length : results.length;
   const sortedResults = useMemo(
     () => sortBooks(results, sortField, sortDir, hasMoods),
     [results, sortField, sortDir, hasMoods],
@@ -232,11 +260,18 @@ export default function ToReadList<R extends ToReadRec>({
     <QueuePositions.Provider value={ro ? null : positions}>
     <ComparisonShelf.Provider value={comparisonShelf}>
       {/* Page header */}
-      <div className="mb-6">
+      <div className={view === "queue" ? "mb-6" : "mb-2"}>
         <KindTitle className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          {view === "queue" ? "Up Next" : "To-Read"}
+          {view === "queue" ? "Up Next" : (
+            <span className="flex items-center gap-2">
+              To-Read
+              <span className="queue-count" aria-live="polite" aria-atomic="true">
+                {resultCount}<span className="sr-only"> {mode === "series" ? "series" : "books"}</span>
+              </span>
+            </span>
+          )}
         </KindTitle>
-        <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
+        <p className={view === "queue" ? "mt-1 text-sm" : "sr-only"} style={{ color: "var(--color-muted)" }}>
           {view === "queue" ? "The order you'll read in — drag to reorder." : listSubtitle}
         </p>
       </div>
@@ -251,71 +286,87 @@ export default function ToReadList<R extends ToReadRec>({
         />
       ) : view === "list" ? (
         <>
-          <MoodPanel moods={moods} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
-
-          <ViewModeButtons
-            ariaLabel="Show"
-            className="mb-3"
-            modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
-            value={mode}
-            onChange={setMode}
-          />
-          {!ro && (positions.size > 0 || queuedOnly) && (
-            <label className="mb-3 flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={queuedOnly} onChange={e => setQueuedOnly(e.target.checked)} />
-              Only show books in Up Next
-            </label>
-          )}
-          <QueueFilterBar query={fQuery} onQuery={setFQuery} activeCount={activeFilterCount} onClear={clearFilters}>
-            {showGenreFilter && (
-              <FilterSelect label="Genre" value={fGenre} onChange={setFGenre}>
-                <option value="All genres">All genres</option>
-                {genres.map((g) => <option key={g} value={g}>{g}</option>)}
-              </FilterSelect>
+          <QueueSearch query={fQuery} onQuery={setFQuery} />
+          <div className="queue-views" ref={views}>
+            <ViewModeButtons
+              ariaLabel="Show"
+              className="queue-modes"
+              modes={[{ id: "books", label: "Books", icon: "bookmark" }, { id: "series", label: "Series", icon: "list" }] as const}
+              value={mode}
+              onChange={setMode}
+            />
+            {!ro && (positions.size > 0 || queuedOnly) && (
+              <button type="button" className="queue-chip" aria-pressed={queuedOnly}
+                onClick={() => setQueuedOnly(!queuedOnly)}>
+                {queuedOnly && <span aria-hidden="true">✓ </span>}Up Next
+              </button>
             )}
-            {mode === "series" ? (
-              <>
-                <FilterSelect label="Series length" value={fSeriesLen} onChange={setFSeriesLen}>
-                  {SERIES_LENGTH_BANDS[kind].map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+          </div>
+          <div className="queue-tools" ref={toolbar} role="group" aria-label="To-Read controls">
+            <button type="button" className="sort-trigger font-semibold"
+              aria-expanded={moodOpen} onClick={() => setMoodOpen(!moodOpen)}>
+              Mood{moodCount > 0 && ` · ${moodCount}`}
+            </button>
+            <QueueFilterBar activeCount={activeFilterCount} onClear={clearFilters}>
+              {showGenreFilter && (
+                <FilterSelect label="Genre" value={fGenre} onChange={setFGenre}>
+                  <option value="All genres">All genres</option>
+                  {genres.map((g) => <option key={g} value={g}>{g}</option>)}
                 </FilterSelect>
-                <FilterSelect label="Books" value={fCount} onChange={setFCount}>
-                  {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
-                </FilterSelect>
-              </>
-            ) : (
-              <>
-                <FilterSelect label="Length" value={fLength} onChange={setFLength}>
-                  <option value="Any">Any length</option>
-                  <option value={lengths.short}>{lengths.short}</option>
-                  <option value={lengths.medium}>{lengths.medium}</option>
-                  <option value={lengths.long}>{lengths.long}</option>
-                </FilterSelect>
-                <FilterSelect label="Type" value={fType} onChange={setFType}>
-                  <option value="Any">Any type</option>
-                  <option value="Series">Series</option>
-                  <option value="Standalone">Standalone</option>
-                </FilterSelect>
-              </>
-            )}
-          </QueueFilterBar>
-
-          {/* ── Results ──────────────────────────────────────────────────── */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <h2 className="section-title" style={{ color: "var(--color-ink)" }}>Results</h2>
-                <div className="px-3 py-1 rounded-full text-sm font-medium" style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}>
-                  {mode === "series" ? seriesGroups.length : results.length}
-                </div>
-              </div>
-              {(resultsNote || (mode === "books" && sortField === "upside")) && (
-                <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                  {mode === "books" && sortField === "upside" &&
-                    `Upside ≈ a 76th-percentile outcome${resultsNote ? " · " : ", one you’d beat about 1 in 4 reads"}`}
-                  {resultsNote}
-                </span>
               )}
-            </div>
+              {mode === "series" ? (
+                <>
+                  <FilterSelect label="Series length" value={fSeriesLen} onChange={setFSeriesLen}>
+                    {SERIES_LENGTH_BANDS[kind].map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+                  </FilterSelect>
+                  <FilterSelect label="Books" value={fCount} onChange={setFCount}>
+                    {SERIES_COUNT_BANDS.map((b) => <option key={b} value={b}>{b === "Any" ? "Any number of books" : b}</option>)}
+                  </FilterSelect>
+                </>
+              ) : (
+                <>
+                  <FilterSelect label="Length" value={fLength} onChange={setFLength}>
+                    <option value="Any">Any length</option>
+                    <option value={lengths.short}>{lengths.short}</option>
+                    <option value={lengths.medium}>{lengths.medium}</option>
+                    <option value={lengths.long}>{lengths.long}</option>
+                  </FilterSelect>
+                  <FilterSelect label="Type" value={fType} onChange={setFType}>
+                    <option value="Any">Any type</option>
+                    <option value="Series">Series</option>
+                    <option value="Standalone">Standalone</option>
+                  </FilterSelect>
+                </>
+              )}
+            </QueueFilterBar>
+            {mode === "series" ? (
+              <SortPicker className="queue-sort"
+                overall={seriesFields.map(key => ({ key, label: SERIES_SORT_LABEL[key] }))}
+                value={{ key: seriesSortKey, dir: seriesSort.dir }}
+                onChange={({ key, dir }) => setSeriesSort({ key: key as SeriesSortField, dir })}
+              />
+            ) : (
+              <SortPicker className="queue-sort"
+                overall={bookOptions} categories={sortCategories}
+                value={{ key: bookKey, dir: sortDir }}
+                onChange={({ key, dir }) => {
+                  // Changing direction on the fallback should still follow future moods.
+                  if (!(fallback && key === "wa")) setSortField(key);
+                  setSortDir(dir);
+                }}
+              />
+            )}
+          </div>
+          <MoodPanel open={moodOpen} moods={moods} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
+
+          <section aria-label="Results" className="queue-results">
+            {(resultsNote || (mode === "books" && sortField === "upside")) && (
+              <span className="block mb-2 text-xs" style={{ color: "var(--color-muted)" }}>
+                {mode === "books" && sortField === "upside" &&
+                  `Upside ≈ a 76th-percentile outcome${resultsNote ? " · " : ", one you’d beat about 1 in 4 reads"}`}
+                {resultsNote}
+              </span>
+            )}
 
             {mode === "series" ? (
               seriesGroups.length === 0 ? (
@@ -328,10 +379,8 @@ export default function ToReadList<R extends ToReadRec>({
                 <SeriesQueueList
                   kind={kind}
                   groups={seriesGroups}
-                  hasMoods={hasMoods}
                   sortField={seriesSortKey}
                   sortDir={seriesSort.dir}
-                  onSetSort={setSeriesSort}
                   interval={rowInterval}
                   renderPanel={(item, close) => renderPanel(item, hasMoods, () => { dropRow(item.rec.title); close(); })}
                 />
@@ -343,7 +392,7 @@ export default function ToReadList<R extends ToReadRec>({
                 body={fQuery.trim() && !otherFiltersActive
                   ? "Predict it and it's saved here, scored for your mood."
                   : "Loosen a filter to see more of your to-read list."}
-                action={fQuery.trim() && !otherFiltersActive
+                action={!ro && fQuery.trim() && !otherFiltersActive
                   ? { label: "Predict it", href: `/predict?title=${encodeURIComponent(fQuery.trim())}` }
                   : undefined}
               />
@@ -352,20 +401,9 @@ export default function ToReadList<R extends ToReadRec>({
                 positions={ro ? undefined : positions}
                 kind={kind}
                 items={sortedResults}
-                sortOptions={[
-                  ...(hasMoods ? [{ id: "mood" as SortField, label: "Mood" }] : []),
-                  { id: "wa" as SortField, label: "Pred WA" },
-                  { id: "upside" as SortField, label: "Upside" },
-                ]}
-                sortCategories={sortCategories}
-                onSetSort={({ key, dir }) => {
-                  // Changing direction on the fallback should still follow future moods.
-                  if (!(fallback && key === "wa")) setSortField(key);
-                  setSortDir(dir);
-                }}
-                sortField={fallback ? "wa" : sortField}
+                sortLabel={bookLabel}
+                sortField={bookKey}
                 sortDir={sortDir}
-                onSort={handleSortClick}
                 sortValue={bookSortValue}
                 expandedTitle={expandedTitle}
                 onToggle={(t) => setExpandedTitle(expandedTitle === t ? null : t)}

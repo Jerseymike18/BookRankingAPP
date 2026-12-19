@@ -4,13 +4,8 @@
  * TO-READ TOOLBAR — the controls above the To-Read list, shared by fiction and
  * nonfiction:
  *
- *  - `MoodPanel`: one summary line ("Mood · Action-Heavy 3 · Story-Heavy 1")
- *    that opens in place to the six mood dials, so the list stays in view and
- *    re-ranks while you dial.
- *  - `QueueFilterBar`: one search box (title, series, author or keyword tag)
- *    beside a Filters button. The button opens the rest of the filters as a
- *    dropdown on desktop and a bottom sheet on phones, like the nav's menus,
- *    and counts the filters that are on.
+ * Search, mood dials and the advanced filter menu share the toolbar.
+ * The caller keeps the dials outside the sticky row so they can scroll.
  *
  * Presentation only: the caller owns every value and does the filtering.
  */
@@ -83,63 +78,35 @@ function MoodDial({
 }
 
 export function MoodPanel({
+  open,
   moods,
   weights,
   onChange,
   onReset,
 }: {
+  open: boolean;
   /** Each mood and the components it leans on, in display order. */
   moods: Record<string, string[]>;
   weights: Record<string, number>;
   onChange: (name: string, v: number) => void;
   onReset: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const set = Object.keys(moods).filter((m) => (weights[m] ?? 0) > 0);
+  const active = Object.keys(moods).filter((name) => weights[name] > 0);
+  if (!open && !active.length) return null;
   return (
-    <section
-      className="mb-4 rounded-xl px-4 py-3"
-      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-    >
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="flex-1 min-w-0 flex items-center gap-2 text-left text-sm"
-        >
-          <span className="font-semibold flex-shrink-0" style={{ color: "var(--color-ink)", fontFamily: "var(--font-display)" }}>
-            Mood
-          </span>
-          <span className="truncate" style={{ color: set.length ? "var(--color-sage)" : "var(--color-muted)" }}>
-            {set.length ? set.map((m) => `${m} ${weights[m]}`).join(" · ") : "Any — dial one up to re-rank"}
-          </span>
-          <Glyph name={open ? "chevron-up" : "chevron-down"} size={14} strokeWidth={2.5} />
-        </button>
-        {set.length > 0 && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="btn-quiet text-xs px-2 py-1 rounded-lg flex-shrink-0"
-            style={{ color: "var(--color-muted)" }}
-          >
-            Reset
-          </button>
-        )}
-      </div>
-      {open && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
-          {Object.entries(moods).map(([name, comps]) => (
-            <MoodDial
-              key={name}
-              name={name}
-              describe={comps.join(" · ")}
-              value={weights[name] ?? 0}
-              onChange={(v) => onChange(name, v)}
-            />
-          ))}
+    <section aria-label="Mood settings" className="mb-2">
+      {active.length > 0 && (
+        <div className="flex items-center gap-2 text-sm mb-2">
+          <span className="flex-1">{active.map((m) => `${m} ${weights[m]}`).join(" · ")}</span>
+          <button type="button" onClick={onReset} className="btn-quiet text-xs px-3 py-2 rounded-lg">Reset</button>
         </div>
       )}
+      {open && <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {Object.entries(moods).map(([name, comps]) => (
+          <MoodDial key={name} name={name} describe={comps.join(" · ")}
+            value={weights[name] ?? 0} onChange={(v) => onChange(name, v)} />
+        ))}
+      </div>}
     </section>
   );
 }
@@ -180,15 +147,30 @@ export function FilterSelect({
   );
 }
 
+export function QueueSearch({ query, onQuery }: { query: string; onQuery: (v: string) => void }) {
+  return (
+    <div className="relative flex-1 min-w-0">
+      <span className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--color-muted)" }}>
+        <Glyph name="search" size={15} strokeWidth={2.2} />
+      </span>
+      <input
+        type="search"
+        placeholder="Title, series, author or tag…"
+        aria-label="Search your to-read list"
+        value={query}
+        onChange={(e) => onQuery(e.target.value)}
+        className="w-full pl-9 pr-3 py-2 rounded-lg text-base focus:outline-none focus:ring-2"
+        style={FIELD_STYLE}
+      />
+    </div>
+  );
+}
+
 export function QueueFilterBar({
-  query,
-  onQuery,
   activeCount,
   onClear,
   children,
 }: {
-  query: string;
-  onQuery: (v: string) => void;
   /** How many filters in the menu are narrowing the list (shown on the button). */
   activeCount: number;
   onClear: () => void;
@@ -235,21 +217,7 @@ export function QueueFilterBar({
   );
 
   return (
-    <div className="flex items-center gap-2 mb-4">
-      <div className="relative flex-1 min-w-0">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--color-muted)" }}>
-          <Glyph name="search" size={15} strokeWidth={2.2} />
-        </span>
-        <input
-          type="search"
-          placeholder="Title, series, author or tag…"
-          aria-label="Search your to-read list"
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2"
-          style={FIELD_STYLE}
-        />
-      </div>
+    <>
       <div data-filter-menu className="relative flex-shrink-0">
         <button
           type="button"
@@ -266,7 +234,7 @@ export function QueueFilterBar({
           <div
             role="dialog"
             aria-label="Filters"
-            className="absolute right-0 top-full mt-2 w-72 rounded-xl p-4 z-40"
+            className="absolute left-0 top-full mt-2 w-72 rounded-xl p-4 z-40"
             style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card-hover)" }}
           >
             {body}
@@ -279,6 +247,6 @@ export function QueueFilterBar({
           {body}
         </BottomSheet>
       )}
-    </div>
+    </>
   );
 }

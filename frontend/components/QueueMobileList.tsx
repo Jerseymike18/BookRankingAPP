@@ -11,7 +11,6 @@ import BookDetailSheet from "@/components/BookDetailSheet";
 import type { BookKind } from "@/lib/types";
 import { pagesLabel, seriesLabel } from "@/lib/format";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
-import SortPicker, { type SortCategory } from "@/components/SortPicker";
 import { tierBadgeFill, tierCircleStyle, tierSpineClass } from "@/lib/tier-tint";
 
 /**
@@ -46,27 +45,23 @@ export type QueueRec = {
 export function QueueMobileList<F extends string, R extends QueueRec, I extends { rec: R }>({
   items,
   positions,
-  sortOptions,
+  sortLabel,
   sortField,
   sortDir,
-  onSort,
   sortValue,
   expandedTitle,
   onToggle,
   renderPanel,
   interval,
-  sortCategories = [],
-  onSetSort,
   kind = "fiction",
 }: {
   /** Which library (the detail sheet's mid-book check-ins). */
   kind?: BookKind;
   items: I[];
   positions?: ReadonlyMap<string, number>;
-  sortOptions: { id: F; label: string }[];
+  sortLabel: string;
   sortField: F;
   sortDir: "asc" | "desc";
-  onSort: (f: F) => void;
   /** The number the active sort orders by, shown at the row's end (null → "—"). */
   sortValue: (item: I, f: F) => number | null;
   expandedTitle: string | null;
@@ -74,16 +69,7 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   renderPanel: (item: I) => React.ReactNode;
   /** The served conformal 80% range for a row, e.g. "7.9–9.6" (null → omitted). */
   interval?: (item: I) => string | null;
-  /** Categories (each with its components) offered in the sort picker, after
-   *  the overall `sortOptions`. */
-  sortCategories?: SortCategory[];
-  /** Set field + direction at once (the picker); without it the arrow toggles via onSort. */
-  onSetSort?: (next: { key: F; dir: "asc" | "desc" }) => void;
 }) {
-  const sortLabel =
-    sortOptions.find((o) => o.id === sortField)?.label ??
-    sortCategories.flatMap((c) => [c, ...c.components]).find((o) => o.key === sortField)?.label ??
-    "";
   // Open short; the reader expands into the whole to-read list on request.
   const { visible, ...limit } = useRowLimit(items);
   const showSortVal = sortField !== ("wa" as F);
@@ -92,16 +78,6 @@ export function QueueMobileList<F extends string, R extends QueueRec, I extends 
   const openItem = expandedTitle == null ? undefined : items.find((it) => it.rec.title === expandedTitle);
   return (
     <div>
-      <SortPicker
-        overall={sortOptions.map((o) => ({ key: o.id, label: o.label }))}
-        categories={sortCategories}
-        value={{ key: sortField, dir: sortDir }}
-        onChange={(next) => {
-          if (onSetSort) onSetSort(next as { key: F; dir: "asc" | "desc" });
-          else onSort(next.key as F);
-        }}
-      />
-
       {openItem && (
         <QueueBookSheet kind={kind} item={openItem} interval={interval} onClose={() => onToggle(openItem.rec.title)}>
           {renderPanel(openItem)}

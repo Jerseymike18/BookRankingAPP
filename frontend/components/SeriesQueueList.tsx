@@ -5,7 +5,6 @@ import { useState } from "react";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore } from "@/components/BookCover";
 import { QueueBookSheet, type QueueRec } from "@/components/QueueMobileList";
-import SortPicker from "@/components/SortPicker";
 import { useRowLimit, ShowMoreBar } from "@/components/ShowMore";
 import type { BookKind } from "@/lib/types";
 import { seriesSortValue, type SeriesGroup, type SeriesSortField } from "@/lib/series-queue";
@@ -19,7 +18,7 @@ import { seriesSortValue, type SeriesGroup, type SeriesSortField } from "@/lib/s
  * Presentation only: grouping, filtering and sorting stay in the caller.
  */
 
-const SORT_LABEL: Record<SeriesSortField, string> = {
+export const SERIES_SORT_LABEL: Record<SeriesSortField, string> = {
   mood: "Mood",
   avg: "Avg pred WA",
   best: "Best pred WA",
@@ -34,19 +33,15 @@ function fmtWords(w: number | null): string | null {
 
 export function SeriesQueueList<R extends QueueRec, I extends { rec: R }>({
   groups,
-  hasMoods,
   sortField,
   sortDir,
-  onSetSort,
   kind = "fiction",
   interval,
   renderPanel,
 }: {
   groups: SeriesGroup<I>[];
-  hasMoods: boolean;
   sortField: SeriesSortField;
   sortDir: "asc" | "desc";
-  onSetSort: (next: { key: SeriesSortField; dir: "asc" | "desc" }) => void;
   kind?: BookKind;
   interval?: (item: I) => string | null;
   renderPanel: (item: I, close: () => void) => React.ReactNode;
@@ -54,18 +49,10 @@ export function SeriesQueueList<R extends QueueRec, I extends { rec: R }>({
   const [openSeries, setOpenSeries] = useState<string | null>(null);
   const [openBook, setOpenBook] = useState<I | null>(null);
   const { visible, ...limit } = useRowLimit(groups);
-  const fields: SeriesSortField[] = [...(hasMoods ? (["mood"] as const) : []), "avg", "best", "books", "words"];
   const showSortVal = sortField !== "avg";
 
   return (
     <div>
-      <SortPicker
-        overall={fields.map((f) => ({ key: f, label: SORT_LABEL[f] }))}
-        categories={[]}
-        value={{ key: sortField, dir: sortDir }}
-        onChange={(next) => onSetSort(next as { key: SeriesSortField; dir: "asc" | "desc" })}
-      />
-
       {openBook && (
         <QueueBookSheet kind={kind} item={openBook} interval={interval} onClose={() => setOpenBook(null)}>
           {renderPanel(openBook, () => setOpenBook(null))}
@@ -114,7 +101,7 @@ export function SeriesQueueList<R extends QueueRec, I extends { rec: R }>({
                     <span className="block text-sm font-semibold tabular-nums" style={{ color: v == null ? "var(--color-faint)" : "var(--color-sage)" }}>
                       {v == null ? "—" : sortField === "words" ? fmtWords(v)?.replace(" words", "") : sortField === "books" ? v : v.toFixed(2)}
                     </span>
-                    <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>{SORT_LABEL[sortField]}</span>
+                    <span className="block text-[11px]" style={{ color: "var(--color-faint)" }}>{SERIES_SORT_LABEL[sortField]}</span>
                   </span>
                 )}
                 <svg
