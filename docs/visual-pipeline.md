@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–12 and personal cards live. Row 13 verified locally at `cc952b0`. Next is row 14, Add a Book. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–12 and personal cards live. Rows 13–17 ready for release. Next is row 18. Owner authorized deployment every five rows. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -42,10 +42,10 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 11 | Taste Lab | 21 | High | Medium | [x] | [x] | [x] |
 | 12 | Chart consistency | 22 | High | High | [x] | [x] | [x] |
 | 13 | Tier List | 24 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 14 | Add a Book | 28 | Medium-high | Medium | [ ] | [ ] | [ ] |
-| 15 | Mood controls | 14 | Medium-high | Medium | [ ] | [ ] | [ ] |
-| 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [ ] | [ ] | [ ] |
-| 17 | Navigation and desktop widths | 26–27 | Medium-high | Medium | [ ] | [ ] | [ ] |
+| 14 | Add a Book | 28 | Medium-high | Medium | [x] | [ ] | [ ] |
+| 15 | Mood controls | 14 | Medium-high | Medium | [x] | [ ] | [ ] |
+| 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [x] | [ ] | [ ] |
+| 17 | Navigation and desktop widths | 26–27 | Medium-high | Medium | [x] | [ ] | [ ] |
 | 18 | Dark mode refinement | 2, 22 | High | Medium | [ ] | [ ] | [ ] |
 | 19 | Motion, language and feedback | 29–31 | Medium | Medium | [ ] | [ ] | [ ] |
 | 20 | Visual, accessibility and regression checks | 1–31 | Very high | Medium | [ ] | [ ] | [ ] |
@@ -336,4 +336,8 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-19 UTC · Row 13 (brief 24) · `cc952b0` local on `dev/visual-polish`. Larger covers, featured highest populated tier, sticky collapsible markers, compact jump controls and cover/title browsing. Optional PNG summarizes the leading title and total in each populated tier for the selected shelf and year. Existing share links and scoring unchanged.
   - Chromium showcase before and after at 320, 390 and 1366 px in both themes. Network calls for external covers blocked. Verified keyboard detail opening, collapse, jump and expand, sticky marker, 156 fiction books, 74 for 2025, download and 6 nonfiction books. No physical device test.
   - 246 tests, TypeScript, changed-file ESLint, constraint lint and showcase Webpack build with local fonts passed. Final PNG color token cleanup checked with TypeScript, lint and repeat browser download. No push or deployment for this row. Next is row 14.
+- 2026-12-19 UTC · Rows 14–17 · `94e1f23` local on `dev/visual-polish`. Sticky Add steps and save, collapsible rated categories, selectable mood tiles and actual movement counts, recorded history with source and gap filters, live-only summary, opt-in forecast reveal, desktop actions and page widths. Tier math and prediction calculations unchanged.
+  - Brief 20 described an opposite sign, but `db_write.log_delta` already records actual minus predicted. Retained that convention. Added existing nullable bounds and forecast author to the scoped API response. No range inferred. No schema writes.
+  - Disposable SQLite and Chromium at 390 and 1366 px in both themes, also 320 px. Checked header at 768–1366, required-score validation, drafts, both shelves' mood weights and reset, filtered history and component detail. Repeated Stats → search → compare → queue → return with filter → rank → restore → save → reveal at both widths. Background peer research disabled. Found and corrected a narrow history overflow. No physical device or paid prediction test.
+  - 248 frontend tests, 46 checkpoint assertions, TypeScript, constraint lint and showcase build with local fonts passed. First release batch includes local Tier List work from row 13.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
