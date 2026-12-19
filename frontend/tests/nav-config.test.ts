@@ -114,8 +114,8 @@ describe("navSections", () => {
     expect(runs.map((r) => r.items.map((i) => i.href))).toEqual([
       ["/tier-list", "/series", "/breakdowns"],
       ["/timeline", "/year-in-review", "/wrapped"],
-      // Genre Prediction spends tokens, so the read-only build drops it.
-      READONLY ? ["/analytics"] : ["/analytics", "/predict/genres"],
+      // Genre Prediction is Predict's Genres view now, not an Explore page.
+      ["/analytics"],
     ]);
   });
 

@@ -412,20 +412,22 @@ matching this request". Neither answered the question that comes first: **what s
 the request be.** Discover's generator saw the reader's titles (to avoid them) and their
 genre list (to copy spellings from) and **not one number about how they actually rate
 genres** — genre choice was whatever they typed. `genre_affinity.py` is that missing
-evidence, served by `POST /api/discover/genres` and driven from **`/predict/genres`
-(Genre Prediction)** — its own page under the Predict nav group, beside `/predict`
-(Book Prediction). See **Pages** for why they are separate pages.
+evidence, served by `POST /api/discover/genres` and driven from **Genre Prediction** —
+the Genres view of `/predict` (a Books / Genres switch under the title; it was its own
+page at `/predict/genres` until 2026-12-19, which now redirects to `/predict?view=genres`).
+See **Pages** for how the two came apart and back together.
 
-**Genre Prediction is fiction-only, and structurally so** — the page has no
-fiction/nonfiction toggle at all, so it can never promise a nonfiction answer. (Nonfiction
-has one `nonfiction_genre_weights` row and 6 rated books; there is no per-genre evidence to
-argue from, and an empty recommender is worse than none.) Two consequences of it being a
-separate page, both load-bearing:
+**Genre Prediction is fiction-only, and structurally so** — in the Genres view the Predict
+title names the Fiction shelf but offers no shelf choice (a one-option `KindTitle`), so it
+can never promise a nonfiction answer. (Nonfiction has one `nonfiction_genre_weights` row
+and 6 rated books; there is no per-genre evidence to argue from, and an empty recommender is
+worse than none.) Two consequences of it being a separate view, both load-bearing (they
+date from when it was a separate page, and still hold):
 
-- **Its state lives in the JOB PROVIDER** (`predict-jobs.GenreTabState`), not the page.
-  "Recommend → hand a request to Book Prediction → come back" is the normal path and is now
-  a real navigation, so page-local state would discard a recommendation it had just spent a
-  call to produce. The provider is mounted above the router in the root layout, which is the
+- **Its state lives in the JOB PROVIDER** (`predict-jobs.GenreTabState`), not the view.
+  "Recommend → hand a request to Books → come back" is the normal path, and flipping the
+  switch (or closing the Predict sheet) unmounts the Genres view, so component-local state
+  would discard a recommendation it had just spent a call to produce. The provider is mounted above the router in the root layout, which is the
   same reason `activeKind` lives there. It **is** mirrored to the tab snapshot (owner
   request, 2026-08-24), so a recommendation also survives a reload. Four rules keep that
   safe, and each is easy to undo by accident:
@@ -446,8 +448,9 @@ separate page, both load-bearing:
     bumping it would have discarded the in-flight runs of anyone mid-scoring at deploy.
 - **"Find books like this" hands off through the provider, not a query param.** It sets the
   fiction request, forces `activeKind` to fiction (landing on the nonfiction flow holding a
-  fiction request is a dead end), flags `requestFocusOnArrival`, then pushes `/predict`.
-  Book Prediction consumes that flag ONCE on mount and focuses the request box — without it
+  fiction request is a dead end), flags `requestFocusOnArrival`, then flips the switch to
+  Books (it pushed `/predict` while the two were separate pages). PredictClient consumes
+  that flag ONCE, when the Books view shows, and focuses the request box — without it
   the reader arrives at a box that filled itself silently, which reads as nothing having
   happened. A fiction run in flight disables the hand-off buttons **only**: asking for a
   recommendation is read-only and never conflicts with a run, but overwriting the request
@@ -902,7 +905,7 @@ IS a publish.** The git hooks in `scripts/hooks/` (activate per-clone with
 
 ## Pages (frontend/app/)
 
-Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `stats` ·
+Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `stats` ·
 `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights`
 (per-user weight overrides) · `welcome` (first-run tutorial) · `login` (hosted-app auth) ·
@@ -931,7 +934,14 @@ the reader's own ratings favour). They answer different questions at different c
 the book pass is daily, the genre pass occasional — and stacking them buried the request
 box. `Nav.activeItemHref` exists for this pair: Predict is the first group whose item hrefs
 NEST, and the old `startsWith` test lit up BOTH entries on `/predict/genres`. Longest match
-wins; the mobile list takes the resolved answer via `forceActive`.
+wins; the mobile list takes the resolved answer via `forceActive`. **Folded back
+(owner, 2026-12-19):** after Predict became a floating button (2026-12-09) Genre
+Prediction sat alone under Explore; it is now the Genres view of the Predict page and
+sheet, behind a Books / Genres `ViewModeButtons` switch. The switch shows one view at a
+time, so the request box is never buried under the genre card (the reason they were
+split). Its state still lives in the job provider, so a recommendation survives the
+switch and the sheet closing; "Find books like this" fills the fiction request box and
+flips to Books in place. `/predict/genres` redirects to `/predict?view=genres`.
 
 Nav lives in
 `components/Nav.tsx`; API calls in `lib/api.ts` (static-mode via

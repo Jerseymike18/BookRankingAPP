@@ -742,8 +742,7 @@ export function DesktopTopBar() {
 
 /** Routes where the floating buttons would be redundant or in the way: the add
  *  and predict flows themselves (their sheet or full page), the import flow,
- *  and the onboarding wizard. `/predict` is matched exactly so the buttons stay
- *  on /predict/genres. */
+ *  and the onboarding wizard. */
 const NO_FAB_PREFIXES = ["/add-book", "/import", "/welcome"];
 const NO_FAB_EXACT = ["/predict"];
 

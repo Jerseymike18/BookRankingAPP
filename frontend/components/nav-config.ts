@@ -49,16 +49,16 @@ const READING_ITEMS: NavItem[] = [
   ...(READONLY ? [] : [{ href: "/dnf", label: "Did Not Finish", short: "DNF", blurb: "Books you started and stopped" }]),
 ];
 
-// Book prediction is not a nav item: the floating Predict button opens it as a
-// sheet from any page (components/Nav.tsx PredictFab), like Add a Book.
+// Predict is not a nav item: the floating Predict button opens it as a sheet
+// from any page (components/Nav.tsx PredictFab), like Add a Book. Genre
+// Prediction is its Genres view (owner, 2026-12-19), not an Explore page.
 
-// Explore — eight pages, so its menu is sorted into three labelled runs:
+// Explore — seven pages, so its menu is sorted into three labelled runs:
 //   Your shelves — other ways to see the ranked books (each with its own
 //     in-page Fiction / Nonfiction toggle; Breakdowns = genre leaderboards,
 //     category champions, then vs now);
 //   Over time — the reading by year;
-//   Your taste — Taste Lab (patterns in the reader's own ratings) and Genre
-//     Prediction, which spends tokens and so is dropped on the read-only build.
+//   Your taste — Taste Lab (patterns in the reader's own ratings).
 const EXPLORE_ITEMS: NavItem[] = [
   { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F", section: "Your shelves" },
   { href: "/series", label: "Series", blurb: "Series ranked as a whole", section: "Your shelves" },
@@ -67,9 +67,6 @@ const EXPLORE_ITEMS: NavItem[] = [
   { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance", section: "Over time" },
   { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31", section: "Over time" },
   { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings", section: "Your taste" },
-  ...(READONLY
-    ? []
-    : [{ href: "/predict/genres", label: "Genre Prediction", short: "Genres", blurb: "Genres you'd likely enjoy", section: "Your taste" }]),
 ];
 
 // Community — public profiles; needs the live backend + auth.
@@ -126,7 +123,7 @@ export function navSections(items: NavItem[]): { label: string | null; items: Na
 
 /** Which item of a section the current path belongs to — LONGEST match wins.
  *
- *  Items can NEST (e.g. `/predict` and `/predict/genres`), and there a prefix
+ *  Items can NEST (as `/predict` and `/predict/genres` once did), and there a prefix
  *  test lights up BOTH. Returns the active item's href, or null when the path is
  *  outside this section. The `href + "/"` boundary also stops "/predictfoo"
  *  matching "/predict". */

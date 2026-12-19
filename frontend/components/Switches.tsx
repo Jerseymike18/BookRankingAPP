@@ -85,6 +85,16 @@ export function KindTitle({
   }, [open]);
 
   if (value == null || !onChange) return <Tag className={className} style={style}>{children}</Tag>;
+  // One shelf only (Predict's Genres view reads fiction alone): name it in the
+  // kicker as usual, but offer no choice.
+  if (options.length < 2) {
+    return (
+      <div className="kind-title">
+        <span className="kind-title-kicker">{KIND_LABEL[value]}</span>
+        <Tag className={className} style={style}>{children}</Tag>
+      </div>
+    );
+  }
   return (
     <div ref={root} className="kind-title">
       <span className="kind-title-kicker">{KIND_LABEL[value]}</span>

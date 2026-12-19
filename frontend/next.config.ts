@@ -94,6 +94,8 @@ const nextConfig: NextConfig = {
       { source: "/fiction/reading", destination: "/", permanent: false },
       { source: "/nonfiction/reading", destination: "/", permanent: false },
       { source: "/nonfiction/read-queue", destination: "/read-queue?type=nonfiction", permanent: false },
+      // Genre Prediction is Predict's Genres view now, not a page of its own.
+      { source: "/predict/genres", destination: "/predict?view=genres", permanent: false },
     ];
   },
 };

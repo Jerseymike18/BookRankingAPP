@@ -1,9 +1,10 @@
 "use client";
 
-/* Shared presentational primitives for the two Predict pages.
+/* Shared presentational primitives for Predict's two views (Books / Genres).
  *
  * These lived inside PredictClient until Predict became a heading over two
- * pages (book prediction / genre prediction). Both need the same card, button,
+ * pages (book prediction / genre prediction; folded back into one page with a
+ * view switch on 2026-12-19). Both need the same card, button,
  * banner and input treatments, and the alternative to a shared module is two
  * drifting copies of the same styles — which HARD CONSTRAINT 5 exists to
  * prevent. Nothing here is new: every value is an existing globals.css token.

@@ -208,15 +208,15 @@ clamped 0–10). Never add anything to a WA beside its components again.
   and `apply_cold_start_term` clips to them.
 - Guard: `test_cold_fold.py`.
 
-**Genre Prediction** (`genre_affinity.py`, `/predict/genres`, fiction only, read-only over
-the engine) [→ *Genre recommendation*]:
+**Genre Prediction** (`genre_affinity.py`, Predict's Genres view, fiction only, read-only
+over the engine) [→ *Genre recommendation*]:
 - Affinity is a **shrunk** mean with a band. That band is never presented as the served
   interval.
 - Surprise uses engine-produced forecast rows only. **Exclude the workbook backfill.**
 - Every figure in the response is copied from the evidence dict, never from model prose.
 - The LLM guards fail closed: drop picks outside `genre_weights`, and drop "types" that state
   a decimal.
-- Page state lives in the job provider, persisted under the same `STORAGE_KEY` as the runs
+- The view's state lives in the job provider, persisted under the same `STORAGE_KEY` as the runs
   (cleared on sign-out). `loading`/`error` are not persisted, and restored state is
   shape-checked.
 - Guard: `test_genre_affinity.py`.
@@ -322,10 +322,13 @@ the engine) [→ *Genre recommendation*]:
   - A predicted score never becomes a star, and missing means an empty rating.
   - The exact score goes in **private** Notes, never `My Review`.
   - Guard: `test_shelf_export.py`.
-- **Nav:** `activeItemHref` picks the longest match (Predict's hrefs nest).
+- **Nav:** `activeItemHref` picks the longest match (hrefs may nest).
 - **Predict is a floating button, not a tab** (owner, 2026-12-09): `PredictFab` sits
-  above the Add-a-Book "+" and opens `/predict` as a sheet (`app/@modal/(.)predict`);
-  Genre Prediction lives under Explore.
+  above the Add-a-Book "+" and opens `/predict` as a sheet (`app/@modal/(.)predict`).
+  **Genre Prediction is Predict's Genres view** (owner, 2026-12-19): a Books / Genres
+  `ViewModeButtons` switch under the title, not an Explore page; `/predict/genres`
+  redirects to `/predict?view=genres`. "Find books like this" fills the fiction request
+  box and flips back to Books in place.
 - **No sibling tabs:** a nav group with several pages (Books,
   Reading, Explore) opens a menu of its pages exactly like More — a bottom sheet on
   phones, a dropdown on desktop. No hub pages and no row of sibling-page tabs
@@ -333,7 +336,7 @@ the engine) [→ *Genre recommendation*]:
 
 ## Pages (frontend/app/)
 
-Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
+Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `queue` · `dnf` ·
 `stats` · `rankings` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
 `u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel, then "Across your ledger": one real figure from Rankings, Stats, To-Read, Series and Track Record, picked by `lib/home-glimpses.ts`). Stats has the year at a glance, the monthly strip and the year chart; Rankings has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`); the two share the Books tab. `tier-list`, `series` and

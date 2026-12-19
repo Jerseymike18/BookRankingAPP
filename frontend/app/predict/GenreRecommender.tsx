@@ -1,27 +1,26 @@
 "use client";
 
-import { useCallback } from "react";
-import { useRouter } from "next/navigation";
 import type { GenreEvidence, GenrePick, GenreSurprise } from "@/lib/types";
 import { recommendGenres, isCancelled } from "@/lib/api";
 import { usePredictJobs, isRunBusy } from "@/lib/predict-jobs";
 import type { GenreTabState } from "@/lib/predict-jobs";
 import { ProgressBar } from "@/components/ProgressBar";
-import { Card, SageButton, ErrorBox, InfoBox, inputStyle } from "../ui";
+import { Card, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    GENRE PREDICTION — "what should I read more of"
    ═══════════════════════════════════════════════════════════════════════════
-   The other half of Predict. Book prediction (/predict) answers "how much will
-   I like THIS book"; this answers the question that comes before it — which
-   KINDS of book are worth pointing that machinery at. Until this existed,
-   Discover's generator saw the reader's titles and their genre list and not one
-   number about how they actually rate genres, so the genre was whatever they
-   typed.
+   Predict's Genres view (the Books / Genres switch in PredictClient; it was its
+   own page at /predict/genres until 2026-12-19, which now redirects to
+   /predict?view=genres). Books answers "how much will I like THIS book"; this
+   answers the question that comes before it — which KINDS of book are worth
+   pointing that machinery at. Until this existed, Discover's generator saw the
+   reader's titles and their genre list and not one number about how they
+   actually rate genres, so the genre was whatever they typed.
 
-   Every pick hands its `discover_request` to the book-prediction page, so the
-   route from "read more Gothic" to actual scored books runs through the
-   pipeline that already exists — no second scoring path.
+   Every pick hands its `discover_request` to the Books view, so the route from
+   "read more Gothic" to actual scored books runs through the pipeline that
+   already exists — no second scoring path.
 
    The numbers rendered here come from `genre_affinity.genre_evidence` via the
    API payload, NEVER from the model's prose (see genre_affinity.py). The "types"
@@ -214,7 +213,7 @@ function GenreRecommender({
   handoffDisabled: boolean;
   state: GenreTabState;
   patch: (p: Partial<GenreTabState>) => void;
-  /** Hands a ready-made request to the Books tab and takes the reader there. */
+  /** Hands a ready-made request to the Books view and switches to it. */
   onUseRequest: (request: string) => void;
 }) {
   const { focus, loading, error, result, showEvidence, interrupted } = state;
@@ -236,11 +235,11 @@ function GenreRecommender({
   }
 
   return (
-    <Card>
-      <h2 className="font-display font-semibold text-base mb-1" style={{ color: "var(--color-ink)" }}>
-        What should I read more of?
-      </h2>
-      <p className="text-xs mb-4" style={{ color: "var(--color-muted)" }}>
+    // The same card as the Books view's request box, so flipping the switch
+    // swaps what is asked, not the look of the page.
+    <Card className="predict-request mx-auto max-w-3xl">
+      <h2 className="section-title text-center">What should you read more of?</h2>
+      <p className="text-sm text-center mt-2 mb-4 text-(--color-muted)">
         Reads your <strong>fiction</strong> ratings — how each genre actually scores, how
         thin the evidence is, and where the engine has been wrong about you — and argues
         for a few. One cheap call; nothing is saved.
@@ -338,7 +337,7 @@ function GenreRecommender({
 
           {handoffDisabled && (
             <p className="text-xs" style={{ color: "var(--color-faint)" }}>
-              A scoring run is in flight on the Books tab — finish or stop it before
+              A fiction run is in flight under Books — finish or stop it before
               sending it a new request.
             </p>
           )}
@@ -378,55 +377,29 @@ function GenreRecommender({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   ROOT PAGE COMPONENT
+   THE GENRES VIEW
    ═══════════════════════════════════════════════════════════════════════════ */
 
-export default function GenrePredictClient() {
+/** Predict's Genres view. `onUseRequest` is PredictClient's hand-off: it puts
+ *  the request in the FICTION request box (genre evidence reads the fiction
+ *  library, so a nonfiction landing would be a dead end), flips the switch back
+ *  to Books and focuses the box, so the reader never meets a request that
+ *  filled itself silently. */
+export default function GenreRecommenderView({
+  onUseRequest,
+}: {
+  onUseRequest: (request: string) => void;
+}) {
   const jobs = usePredictJobs();
-  const router = useRouter();
-
-  /** "Find books like this" — the hand-off to book prediction.
-   *
-   *  The request goes through the job provider rather than a query param
-   *  because the provider is mounted above the router in the root layout, which
-   *  is the whole reason a Predict run survives navigation; a request set here
-   *  is simply there when the other page mounts. `pendingRequestFocus` is what
-   *  stops the reader landing on a silently pre-filled box — the book page
-   *  consumes it once and puts the cursor in the request.
-   *
-   *  Genre prediction reads the FICTION library, so this forces the kind too:
-   *  landing on the nonfiction flow holding a fiction request is a dead end. */
-  const useGenreRequest = useCallback(
-    (request: string) => {
-      jobs.setRequest("fiction", request);
-      jobs.setActiveKind("fiction");
-      jobs.requestFocusOnArrival();
-      router.push("/predict");
-    },
-    [jobs, router],
-  );
-
   return (
-    <div>
-      {/* Page header */}
-      <div className="mb-6">
-        <h1
-          className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Genre Prediction
-        </h1>
-      </div>
-
-      <GenreRecommender
-        // A fiction scoring run in flight would have its request overwritten by
-        // the hand-off, so that button blocks. Asking for a recommendation is
-        // read-only and never conflicts, so it does not.
-        handoffDisabled={isRunBusy(jobs.runs.fiction)}
-        state={jobs.genreTab}
-        patch={jobs.patchGenreTab}
-        onUseRequest={useGenreRequest}
-      />
-    </div>
+    <GenreRecommender
+      // A fiction scoring run in flight would have its request overwritten by
+      // the hand-off, so that button blocks. Asking for a recommendation is
+      // read-only and never conflicts, so it does not.
+      handoffDisabled={isRunBusy(jobs.runs.fiction)}
+      state={jobs.genreTab}
+      patch={jobs.patchGenreTab}
+      onUseRequest={onUseRequest}
+    />
   );
 }

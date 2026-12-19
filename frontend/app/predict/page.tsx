@@ -7,7 +7,12 @@ import { READONLY } from "@/lib/readonly";
 
 export const dynamic = "force-dynamic";
 
-export default async function PredictPage() {
+export default async function PredictPage({
+  searchParams,
+}: {
+  // ?view=genres opens the Genres view (/predict/genres redirects here with it).
+  searchParams: Promise<{ view?: string }>;
+}) {
   const token = await getServerAccessToken();
   // Predict spends Anthropic tokens and writes recommendations — not available
   // on a read-only public deploy.
@@ -25,6 +30,7 @@ export default async function PredictPage() {
       // Title / author / WA only — for "where it would land" on a result card.
       library={data.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}
       initialKind={await openingShelf(data.books.length, nfData.books.length)}
+      initialView={(await searchParams).view === "genres" ? "genres" : "books"}
       shelfCounts={{ fiction: data.books.length, nonfiction: nfData.books.length }}
     />
   );

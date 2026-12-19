@@ -4,7 +4,7 @@ import { reducedMotion } from "@/lib/appearance";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
 import { watchScore } from "@/lib/prediction-trace";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import CountUp from "@/components/CountUp";
 import { LandingLadder } from "@/components/LandingLadder";
 import Link from "next/link";
@@ -15,7 +15,8 @@ import type { BookStanding } from "@/lib/api";
 import { Card, StopButton, SageButton, ErrorBox, InfoBox, inputStyle } from "./ui";
 import { PredictNotifyToggle, PredictNotifyPrompt } from "@/components/PredictJobStatus";
 import { ProgressBar } from "@/components/ProgressBar";
-import { KindTitle } from "@/components/Switches";
+import { KindTitle, ViewModeButtons } from "@/components/Switches";
+import GenreRecommenderView from "./GenreRecommender";
 import Glyph from "@/components/Glyph";
 import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
@@ -144,9 +145,9 @@ function PredictFlow({
   requestBoxRef,
 }: {
   config: PredictFlowConfig;
-  /** Owned by PredictClient. The Genres tab fills this box and focuses it after
-   *  switching tabs, so the ref has to outlive this component's remounts (the
-   *  fiction/nonfiction toggle remounts it via `key`). */
+  /** Owned by PredictClient. The Genres view fills this box and focuses it after
+   *  switching back to Books, so the ref has to outlive this component's remounts
+   *  (the fiction/nonfiction toggle and the Books / Genres switch remount it). */
   requestBoxRef?: React.RefObject<HTMLTextAreaElement | null>;
 }) {
   const { kind, categoryOrder } = config;
@@ -1196,15 +1197,29 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
    ROOT PAGE COMPONENT
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/** Predict's two views: a book (or series, or recommendations) scored against
+ *  your ratings, and which genres your ratings favour. One page, one switch —
+ *  Genres was its own page under Explore until the owner folded it back in
+ *  (2026-12-19); /predict/genres redirects to /predict?view=genres. */
+export type PredictView = "books" | "genres";
+const PREDICT_VIEWS = [
+  { id: "books", label: "Books" },
+  { id: "genres", label: "Genres" },
+] as const satisfies readonly { id: PredictView; label: string }[];
+
 export default function PredictClient({
   categoryOrder,
   nonfictionCategoryOrder,
   library = [],
   initialKind = "fiction",
+  initialView = "books",
   shelfCounts,
 }: {
   categoryOrder: string[];
   nonfictionCategoryOrder: string[];
+  /** Which view opens: Books unless the URL asked for ?view=genres. Local, not
+   *  in the job provider — every fresh open of Predict should land on Books. */
+  initialView?: PredictView;
   /** The shelf read most — the page opens on it unless a kind was already chosen. */
   initialKind?: BookKind;
   /** Books read per shelf, for the title menu. */
@@ -1224,43 +1239,75 @@ export default function PredictClient({
     [nonfictionCategoryOrder],
   );
 
-  // Arriving from genre prediction with a request already filled in. The ref is
-  // held here rather than in PredictFlow because the kind toggle remounts that
-  // component via `key`, and consumed once so a later visit is left alone.
+  const [view, setView] = useState<PredictView>(initialView);
+
+  // Arriving with a request already filled in — from the Genres view's "Find
+  // books like this", or from another page's hand-off (lib/predict-handoff). The
+  // ref is held here rather than in PredictFlow because the kind toggle and the
+  // view switch both remount that component, and the flag is consumed once (and
+  // only once the Books view is showing) so a later visit is left alone.
   const requestBoxRef = useRef<HTMLTextAreaElement>(null);
-  const { consumeArrivalFocus } = jobs;
+  const { consumeArrivalFocus, setRequest, requestFocusOnArrival } = jobs;
   useEffect(() => {
-    if (!consumeArrivalFocus()) return;
+    if (view !== "books" || !consumeArrivalFocus()) return;
     requestBoxRef.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     requestBoxRef.current?.focus({ preventScroll: true });
-  }, [consumeArrivalFocus]);
+  }, [consumeArrivalFocus, view]);
+
+  /** "Find books like this" on a genre pick. Genre evidence reads the FICTION
+   *  library, so this forces the kind too: landing on the nonfiction flow
+   *  holding a fiction request is a dead end. */
+  const handOffGenreRequest = useCallback(
+    (request: string) => {
+      setRequest("fiction", request);
+      setKind("fiction");
+      requestFocusOnArrival();
+      setView("books");
+    },
+    [setRequest, setKind, requestFocusOnArrival],
+  );
 
   return (
     <div>
-      {/* Page header */}
-      <div className="mb-6 mx-auto max-w-3xl">
+      {/* Page header. Genres reads fiction alone, so there the title names the
+          shelf but offers no choice (a one-option KindTitle). */}
+      <div className="mb-4 mx-auto max-w-3xl">
         <KindTitle
           className="font-display text-3xl font-bold leading-tight"
           style={{ color: "var(--color-ink)" }}
-          value={kind}
+          value={view === "genres" ? "fiction" : kind}
           onChange={(k) => setKind(k as BookKind)}
+          options={view === "genres" ? ["fiction"] : ["fiction", "nonfiction"]}
           counts={shelfCounts}
         >
           Predict
         </KindTitle>
       </div>
+      <ViewModeButtons
+        modes={PREDICT_VIEWS}
+        value={view}
+        onChange={setView}
+        ariaLabel="Predict"
+        className="mb-6 mx-auto max-w-3xl"
+      />
 
-      {/* key={kind} remounts the flow when the toggle flips. The two kinds' RUNS
-          can no longer leak into each other regardless (the provider keys them
-          separately), but this still resets the view-local card open/closed
-          state, which should not carry across the toggle. */}
-      <LibraryContext.Provider value={library}>
-        <PredictFlow
-          key={kind}
-          config={kind === "fiction" ? fictionConfig : nonfictionConfig}
-          requestBoxRef={requestBoxRef}
-        />
-      </LibraryContext.Provider>
+      {view === "genres" ? (
+        // Its state lives in the job provider, so a recommendation (or one
+        // still being written) survives flipping to Books and back.
+        <GenreRecommenderView onUseRequest={handOffGenreRequest} />
+      ) : (
+        // key={kind} remounts the flow when the toggle flips. The two kinds' RUNS
+        // can no longer leak into each other regardless (the provider keys them
+        // separately), but this still resets the view-local card open/closed
+        // state, which should not carry across the toggle.
+        <LibraryContext.Provider value={library}>
+          <PredictFlow
+            key={kind}
+            config={kind === "fiction" ? fictionConfig : nonfictionConfig}
+            requestBoxRef={requestBoxRef}
+          />
+        </LibraryContext.Provider>
+      )}
     </div>
   );
 }

@@ -266,13 +266,14 @@ export function queueRepredictKey(kind: BookKind, title: string): string {
   return `${kind}:${title}`;
 }
 
-/** Everything the genre-prediction page remembers.
+/** Everything Predict's Genres view remembers.
  *
  *  Held in this provider, which is mounted ABOVE the router in the root layout —
  *  the same reason `activeKind` lives here. "Recommend genres → hand a request
- *  to book prediction → come back" is the normal path, and that is a real
- *  navigation now that the two are separate pages, so page-local state would
- *  discard a recommendation it had just spent a call to produce.
+ *  to Books → come back" is the normal path, and flipping the view switch
+ *  unmounts the Genres view (as does closing the Predict sheet), so
+ *  component-local state would discard a recommendation it had just spent a
+ *  call to produce.
  *
  *  It IS mirrored to the tab snapshot, so a recommendation survives a reload as
  *  well as a navigation. Two consequences that are easy to get wrong:
@@ -332,13 +333,15 @@ interface PredictJobsValue {
   notice: PredictNotice | null;
   dismissNotice: () => void;
   setRequest: (kind: BookKind, request: string) => void;
-  /** Genre-prediction page state — survives navigating to book prediction and
-   *  back. See GenreTabState. */
+  /** Predict's Genres view state — survives flipping to Books and back, and
+   *  closing the sheet. See GenreTabState. */
   genreTab: GenreTabState;
   patchGenreTab: (p: Partial<GenreTabState>) => void;
-  /** Set by the genre page just before it pushes to /predict, consumed once by
-   *  the book page on mount. Without it the reader arrives at a request box
-   *  that filled itself silently, which reads as nothing having happened. */
+  /** Set just before a hand-off fills the fiction request box (the Genres
+   *  view's "Find books like this", lib/predict-handoff), consumed once by
+   *  PredictClient when the Books view shows. Without it the reader arrives at
+   *  a request box that filled itself silently, which reads as nothing having
+   *  happened. */
   requestFocusOnArrival: () => void;
   consumeArrivalFocus: () => boolean;
   dismissInterrupted: (kind: BookKind) => void;
