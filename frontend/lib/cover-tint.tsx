@@ -1,9 +1,6 @@
 "use client";
 
-/* Cover backdrops. Since 2026-12-14 (owner) the wash behind a book is a faded,
- * softly blurred image of its own cover (CoverTintWash); useCoverTint, the
- * sampled colour, remains for anything that needs a single colour.
- * Cover-colour tinting (owner-approved 2026-11-29). Samples a cover's dominant
+/* Cover-colour tinting (owner-approved 2026-11-29). Samples a cover's dominant
  * colour in the browser (Open Library / archive.org / Apple covers are served
  * with Access-Control-Allow-Origin: *) and hands it back as an rgb() string
  * for a gentle wash behind the book, mixed into the theme's own surface so it
@@ -75,38 +72,19 @@ export function useCoverTint(title: string, author: string): string | null {
   return plain ? null : tint;
 }
 
-/** The cover's image URL once known (null until then, or with plain covers). */
-export function useCoverUrl(title: string, author: string): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-  const plain = useSetting("covers") === "plain";
-  useEffect(() => {
-    if (plain) return;
-    let live = true;
-    const stop = watchCover(title, author, (u) => { if (live) setUrl(u ?? null); });
-    return () => { live = false; stop(); };
-  }, [title, author, plain]);
-  return plain ? null : url;
-}
-
 /** An absolutely-positioned wash for a card (put it first inside a
  *  `relative overflow-hidden` parent): the cover's colour fading out
  *  left-to-right across the row, mixed into the card surface so it works in
- *  both themes. With `image`, it is instead the book's own cover, softly
- *  blurred and fading out — only for near-cover-shaped cards (the top-3
- *  podium, owner 2026-12-14); on a wide row an image is a cropped or smeared
- *  slice, so rows keep the colour. Strength is the --tint-row token. */
-export function CoverTintWash({ image = false, ...rest }: {
+ *  both themes. Strength is the --tint-row token. The top-3 podium has none
+ *  (owner, 2026-12-19). */
+export function CoverTintWash({ title, author, under = false, fade = "right" }: {
   title: string;
   author: string;
+  /** Paint beneath the card's content (parent: `relative isolate`) instead of
+   *  lifting the next sibling over it — for cards with several children. */
   under?: boolean;
+  /** Which way the colour fades out. */
   fade?: "right" | "down";
-  image?: boolean;
-}) {
-  return image ? <CoverArtWash {...rest} /> : <CoverColourWash {...rest} />;
-}
-
-function CoverColourWash({ title, author, under = false, fade = "right" }: {
-  title: string; author: string; under?: boolean; fade?: "right" | "down";
 }) {
   const tint = useCoverTint(title, author);
   return (
@@ -120,37 +98,5 @@ function CoverColourWash({ title, author, under = false, fade = "right" }: {
         opacity: tint ? 1 : 0,
       }}
     />
-  );
-}
-
-function CoverArtWash({ title, author, under = false, fade = "right" }: {
-  title: string;
-  author: string;
-  /** Paint beneath the card's content (parent: `relative isolate`) instead of
-   *  lifting the next sibling over it — for cards with several children. */
-  under?: boolean;
-  /** Which way the image fades out. */
-  fade?: "right" | "down";
-}) {
-  const url = useCoverUrl(title, author);
-  const [loaded, setLoaded] = useState<string | null>(null);
-  useEffect(() => {
-    if (!url) return;
-    let live = true;
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => { if (live) setLoaded(url); };
-    img.src = url;
-    return () => { live = false; };
-  }, [url]);
-  const shown = url && loaded === url;
-  return (
-    <span
-      aria-hidden="true"
-      className={`cover-tint-wash cover-art-wash is-${fade}${under ? " is-under" : ""}`}
-      style={{ opacity: shown ? 1 : 0 }}
-    >
-      {shown && <span className="cover-art-wash-img" style={{ backgroundImage: `url("${url}")` }} />}
-    </span>
   );
 }

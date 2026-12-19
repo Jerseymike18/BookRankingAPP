@@ -488,21 +488,6 @@ select:not([multiple]):not([size]) {
 .cover-tint-wash { position: absolute; inset: 0; pointer-events: none; transition: opacity 400ms ease; }
 .cover-tint-wash + * { position: relative; }
 .cover-tint-wash.is-under { z-index: -1; }
-/* The faded cover backdrop (owner, 2026-12-14): the book's own cover, blurred
-   a little, at the --tint-row strength (Appearance's cover-tint setting and
-   plain covers still govern it), fading out across the card. */
-.cover-art-wash { overflow: hidden; }
-.cover-art-wash.is-right { -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.7) 50%, transparent 100%); }
-.cover-art-wash.is-down  { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.8) 65%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.8) 65%, transparent 100%); }
-/* The WHOLE cover squeezed to the card (never a zoomed-in crop, which on a wide
-   row showed just a word of the title), softly blurred — stretched that wide,
-   lettering is already unreadable — so the artwork's shapes and colours show. */
-.cover-art-wash-img {
-  position: absolute; inset: -6px;
-  background-size: 100% 100%; background-position: center;
-  filter: blur(3px) saturate(1.3);
-  opacity: min(1, calc(var(--tint-row) * 2.6));
-}
 /* The sheet hero bleeds to the sheet's edges so the tint fills its top. */
 .detail-hero-tinted {
   margin: -0.5rem -1rem 0.75rem; padding: 1rem 1rem 1.25rem;
@@ -1585,10 +1570,6 @@ select:not([multiple]):not([size]) {
   border-radius: 0.75rem;
   padding: 0.5rem 0.25rem 0.5rem;
   transition: transform 150ms ease-out;
-  /* Its cover's faded backdrop paints underneath (CoverTintWash). */
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
 }
 .podium-place:hover { transform: translateY(-2px); }
 .podium-place:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
@@ -1602,7 +1583,7 @@ select:not([multiple]):not([size]) {
 .podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
 /* The #1 is the one exceptional thing on a podium: a gold keyline round its
    cover (direction A keeps gold for S+, the #1 and records). Its place number
-   stays ink — it sits on the faded cover image, where gold ink drops under 3:1. */
+   stays ink. */
 .podium-place.is-first .podium-cover .book-cover {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-gold), var(--shadow-card-hover);
 }
