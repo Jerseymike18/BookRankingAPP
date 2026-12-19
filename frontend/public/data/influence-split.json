@@ -43,7 +43,7 @@
     "n_cached": 494,
     "n_known_author": 30,
     "n_measured": 150,
-    "n_predictions": 594,
+    "n_predictions": 593,
     "passthrough": {
       "bump": 0.5,
       "known_author": 0.97,
