@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Row 09, Comparisons, verified locally at `6a0be98`. Next is row 10, Rankings and browsing modes. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Row 09, Comparisons, verified locally at `6a0be98`. Row 10, Rankings and browsing modes, verified locally at `b130eea`. Next is row 11, Taste Lab. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -38,7 +38,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 07 | Book detail consolidation | 18 | High | Medium | [x] | [x] | [x] |
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [x] | [ ] | [ ] |
 | 09 | Comparisons | 19 | High | Medium | [x] | [ ] | [ ] |
-| 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
+| 10 | Rankings and browsing modes | 11–12 | High | High | [x] | [ ] | [ ] |
 | 11 | Taste Lab | 21 | High | Medium | [ ] | [ ] | [ ] |
 | 12 | Chart consistency | 22 | High | High | [ ] | [ ] | [ ] |
 | 13 | Tier List | 24 | Medium-high | Medium | [ ] | [ ] | [ ] |
@@ -318,4 +318,7 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-19 UTC · Row 09 (brief 19) · `6a0be98` on local `dev/visual-polish`. Aligned scores, sticky titles, mirrored category bars, expandable numerical tables and shared interval graphic. Personal and showcase checks passed for predicted and rated comparisons. No push or deployment.
   - Differences below 0.10 get restrained styling only. Existing even threshold, category counts and score calculations remain unchanged. Both ranges must exist for the graphic. Personal Jade Legacy vs War and Remembrance showed a 0.01 WA near tie and a different mood leader. Showcase showed a 0.33 WA gap. Checked overlap, personal queue controls without writes, keyboard expansion, sticky labels, return, no-match search and focus after picking the last rated book.
   - 243 tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in both themes plus 320 px with large text. Fixed dark summary contrast. External page lookups unavailable, fallback covers exercised. No physical device checks. Next is row 10.
+- 2026-12-19 UTC · Row 10 (briefs 11–12) · `b130eea` local on `dev/visual-polish`. Remembered List, Grid and Table views, collapsible top three, shared sorting and author filtering. Corrected Delta Log labels in `22cd86a` after checking the writer and all 153 local entries. Actual minus predicted, no data changes. No push or deployment.
+  - List starts at rank four only when featuring three books. Grid and Table always include the leaders. Table offers two component selectors and a sticky title column. Only personal fiction shows logged differences and forecast sources. Read-only views omit the column. All-time shortcuts reset filters and sorting while retaining the display preference.
+  - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in light and dark plus 320 px with large text. Personal and showcase checks covered collapse, details in each mode, reversing WA order, author podium, reload, reset, Epic Fantasy in 2026 and Plot sorting. External page lookup blocked, fallback covers exercised. No physical device checks. Next is row 11, Taste Lab.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
