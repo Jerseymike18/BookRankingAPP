@@ -186,7 +186,7 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
                 border: "1px solid var(--color-rule)",
               }}
             >
-              {repredicting ? "Re-predicting…" : "Re-predict"}
+              {repredicting ? "Refreshing…" : "Refresh prediction"}
             </button>
           ))}
 

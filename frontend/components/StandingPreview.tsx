@@ -58,7 +58,7 @@ export function StandingPreview({
       <span className="wa-badge" style={tierCircleStyle(preview)}>{preview.wa.toFixed(2)}</span>
       <div className="min-w-0">
         <p className="text-sm" style={{ color: "var(--color-ink)" }}>
-          {partial ? "WA so far" : "WA"} · would rank #{preview.rank} of {preview.of}
+          {partial ? "Score so far" : "Score"} · would rank #{preview.rank} of {preview.of}
           {preview.tier ? ` · ${preview.tier} tier` : ""}
         </p>
         {!partial && (preview.above || preview.below) && (

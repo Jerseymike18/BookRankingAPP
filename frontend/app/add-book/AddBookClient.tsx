@@ -48,14 +48,14 @@ function RepredictPanel({ report }: { report: RepredictReport }) {
       style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}
     >
       <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>
-        Baseline re-prediction
+        {nothing ? "No recommendations changed" : "Updated recommendations"}
       </div>
       <div className="text-xs mb-2" style={{ color: "var(--color-muted)" }}>
         {t.author_is_new ? `Establishing ${t.author} (first data point) ` : `${t.author ?? "This author"} `}
         {nothing
           ? "moved no unread books."
-          : `re-predicted ${affected.length} unread book${affected.length === 1 ? "" : "s"}`}
-        {!nothing && report.cohort_mean_d_wa != null ? ` · mean ΔWA ${fmtDelta(report.cohort_mean_d_wa)}` : ""}
+          : `refreshed predictions for ${affected.length} unread book${affected.length === 1 ? "" : "s"}`}
+        {!nothing && report.cohort_mean_d_wa != null ? ` · mean score change ${fmtDelta(report.cohort_mean_d_wa)}` : ""}
       </div>
       {!nothing && (
         <ul className="space-y-1">
@@ -745,7 +745,7 @@ export default function AddBookClient({
                 style={{ background: "var(--color-sage-light)", border: "1px solid var(--color-sage)" }}>
                 {lookupResult.source === "prediction" && (
                   <p className="text-xs font-semibold mb-2" style={{ color: "var(--color-sage)" }}>
-                    ★ From your existing prediction — no LLM call
+                    ★ From your existing prediction — no new AI research
                   </p>
                 )}
                 <div className="flex items-start gap-3 mb-2">
@@ -864,7 +864,7 @@ export default function AddBookClient({
       {saveSuccess && (
         <div className="rounded-lg px-4 py-3 text-sm mb-4" role="status"
           style={tierNoticeStyle(savedStanding)}>
-          {saveSuccess}
+          <span aria-hidden="true" style={{ color: "var(--color-sage)" }}>✓</span> {saveSuccess}
         </div>
       )}
       {saveSuccess && savedStanding && savedBook?.kind === "fiction" && (
@@ -879,7 +879,7 @@ export default function AddBookClient({
           {/* The backend reports only pending/done for this pass — no partial
               count exists to drive a percentage, so the bar is indeterminate. */}
           <ProgressBar
-            label="Re-predicting related unread books…"
+            label="Updating related recommendations…"
             hint="Your book is already saved — this runs in the background and reports below."
           />
         </div>

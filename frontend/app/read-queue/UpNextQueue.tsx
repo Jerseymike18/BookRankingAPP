@@ -33,10 +33,10 @@ function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
     >
       <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
         <span>
-          Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong>
+          Predicted score: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong>
           {rec.wa_low != null && rec.wa_high != null && (
             <span style={{ color: "var(--color-faint)" }}>
-              {" "}· 80% likely {rec.wa_low.toFixed(2)}–{rec.wa_high.toFixed(2)}
+              {" "}· 80% prediction range {rec.wa_low.toFixed(2)}–{rec.wa_high.toFixed(2)}
               {rec.interval_label ? ` (${rec.interval_label})` : ""}
               {/* The payload has always carried this and this page never showed it,
                   so a band calibrated against a superseded engine read here as if
@@ -47,7 +47,7 @@ function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
           )}
         </span>
         <span>
-          Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong>
+          Expected ranking: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong>
         </span>
         <span className="genre-chip">{rec.genre}</span>
         {rec.words && (
@@ -79,13 +79,13 @@ function NonfictionQueueExpandedPanel({ rec }: { rec: NonfictionRecommendation }
     <div className="px-5 py-4 space-y-4" style={{ background: "var(--color-surface-2)", borderTop: "1px solid var(--color-rule)" }}>
       <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--color-muted)" }}>
         {rec.wa != null && (
-          <span>Predicted WA: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong></span>
+          <span>Predicted score: <strong style={{ color: "var(--color-ink)" }}>{rec.wa.toFixed(2)}</strong></span>
         )}
         {formatInterval(rec) && (
           <span>Range: <strong style={{ color: "var(--color-ink)" }}>{formatInterval(rec)}</strong></span>
         )}
         {rec.predicted_rank != null && (
-          <span>Predicted rank: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
+          <span>Expected ranking: <strong style={{ color: "var(--color-ink)" }}>#{rec.predicted_rank}</strong></span>
         )}
         <span className="genre-chip">{rec.genre}</span>
         {rec.words && (

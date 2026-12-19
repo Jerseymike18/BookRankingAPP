@@ -324,7 +324,7 @@ function RecExpandedPanel({
                 color: repredicting ? "var(--color-sage)" : "var(--color-muted)",
               }}
             >
-              {repredicting ? "Re-predicting…" : "Re-predict"}
+              {repredicting ? "Refreshing…" : "Refresh prediction"}
             </button>
           )}
 

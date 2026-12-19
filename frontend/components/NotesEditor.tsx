@@ -13,6 +13,12 @@ export const NOTE_MAX_CHARS = 10_000;
  * read's note moves into its history when a reread is logged (ReadHistory).
  */
 export default function NotesEditor({ kind, title }: { kind: BookKind; title: string }) {
+  return <BookNotes key={kind + ":" + title} kind={kind} title={title} />;
+}
+
+function BookNotes({ kind, title }: { kind: BookKind; title: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);   // null = loading
   const [text, setText] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -22,11 +28,20 @@ export default function NotesEditor({ kind, title }: { kind: BookKind; title: st
     let live = true;
     fetchNotes(kind, title)
       .then((n) => { if (live) { setSaved(n.note ?? ""); setText(n.note ?? ""); } })
-      .catch(() => { if (live) { setSaved(""); setText(""); } });
+      .catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
-  }, [kind, title]);
+  }, [kind, title, attempt]);
 
-  if (saved === null) return null;
+  if (loadFailed) return (
+    <div role="alert" className="px-4 py-2 text-sm" style={{ color: "var(--color-warning)" }}>
+      Couldn’t load your notes.{" "}
+      <button type="button" className="underline min-h-11" onClick={() => {
+        setLoadFailed(false);
+        setAttempt(attempt + 1);
+      }}>Retry</button>
+    </div>
+  );
+  if (saved === null) return <div role="status" className="p-4 text-sm">Loading notes…</div>;
   const dirty = text.trim() !== saved.trim();
 
   const save = async () => {
@@ -51,7 +66,8 @@ export default function NotesEditor({ kind, title }: { kind: BookKind; title: st
       </div>
       <textarea
         value={text}
-        onChange={(e) => { setText(e.target.value.slice(0, NOTE_MAX_CHARS)); setState("idle"); }}
+        readOnly={state === "saving"}
+        onChange={(e) => { setText(e.target.value.slice(0, NOTE_MAX_CHARS)); setState("idle"); setError(null); }}
         placeholder="What stayed with you, what didn't…"
         aria-label={`Notes on ${title}`}
         rows={Math.min(12, Math.max(3, text.split("\n").length + 1))}
@@ -82,7 +98,7 @@ export default function NotesEditor({ kind, title }: { kind: BookKind; title: st
           </>
         )}
         {!dirty && state === "saved" && (
-          <span className="text-xs" style={{ color: "var(--color-sage)" }} role="status">Saved</span>
+          <span className="text-xs" style={{ color: "var(--color-sage)" }} role="status">✓ Saved</span>
         )}
         {error && <span className="text-xs" style={{ color: "var(--color-danger)" }} role="alert">{error}</span>}
       </div>

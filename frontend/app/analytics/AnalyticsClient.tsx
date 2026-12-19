@@ -589,7 +589,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
           qualities that most reliably separate your favorites from the rest.
         </Caption>
         {enoughForCorr ? (
-          <Panel label="Component correlation with WA">
+          <Panel label="What drives your ratings">
             <HBarRanking rows={fingerprint.map((r) => ({ label: componentLabel(r.comp.name), value: r.r }))} color="var(--color-sage)" format={f2} />
           </Panel>
         ) : (

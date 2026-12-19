@@ -1,3 +1,4 @@
+import OfflineNotice from "@/components/OfflineNotice";
 import PageCards from "@/components/PageCards";
 import type { Metadata, Viewport } from "next";
 import { Lora, Inter } from "next/font/google";
@@ -106,6 +107,7 @@ export default function RootLayout({
           <DesktopTopBar />
           <MobileTopBar />
           <LedgerMain>
+            <OfflineNotice />
             <PageCards>{children}</PageCards>
           </LedgerMain>
           <TabBar />

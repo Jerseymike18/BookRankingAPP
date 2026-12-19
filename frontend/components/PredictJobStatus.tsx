@@ -48,7 +48,7 @@ function busyLabel(r: PredictRunState): string | null {
     return `Saving ${r.saveProgress.done}/${r.saveProgress.total}`;
   }
   if (r.refining.length > 0) return `Grounding ${r.refining.length}`;
-  if (r.repredicting.length > 0) return `Re-predicting ${r.repredicting.length}`;
+  if (r.repredicting.length > 0) return `Refreshing predictions for ${r.repredicting.length}`;
   if (isRunBusy(r)) return "Working";
   return null;
 }
@@ -85,7 +85,7 @@ export function PredictJobPill() {
   if (jobCount > 1) {
     text = `${jobCount} predictions running…`;
   } else if (onlyRepredicts) {
-    text = `Re-predicting ${repredicting[0].title}…`;
+    text = `Refreshing predictions for ${repredicting[0].title}…`;
   } else {
     text = `${busy[0].label}…`;
   }
@@ -165,12 +165,12 @@ function noticeSummary(notice: PredictNotice): {
       notice.kind === "nonfiction" ? "/read-queue?type=nonfiction" : "/read-queue";
     if (!r.changed) {
       return {
-        title: `Re-predicted ${notice.title}`,
+        title: `Refreshed prediction for ${notice.title}`,
         // "No change" is a real outcome, not a failure — the prediction was
         // re-run and landed on the same answer. Say which answer.
-        body: `No change — still WA ${r.new_wa.toFixed(2)}.`,
+        body: `No change — score still ${r.new_wa.toFixed(2)}.`,
         href,
-        tab: `✓ Re-predicted ${notice.title}`,
+        tab: `✓ Refreshed prediction for ${notice.title}`,
       };
     }
     const delta =
@@ -180,10 +180,10 @@ function noticeSummary(notice: PredictNotice): {
         ? ` · rank #${r.old_rank} → #${r.new_rank} of ${r.total}`
         : "";
     return {
-      title: `Re-predicted ${notice.title}`,
+      title: `Refreshed prediction for ${notice.title}`,
       body: `WA ${r.old_wa?.toFixed(2) ?? "—"} → ${r.new_wa.toFixed(2)}${delta}${rank}.`,
       href,
-      tab: `✓ Re-predicted ${notice.title}`,
+      tab: `✓ Refreshed prediction for ${notice.title}`,
     };
   }
 

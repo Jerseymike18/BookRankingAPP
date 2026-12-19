@@ -252,11 +252,13 @@ function PredictFlow({
           they asked for, not something that went wrong. */}
       {cancelled && (
         <div
+          role="status"
           className="rounded-lg px-4 py-3 text-sm flex items-start gap-3"
           style={{
-            background: "var(--color-sage-light)",
-            border: "1px solid var(--color-sage)",
-            color: "var(--color-sage)",
+            background: "var(--color-surface)",
+            border: "1px solid currentColor",
+            color: savedNote.startsWith("Removal unconfirmed") ? "var(--color-warning)"
+              : run.undoing ? "var(--color-muted)" : "var(--color-sage)",
           }}
         >
           <span className="flex-1">{cancelled}</span>
@@ -274,15 +276,17 @@ function PredictFlow({
           queue now. Sage, like Stop: an outcome, not a problem. */}
       {savedNote && (
         <div
+          role="status"
           className="rounded-lg px-4 py-3 text-sm flex items-start gap-3"
           style={{
-            background: "var(--color-sage-light)",
-            border: "1px solid var(--color-sage)",
-            color: "var(--color-sage)",
+            background: "var(--color-surface)",
+            border: "1px solid currentColor",
+            color: savedNote.startsWith("Removal unconfirmed") ? "var(--color-warning)"
+              : run.undoing ? "var(--color-muted)" : "var(--color-sage)",
           }}
         >
           <span className="flex-1">
-            {savedNote}{" "}
+            {savedNote.startsWith("Added ") && "✓ "}{savedNote}{" "}
             <Link href={config.queueHref} className="underline">Open it</Link>
             {saved.length > 0 && !busy && (
               <>
@@ -561,7 +565,7 @@ function PredictFlow({
 
 function PendingCard({ title, author, onRemove }: { title: string; author: string; onRemove: () => void }) {
   return (
-    <div className="queue-card row-enter flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3" aria-busy="true">
+    <div className="queue-card prediction-arrival flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3" aria-busy="true">
       <CoverTintWash title={title} author={author} under />
       <span className="rank-num" aria-hidden="true">·</span>
       <BookCover title={title} author={author} className="w-10 sm:w-11 animate-pulse" />
@@ -663,7 +667,7 @@ function RunStrip({
       />
     );
   } else if (repredictingCount > 0) {
-    bar = <ProgressBar label={`Re-predicting ${repredictingCount} from scratch…`} />;
+    bar = <ProgressBar label={`Refreshing ${repredictingCount} from scratch…`} />;
   }
   if (!bar) return null;
   return (
@@ -881,7 +885,7 @@ function ScoredCard({
               }}
               title="Ignore the cached research and predict this book again from scratch"
             >
-              {repredicting ? "Re-predicting…" : "Re-predict"}
+              {repredicting ? "Refreshing…" : "Refresh prediction"}
             </button>
           )}
         </span>
@@ -942,7 +946,7 @@ function ScoredCard({
 
   return (
     <div
-      className={`queue-card row-enter${lead ? " is-next" : ""}`}
+      className={`queue-card prediction-arrival${lead ? " is-next" : ""}`}
       style={{ "--i": Math.min(rank - 1, 10) } as React.CSSProperties}
     >
       <CoverTintWash title={result.title} author={result.author} under />
@@ -1085,11 +1089,12 @@ function ScoredCard({
         >
           <p
             className="text-xs"
-            style={{ color: saveMsg.startsWith("Error") ? "var(--color-warning)" : "var(--color-sage)" }}
+            role="status"
+            style={{ color: saveMsg.startsWith("Error") ? "var(--color-danger)"
+              : saveMsg.startsWith("Saved") ? "var(--color-sage)" : "var(--color-warning)" }}
           >
-            {saveMsg.startsWith("Error")
-              ? saveMsg
-              : saveMsg.startsWith("Saved ·") ? "✓ " + saveMsg : "✓ Saved to To-Read"}
+            {saveMsg === "Saved" ? "✓ Saved to To-Read"
+              : saveMsg.startsWith("Saved ·") ? "✓ " + saveMsg : saveMsg}
           </p>
         </div>
       )}

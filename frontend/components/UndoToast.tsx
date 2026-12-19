@@ -43,7 +43,7 @@ export default function UndoToast() {
       role="status"
       aria-live="polite"
       className="fixed z-[60] left-4 right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:left-auto sm:right-6 sm:max-w-sm md:bottom-6 rounded-xl px-4 py-3 shadow-lg"
-      style={{ background: "var(--color-surface)", border: "1px solid var(--color-sage)" }}
+      style={{ background: "var(--color-surface)", border: failed ? "1px solid var(--color-danger)" : "1px solid var(--color-sage)" }}
     >
       <div className="flex items-center gap-3">
         <p className="flex-1 min-w-0 text-sm" style={{ color: "var(--color-ink)" }}>
@@ -54,7 +54,7 @@ export default function UndoToast() {
             type="button"
             onClick={run}
             disabled={busy}
-            className="shrink-0 text-sm font-semibold px-3 py-1 rounded-lg"
+            className="shrink-0 min-h-11 text-sm font-semibold px-3 py-1 rounded-lg"
             style={{ background: "var(--color-action)", color: "var(--color-on-accent)", opacity: busy ? 0.6 : 1 }}
           >
             {busy ? "Restoring…" : "Undo"}
@@ -64,7 +64,7 @@ export default function UndoToast() {
           type="button"
           onClick={() => clearUndo(offer.id)}
           aria-label="Dismiss"
-          className="btn-quiet shrink-0 text-xs px-2 py-1 rounded-lg"
+          className="btn-quiet shrink-0 min-h-11 min-w-11 text-xs px-2 py-1 rounded-lg"
         >
           ✕
         </button>

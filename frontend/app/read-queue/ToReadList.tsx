@@ -224,7 +224,7 @@ export default function ToReadList<R extends ToReadRec>({
   const bookKey = fallback ? "wa" : sortField;
   const bookOptions = [
     ...(hasMoods ? [{ key: "mood", label: "Mood" }] : []),
-    { key: "wa", label: "Pred WA" },
+    { key: "wa", label: "Predicted score" },
     { key: "upside", label: "Upside" },
   ];
   const bookLabel = bookOptions.find(o => o.key === bookKey)?.label ??
