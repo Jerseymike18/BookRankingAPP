@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 /* Reviews vs your taste — how much of a prediction is what readers online say
  * about the book, and how much is the reader's own taste. Every figure comes
  * from /api/influence-split (influence_split.py); this file only presents it. */
@@ -136,22 +136,24 @@ export function InfluenceTechnical({ resp }: { resp: InfluenceSplitResponse | nu
     <>
       {shares && <SplitBar online={shares.o} taste={shares.t} />}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-        <OptionalCard id="reviews">
-          <Stat label="Reviews share" value={s.share_online != null ? pct0(s.share_online) : "—"} note="of the spread" />
-        </OptionalCard>
-        <OptionalCard id="taste">
-          <Stat label="Taste share" value={s.share_taste != null ? pct0(s.share_taste) : "—"} note="of the spread" />
-        </OptionalCard>
-        <OptionalCard id="move">
-          <Stat label="Avg taste move" value={s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"} note="WA points" />
-        </OptionalCard>
-        <OptionalCard id="spread">
-          <Stat
-            label="Spread"
-            value={s.sd_online != null && s.sd_final != null ? `${f2(s.sd_online)}→${f2(s.sd_final)}` : "—"}
-            note="SD, reviews → served"
-          />
-        </OptionalCard>
+        <OrderedCards>
+          <OptionalCard id="reviews">
+            <Stat label="Reviews share" value={s.share_online != null ? pct0(s.share_online) : "—"} note="of the spread" />
+          </OptionalCard>
+          <OptionalCard id="taste">
+            <Stat label="Taste share" value={s.share_taste != null ? pct0(s.share_taste) : "—"} note="of the spread" />
+          </OptionalCard>
+          <OptionalCard id="move">
+            <Stat label="Avg taste move" value={s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"} note="WA points" />
+          </OptionalCard>
+          <OptionalCard id="spread">
+            <Stat
+              label="Spread"
+              value={s.sd_online != null && s.sd_final != null ? `${f2(s.sd_online)}→${f2(s.sd_final)}` : "—"}
+              note="SD, reviews → served"
+            />
+          </OptionalCard>
+        </OrderedCards>
       </div>
       <OptionalCard id="layers">
         <div

@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard, useCards } from "@/components/PageCards";
+import { OrderedCards, OptionalCard, useCards } from "@/components/PageCards";
 import { pagesLabel } from "@/lib/format";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
@@ -116,176 +116,182 @@ export default function YearInReviewClient({
 
       {/* Headline numbers */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-10 empty:hidden">
-        <OptionalCard id="books">
-          <StatTile
-            label="Books read"
-            value={String(r.books.length)}
-            note={`${r.fiction} fiction · ${r.nonfiction} nonfiction`}
-          />
-        </OptionalCard>
-        <OptionalCard id="pages">
-          <StatTile
-            label="Pages read"
-            value={r.pages != null ? r.pages.toLocaleString() : "—"}
-            note={r.pages != null && r.pagesCounted < r.books.length
-              ? `${r.pagesCounted} of ${r.books.length} books counted`
-              : undefined}
-          />
-        </OptionalCard>
-        <OptionalCard id="words">
-          <StatTile
-            label="Words read"
-            value={r.words != null ? fmtWords(r.words) : "—"}
-            note={paceLine(library.map((x) => x.book), year) ?? undefined}
-          />
-        </OptionalCard>
-        <OptionalCard id="avg">
-          <StatTile
-            label="Average WA"
-            value={yearRow?.avg_wa != null ? yearRow.avg_wa.toFixed(2) : "—"}
-            note="fiction"
-          />
-        </OptionalCard>
-        {/* Phones: the fifth tile takes the full row. */}
-        <OptionalCard id="long">
-          <div className="col-span-2 lg:col-span-1 grid">
+        <OrderedCards>
+          <OptionalCard id="books">
             <StatTile
-              label="Longest book"
-              value={r.longest?.book.words ? fmtWords(r.longest.book.words) : "—"}
-              note={r.longest
-                ? [r.longest.book.title, pagesLabel(r.longest.book.pages)].filter(Boolean).join(" · ")
+              label="Books read"
+              value={String(r.books.length)}
+              note={`${r.fiction} fiction · ${r.nonfiction} nonfiction`}
+            />
+          </OptionalCard>
+          <OptionalCard id="pages">
+            <StatTile
+              label="Pages read"
+              value={r.pages != null ? r.pages.toLocaleString() : "—"}
+              note={r.pages != null && r.pagesCounted < r.books.length
+                ? `${r.pagesCounted} of ${r.books.length} books counted`
                 : undefined}
             />
-          </div>
-        </OptionalCard>
+          </OptionalCard>
+          <OptionalCard id="words">
+            <StatTile
+              label="Words read"
+              value={r.words != null ? fmtWords(r.words) : "—"}
+              note={paceLine(library.map((x) => x.book), year) ?? undefined}
+            />
+          </OptionalCard>
+          <OptionalCard id="avg">
+            <StatTile
+              label="Average WA"
+              value={yearRow?.avg_wa != null ? yearRow.avg_wa.toFixed(2) : "—"}
+              note="fiction"
+            />
+          </OptionalCard>
+          {/* Phones: the fifth tile takes the full row. */}
+          <OptionalCard id="long">
+            <div className="col-span-2 lg:col-span-1 grid">
+              <StatTile
+                label="Longest book"
+                value={r.longest?.book.words ? fmtWords(r.longest.book.words) : "—"}
+                note={r.longest
+                  ? [r.longest.book.title, pagesLabel(r.longest.book.pages)].filter(Boolean).join(" · ")
+                  : undefined}
+              />
+            </div>
+          </OptionalCard>
+        </OrderedCards>
       </div>
 
       {/* Every cover */}
-      <OptionalCard id="covers">
-        <Section title="Every book, best first" note="Tap a cover for its scores.">
-          <div className="review-mosaic">
-            {r.books.map((b) => (
-              <button
-                key={`${b.kind}:${b.book.title}`}
-                type="button"
-                className="book-tap"
-                title={`${b.book.title} · ${b.book.wa.toFixed(2)}`}
-                aria-label={`${b.book.title}, details`}
-                onClick={() => open(b)}
-              >
-                <BookCover title={b.book.title} author={b.book.author} className="w-full" />
-              </button>
-            ))}
-          </div>
-        </Section>
-      </OptionalCard>
-
-      {/* Top five */}
-      {r.top.length >= 3 && (
-        <OptionalCard id="top">
-          <Section title="Your top five">
-            <Podium
-              entries={r.top.slice(0, 3).map((b) => ({
-                key: `${b.kind}:${b.book.title}`,
-                title: b.book.title,
-                author: b.book.author,
-                score: b.book.wa.toFixed(2),
-                fill: fillOf(b),
-                onSelect: () => open(b),
-              }))}
-            />
-            {r.top.length > 3 && (
-              <ul className="flex flex-col gap-1.5">
-                {r.top.slice(3).map((b, i) => (
-                  <li key={b.book.title}>
-                    <button
-                      type="button"
-                      onClick={() => open(b)}
-                      className="app-row relative isolate overflow-hidden w-full rounded-xl flex items-center gap-3 pl-2 pr-3 py-2.5 text-left"
-                      style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-                    >
-                      <CoverTintWash title={b.book.title} author={b.book.author} under />
-                      <span className="rank-num">{i + 4}</span>
-                      <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>
-                          {b.book.title}
-                        </span>
-                        <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>{b.book.author}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
-        </OptionalCard>
-      )}
-
-      {/* S+ */}
-      {sPlus.length > 0 && (
-        <OptionalCard id="high">
-          <Section title={`S+ this year · ${sPlus.length}`} note="Total Average of 9.5 or more — the very top.">
-            <div className="detail-shelf">
-              {sPlus.map((b) => (
-                <button key={b.book.title} type="button" className="detail-shelf-item book-tap text-left" onClick={() => open(b)}>
-                  <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} className="w-full" />
-                  <span className="detail-shelf-title">{b.book.title}</span>
+      <OrderedCards>
+        <OptionalCard id="covers">
+          <Section title="Every book, best first" note="Tap a cover for its scores.">
+            <div className="review-mosaic">
+              {r.books.map((b) => (
+                <button
+                  key={`${b.kind}:${b.book.title}`}
+                  type="button"
+                  className="book-tap"
+                  title={`${b.book.title} · ${b.book.wa.toFixed(2)}`}
+                  aria-label={`${b.book.title}, details`}
+                  onClick={() => open(b)}
+                >
+                  <BookCover title={b.book.title} author={b.book.author} className="w-full" />
                 </button>
               ))}
             </div>
           </Section>
         </OptionalCard>
-      )}
 
-      <div className="grid md:grid-cols-2 gap-x-6">
-        {/* Tier mix (fiction — tiers are banded within the year's cohort) */}
-        {tiers && tierTotal > 0 && (
-          <OptionalCard id="tiers">
-            <Section title="Tier mix" note="Fiction, banded within the year.">
-              <div className="review-card">
-                <div className="flex h-4 rounded-full overflow-hidden gap-px" style={{ background: "var(--color-surface-2)" }}>
-                  {tiers.tier_order.filter((t) => tiers.tier_counts[t]).map((t) => (
-                    <span
-                      key={t}
-                      title={`${t}: ${tiers.tier_counts[t]}`}
-                      style={{ width: `${(tiers.tier_counts[t] / tierTotal) * 100}%`, background: `var(--color-${tierSpineClass(t) ?? "faint"})` }}
-                    />
+        {/* Top five */}
+        {r.top.length >= 3 && (
+          <OptionalCard id="top">
+            <Section title="Your top five">
+              <Podium
+                entries={r.top.slice(0, 3).map((b) => ({
+                  key: `${b.kind}:${b.book.title}`,
+                  title: b.book.title,
+                  author: b.book.author,
+                  score: b.book.wa.toFixed(2),
+                  fill: fillOf(b),
+                  onSelect: () => open(b),
+                }))}
+              />
+              {r.top.length > 3 && (
+                <ul className="flex flex-col gap-1.5">
+                  {r.top.slice(3).map((b, i) => (
+                    <li key={b.book.title}>
+                      <button
+                        type="button"
+                        onClick={() => open(b)}
+                        className="app-row relative isolate overflow-hidden w-full rounded-xl flex items-center gap-3 pl-2 pr-3 py-2.5 text-left"
+                        style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+                      >
+                        <CoverTintWash title={b.book.title} author={b.book.author} under />
+                        <span className="rank-num">{i + 4}</span>
+                        <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>
+                            {b.book.title}
+                          </span>
+                          <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>{b.book.author}</span>
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>
-                  {tiers.tier_order.filter((t) => tiers.tier_counts[t]).map((t) => (
-                    <span key={t} className="inline-flex items-center gap-1.5">
-                      <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: `var(--color-${tierSpineClass(t) ?? "faint"})` }} />
-                      <strong style={{ color: "var(--color-ink)" }}>{t}</strong> {tiers.tier_counts[t]}
-                    </span>
-                  ))}
-                </div>
+                </ul>
+              )}
+            </Section>
+          </OptionalCard>
+        )}
+
+        {/* S+ */}
+        {sPlus.length > 0 && (
+          <OptionalCard id="high">
+            <Section title={`S+ this year · ${sPlus.length}`} note="Total Average of 9.5 or more — the very top.">
+              <div className="detail-shelf">
+                {sPlus.map((b) => (
+                  <button key={b.book.title} type="button" className="detail-shelf-item book-tap text-left" onClick={() => open(b)}>
+                    <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} className="w-full" />
+                    <span className="detail-shelf-title">{b.book.title}</span>
+                  </button>
+                ))}
               </div>
             </Section>
           </OptionalCard>
         )}
+      </OrderedCards>
 
-        {/* Genres */}
-        {r.genres.length > 0 && (
-          <OptionalCard id="genres">
-            <Section title="What you read most">
-              <ul className="review-card flex flex-col gap-2.5">
-                {r.genres.map((g) => (
-                  <li key={g.genre} className="text-sm">
-                    <div className="flex justify-between gap-3 mb-1">
-                      <span className="truncate" style={{ color: "var(--color-ink)" }}>{g.genre}</span>
-                      <span className="tabular-nums font-semibold" style={{ color: "var(--color-muted)" }}>{g.count}</span>
-                    </div>
-                    <span className="score-tile-meter" aria-hidden="true">
-                      <span style={{ width: `${(g.count / maxGenre) * 100}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          </OptionalCard>
-        )}
+      <div className="grid md:grid-cols-2 gap-x-6">
+        <OrderedCards>
+          {/* Tier mix (fiction — tiers are banded within the year's cohort) */}
+          {tiers && tierTotal > 0 && (
+            <OptionalCard id="tiers">
+              <Section title="Tier mix" note="Fiction, banded within the year.">
+                <div className="review-card">
+                  <div className="flex h-4 rounded-full overflow-hidden gap-px" style={{ background: "var(--color-surface-2)" }}>
+                    {tiers.tier_order.filter((t) => tiers.tier_counts[t]).map((t) => (
+                      <span
+                        key={t}
+                        title={`${t}: ${tiers.tier_counts[t]}`}
+                        style={{ width: `${(tiers.tier_counts[t] / tierTotal) * 100}%`, background: `var(--color-${tierSpineClass(t) ?? "faint"})` }}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>
+                    {tiers.tier_order.filter((t) => tiers.tier_counts[t]).map((t) => (
+                      <span key={t} className="inline-flex items-center gap-1.5">
+                        <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: `var(--color-${tierSpineClass(t) ?? "faint"})` }} />
+                        <strong style={{ color: "var(--color-ink)" }}>{t}</strong> {tiers.tier_counts[t]}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Section>
+            </OptionalCard>
+          )}
+
+          {/* Genres */}
+          {r.genres.length > 0 && (
+            <OptionalCard id="genres">
+              <Section title="What you read most">
+                <ul className="review-card flex flex-col gap-2.5">
+                  {r.genres.map((g) => (
+                    <li key={g.genre} className="text-sm">
+                      <div className="flex justify-between gap-3 mb-1">
+                        <span className="truncate" style={{ color: "var(--color-ink)" }}>{g.genre}</span>
+                        <span className="tabular-nums font-semibold" style={{ color: "var(--color-muted)" }}>{g.count}</span>
+                      </div>
+                      <span className="score-tile-meter" aria-hidden="true">
+                        <span style={{ width: `${(g.count / maxGenre) * 100}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            </OptionalCard>
+          )}
+        </OrderedCards>
       </div>
 
       {/* Month by month (fiction timeline: only books with a recorded month) */}
@@ -334,26 +340,28 @@ export default function YearInReviewClient({
             note={<OptionalCard id="predictions"><span>{`${r.beat} of ${r.predicted} predicted book${r.predicted === 1 ? "" : "s"} finished above the prediction.`}</span></OptionalCard>}
           >
             <div className="grid sm:grid-cols-2 gap-3">
-              <OptionalCard id="surprise">
-                {r.surprise && (
-                  <PredictionCard
-                    label="Biggest pleasant surprise"
-                    entry={r.surprise}
-                    book={byTitle.get(r.surprise.title)}
-                    onOpen={open}
-                  />
-                )}
-              </OptionalCard>
-              <OptionalCard id="letdown">
-                {r.letdown && (
-                  <PredictionCard
-                    label="Biggest letdown"
-                    entry={r.letdown}
-                    book={byTitle.get(r.letdown.title)}
-                    onOpen={open}
-                  />
-                )}
-              </OptionalCard>
+              <OrderedCards>
+                <OptionalCard id="surprise">
+                  {r.surprise && (
+                    <PredictionCard
+                      label="Biggest pleasant surprise"
+                      entry={r.surprise}
+                      book={byTitle.get(r.surprise.title)}
+                      onOpen={open}
+                    />
+                  )}
+                </OptionalCard>
+                <OptionalCard id="letdown">
+                  {r.letdown && (
+                    <PredictionCard
+                      label="Biggest letdown"
+                      entry={r.letdown}
+                      book={byTitle.get(r.letdown.title)}
+                      onOpen={open}
+                    />
+                  )}
+                </OptionalCard>
+              </OrderedCards>
             </div>
           </Section>
       )}

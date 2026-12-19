@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
 
 import { useMemo, useRef, useState } from "react";
@@ -581,123 +581,125 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
         profile.current?.scrollIntoView({ block: "start" });
       }} />}
 
-      <OptionalCard id="favorite">
-        {/* 1. Fingerprint */}
-        <SectionHeading>What drives a favorite</SectionHeading>
-        <Caption>
-          Pearson correlation between each component and a book&apos;s overall WA. Longer bars are the
-          qualities that most reliably separate your favorites from the rest.
-        </Caption>
-        {enoughForCorr ? (
-          <Panel label="What drives your ratings">
-            <HBarRanking rows={fingerprint.map((r) => ({ label: componentLabel(r.comp.name), value: r.r }))} color="var(--color-sage)" format={f2} />
-          </Panel>
-        ) : (
-          <NotEnough n={filtered.length} />
-        )}
-
-      </OptionalCard>
-      <OptionalCard id="sharp">
-        {/* 2. Discrimination */}
-        <SectionHeading>Where you rate sharply</SectionHeading>
-        <Caption>
-          Standard deviation of each component across the library. Tall bars are where your scores
-          swing widely. Short bars are where you rate almost everything the same.
-        </Caption>
-        {enoughForCorr ? (
-          <>
-            <Panel label="Component standard deviation">
-              <HBarRanking rows={discrimination.map((r) => ({ label: componentLabel(r.comp.name), value: r.sd }))} color="var(--color-sage)" format={f2} />
+      <OrderedCards>
+        <OptionalCard id="favorite">
+          {/* 1. Fingerprint */}
+          <SectionHeading>What drives a favorite</SectionHeading>
+          <Caption>
+            Pearson correlation between each component and a book&apos;s overall WA. Longer bars are the
+            qualities that most reliably separate your favorites from the rest.
+          </Caption>
+          {enoughForCorr ? (
+            <Panel label="What drives your ratings">
+              <HBarRanking rows={fingerprint.map((r) => ({ label: componentLabel(r.comp.name), value: r.r }))} color="var(--color-sage)" format={f2} />
             </Panel>
-            <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
-              The three Worldbuilding components (World Depth / Integration / Originality) sit high partly
-              because Worldbuilding is only scored for some genres — so their spread is genre-mix, not
-              just opinion.
-            </p>
-          </>
-        ) : (
-          <NotEnough n={filtered.length} />
-        )}
+          ) : (
+            <NotEnough n={filtered.length} />
+          )}
 
-      </OptionalCard>
-      <OptionalCard id="radar">
-        {/* 3. Radar */}
-        <SectionHeading>Your taste in five dimensions</SectionHeading>
-        <Caption>
-          Mean weighted score per category. Worldbuilding is averaged over only the books that
-          actually scored it, so realist reads don&apos;t drag it down.
-        </Caption>
-        <Panel>
-          <RadarChart points={radar} />
-        </Panel>
+        </OptionalCard>
+        <OptionalCard id="sharp">
+          {/* 2. Discrimination */}
+          <SectionHeading>Where you rate sharply</SectionHeading>
+          <Caption>
+            Standard deviation of each component across the library. Tall bars are where your scores
+            swing widely. Short bars are where you rate almost everything the same.
+          </Caption>
+          {enoughForCorr ? (
+            <>
+              <Panel label="Component standard deviation">
+                <HBarRanking rows={discrimination.map((r) => ({ label: componentLabel(r.comp.name), value: r.sd }))} color="var(--color-sage)" format={f2} />
+              </Panel>
+              <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
+                The three Worldbuilding components (World Depth / Integration / Originality) sit high partly
+                because Worldbuilding is only scored for some genres — so their spread is genre-mix, not
+                just opinion.
+              </p>
+            </>
+          ) : (
+            <NotEnough n={filtered.length} />
+          )}
 
-      </OptionalCard>
-      <OptionalCard id="genre">
-        {/* 4. Genre affinity */}
-        <SectionHeading>Genre affinity</SectionHeading>
-        <Caption>
-          Each bubble compares how much you read a genre (x and size) with how highly you rate it (y).
-          The dashed line shows the average WA for the current selection.
-        </Caption>
-        <Panel>
-          <GenreScatter key={genre} genres={genres} meanWA={meanWA} />
-        </Panel>
-
-      </OptionalCard>
-      <OptionalCard id="authors">
-        {/* 5. Author leaderboard */}
-        <SectionHeading>Favorite authors and consistency</SectionHeading>
-        <Caption>
-          Favorite score weights an author&apos;s best work far above their weakest, so one dud
-          doesn&apos;t sink a great catalog — with a small nudge toward steadier authors as a
-          tie-breaker. Consistency (σ) is the spread of their ratings — lower is steadier. Shown
-          for each author with at least one book.
-        </Caption>
-        <SortableTable
-          columns={AUTHOR_COLS}
-          data={authors}
-          defaultSort={{ key: "favorite", dir: "desc" }}
-          getRowKey={(r) => r.author}
-          emptyMessage="No authors in this slice."
-        />
-
-      </OptionalCard>
-      <OptionalCard id="length">
-        {/* 6. Length sweet-spot */}
-        <SectionHeading>Do you reward length?</SectionHeading>
-        <Caption>
-          Each dot compares a book’s word count (x, log scale) with WA (y). The sage steps are your
-          average WA per word-count quartile. Books with no word count are omitted here.
-        </Caption>
-        {lengths.points.length > 0 ? (
+        </OptionalCard>
+        <OptionalCard id="radar">
+          {/* 3. Radar */}
+          <SectionHeading>Your taste in five dimensions</SectionHeading>
+          <Caption>
+            Mean weighted score per category. Worldbuilding is averaged over only the books that
+            actually scored it, so realist reads don&apos;t drag it down.
+          </Caption>
           <Panel>
-            {lengths.bins.length === 4 && <p className="chart-note">
-              The shortest quarter averaged {f2(lengths.bins[0].avgWA)} WA and the longest averaged {f2(lengths.bins[3].avgWA)}.
-            </p>}
-            <LengthScatter key={genre} data={lengths} />
+            <RadarChart points={radar} />
           </Panel>
-        ) : (
-          <div className="rounded-xl p-4 text-sm" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", color: "var(--color-muted)" }}>
-            No books in this slice have a word count.
-          </div>
-        )}
 
-      </OptionalCard>
-      <OptionalCard id="links">
-        {/* 7. Co-movement */}
-        <SectionHeading>What travels together</SectionHeading>
-        <Caption>
-          Pairwise correlation between components. Sage cells are qualities that rise together.
-          Terracotta cells are where one rises as the other falls. Choose a pair for the exact correlation.
-        </Caption>
-        {enoughForCorr ? (
+        </OptionalCard>
+        <OptionalCard id="genre">
+          {/* 4. Genre affinity */}
+          <SectionHeading>Genre affinity</SectionHeading>
+          <Caption>
+            Each bubble compares how much you read a genre (x and size) with how highly you rate it (y).
+            The dashed line shows the average WA for the current selection.
+          </Caption>
           <Panel>
-            <Heatmap key={genre} data={heat} />
+            <GenreScatter key={genre} genres={genres} meanWA={meanWA} />
           </Panel>
-        ) : (
-          <NotEnough n={filtered.length} />
-        )}
-      </OptionalCard>
+
+        </OptionalCard>
+        <OptionalCard id="authors">
+          {/* 5. Author leaderboard */}
+          <SectionHeading>Favorite authors and consistency</SectionHeading>
+          <Caption>
+            Favorite score weights an author&apos;s best work far above their weakest, so one dud
+            doesn&apos;t sink a great catalog — with a small nudge toward steadier authors as a
+            tie-breaker. Consistency (σ) is the spread of their ratings — lower is steadier. Shown
+            for each author with at least one book.
+          </Caption>
+          <SortableTable
+            columns={AUTHOR_COLS}
+            data={authors}
+            defaultSort={{ key: "favorite", dir: "desc" }}
+            getRowKey={(r) => r.author}
+            emptyMessage="No authors in this slice."
+          />
+
+        </OptionalCard>
+        <OptionalCard id="length">
+          {/* 6. Length sweet-spot */}
+          <SectionHeading>Do you reward length?</SectionHeading>
+          <Caption>
+            Each dot compares a book’s word count (x, log scale) with WA (y). The sage steps are your
+            average WA per word-count quartile. Books with no word count are omitted here.
+          </Caption>
+          {lengths.points.length > 0 ? (
+            <Panel>
+              {lengths.bins.length === 4 && <p className="chart-note">
+                The shortest quarter averaged {f2(lengths.bins[0].avgWA)} WA and the longest averaged {f2(lengths.bins[3].avgWA)}.
+              </p>}
+              <LengthScatter key={genre} data={lengths} />
+            </Panel>
+          ) : (
+            <div className="rounded-xl p-4 text-sm" style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)", color: "var(--color-muted)" }}>
+              No books in this slice have a word count.
+            </div>
+          )}
+
+        </OptionalCard>
+        <OptionalCard id="links">
+          {/* 7. Co-movement */}
+          <SectionHeading>What travels together</SectionHeading>
+          <Caption>
+            Pairwise correlation between components. Sage cells are qualities that rise together.
+            Terracotta cells are where one rises as the other falls. Choose a pair for the exact correlation.
+          </Caption>
+          {enoughForCorr ? (
+            <Panel>
+              <Heatmap key={genre} data={heat} />
+            </Panel>
+          ) : (
+            <NotEnough n={filtered.length} />
+          )}
+        </OptionalCard>
+      </OrderedCards>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { inCardOrder } from "@/lib/page-cards";
 import { HideCard, useCards } from "@/components/PageCards";
 
 import Link from "next/link";
@@ -56,7 +57,7 @@ export default function WrappedClient({
   const today = useToday();
 
   const years = useMemo(() => (today ? wrappedYears(library, today) : []), [library, today]);
-  const { hidden, editing } = useCards();
+  const { hidden, editing, order } = useCards();
   const [picked, setPicked] = useState<number | null>(null);
   const year = picked != null && years.includes(picked)
     ? picked
@@ -148,7 +149,7 @@ export default function WrappedClient({
     <>
       <div className="wrapped-boot" aria-hidden="true" />
       <Story
-        key={JSON.stringify([year, hidden])}
+        key={JSON.stringify([year, hidden, order])}
         label={year != null ? String(year) : null}
         years={years}
         year={year}
@@ -156,7 +157,7 @@ export default function WrappedClient({
         hold={editing || sheet != null}
         onClose={close}
       >
-        {cards}
+        {inCardOrder(cards, order, item => isValidElement(item) ? String(item.key) : "")}
       </Story>
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import { useFillPages } from "@/lib/use-fill-pages";
 import DnfYearCount from "@/components/DnfYearCount";
 import { readIn, readsInYear, readYears } from "@/lib/reads";
@@ -115,62 +115,64 @@ export default function StatsBrowser({
     <div>
       {/* The latest year's four numbers, with the pace and the goal under them. */}
       <LatestYearGlance stats={stats} fiction={fiction.books} nonfiction={nonfiction.books} />
-      <OptionalCard id="month">
-        {year != null ? (
-          <MonthlyActivity books={books} year={year} period={period}
-            rankings={rankingsHref({ ...NO_SELECTION, year })} />
-        ) : (
-          <p className="text-sm text-(--color-muted) mb-4">No reading years recorded yet. <Link href="/rankings" className="font-semibold text-(--color-sage)">See your rankings →</Link></p>
-        )}
-      </OptionalCard>
-      <OptionalCard id="year">
-        {stats.per_year.length > 0 && (
-          <div className="mb-8">
-            <YearChart
-              rows={stats.per_year}
-              selection={sel}
-              onSelect={setSel}
-              summary={summary}
-              genres={genreCounts}
-              headline={headline && (
-                <>
-                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-                    Books by year
-                  </p>
-                  <p className="font-display text-xl sm:text-2xl font-semibold leading-snug mt-1" style={{ color: "var(--color-ink)" }}>
-                    {headline}
-                  </p>
-                </>
-              )}
-            />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <DnfYearCount year={sel.year} />
-              <Link href={rankingsHref(sel)} className="ml-auto text-sm font-semibold text-(--color-sage) py-1">
-                {active ? `${label} in Rankings →` : "See all rankings →"}
-              </Link>
+      <OrderedCards>
+        <OptionalCard id="month">
+          {year != null ? (
+            <MonthlyActivity books={books} year={year} period={period}
+              rankings={rankingsHref({ ...NO_SELECTION, year })} />
+          ) : (
+            <p className="text-sm text-(--color-muted) mb-4">No reading years recorded yet. <Link href="/rankings" className="font-semibold text-(--color-sage)">See your rankings →</Link></p>
+          )}
+        </OptionalCard>
+        <OptionalCard id="year">
+          {stats.per_year.length > 0 && (
+            <div className="mb-8">
+              <YearChart
+                rows={stats.per_year}
+                selection={sel}
+                onSelect={setSel}
+                summary={summary}
+                genres={genreCounts}
+                headline={headline && (
+                  <>
+                    <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+                      Books by year
+                    </p>
+                    <p className="font-display text-xl sm:text-2xl font-semibold leading-snug mt-1" style={{ color: "var(--color-ink)" }}>
+                      {headline}
+                    </p>
+                  </>
+                )}
+              />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <DnfYearCount year={sel.year} />
+                <Link href={rankingsHref(sel)} className="ml-auto text-sm font-semibold text-(--color-sage) py-1">
+                  {active ? `${label} in Rankings →` : "See all rankings →"}
+                </Link>
+              </div>
             </div>
-          </div>
-        )}
-      </OptionalCard>
+          )}
+        </OptionalCard>
 
-      <OptionalCard id="leaders">
-        {combined.length > 0 && (
-          <Link href="/rankings"
-            className="w-full flex items-center justify-between gap-3 mb-5 text-left no-underline text-(--color-ink)">
-            <span className="shrink-0 text-sm font-semibold">
-              All-time leaders
-              <span className="block text-(--color-sage) mt-1">View all →</span>
-            </span>
-            <span className="flex gap-2 min-w-0 overflow-hidden py-1">
-              {combined.slice(0, 5).map(b => (
-                <span key={b.rank} className="shrink-0" title={b.title}>
-                  <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
-                </span>
-              ))}
-            </span>
-          </Link>
-        )}
-      </OptionalCard>
+        <OptionalCard id="leaders">
+          {combined.length > 0 && (
+            <Link href="/rankings"
+              className="w-full flex items-center justify-between gap-3 mb-5 text-left no-underline text-(--color-ink)">
+              <span className="shrink-0 text-sm font-semibold">
+                All-time leaders
+                <span className="block text-(--color-sage) mt-1">View all →</span>
+              </span>
+              <span className="flex gap-2 min-w-0 overflow-hidden py-1">
+                {combined.slice(0, 5).map(b => (
+                  <span key={b.rank} className="shrink-0" title={b.title}>
+                    <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
+                  </span>
+                ))}
+              </span>
+            </Link>
+          )}
+        </OptionalCard>
+      </OrderedCards>
     </div>
   );
 }

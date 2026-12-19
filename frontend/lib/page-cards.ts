@@ -169,7 +169,7 @@ export function hiddenCards(page: CardPage, value: unknown): string[] {
 
 // Keep hidden cards in their original slots. Only the order of the two
 // reading shelves changes with the reader's current books.
-export function cardChoices(page: CardPage, nonfictionFirst: boolean, visible: string[], hidden: string[]) {
+export function cardChoices(page: CardPage, nonfictionFirst: boolean) {
   const entries = Object.entries(cardsByPage[page]);
   if (page === "/" && nonfictionFirst) {
     const shelf = entries.filter(([id]) => id.startsWith("nonfiction-"));
@@ -177,17 +177,80 @@ export function cardChoices(page: CardPage, nonfictionFirst: boolean, visible: s
     entries.splice(entries.indexOf(shelf[0]), shelf.length);
     entries.splice(first, 0, ...shelf);
   }
-  // Wrapped shows a single slide at a time. Its registry follows the story.
-  if (page === "/wrapped") return entries;
-  const active = new Set([...visible, ...hidden]);
-  const live = [...new Set(visible)].filter(id => !hidden.includes(id) && entries.some(([key]) => key === id));
-  const labels: Record<string, string> = cardsByPage[page];
-  let index = 0;
-  return [
-    ...entries.filter(([id]) => active.has(id)).map(([id]) => {
-      const key = hidden.includes(id) ? id : live[index++];
-      return [key, labels[key]] as const;
-    }),
-    ...entries.filter(([id]) => !active.has(id)),
-  ];
+  return entries;
+}
+
+// A section keeps its own headings, filters and grid. Only siblings move.
+export const cardSections: Partial<Record<CardPage, CardId[][]>> = {
+  "/": [
+    ["fiction-now", "fiction-last", "fiction-next", "fiction-best"],
+    ["nonfiction-now", "nonfiction-last", "nonfiction-next", "nonfiction-best"],
+    ["top", "year", "bet", "series", "accuracy", "continue"],
+  ],
+  "/stats": [
+    ["books", "words", "avg", "authors"],
+    ["pace", "goal"],
+    ["month", "year", "leaders"],
+  ],
+  "/profile": [
+    ["top", "high", "genre"],
+    ["books", "words", "year", "avg"],
+    ["fiction", "nonfiction"],
+  ],
+  "/analytics": [
+    ["favorite", "sharp", "radar", "genre", "authors", "length", "links"],
+  ],
+  "/track-record": [
+    ["raw", "baseline"],
+    ["rolling", "actual", "genre", "band", "caveats"],
+  ],
+  "/calibration": [
+    ["fit", "sd", "books"],
+    ["coef", "bias"],
+    ["mae", "naive", "half", "one"],
+    ["correction", "accuracy", "components"],
+    ["memory", "grounded", "sample", "crowd"],
+    ["online", "reader"],
+  ],
+  "/methodology": [
+    ["reviews", "taste", "move", "spread"],
+    ["genreWeight", "authorWeight"],
+    ["honest", "raw", "baseline", "books"],
+  ],
+  "/series-breakdown": [
+    ["consistency", "peak", "finale", "trajectory", "unfinished", "evidence"],
+    ["length", "deviations", "table", "raw"],
+  ],
+  "/delta-log": [
+    ["history", "trend", "drift"],
+  ],
+  "/year-in-review": [
+    ["books", "pages", "words", "avg", "long"],
+    ["covers", "top", "high"],
+    ["tiers", "genres"],
+    ["surprise", "letdown"],
+  ],
+  "/wrapped": [Object.keys(cardsByPage["/wrapped"]) as CardId[]],
+};
+
+// Persist only changed sections. Unknown, duplicate or retired IDs never
+// create cards, and new cards keep their original positions.
+export function cardOrder(page: CardPage, value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const result: string[] = [];
+  for (const group of cardSections[page] ?? []) {
+    const known = [...new Set(value.filter(id => group.includes(id)))];
+    let i = 0;
+    const ordered = group.map(id => known.includes(id) ? known[i++] : id);
+    if (ordered.some((id, j) => id !== group[j])) result.push(...ordered);
+  }
+  return result;
+}
+
+export function inCardOrder<T>(items: readonly T[], order: string[], id: (item: T) => string): T[] {
+  const positions = new Map(order.map((key, index) => [key, index]));
+  const moved = items.filter(item => positions.has(id(item)))
+    .sort((a, b) => positions.get(id(a))! - positions.get(id(b))!);
+  let i = 0;
+  return items.map(item => positions.has(id(item)) ? moved[i++] : item);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard, useCards } from "@/components/PageCards";
+import { OrderedCards, OptionalCard, useCards } from "@/components/PageCards";
 
 import { tierCircleStyle } from "@/lib/tier-tint";
 import { rankHref } from "@/lib/rank-href";
@@ -450,7 +450,8 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
     total: best.total,
     category_avgs: best.book.category_avgs,
   };
-  const { hidden } = useCards();
+  const { hidden, order } = useCards();
+  const rearranged = order.some(id => id.startsWith(kind + "-"));
   const featured = !hidden.includes(kind + "-now");
   const lastVisible = !hidden.includes(kind + "-last");
   const otherVisible = currents.length > 0 ? !hidden.includes(kind + "-next") : !!bestSlot && !hidden.includes(kind + "-best");
@@ -460,43 +461,49 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
     kind, title: b.title, author: b.author, wa: b.wa, rank: b.rank,
     genre: b.genre, series: b.series || null, series_number: b.series_number,
   });
+  const lead = featured && <OptionalCard id={`${kind}-now`}><FeaturedCard
+      kind={kind}
+      books={currents}
+      next={next}
+      dayOf={dayOf}
+      actionsFor={actionsFor}
+      onOpenNext={() => next && setOpenPred(next.title)}
+    /></OptionalCard>;
+  const previous = lastVisible && <OptionalCard id={`${kind}-last`}><SlotCard
+      label="Last Read"
+      slot={last}
+      predicted={false}
+      className="sm:flex-1"
+      onTap={last ? () => setOpen("last") : undefined}
+    /></OptionalCard>;
+  const other = otherVisible && (currents.length > 0 ? (
+    <OptionalCard id={`${kind}-next`}><SlotCard
+      label="Reading Next"
+      slot={next}
+      predicted={true}
+      className="sm:flex-1"
+      onTap={next ? () => setOpenPred(next.title) : undefined}
+    /></OptionalCard>
+  ) : bestSlot ? (
+    <OptionalCard id={`${kind}-best`}><SlotCard
+      label={best!.label}
+      slot={bestSlot}
+      predicted={false}
+      accent="gold"
+      className="sm:flex-1"
+      onTap={() => setOpen("best")}
+    /></OptionalCard>
+  ) : null);
   return (
-    <div className={featured && side ? "grid gap-3 sm:grid-cols-3" : "grid gap-3"}>
-      {featured && <OptionalCard id={`${kind}-now`}><FeaturedCard
-        kind={kind}
-        books={currents}
-        next={next}
-        dayOf={dayOf}
-        actionsFor={actionsFor}
-        onOpenNext={() => next && setOpenPred(next.title)}
-      /></OptionalCard>}
-      {side && <div className="flex flex-col gap-3 min-w-0">
-        {lastVisible && <OptionalCard id={`${kind}-last`}><SlotCard
-          label="Last Read"
-          slot={last}
-          predicted={false}
-          className="sm:flex-1"
-          onTap={last ? () => setOpen("last") : undefined}
-        /></OptionalCard>}
-        {otherVisible && (currents.length > 0 ? (
-          <OptionalCard id={`${kind}-next`}><SlotCard
-            label="Reading Next"
-            slot={next}
-            predicted={true}
-            className="sm:flex-1"
-            onTap={next ? () => setOpenPred(next.title) : undefined}
-          /></OptionalCard>
-        ) : bestSlot ? (
-          <OptionalCard id={`${kind}-best`}><SlotCard
-            label={best!.label}
-            slot={bestSlot}
-            predicted={false}
-            accent="gold"
-            className="sm:flex-1"
-            onTap={() => setOpen("best")}
-          /></OptionalCard>
-        ) : null)}
-      </div>}
+    <div className={rearranged ? "grid gap-3 sm:grid-cols-2 custom-shelf" : featured && side ? "grid gap-3 sm:grid-cols-3" : "grid gap-3"}>
+      {rearranged ? (
+        <OrderedCards>{lead}{previous}{other}</OrderedCards>
+      ) : (
+        <>
+          {lead}
+          {side && <div className="flex flex-col gap-3 min-w-0">{previous}{other}</div>}
+        </>
+      )}
       {open === "last" && last && <LibraryBookSheet book={sheetBook(last)} onClose={() => setOpen(null)} />}
       {open === "best" && bestSlot && <LibraryBookSheet book={sheetBook(bestSlot)} onClose={() => setOpen(null)} />}
       {predSlot && (

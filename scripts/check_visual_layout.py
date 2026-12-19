@@ -15,10 +15,25 @@ def check_card_preferences(page):
     buttons = page.locator(".card-dismiss:visible")
     expect(buttons.first).to_be_visible()
     names = buttons.evaluate_all("els => els.map(el => el.ariaLabel.slice(5))")
+    def expect_order(titles):
+        expect(buttons).to_have_count(len(titles))
+        for index, title in enumerate(titles):
+            expect(buttons.nth(index)).to_have_attribute("aria-label", "Hide " + title)
+
     edit.click()
     dialog = page.locator("dialog[open]")
     assert dialog.locator("label").all_inner_texts()[:len(names)] == names
+    # Move a visible sibling using the keyboard. Cancel must discard the draft.
+    move = dialog.locator('button[aria-label$=" down"][aria-disabled="false"]').first
+    move.press("Enter")
+    changed = dialog.locator("label").all_inner_texts()[:len(names)]
+    assert changed != names
     dialog.get_by_text("Cancel", exact=True).click()
+    edit.click()
+    assert dialog.locator("label").all_inner_texts()[:len(names)] == names
+    move.click()
+    dialog.get_by_text("Save", exact=True).click()
+    expect_order(changed)
     hide = page.get_by_role("button", name="Hide " + names[0], exact=True)
     page.mouse.move(0, 0)
     expect(hide).to_have_css("opacity", "0")
@@ -39,6 +54,11 @@ def check_card_preferences(page):
     box.check()
     dialog.get_by_text("Save", exact=True).click()
     expect(hide).to_be_visible()
+    expect_order(changed)
+    edit.click()
+    dialog.get_by_text("Reset order", exact=True).click()
+    dialog.get_by_text("Save", exact=True).click()
+    expect_order(names)
 
 
 def check(browser, port, showcase):
@@ -75,6 +95,9 @@ def check(browser, port, showcase):
             expect(page.get_by_text("Customize cards", exact=True)).to_have_count(0)
             expect(page.locator(".card-dismiss")).to_have_count(0)
         elif path in ("", "analytics"):
+            if not path:
+                # Wait for the second, streamed section before taking the order snapshot.
+                expect(page.locator(".home-glimpses .card-dismiss").first).to_be_visible(timeout=45000)
             check_card_preferences(page)
         for width in (320, 390, 1024, 1366):
             page.set_viewport_size({"width": width, "height": 844})

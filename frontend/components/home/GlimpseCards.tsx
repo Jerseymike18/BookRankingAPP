@@ -3,7 +3,7 @@
 import Link from "next/link";
 import BookCover from "@/components/BookCover";
 import Glyph from "@/components/Glyph";
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import StatTile from "@/components/StatTile";
 import { useFmtScore } from "@/lib/use-appearance";
 import { countDelta } from "@/lib/year-glance";
@@ -26,92 +26,93 @@ export default function GlimpseCards({ top, year, bet, topSeries, accuracy, cont
     <section aria-labelledby="ledger-glimpses" className="mb-8 glance-slots">
       <h2 id="ledger-glimpses" className="section-title mb-3">Across your ledger</h2>
 
-      <OptionalCard id="top">
-        {top.length > 0 && (
-          <Link href="/rankings" className="block rounded-2xl p-4 mb-3 no-underline" style={card}>
-            <CardHead label="Your top three" />
-            <ol className="mt-2 flex flex-col gap-2">
-              {top.map((b, i) => (
-                <li key={`${b.type}:${b.title}`} className="flex items-center gap-3 min-w-0">
-                  <span className="w-4 shrink-0 text-center font-display font-bold tabular-nums"
-                    style={{ color: i === 0 ? "var(--color-gold-ink)" : "var(--color-muted)" }}>
-                    {b.rank}
-                  </span>
-                  <BookCover title={b.title} author={b.author} className="w-7 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold truncate">{b.title}</span>
-                    <span className="block text-xs truncate" style={{ color: "var(--color-muted)" }}>{b.author}</span>
-                  </span>
-                  <span className="font-display font-bold tabular-nums"
-                    style={{ color: i === 0 ? "var(--color-gold-ink)" : "var(--color-ink)" }}>
-                    {b.wa != null ? fmt(b.wa) : "—"}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Link>
-        )}
-      </OptionalCard>
+      <div className="home-glimpses grid grid-cols-2 gap-3">
+        <OrderedCards>
+          <OptionalCard id="top">
+            {top.length > 0 && (
+              <Link href="/rankings" className="block rounded-2xl p-4 no-underline" style={card}>
+                <CardHead label="Your top three" />
+                <ol className="mt-2 flex flex-col gap-2">
+                  {top.map((b, i) => (
+                    <li key={`${b.type}:${b.title}`} className="flex items-center gap-3 min-w-0">
+                      <span className="w-4 shrink-0 text-center font-display font-bold tabular-nums"
+                        style={{ color: i === 0 ? "var(--color-gold-ink)" : "var(--color-muted)" }}>
+                        {b.rank}
+                      </span>
+                      <BookCover title={b.title} author={b.author} className="w-7 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold truncate">{b.title}</span>
+                        <span className="block text-xs truncate" style={{ color: "var(--color-muted)" }}>{b.author}</span>
+                      </span>
+                      <span className="font-display font-bold tabular-nums"
+                        style={{ color: i === 0 ? "var(--color-gold-ink)" : "var(--color-ink)" }}>
+                        {b.wa != null ? fmt(b.wa) : "—"}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Link>
+            )}
+          </OptionalCard>
 
-      <div className="grid grid-cols-2 gap-3">
-        <OptionalCard id="year">
-          {year && (
-            <Link href="/stats" className="block min-w-0 no-underline">
-              <StatTile label={`Books in ${year.year}`} value={year.books.toLocaleString()} note={delta?.text ?? "books read"} />
-            </Link>
-          )}
-        </OptionalCard>
-        <OptionalCard id="bet">
-          {bet && (
-            <Link href="/read-queue" className="block min-w-0 no-underline">
-              <StatTile label="Best bet to read" value={fmt(bet.wa)} note={<span className="block truncate">{bet.title}</span>} />
-            </Link>
-          )}
-        </OptionalCard>
-        <OptionalCard id="series">
-          {topSeries && (
-            <Link href="/series" className="block min-w-0 no-underline">
-              <StatTile label="Top series" value={fmt(topSeries.score)}
-                note={<span className="block truncate">{topSeries.series} · {topSeries.books} {topSeries.books === 1 ? "book" : "books"}</span>} />
-            </Link>
-          )}
-        </OptionalCard>
-        <OptionalCard id="accuracy">
-          {accuracy && (
-            <Link href="/track-record" className="block min-w-0 no-underline">
-              <StatTile label="Average prediction miss" value={accuracy.mae.toFixed(2)}
-                note={accuracy.coverage != null
-                  ? `${(accuracy.coverage * 100).toFixed(1)}% inside the 80% range`
-                  : `over ${accuracy.books} books`} />
-            </Link>
-          )}
-        </OptionalCard>
+          <OptionalCard id="year">
+            {year && (
+              <Link href="/stats" className="block min-w-0 no-underline">
+                <StatTile label={`Books in ${year.year}`} value={year.books.toLocaleString()} note={delta?.text ?? "books read"} />
+              </Link>
+            )}
+          </OptionalCard>
+          <OptionalCard id="bet">
+            {bet && (
+              <Link href="/read-queue" className="block min-w-0 no-underline">
+                <StatTile label="Best bet to read" value={fmt(bet.wa)} note={<span className="block truncate">{bet.title}</span>} />
+              </Link>
+            )}
+          </OptionalCard>
+          <OptionalCard id="series">
+            {topSeries && (
+              <Link href="/series" className="block min-w-0 no-underline">
+                <StatTile label="Top series" value={fmt(topSeries.score)}
+                  note={<span className="block truncate">{topSeries.series} · {topSeries.books} {topSeries.books === 1 ? "book" : "books"}</span>} />
+              </Link>
+            )}
+          </OptionalCard>
+          <OptionalCard id="accuracy">
+            {accuracy && (
+              <Link href="/track-record" className="block min-w-0 no-underline">
+                <StatTile label="Average prediction miss" value={accuracy.mae.toFixed(2)}
+                  note={accuracy.coverage != null
+                    ? `${(accuracy.coverage * 100).toFixed(1)}% inside the 80% range`
+                    : `over ${accuracy.books} books`} />
+              </Link>
+            )}
+          </OptionalCard>
+          <OptionalCard id="continue">
+            {continueRows.length > 0 && (
+              <Link href="/read-queue" className="block rounded-2xl p-4 no-underline" style={card}>
+                <CardHead label="Continue a series" />
+                <ul className="mt-2 flex flex-col gap-2">
+                  {continueRows.map((r) => (
+                    <li key={r.series} className="flex items-center gap-3 min-w-0">
+                      <BookCover title={r.next.title} author={r.next.author} className="w-7 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold truncate">{r.next.title}</span>
+                        <span className="block text-xs truncate" style={{ color: "var(--color-muted)" }}>
+                          {r.series}{r.next.seriesNumber != null && ` #${r.next.seriesNumber}`} · {r.read} read
+                        </span>
+                      </span>
+                      <span className="text-right shrink-0">
+                        <span className="block font-display font-bold tabular-nums">{fmt(r.next.wa)}</span>
+                        <span className="block text-xs" style={{ color: "var(--color-muted)" }}>predicted</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Link>
+            )}
+          </OptionalCard>
+        </OrderedCards>
       </div>
-
-      <OptionalCard id="continue">
-        {continueRows.length > 0 && (
-          <Link href="/read-queue" className="block rounded-2xl p-4 mt-3 no-underline" style={card}>
-            <CardHead label="Continue a series" />
-            <ul className="mt-2 flex flex-col gap-2">
-              {continueRows.map((r) => (
-                <li key={r.series} className="flex items-center gap-3 min-w-0">
-                  <BookCover title={r.next.title} author={r.next.author} className="w-7 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold truncate">{r.next.title}</span>
-                    <span className="block text-xs truncate" style={{ color: "var(--color-muted)" }}>
-                      {r.series}{r.next.seriesNumber != null && ` #${r.next.seriesNumber}`} · {r.read} read
-                    </span>
-                  </span>
-                  <span className="text-right shrink-0">
-                    <span className="block font-display font-bold tabular-nums">{fmt(r.next.wa)}</span>
-                    <span className="block text-xs" style={{ color: "var(--color-muted)" }}>predicted</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Link>
-        )}
-      </OptionalCard>
     </section>
   );
 }

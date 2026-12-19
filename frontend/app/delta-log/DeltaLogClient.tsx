@@ -1,6 +1,6 @@
 "use client";
 
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import { bandRange, driftColor, forecastLabel, liveSummary, ratingGap, readWhen, signed } from "@/lib/forecast-history";
 import PredActual from "@/components/PredActual";
 import EmptyState from "@/components/EmptyState";
@@ -203,31 +203,33 @@ export default function DeltaLogClient() {
         Delta Log · Rating minus forecast. Positive gaps mean you rated the book higher than predicted.
       </p>
       {data.entries.length > 0 && <>
-        <OptionalCard id="history">
-          <h2 className="section-title">Forecasts at finish</h2>
-          <dl className="history-totals">
-            <div><dt>Mean absolute error</dt><dd>{summary.error?.toFixed(2) ?? "—"}</dd></div>
-            <div><dt>Within the 80% range</dt><dd>{summary.eligible ? Math.round(100 * summary.inside / summary.eligible) + "%" : "—"}</dd>
-              <small>{summary.eligible ? `${summary.inside} of ${summary.eligible}` : "No ranges yet"}</small></div>
-            <div><dt>Rated forecasts</dt><dd>{summary.count}</dd></div>
-          </dl>
-          <p className="text-xs text-(--color-muted) mb-4">Only live forecasts with both scores count here. Workbook, reconstructed and unknown sources appear in the log below.</p>
-        </OptionalCard>
-        {summary.recent.length > 1 && <OptionalCard id="trend">
-          <figure className="history-trend">
-            <figcaption>Absolute error · last {summary.recent.length} live forecasts, oldest first</figcaption>
-            <ol>{summary.recent.map(r => {
-              const error = Math.abs(ratingGap(r)!);
-              return <li key={r.id} title={r.title}><span className="sr-only">{r.title} </span>{error.toFixed(2)}
-                <i style={{ height: Math.max(2, 60 * error / Math.max(1, ...summary.recent.map(v => Math.abs(ratingGap(v)!)))) }} /></li>;
-            })}</ol>
-          </figure>
-        </OptionalCard>}
-        <OptionalCard id="drift">
-          <details className="mb-5"><summary className="cursor-pointer text-sm py-3 font-semibold">Component drift · all sources</summary>
-            <DriftBar components={data.components} drift={data.drift} />
-          </details>
-        </OptionalCard>
+        <OrderedCards>
+          <OptionalCard id="history">
+            <h2 className="section-title">Forecasts at finish</h2>
+            <dl className="history-totals">
+              <div><dt>Mean absolute error</dt><dd>{summary.error?.toFixed(2) ?? "—"}</dd></div>
+              <div><dt>Within the 80% range</dt><dd>{summary.eligible ? Math.round(100 * summary.inside / summary.eligible) + "%" : "—"}</dd>
+                <small>{summary.eligible ? `${summary.inside} of ${summary.eligible}` : "No ranges yet"}</small></div>
+              <div><dt>Rated forecasts</dt><dd>{summary.count}</dd></div>
+            </dl>
+            <p className="text-xs text-(--color-muted) mb-4">Only live forecasts with both scores count here. Workbook, reconstructed and unknown sources appear in the log below.</p>
+          </OptionalCard>
+          {summary.recent.length > 1 && <OptionalCard id="trend">
+            <figure className="history-trend">
+              <figcaption>Absolute error · last {summary.recent.length} live forecasts, oldest first</figcaption>
+              <ol>{summary.recent.map(r => {
+                const error = Math.abs(ratingGap(r)!);
+                return <li key={r.id} title={r.title}><span className="sr-only">{r.title} </span>{error.toFixed(2)}
+                  <i style={{ height: Math.max(2, 60 * error / Math.max(1, ...summary.recent.map(v => Math.abs(ratingGap(v)!)))) }} /></li>;
+              })}</ol>
+            </figure>
+          </OptionalCard>}
+          <OptionalCard id="drift">
+            <details className="mb-5"><summary className="cursor-pointer text-sm py-3 font-semibold">Component drift · all sources</summary>
+              <DriftBar components={data.components} drift={data.drift} />
+            </details>
+          </OptionalCard>
+        </OrderedCards>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap gap-1">
             {["All", "Surprises", "Disappointments"].map(name =>

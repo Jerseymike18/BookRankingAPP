@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { OptionalCard } from "@/components/PageCards";
+import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
 
 import EmptyState from "@/components/EmptyState";
@@ -238,108 +238,112 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
       {/* Only what the headline doesn't already say: its error and book count
           are stated above, so the tiles carry just the two comparison points. */}
       <div className="grid grid-cols-2 gap-3 mt-4">
-        <OptionalCard id="raw">
-          <Stat label="Raw MAE" value={hasRaw ? f3(headline.raw_wa_mae as number) : "—"} note={hasRaw ? "research only, uncorrected" : "not enough rows with correction"} />
-        </OptionalCard>
-        <OptionalCard id="baseline">
-          <Stat label="Naïve baseline" value={f3(headline.naive_wa_mae)} note="predict your average" />
-        </OptionalCard>
+        <OrderedCards>
+          <OptionalCard id="raw">
+            <Stat label="Raw MAE" value={hasRaw ? f3(headline.raw_wa_mae as number) : "—"} note={hasRaw ? "research only, uncorrected" : "not enough rows with correction"} />
+          </OptionalCard>
+          <OptionalCard id="baseline">
+            <Stat label="Naïve baseline" value={f3(headline.naive_wa_mae)} note="predict your average" />
+          </OptionalCard>
+        </OrderedCards>
       </div>
 
       {/* ── Rolling curve ── */}
-      <OptionalCard id="rolling">
-        <SectionHeader>Prediction error over time</SectionHeader>
-        <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
-          {latest ? <>The latest {latest.window_n}-book window averaged {f3(latest.honest_rolling_mae)} WA points of error,
-            compared with {f3(headline.wa_mae)} across all recorded forecasts.</> : "No rolling estimates yet."}
-        </p>
-        <RollingChart series={rolling.series} lifetimeMae={headline.wa_mae} />
-      </OptionalCard>
-
-      {/* ── Scatter ── */}
-      <OptionalCard id="actual">
-        <SectionHeader>Predicted vs. actual</SectionHeader>
-        <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
-          One point per book: what the engine predicted for you (before reading) against the score you ended up giving. The closer to the diagonal, the better the call.
-        </p>
-        <PredScatter folds={folds} />
-      </OptionalCard>
-
-      {/* ── MAE by genre ── */}
-      <OptionalCard id="genre">
-        <SectionHeader>Where it&apos;s strong and weak (by genre)</SectionHeader>
-        <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
-          Worst-predicted genres first — an honest look at where your taste is hardest to pin down. Small-<em>n</em> genres are noisy.
-        </p>
-        <div className="rounded-xl overflow-x-auto text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
-          <table className="w-full">
-            <thead>
-              <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
-                {(hasRaw
-                  ? ["Genre", "n", "Your MAE", "Raw MAE", "Δ your−raw"]
-                  : ["Genre", "n", "Your MAE"]
-                ).map((h) => (
-                  <th key={h} className={`px-4 py-2 font-medium ${h === "Genre" ? "text-left" : "text-right"}`} style={{ color: "var(--color-muted)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {mae_by_genre.map((row: TrackRecordGenreRow, i) => {
-                const rawMae = row.raw_mae;
-                const delta = rawMae != null ? row.honest_mae - rawMae : null;
-                return (
-                  <tr key={row.genre} style={{ background: i % 2 === 0 ? "transparent" : "var(--color-surface)", borderTop: "1px solid var(--color-rule)" }}>
-                    <td className="px-4 py-2" style={{ color: "var(--color-ink)" }}>{row.genre}</td>
-                    <td className="px-4 py-2 text-right tabular-nums" style={{ color: "var(--color-muted)" }}>{row.n}</td>
-                    <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: "var(--color-ink)" }}>{f3(row.honest_mae)}</td>
-                    {hasRaw && (
-                      <>
-                        <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: "var(--color-muted)" }}>
-                          {rawMae != null ? f3(rawMae) : "—"}
-                        </td>
-                        <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: delta == null ? "var(--color-muted)" : Math.abs(delta) < 0.02 ? "var(--color-muted)" : delta < 0 ? "var(--color-sage)" : "var(--color-spine-c)" }}>
-                          {delta == null ? "—" : (delta > 0 ? "+" : "") + f3(delta)}
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {hasRaw && (
-          <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
-            Δ your−raw = the change in error from the author/genre bias-correction; negative (green) means the correction lowered error on your books.
+      <OrderedCards>
+        <OptionalCard id="rolling">
+          <SectionHeader>Prediction error over time</SectionHeader>
+          <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
+            {latest ? <>The latest {latest.window_n}-book window averaged {f3(latest.honest_rolling_mae)} WA points of error,
+              compared with {f3(headline.wa_mae)} across all recorded forecasts.</> : "No rolling estimates yet."}
           </p>
-        )}
-      </OptionalCard>
+          <RollingChart series={rolling.series} lifetimeMae={headline.wa_mae} />
+        </OptionalCard>
 
-      {/* ── Interval coverage ── */}
-      <OptionalCard id="band">
-        <SectionHeader>Is the confidence band honest?</SectionHeader>
-        <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-          The target coverage for this prediction band is {pct1(served.nominal)}. Here&apos;s how often it actually did, across your books.
-        </p>
-        <div className="rounded-xl px-4 py-4" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
-          <CoverageBar row={served} tone="var(--color-sage)" />
-        </div>
-        {served.measured != null && (
-          <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
-            Measured on {served.n ?? "—"} of your predictions: the density-bucketed conformal band covers {pct1(served.measured)} against its {pct1(served.nominal)} claim.
+        {/* ── Scatter ── */}
+        <OptionalCard id="actual">
+          <SectionHeader>Predicted vs. actual</SectionHeader>
+          <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
+            One point per book: what the engine predicted for you (before reading) against the score you ended up giving. The closer to the diagonal, the better the call.
           </p>
-        )}
-      </OptionalCard>
+          <PredScatter folds={folds} />
+        </OptionalCard>
 
-      {/* ── Caveats ── */}
-      <OptionalCard id="caveats">
-        <SectionHeader>Caveats</SectionHeader>
-        <ul className="flex flex-col gap-2">
-          {caveats.map((c, i) => (
-            <li key={i} className="text-xs pl-3 border-l-2" style={{ color: "var(--color-muted)", borderColor: "var(--color-rule)" }}>{c}</li>
-          ))}
-        </ul>
-      </OptionalCard>
+        {/* ── MAE by genre ── */}
+        <OptionalCard id="genre">
+          <SectionHeader>Where it&apos;s strong and weak (by genre)</SectionHeader>
+          <p className="text-sm mb-3" style={{ color: "var(--color-muted)" }}>
+            Worst-predicted genres first — an honest look at where your taste is hardest to pin down. Small-<em>n</em> genres are noisy.
+          </p>
+          <div className="rounded-xl overflow-x-auto text-sm" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
+            <table className="w-full">
+              <thead>
+                <tr style={{ background: "var(--color-surface)", borderBottom: "1px solid var(--color-rule)" }}>
+                  {(hasRaw
+                    ? ["Genre", "n", "Your MAE", "Raw MAE", "Δ your−raw"]
+                    : ["Genre", "n", "Your MAE"]
+                  ).map((h) => (
+                    <th key={h} className={`px-4 py-2 font-medium ${h === "Genre" ? "text-left" : "text-right"}`} style={{ color: "var(--color-muted)" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {mae_by_genre.map((row: TrackRecordGenreRow, i) => {
+                  const rawMae = row.raw_mae;
+                  const delta = rawMae != null ? row.honest_mae - rawMae : null;
+                  return (
+                    <tr key={row.genre} style={{ background: i % 2 === 0 ? "transparent" : "var(--color-surface)", borderTop: "1px solid var(--color-rule)" }}>
+                      <td className="px-4 py-2" style={{ color: "var(--color-ink)" }}>{row.genre}</td>
+                      <td className="px-4 py-2 text-right tabular-nums" style={{ color: "var(--color-muted)" }}>{row.n}</td>
+                      <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: "var(--color-ink)" }}>{f3(row.honest_mae)}</td>
+                      {hasRaw && (
+                        <>
+                          <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: "var(--color-muted)" }}>
+                            {rawMae != null ? f3(rawMae) : "—"}
+                          </td>
+                          <td className="px-4 py-2 text-right tabular-nums font-mono" style={{ color: delta == null ? "var(--color-muted)" : Math.abs(delta) < 0.02 ? "var(--color-muted)" : delta < 0 ? "var(--color-sage)" : "var(--color-spine-c)" }}>
+                            {delta == null ? "—" : (delta > 0 ? "+" : "") + f3(delta)}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {hasRaw && (
+            <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
+              Δ your−raw = the change in error from the author/genre bias-correction; negative (green) means the correction lowered error on your books.
+            </p>
+          )}
+        </OptionalCard>
+
+        {/* ── Interval coverage ── */}
+        <OptionalCard id="band">
+          <SectionHeader>Is the confidence band honest?</SectionHeader>
+          <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
+            The target coverage for this prediction band is {pct1(served.nominal)}. Here&apos;s how often it actually did, across your books.
+          </p>
+          <div className="rounded-xl px-4 py-4" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
+            <CoverageBar row={served} tone="var(--color-sage)" />
+          </div>
+          {served.measured != null && (
+            <p className="text-xs mt-2" style={{ color: "var(--color-muted)" }}>
+              Measured on {served.n ?? "—"} of your predictions: the density-bucketed conformal band covers {pct1(served.measured)} against its {pct1(served.nominal)} claim.
+            </p>
+          )}
+        </OptionalCard>
+
+        {/* ── Caveats ── */}
+        <OptionalCard id="caveats">
+          <SectionHeader>Caveats</SectionHeader>
+          <ul className="flex flex-col gap-2">
+            {caveats.map((c, i) => (
+              <li key={i} className="text-xs pl-3 border-l-2" style={{ color: "var(--color-muted)", borderColor: "var(--color-rule)" }}>{c}</li>
+            ))}
+          </ul>
+        </OptionalCard>
+      </OrderedCards>
 
       <p className="text-xs mt-8" style={{ color: "var(--color-muted)" }}>
         Computed live from your prediction log ({headline.n_books} finished books). No walk-forward harness runs to serve this page.
