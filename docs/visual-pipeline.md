@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Row 09, Comparisons, verified locally at `6a0be98`. Row 10, Rankings and browsing modes, verified locally at `b130eea`. Next is row 11, Taste Lab. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Rows 08–11 verified locally on `dev/visual-polish` through Taste Lab at `c6d5566`. Next is row 12, Chart consistency. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -39,7 +39,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [x] | [ ] | [ ] |
 | 09 | Comparisons | 19 | High | Medium | [x] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [x] | [ ] | [ ] |
-| 11 | Taste Lab | 21 | High | Medium | [ ] | [ ] | [ ] |
+| 11 | Taste Lab | 21 | High | Medium | [x] | [ ] | [ ] |
 | 12 | Chart consistency | 22 | High | High | [ ] | [ ] | [ ] |
 | 13 | Tier List | 24 | Medium-high | Medium | [ ] | [ ] | [ ] |
 | 14 | Add a Book | 28 | Medium-high | Medium | [ ] | [ ] | [ ] |
@@ -321,4 +321,7 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-19 UTC · Row 10 (briefs 11–12) · `b130eea` local on `dev/visual-polish`. Remembered List, Grid and Table views, collapsible top three, shared sorting and author filtering. Corrected Delta Log labels in `22cd86a` after checking the writer and all 153 local entries. Actual minus predicted, no data changes. No push or deployment.
   - List starts at rank four only when featuring three books. Grid and Table always include the leaders. Table offers two component selectors and a sticky title column. Only personal fiction shows logged differences and forecast sources. Read-only views omit the column. All-time shortcuts reset filters and sorting while retaining the display preference.
   - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in light and dark plus 320 px with large text. Personal and showcase checks covered collapse, details in each mode, reversing WA order, author podium, reload, reset, Epic Fantasy in 2026 and Plot sorting. External page lookup blocked, fallback covers exercised. No physical device checks. Next is row 11, Taste Lab.
+- 2026-12-19 UTC · Row 11 (brief 21) · `c6d5566` local on `dev/visual-polish`. Taste Lab now leads with a fiction profile, counts, strongest correlations and qualifying years. Frequent genres and searchable filters update all seven analytics sections. No push or deployment.
+  - Kept the existing calculations and four-book threshold. Added expandable explanations, a matching loading layout and stable SVG positions for the length chart after a server/browser rounding warning. No scoring changes.
+  - 243 frontend tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in both themes plus 320 px with large text. Personal and showcase checks covered 156 books, 62 Epic Fantasy, one Cyberpunk with no correlation summary, empty search results, keyboard selection, Escape, reset and expanding explanations. No physical device checks. Next is row 12, Chart consistency.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.

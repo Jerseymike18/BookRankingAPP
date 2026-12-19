@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Row 09, Comparisons, verified locally at `6a0be98`. Row 10, Rankings and browsing modes, verified locally at `b130eea`. Next is row 11, Taste Lab. Row 10 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Rows 08–11 verified locally on `dev/visual-polish` through Taste Lab at `c6d5566`. Next is row 12, Chart consistency. Row 11 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -78,6 +78,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Row 11 (brief 21) · `c6d5566` local on `dev/visual-polish`. Taste Lab now leads with a fiction profile, counts, strongest correlations and qualifying years. Frequent genres and searchable filters update all seven analytics sections. No push or deployment.
 
 - 2026-12-19 UTC · Row 10 (briefs 11–12) · `b130eea` local on `dev/visual-polish`. Remembered List, Grid and Table views, collapsible top three, shared sorting and author filtering. Corrected Delta Log labels in `22cd86a` after checking the writer and all 153 local entries. Actual minus predicted, no data changes. No push or deployment.
 
