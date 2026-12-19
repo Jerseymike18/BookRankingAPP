@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · Hover and keyboard reveal for × is local, pending release. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · Hover, keyboard and touch reveal for × are local, pending release. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
@@ -81,7 +81,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 
 ## Evidence and release record
 
-- Card dismiss controls stay visible on touch and appear on hover or keyboard focus with a mouse. Local Chromium fixture passed hover, pointer exit, keyboard, click and tap checks. Constraint lint passed. Pending deployment.
+- Card × is hidden until hover, keyboard focus, a tap on blank space or a 400 ms touch hold. A normal tap still opens links. Tapping away or scrolling clears the touch reveal. Chromium touch emulation on local disposable data passed hold, dismiss, navigation, outside tap and scroll. Desktop hover and keyboard fixture, TypeScript and constraint lint passed. Pending deployment.
 
 - 2026-12-19 UTC · Combined release `233871a` pushed to `dev/visual-polish` and `main` after GitHub checks and both previews passed. Vercel production succeeded for book-ranking-app 8680345679 and the-reading-ledger 8680334824. The logo opens Your library at `/` on desktop and mobile. Stats remains at `/stats`. Home and Stats store independent hidden cards. The × hides a card and Customize cards restores it. 254 tests, constraint lint, local production build with substitute fonts and both browser modes passed. Verified live showcase navigation at 320, 390 and 1366 px, personal login redirect and both sites’ styles. Hide, reload and restore tested locally on disposable data. No hosted private account writes or backend changes.
 

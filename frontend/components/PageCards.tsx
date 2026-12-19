@@ -60,6 +60,7 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
   const [error, setError] = useState(false);
   const [choices, setChoices] = useState<ReturnType<typeof cardChoices>>([]);
   const dialog = useRef<HTMLDialogElement>(null);
+  useTouchDismiss();
 
   useEffect(() => {
     if (!hosted) {
@@ -164,4 +165,70 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
       {children}
     </Cards.Provider>
   );
+}
+
+// A tap on blank card space reveals ×. A hold works even on full-card
+// links and Wrapped slides, whose normal tap already has a destination.
+function useTouchDismiss() {
+  useEffect(() => {
+    let shown: HTMLElement | null = null;
+    let pending: HTMLElement | null = null;
+    let timer: number | undefined;
+    let held = false;
+
+    function clear() {
+      clearTimeout(timer);
+      pending = null;
+      shown?.removeAttribute("data-revealed");
+      shown = null;
+      held = false;
+    }
+    function reveal() {
+      shown = pending;
+      shown?.setAttribute("data-revealed", "");
+    }
+    function start(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element) || shown?.contains(target)) return;
+      clear();
+      if (event.pointerType !== "touch" || !event.isPrimary) return;
+      const card = target.closest(".optional-card, .wrapped-story");
+      pending = card?.querySelector<HTMLElement>(".card-dismiss") ?? null;
+      if (!pending) return;
+      timer = window.setTimeout(() => {
+        held = true;
+        reveal();
+      }, 400);
+    }
+    function finish(event: PointerEvent) {
+      clearTimeout(timer);
+      if (pending && event.target instanceof Element &&
+          !event.target.closest("a, button, input, select, textarea, label, summary, [role=button], .wrapped-story")) {
+        reveal();
+      }
+      pending = null;
+    }
+    function preventHeldAction(event: MouseEvent) {
+      if (held && event.target instanceof Element && !shown?.contains(event.target) &&
+          (event.type === "contextmenu" || event.detail > 0)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    document.addEventListener("pointerdown", start, true);
+    document.addEventListener("pointerup", finish, true);
+    document.addEventListener("pointercancel", clear, true);
+    document.addEventListener("scroll", clear, true);
+    document.addEventListener("click", preventHeldAction, true);
+    document.addEventListener("contextmenu", preventHeldAction, true);
+    return () => {
+      clear();
+      document.removeEventListener("pointerdown", start, true);
+      document.removeEventListener("pointerup", finish, true);
+      document.removeEventListener("pointercancel", clear, true);
+      document.removeEventListener("scroll", clear, true);
+      document.removeEventListener("click", preventHeldAction, true);
+      document.removeEventListener("contextmenu", preventHeldAction, true);
+    };
+  }, []);
 }

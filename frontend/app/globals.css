@@ -3009,12 +3009,15 @@ select:not([multiple]):not([size]) {
   position: absolute; top: -9px; right: -7px; z-index: 2;
   display: grid; place-items: center; width: 32px; height: 32px;
 }
-/* Touch has no hover. Keep the control reachable by Tab on desktop. */
+/* Touch taps and holds reveal one control without relying on sticky hover. */
+.card-dismiss:not(:focus-visible, [data-revealed]) {
+  opacity: 0;
+  pointer-events: none;
+}
 @media (hover: hover) and (pointer: fine) {
-  .optional-card:not(:hover) > .card-dismiss:not(:focus-visible),
-  .wrapped-story:not(:hover) .card-dismiss:not(:focus-visible) {
-    opacity: 0;
-    pointer-events: none;
+  .optional-card:hover > .card-dismiss, .wrapped-story:hover .card-dismiss {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 .optional-card > .card-dismiss span {
