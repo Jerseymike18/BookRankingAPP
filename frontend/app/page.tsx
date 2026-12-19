@@ -125,9 +125,9 @@ function Verdict({ entry, components }: { entry: DeltaLogEntry; components: stri
         </div>
       </div>
       {/* Three across at every width, so the trio reads as one comparison. */}
-      <div className="forecast-pair" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+      <div className="forecast-pair" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", alignItems: "end" }}>
         <p>Forecast <strong>{entry.pred_wa!.toFixed(2)}</strong></p>
-        <p>Your rating <strong>{entry.act_wa!.toFixed(2)}</strong></p>
+        <p>Rating <strong>{entry.act_wa!.toFixed(2)}</strong></p>
         <p>Gap <strong style={{ color: driftColor(gap) }}>{signed(gap)}</strong></p>
       </div>
       <PredActual pred={entry.pred_wa} act={entry.act_wa} color={driftColor(gap)} band={range} className="mt-1" />
