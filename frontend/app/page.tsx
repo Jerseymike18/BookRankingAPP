@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import { OptionalCard } from "@/components/PageCards";
 import EmptyState from "@/components/EmptyState";
+import LedgerGlimpses from "@/components/home/LedgerGlimpses";
+import { Skeleton, SkeletonStatCards } from "@/components/Skeleton";
 import ReadingStatusPanel from "@/components/views/ReadingView";
 import WrappedBanner from "@/components/WrappedBanner";
 import { fetchBooks, fetchReadingStatus, fetchStats } from "@/lib/api";
@@ -11,10 +14,11 @@ import type { Book } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-// The home screen: the Wrapped banner (in season) and the Reading panel — a
+// The home screen: the Wrapped banner (in season), the Reading panel — a
 // forest featured card for the current read or Up Next, with a side column of
-// last read, next and the year's best. Stats has the year at a glance and the
-// charts; Rankings has the ranked list.
+// last read, next and the year's best — and "Across your ledger", one real
+// figure from each part of the site (components/home/LedgerGlimpses), streamed
+// in after the panel so the top of the page never waits on it.
 export default async function Home() {
   const token = await getServerAccessToken();
   // The reading status is optional, so a failure there never takes the page down.
@@ -59,6 +63,11 @@ export default async function Home() {
         nonfiction={nStatus}
         best={{ fiction: yearBest(fiction.books), nonfiction: yearBest(nonfiction.books) }}
       />
+      {total > 0 && (
+        <Suspense fallback={<GlimpsesLoading />}>
+          <LedgerGlimpses token={token} stats={stats} fiction={fiction.books} statuses={[fStatus, nStatus]} />
+        </Suspense>
+      )}
       {total === 0 && (
         <EmptyState
           title="Your library is empty"
@@ -67,6 +76,23 @@ export default async function Home() {
           secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
         />
       )}
+    </div>
+  );
+}
+
+/** The shape of "Across your ledger" while it streams in. */
+function GlimpsesLoading() {
+  const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" } as const;
+  return (
+    <div aria-hidden className="mb-8">
+      <Skeleton h="1rem" w="9rem" className="mb-3" />
+      <div className="rounded-2xl p-4 mb-3 flex flex-col gap-3" style={card}>
+        <Skeleton h="0.6rem" w="6rem" />
+        <Skeleton h="2.25rem" />
+        <Skeleton h="2.25rem" />
+        <Skeleton h="2.25rem" />
+      </div>
+      <SkeletonStatCards />
     </div>
   );
 }

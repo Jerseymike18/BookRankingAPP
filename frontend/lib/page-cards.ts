@@ -9,7 +9,13 @@ export const cardsByPage = {
     "nonfiction-now": "Nonfiction · current or upcoming",
     "nonfiction-last": "Nonfiction · last read",
     "nonfiction-next": "Nonfiction · reading next",
-    "nonfiction-best": "Nonfiction · best of the year"
+    "nonfiction-best": "Nonfiction · best of the year",
+    "top": "Your top three",
+    "year": "Books this year",
+    "bet": "Best bet to read",
+    "series": "Top series",
+    "accuracy": "Prediction accuracy",
+    "continue": "Continue a series"
   },
   "/stats": {
     "books": "Books read",
