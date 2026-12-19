@@ -21,6 +21,11 @@ Checks:
   6 design-tokens     a NEW hex color literal in frontend/ outside globals.css        WARN
   8 backtest-stale     validation/ describes an engine that has since changed         WARN
   7 secrets           apikey.txt/apikey.py or an sk-ant-… key in the diff             ERROR
+  9 engine-db-readonly  an engine file commits, runs executescript, creates/drops a
+                      table, or opens the DB with mode=rw                            ERROR
+ 10 deltatracker-unwired  the retired component_corrections (DeltaTracker) layer read
+                      or imported on the prediction path                             ERROR
+ 11 series-signal-off the within-series signal switched on by default             ERROR
 
   * ERROR unless the commit-message body carries an `engine-change: <reason>`
     marker (the deliberate escape hatch — a sanctioned engine change is possible
@@ -54,6 +59,25 @@ SCOPING NOTES (why the ERROR checks pass clean on HEAD — see also the brief):
     paired with 90%/95%-CI language, on a served backend file (backend/**.py:
     main.py, core.py, routers/*) or a frontend source file.
     Comments and generated trees (frontend/public, frontend/.next) are ignored.
+  * Check 9 complements check 2 for the four engine files only. Check 2 already
+    flags mutating SQL there (they are not write-exempt); 9 adds the write calls
+    that carry no SQL verb. The engine reads through db_backend.connect with
+    mode=ro, so none of these appear in it today.
+  * Check 10 scopes to the prediction path: every top-level .py and backend/**.py,
+    minus db_write.py (which owns the table), walkforward.py (which reads the
+    retired layer's active version into its meta header only, to document that
+    it enters no variant) and test_/migrate_/backfill_ files. It matches code
+    that USES the layer, not prose about it: an uppercase SQL FROM/JOIN against
+    component_corrections, a call to db_write.get_active_corrections, or an
+    import or construction of DeltaTracker. A docstring line that literally
+    contains "FROM component_corrections" would be a false positive; reword it.
+  * Check 11 guards a feature that is not in the tree. The within-series signal
+    (series_signal.py, commit 4b579b0) tested NEGATIVE and was never merged; its
+    switch was correct_and_predict's keyword `series_mode`, default None. Same
+    scope as check 10. It fires on a non-None series_mode default or call
+    ("level"/"trajectory"/"both"), or a SERIES_SIGNAL/SERIES_MODE/SERIES_TREND
+    constant or environment default that is truthy. Analysis code that turns
+    the signal on belongs under experiments/, which is out of scope.
 
 Usage:
     python3 scripts/lint_constraints.py                 # staged diff
@@ -96,6 +120,24 @@ _SKIP_EXT = (".db", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff",
 _SQL_MUTATE = re.compile(
     r"\b(INSERT\s+INTO|UPDATE\s+[A-Za-z_.\"'`]+\s+SET|DELETE\s+FROM|ALTER\s+TABLE)\b",
     re.I)
+# Check 9: DB writes that carry no SQL verb (check 2 covers INSERT/UPDATE/DELETE).
+_ENGINE_DB_WRITE = re.compile(
+    r"\.executescript\s*\(|\.commit\s*\(\s*\)|\b(?:CREATE|DROP)\s+TABLE\b|\bmode=rw")
+# Check 10: code that uses the retired DeltaTracker layer (case-sensitive on
+# purpose: SQL here is uppercase, prose saying "read from …" is not).
+_DELTATRACKER_USE = re.compile(
+    r"\b(?:FROM|JOIN)\s+[\"'`]?component_corrections\b"
+    r"|\bget_active_corrections\s*\("
+    r"|\bimport\b[^\n]*\bDeltaTracker\b"
+    r"|\bDeltaTracker\s*\(")
+# Check 11: the within-series signal switched on.
+_SERIES_ON_VALUE = r"[\"'](?:level|trajectory|both|1|on|true|yes)[\"']"
+_SERIES_SIGNAL_ON = re.compile(
+    r"\bseries_mode\s*=\s*[\"'](?:level|trajectory|both)[\"']"
+    r"|\b[A-Z_]*SERIES_(?:SIGNAL|MODE|TREND)[A-Z_]*\s*=\s*(?:True\b|1\b|"
+    + _SERIES_ON_VALUE + r")"
+    r"|environ(?:\.get)?\s*\(\s*[\"'][A-Z_]*SERIES_(?:SIGNAL|MODE|TREND)[A-Z_]*[\"']"
+    r"\s*,\s*" + _SERIES_ON_VALUE)
 _CI_PHRASE = re.compile(r"9[05]\s*%?\s*CI\b|confidence\s+interval", re.I)
 _HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 _SECRET_KEY = re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}")
@@ -299,6 +341,65 @@ def check_write_path(results, source):
                     f"All writes must go through db_write.py's validated functions."))
 
 
+def _is_prediction_path(path: str) -> bool:
+    """Top-level modules and the served backend: where a prediction is computed
+    or served. Excludes the table's owner, the backtest's meta read, and
+    tests/migrations/backfills (see SCOPING NOTES, check 10)."""
+    if not path.endswith(".py"):
+        return False
+    if "/" in path and not path.startswith("backend/"):
+        return False
+    base = _base(path)
+    if base in ("db_write.py", "walkforward.py"):
+        return False
+    return not base.startswith(("test_", "migrate_", "backfill_"))
+
+
+def check_engine_db_readonly(results, source):
+    for path, records in source.items():
+        if path not in ENGINE_FILES:
+            continue
+        for lineno, text in records:
+            if _is_full_comment(text):
+                continue
+            if _ENGINE_DB_WRITE.search(_strip_inline_comment(text)):
+                results["errors"].append(Finding(
+                    "ERROR", "engine-db-readonly", f"{path}:{lineno}",
+                    f"a database write in a read-only engine file: "
+                    f"{text.strip()[:80]!r}. The engine reads (mode=ro); every "
+                    f"write goes through db_write.py."))
+
+
+def check_deltatracker_unwired(results, source):
+    for path, records in source.items():
+        if not _is_prediction_path(path):
+            continue
+        for lineno, text in records:
+            if _is_full_comment(text):
+                continue
+            if _DELTATRACKER_USE.search(_strip_inline_comment(text)):
+                results["errors"].append(Finding(
+                    "ERROR", "deltatracker-unwired", f"{path}:{lineno}",
+                    f"the retired DeltaTracker (component_corrections) layer is "
+                    f"used on the prediction path: {text.strip()[:80]!r}. It "
+                    f"failed its out-of-sample gate and enters no prediction."))
+
+
+def check_series_signal_off(results, source):
+    for path, records in source.items():
+        if not _is_prediction_path(path):
+            continue
+        for lineno, text in records:
+            if _is_full_comment(text):
+                continue
+            if _SERIES_SIGNAL_ON.search(_strip_inline_comment(text)):
+                results["errors"].append(Finding(
+                    "ERROR", "series-signal-off", f"{path}:{lineno}",
+                    f"the within-series signal is switched on: "
+                    f"{text.strip()[:80]!r}. It tested negative and stays "
+                    f"default-off (series_mode=None)."))
+
+
 def check_resid_ci(results, source, diff_mode):
     for path, records in source.items():
         if not _is_served_py(path) and not _is_frontend_src(path):
@@ -453,9 +554,13 @@ def lint(mode="staged", range_spec=None, message_file=None,
     if mode == "all":
         tracked = _tracked_files()
         source = _whole_tree_source(tracked)
-        # Global invariants only (checks 2, 3, 4, 7); the diff-scoped checks
-        # (1 immutability, 5 export coupling, 6 'new' hex) have no meaning here.
+        # Global invariants only (checks 2, 3, 4, 7, 9, 10, 11); the diff-scoped
+        # checks (1 immutability, 5 export coupling, 6 'new' hex) have no meaning
+        # here.
         check_write_path(results, source)
+        check_engine_db_readonly(results, source)
+        check_deltatracker_unwired(results, source)
+        check_series_signal_off(results, source)
         check_resid_ci(results, source, diff_mode=False)
         check_supabase_static(results, [f for f in tracked if _is_frontend_src(f)])
         check_secrets(results, tracked, source)
@@ -468,6 +573,9 @@ def lint(mode="staged", range_spec=None, message_file=None,
     check_engine_immutability(results, changed, range_spec, message_file,
                               defer=defer_engine)
     check_write_path(results, added)
+    check_engine_db_readonly(results, added)
+    check_deltatracker_unwired(results, added)
+    check_series_signal_off(results, added)
     check_resid_ci(results, added, diff_mode=True)
     check_supabase_static(results, [f for f in changed if _is_frontend_src(f)])
     check_export_coupling(results, changed, added)

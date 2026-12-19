@@ -1,0 +1,123 @@
+name: walkforward-gate
+
+# The accuracy gate for prediction-math changes (CLAUDE.md, Validation).
+#
+# On a pull request that touches the code walkforward.py exercises, run the
+# chronological walk-forward backtest twice — with the base branch's code and
+# with the PR's code — on ONE data fixture: the base branch's own tracked
+# books.db, research caches and conformal table. walkforward.py is
+# byte-deterministic and spends nothing (it blocks the Anthropic client and reads
+# only cached research), so any change in WA MAE is the code's doing.
+# ci/walkforward_gate.py fails the check when the honest or hybrid WA MAE rises
+# by more than 0.002, and writes the comparison to the run summary.
+#
+# THIS WORKFLOW HAS A `paths:` FILTER, SO IT MUST NEVER BECOME A REQUIRED CHECK.
+# A required check that a path filter skips never reports, and every PR that
+# doesn't touch these files would wait on it forever (see frontend-tests.yml).
+# It turns a PR red; branch protection does not depend on it.
+#
+# The paths are walkforward.py's import closure (traced: every local module it
+# loads), the conformal helper, the hybrid grounded-component policy, the
+# dependency pins, and the gate itself. Deliberately NOT here:
+#   * views.py / nonfiction_engine.py — walkforward.py never loads them (tiers,
+#     series and nonfiction are outside the fiction WA backtest);
+#   * books.db and the caches — they are DATA. The gate holds data fixed, so a
+#     weight-table change (genre_weights / gcomp_weights live in books.db) is not
+#     measured here; the next `python3 walkforward.py` re-run measures it.
+#
+# No secrets are referenced, nothing is deployed, nothing is committed: the data
+# copy below exists only on the runner, and a final step proves neither run
+# wrote to the database.
+
+on:
+  pull_request:
+    paths:
+      - predict_engine.py
+      - db_loader.py
+      - db_backend.py
+      - reresearch_and_measure.py
+      - research_predict.py
+      - research_layer.py
+      - prediction_trace.py
+      - hybrid_researcher.py
+      - intervals.py
+      - walkforward.py
+      - walkforward_report.py
+      - requirements.txt
+      - ci/walkforward_gate.py
+      - .github/workflows/walkforward-gate.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: walkforward-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  walkforward-gate:
+    runs-on: ubuntu-latest
+    # Measured on ubuntu-latest (2026-12-18, both runs on a cold pip cache): the
+    # whole job 55 s and 63 s; the slower walk-forward step, pip install
+    # included, 37 s. Timeouts are about 2x those, rounded up to whole minutes.
+    timeout-minutes: 3
+    steps:
+      # The default pull_request ref: the PR merged into its base. Comparing that
+      # with the base tip measures exactly what merging would change, even when
+      # the PR branch is behind main.
+      - name: Check out the PR (merged into base)
+        uses: actions/checkout@v4
+        with:
+          path: head
+
+      - name: Check out the base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - uses: actions/setup-python@v5
+        with:
+          # Same interpreter as backend-tests and the Railway deploy.
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            base/requirements.txt
+            head/requirements.txt
+
+      - name: One data fixture for both runs (the base branch's data)
+        run: |
+          set -euo pipefail
+          for f in books.db llm_scores_richer.json web_grounded_cache.json calibration/residuals.json; do
+            cp "base/$f" "head/$f"
+          done
+          sha256sum base/books.db head/books.db > "$RUNNER_TEMP/books-db.sha256"
+
+      # Each tree installs its OWN pins, so a dependency bump in the PR is
+      # measured too. walkforward.py must run from the repo root: it opens the
+      # research cache by a relative path.
+      - name: Walk-forward, base code
+        working-directory: base
+        timeout-minutes: 2
+        run: |
+          pip install -r requirements.txt
+          python walkforward.py --out-dir "$RUNNER_TEMP/wf-base"
+
+      - name: Walk-forward, PR code
+        working-directory: head
+        timeout-minutes: 2
+        run: |
+          pip install -r requirements.txt
+          python walkforward.py --out-dir "$RUNNER_TEMP/wf-head"
+
+      - name: Neither run wrote the database
+        run: sha256sum --check "$RUNNER_TEMP/books-db.sha256"
+
+      - name: Compare (fails on a WA MAE regression)
+        working-directory: head
+        run: >
+          python ci/walkforward_gate.py
+          --base "$RUNNER_TEMP/wf-base"
+          --head "$RUNNER_TEMP/wf-head"
+          --residuals calibration/residuals.json
+          --tolerance 0.002
