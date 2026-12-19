@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Reader improvements** · 1–2 released at `16d88c5`. 3–5 built at `c065b50` on top of the latest snapshot `2ed27bf`. Signed-in cross-device verification remains open.
+**Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 built at `fed197c`. Signed-in cross-device verification remains open.
 
 **Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
@@ -16,7 +16,7 @@ Task 1 follow-up `634c377` and Task 2 `ef13340` deployed at `8a6338c`. Next repe
 Use disposable copies of SQLite and research caches. Preserve the scoring
 math, weights, calibration, intervals, prompts and model quality. Keep keys
 and personal data out of commits. Prior live test cap $10 total, estimated
-$2.01 used. Reconcile spend before more paid calls. No production actions
+$2.06 used. Reconcile spend before more paid calls. No production actions
 or GitHub pushes without explicit approval.
 
 ## How to update
@@ -56,7 +56,7 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 19 Verify finish → forecast history → peer re-prediction on disposable ledger | [x] | [x] | [x] |
 | 20 Profile cold fit, warm cache and concurrent requests | [x] | [x] | — |
 | 21a Compare local and exported scores and ranks | [x] | — | — |
-| 21b Repeat live samples and set uncached targets | [ ] | [ ] | — |
+| 21b Repeat live samples and set uncached targets | [x] | [ ] | — |
 | 22 Run backend, frontend, browser and build checks on speed branch | [x] | [x] | — |
 | 23 Owner reviews speed work and authorizes moving on | [x] | — | — |
 | Task 2 • fix To-Read sort direction, ties, missing scores and label across shelves, moods and series | [x] | [x] | [x] |
@@ -87,16 +87,20 @@ evidence after each milestone. Preserve past release evidence on reopen.
 |---|---|---|
 | 1 | Reorder cards within page sections | Live · 16d88c5 |
 | 2 | Personalized recommendations | Live · 16d88c5 |
-| 3 | Reading calendar | Built · c065b50 |
-| 4 | Custom bookshelves | Built · c065b50 |
-| 5 | Advanced filtering | Built · c065b50 |
-| 6 | Recommendation explanations | Planned |
-| 7 | Performance audit | Planned · include 21b, reconcile spend before paid tests |
-| 8 | New-reader experience | Planned · commercial work remains deferred |
-| 9 | Accessibility audit | Planned |
-| 10 | Backup and recovery verification | Planned |
+| 3 | Reading calendar | Live · 75ed3b0 |
+| 4 | Custom bookshelves | Live · 75ed3b0 |
+| 5 | Advanced filtering | Live · 75ed3b0 |
+| 6 | Recommendation explanations | Built · fed197c |
+| 7 | Performance audit | Built · fed197c |
+| 8 | New-reader experience | Built · fed197c |
+| 9 | Accessibility audit | Built · fed197c |
+| 10 | Backup and recovery verification | Built · fed197c |
 
 ## Evidence and release record
+
+- Reader improvements 3–5 · `75ed3b0` pushed on development and main. All GitHub checks and both previews passed before promotion. Both Vercel projects and Railway succeeded. Personal /try, public /timeline (calendar present) and Railway /health returned 200.
+- Reader improvements 6–10 · `fed197c` adds Home selection reasons, prior reads and served ranges when available. [21b results and budget](prediction-speed.md) cover three uncached API samples. The optional guide appears below three ratings. Disposable empty Home verified links and hide/reload. Mobile Chromium axe WCAG A/AA checks on Home, Timeline and Rankings plus keyboard skip link passed after fixes. No full conformance claim.
+- Recovery · `python3 scripts/check_sqlite_recovery.py` in the backend environment restored 23 tables using the first-write backup. Integrity and complete SQL dump matched. test_book_restore.py 11/11 and test_shelf_export.py 77/77 passed. Hosted Supabase restore, auth metadata recovery and physical cross-device sync remain unverified. No production restore attempted.
 
 - Reader improvements 1–5 · Both production Vercel projects and Railway succeeded at `16d88c5`. Public Home rendered Picked for you, personal /try returned 200. Direct main push bypassed two pending checks. Constraints and frontend passed. Backend failure also present on the preceding snapshot reproduced locally in test_pages.py. All 34 page checks passed with the explicit disposable gap at `0202ca9`. Other 42 suites passed including engine 38/38.
 - `c065b50` · Timeline counts finishes with known months, including rereads. Personal Rankings shelves use capped account metadata (1,500 UTF-8 bytes) or local tab storage. Filters combine length, series and reread status. Chromium checked month selection and shelf creation, reload, membership and deletion with disposable local data at 320, 390 and 1366px. Three focused unit tests passed.
