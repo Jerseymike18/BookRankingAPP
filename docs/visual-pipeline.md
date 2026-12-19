@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–12 and personal cards live. Rows 13–17 ready for release. Next is row 18. Owner authorized deployment every five rows. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–17 and personal cards live. Rows 18–20 complete locally on `dev/visual-polish`. The table ends at 20. Hold the three remaining rows for the next five-row deployment or explicit approval to release a partial batch. Owner authorized deployment every five rows. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -41,14 +41,14 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 10 | Rankings and browsing modes | 11–12 | High | High | [x] | [x] | [x] |
 | 11 | Taste Lab | 21 | High | Medium | [x] | [x] | [x] |
 | 12 | Chart consistency | 22 | High | High | [x] | [x] | [x] |
-| 13 | Tier List | 24 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 14 | Add a Book | 28 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 15 | Mood controls | 14 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 17 | Navigation and desktop widths | 26–27 | Medium-high | Medium | [x] | [ ] | [ ] |
-| 18 | Dark mode refinement | 2, 22 | High | Medium | [ ] | [ ] | [ ] |
-| 19 | Motion, language and feedback | 29–31 | Medium | Medium | [ ] | [ ] | [ ] |
-| 20 | Visual, accessibility and regression checks | 1–31 | Very high | Medium | [ ] | [ ] | [ ] |
+| 13 | Tier List | 24 | Medium-high | Medium | [x] | [x] | [x] |
+| 14 | Add a Book | 28 | Medium-high | Medium | [x] | [x] | [x] |
+| 15 | Mood controls | 14 | Medium-high | Medium | [x] | [x] | [x] |
+| 16 | Prediction history and reveal | 20, 23 | Medium-high | Medium | [x] | [x] | [x] |
+| 17 | Navigation and desktop widths | 26–27 | Medium-high | Medium | [x] | [x] | [x] |
+| 18 | Dark mode refinement | 2, 22 | High | Medium | [x] | [ ] | [ ] |
+| 19 | Motion, language and feedback | 29–31 | Medium | Medium | [x] | [ ] | [ ] |
+| 20 | Visual, accessibility and regression checks | 1–31 | Very high | Medium | [x] | [ ] | [ ] |
 
 ## 1. Review baseline
 
@@ -340,4 +340,9 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
   - Brief 20 described an opposite sign, but `db_write.log_delta` already records actual minus predicted. Retained that convention. Added existing nullable bounds and forecast author to the scoped API response. No range inferred. No schema writes.
   - Disposable SQLite and Chromium at 390 and 1366 px in both themes, also 320 px. Checked header at 768–1366, required-score validation, drafts, both shelves' mood weights and reset, filtered history and component detail. Repeated Stats → search → compare → queue → return with filter → rank → restore → save → reveal at both widths. Background peer research disabled. Found and corrected a narrow history overflow. No physical device or paid prediction test.
   - 248 frontend tests, 46 checkpoint assertions, TypeScript, constraint lint and showcase build with local fonts passed. First release batch includes local Tier List work from row 13.
+- 2026-12-19 UTC · Rows 13–17 · Promoted `6c976ef` from `dev/visual-polish` to `main` after both previews, frontend and backend tests and constraint lint passed. Vercel personal 8679993698 and showcase 8680005293 succeeded. Railway reported the same revision, two pinned workers and healthy status. Public smoke checks confirmed styles for all five rows on both sites and Tier List with private controls absent on the showcase. No hosted account writes.
+- 2026-12-19 UTC · Rows 18–20 · Local only. `b69c444` improves theme contrast. `a75b1bc` and `ad839bf` clarify prediction, connection, Undo and note feedback. `6070ec1` adds local browser checks. Both frontend modes passed 252 tests. TypeScript, constraint lint and the showcase build passed. Rows 18–20 complete locally on `dev/visual-polish`. The table ends at 20. Hold the three remaining rows for the next five-row deployment or explicit approval to release a partial batch.
+  - Briefs 2, 22 and 29–31. Check muted text, chart marks and action fills in both palettes. Streamed results enter without a stagger. The notes editor waits for a successful fetch, preserves an unsaved edit on failure and supports retry. Offline warnings make no sync promise. Scoring and research calls unchanged.
+  - Run `python scripts/check_visual_layout.py --port PORT` against disposable personal data and repeat with `--showcase` against the read-only build. Chromium checked Stats, Analytics, To-Read and Tier List at 320, 390, 1024 and 1366 px with 100% and 125% root text, reduced motion, cover failures, keyboard sheet entry and Escape, connectivity and mocked note failures, retry and save. Captured both themes at phone and desktop widths before and after.
+  - Reran the five reading journeys at 390 and 1366 px on disposable SQLite, including retained filters, queue action, draft reload and finish reveal. The first phone run timed out opening Reading. Waiting for the local page to finish loading before tapping resolved it. Also checked long-title validation, history filters and active and cleared moods on both shelves. Local fonts substituted during the build. No physical-device, hosted private account, screen-reader or paid prediction tests.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.

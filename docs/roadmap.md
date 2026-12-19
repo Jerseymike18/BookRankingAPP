@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**Personal cards** · Live on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · First released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live. Rows 13–17 ready for release on `dev/visual-polish`. Owner requested continuous work with deployments every five rows. Next is row 18, Dark mode refinement.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–17 live at `6c976ef`. Owner requested continuous work with deployments every five rows. Rows 18–20 complete locally on `dev/visual-polish`. The table ends at 20. Hold the three remaining rows for the next five-row deployment or explicit approval to release a partial batch.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -80,6 +80,10 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Rows 18–20 · Local only. `b69c444` improves theme contrast. `a75b1bc` and `ad839bf` clarify prediction, connection, Undo and note feedback. `6070ec1` adds local browser checks. Both frontend modes passed 252 tests. TypeScript, constraint lint and the showcase build passed. See the pipeline for coverage and limits.
+
+- 2026-12-19 UTC · Rows 13–17 · Promoted `6c976ef` from `dev/visual-polish` to `main` after both previews, frontend and backend tests and constraint lint passed. Vercel personal 8679993698 and showcase 8680005293 succeeded. Railway reported the same revision, two pinned workers and healthy status. Public smoke checks confirmed styles for all five rows on both sites and Tier List with private controls absent on the showcase. No hosted account writes.
 
 - 2026-12-19 UTC · `94e1f23` · Rows 14–17 verified locally with row 13 for the first five-row release. All five reading journeys passed on desktop and mobile with disposable data. See the pipeline for checks and sign convention.
 
