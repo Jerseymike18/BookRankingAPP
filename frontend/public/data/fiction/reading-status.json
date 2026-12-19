@@ -1,92 +1,44 @@
 {
-  "currently_reading": {
-    "author": "Frank Herbert",
-    "category_avgs": {
-      "Aesthetics": 7.34,
-      "Character": 8.37,
-      "Story": 7.36,
-      "Theme": 8.16,
-      "Worldbuilding": 7.12
-    },
-    "days_reading": 4,
-    "genre": "Science Fiction (Soft)",
-    "has_prediction": true,
-    "interval_label": "some author data",
-    "interval_stale": false,
-    "rank": 79,
-    "series": "Dune",
-    "series_number": 3,
-    "started_on": "2026-12-15",
-    "title": "Children of Dune",
-    "total": 157,
-    "wa": 7.78,
-    "wa_high": 8.64,
-    "wa_low": 6.91
-  },
+  "currently_reading": null,
   "last_read": {
     "author": "Frank Herbert",
     "category_avgs": {
-      "Aesthetics": 7.2,
-      "Character": 8.6,
-      "Story": 6.84,
-      "Theme": 8.18,
-      "Worldbuilding": 6.53
+      "Aesthetics": 8.14,
+      "Character": 8.75,
+      "Story": 7.72,
+      "Theme": 9.35,
+      "Worldbuilding": 9.37
     },
     "genre": "Science Fiction (Soft)",
     "has_prediction": false,
-    "rank": 91,
+    "rank": 38,
     "series": "Dune",
-    "series_number": 2,
-    "title": "Dune: Messiah",
-    "total": 157,
-    "wa": 7.62
+    "series_number": 3,
+    "title": "Children of Dune",
+    "total": 158,
+    "wa": 8.53
   },
   "reading_next": {
     "author": "Frank Herbert",
     "category_avgs": {
-      "Aesthetics": 6.85,
-      "Character": 8.17,
-      "Story": 5.92,
-      "Theme": 8.38,
-      "Worldbuilding": 5.98
+      "Aesthetics": 7.05,
+      "Character": 8.25,
+      "Story": 6.06,
+      "Theme": 8.68,
+      "Worldbuilding": 6.52
     },
     "genre": "Science Fiction (Soft)",
     "has_prediction": true,
     "interval_label": "some author data",
     "interval_stale": false,
-    "rank": 114,
+    "rank": 104,
     "series": "Dune",
     "series_number": 4,
     "title": "God Emperor of Dune",
-    "total": 157,
-    "wa": 7.15,
-    "wa_high": 8.01,
-    "wa_low": 6.28
+    "total": 158,
+    "wa": 7.35,
+    "wa_high": 8.21,
+    "wa_low": 6.48
   },
-  "reading_now": [
-    {
-      "author": "Frank Herbert",
-      "category_avgs": {
-        "Aesthetics": 7.34,
-        "Character": 8.37,
-        "Story": 7.36,
-        "Theme": 8.16,
-        "Worldbuilding": 7.12
-      },
-      "days_reading": 4,
-      "genre": "Science Fiction (Soft)",
-      "has_prediction": true,
-      "interval_label": "some author data",
-      "interval_stale": false,
-      "rank": 79,
-      "series": "Dune",
-      "series_number": 3,
-      "started_on": "2026-12-15",
-      "title": "Children of Dune",
-      "total": 157,
-      "wa": 7.78,
-      "wa_high": 8.64,
-      "wa_low": 6.91
-    }
-  ]
+  "reading_now": []
 }

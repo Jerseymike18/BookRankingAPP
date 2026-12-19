@@ -6,27 +6,27 @@
       "Prose": 8.5
     },
     "Character": {
-      "Depth": 8.5,
+      "Depth": 8.9,
       "Emotional Impact": 7.9,
-      "Motivations": 8.3
+      "Motivations": 8.9
     },
     "Story": {
-      "Action": 8.2,
+      "Action": 8.3,
       "Ending": 8.6,
-      "Entertainment": 9.2,
+      "Entertainment": 9.4,
       "Plot": 9.2
     },
     "Theme": {
-      "Insights": 8.7,
+      "Insights": 9.0,
       "Thought-Provokingness": 8.5
     },
     "Worldbuilding": {
-      "Depth2": 8.1,
+      "Depth2": 8.7,
       "Integration": 8.4,
       "Originality": 8.4
     }
   },
   "genre": "Literary Fantasy",
   "title": "Men at Arms",
-  "wa": 8.6053
+  "wa": 8.7602
 }

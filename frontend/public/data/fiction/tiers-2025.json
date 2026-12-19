@@ -35,7 +35,7 @@
       "tier": "S",
       "title": "The Neverending Story",
       "wa": 9.3179,
-      "words": 111000,
+      "words": 111000.0,
       "year_read": 2025
     },
     {
@@ -73,7 +73,7 @@
       "tier": "S",
       "title": "A Memory of Light",
       "wa": 9.257,
-      "words": 350000,
+      "words": 350000.0,
       "year_read": 2025
     },
     {
@@ -111,45 +111,7 @@
       "tier": "S",
       "title": "Speaker For The Dead",
       "wa": 9.1976,
-      "words": 150000,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.8,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.3,
-          "Motivations": 9.9
-        },
-        "Story": {
-          "Action": 8.2,
-          "Ending": 9.8,
-          "Entertainment": 9.4,
-          "Plot": 9.5
-        },
-        "Theme": {
-          "Insights": 9.3,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.1,
-          "Integration": 8.6,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 4,
-      "series": "Ender's Game",
-      "series_number": 1,
-      "tier": "S",
-      "title": "Ender's Game",
-      "wa": 9.1355,
-      "words": 100000,
+      "words": 150000.0,
       "year_read": 2025
     },
     {
@@ -181,13 +143,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 5,
+      "rank": 4,
       "series": "The Wheel of Time",
       "series_number": 12,
       "tier": "S",
       "title": "The Gathering Storm",
       "wa": 9.039,
-      "words": 300000,
+      "words": 300000.0,
+      "year_read": 2025
+    },
+    {
+      "author": "Orson Scott Card",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.8,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 9.6,
+          "Emotional Impact": 9.3,
+          "Motivations": 9.9
+        },
+        "Story": {
+          "Action": 7.6,
+          "Ending": 9.4,
+          "Entertainment": 9.0,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.1,
+          "Integration": 8.6,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 5,
+      "series": "Ender's Game",
+      "series_number": 1,
+      "tier": "S",
+      "title": "Ender's Game",
+      "wa": 9.0275,
+      "words": 100000.0,
       "year_read": 2025
     },
     {
@@ -225,7 +225,7 @@
       "tier": "A",
       "title": "Dark Age",
       "wa": 8.8887,
-      "words": 295510,
+      "words": 295510.0,
       "year_read": 2025
     },
     {
@@ -263,7 +263,7 @@
       "tier": "A",
       "title": "Lord of Chaos",
       "wa": 8.819,
-      "words": 395000,
+      "words": 395000.0,
       "year_read": 2025
     },
     {
@@ -301,7 +301,7 @@
       "tier": "A",
       "title": "The Great Hunt",
       "wa": 8.811,
-      "words": 261000,
+      "words": 261000.0,
       "year_read": 2025
     },
     {
@@ -339,7 +339,7 @@
       "tier": "A",
       "title": "Words of Radiance",
       "wa": 8.7566,
-      "words": 400000,
+      "words": 400000.0,
       "year_read": 2025
     },
     {
@@ -377,7 +377,7 @@
       "tier": "A",
       "title": "Knife of Dreams",
       "wa": 8.7496,
-      "words": 314000,
+      "words": 314000.0,
       "year_read": 2025
     },
     {
@@ -415,7 +415,7 @@
       "tier": "A",
       "title": "Golden Son",
       "wa": 8.6333,
-      "words": 165735,
+      "words": 165735.0,
       "year_read": 2025
     },
     {
@@ -453,7 +453,7 @@
       "tier": "A",
       "title": "Lightbringer",
       "wa": 8.6315,
-      "words": 203435,
+      "words": 203435.0,
       "year_read": 2025
     },
     {
@@ -491,7 +491,7 @@
       "tier": "A",
       "title": "The Lions of Al-Rassan",
       "wa": 8.6098,
-      "words": 150000,
+      "words": 150000.0,
       "year_read": 2025
     },
     {
@@ -529,7 +529,7 @@
       "tier": "A",
       "title": "Rhythm of War",
       "wa": 8.5799,
-      "words": 453000,
+      "words": 453000.0,
       "year_read": 2025
     },
     {
@@ -567,7 +567,7 @@
       "tier": "A",
       "title": "Oathbringer",
       "wa": 8.5771,
-      "words": 450000,
+      "words": 450000.0,
       "year_read": 2025
     },
     {
@@ -605,7 +605,7 @@
       "tier": "A",
       "title": "The Shadow Rising",
       "wa": 8.5715,
-      "words": 393000,
+      "words": 393000.0,
       "year_read": 2025
     },
     {
@@ -643,7 +643,7 @@
       "tier": "A",
       "title": "The Idiot",
       "wa": 8.5242,
-      "words": 164000,
+      "words": 164000.0,
       "year_read": 2025
     },
     {
@@ -681,7 +681,7 @@
       "tier": "B",
       "title": "The Dragon Reborn",
       "wa": 8.4207,
-      "words": 244000,
+      "words": 244000.0,
       "year_read": 2025
     },
     {
@@ -719,7 +719,7 @@
       "tier": "B",
       "title": "The Strength of the Few",
       "wa": 8.4096,
-      "words": 350000,
+      "words": 350000.0,
       "year_read": 2025
     },
     {
@@ -757,7 +757,7 @@
       "tier": "B",
       "title": "The Way of Kings",
       "wa": 8.3754,
-      "words": 380000,
+      "words": 380000.0,
       "year_read": 2025
     },
     {
@@ -795,7 +795,7 @@
       "tier": "B",
       "title": "Demon in White",
       "wa": 8.3639,
-      "words": 285000,
+      "words": 285000.0,
       "year_read": 2025
     },
     {
@@ -833,7 +833,7 @@
       "tier": "B",
       "title": "Don Quixote",
       "wa": 8.354,
-      "words": 345000,
+      "words": 345000.0,
       "year_read": 2025
     },
     {
@@ -871,7 +871,7 @@
       "tier": "B",
       "title": "The Fires of Heaven",
       "wa": 8.3022,
-      "words": 346000,
+      "words": 346000.0,
       "year_read": 2025
     },
     {
@@ -909,7 +909,7 @@
       "tier": "B",
       "title": "Towers of Midnight",
       "wa": 8.1962,
-      "words": 325000,
+      "words": 325000.0,
       "year_read": 2025
     },
     {
@@ -947,7 +947,7 @@
       "tier": "B",
       "title": "Disquiet Gods",
       "wa": 8.093,
-      "words": 282000,
+      "words": 282000.0,
       "year_read": 2025
     },
     {
@@ -985,7 +985,7 @@
       "tier": "B",
       "title": "The Odyssey",
       "wa": 8.079,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2025
     },
     {
@@ -1023,7 +1023,7 @@
       "tier": "B",
       "title": "Winter's Heart",
       "wa": 8.0002,
-      "words": 239000,
+      "words": 239000.0,
       "year_read": 2025
     },
     {
@@ -1061,7 +1061,7 @@
       "tier": "B",
       "title": "Morning Star",
       "wa": 7.8877,
-      "words": 189950,
+      "words": 189950.0,
       "year_read": 2025
     },
     {
@@ -1099,7 +1099,7 @@
       "tier": "B",
       "title": "Ashes of Man",
       "wa": 7.8851,
-      "words": 197000,
+      "words": 197000.0,
       "year_read": 2025
     },
     {
@@ -1137,7 +1137,7 @@
       "tier": "B",
       "title": "Neuromancer",
       "wa": 7.8322,
-      "words": 80000,
+      "words": 80000.0,
       "year_read": 2025
     },
     {
@@ -1175,7 +1175,7 @@
       "tier": "B",
       "title": "Kingdoms of Death",
       "wa": 7.8238,
-      "words": 198000,
+      "words": 198000.0,
       "year_read": 2025
     },
     {
@@ -1213,7 +1213,7 @@
       "tier": "B",
       "title": "A Crown of Swords",
       "wa": 7.8111,
-      "words": 289000,
+      "words": 289000.0,
       "year_read": 2025
     },
     {
@@ -1251,7 +1251,7 @@
       "tier": "B",
       "title": "The Will of the Many",
       "wa": 7.805,
-      "words": 375000,
+      "words": 375000.0,
       "year_read": 2025
     },
     {
@@ -1289,7 +1289,7 @@
       "tier": "C",
       "title": "Red Rising",
       "wa": 7.7131,
-      "words": 140940,
+      "words": 140940.0,
       "year_read": 2025
     },
     {
@@ -1327,7 +1327,7 @@
       "tier": "C",
       "title": "The Eye of the World",
       "wa": 7.6509,
-      "words": 301000,
+      "words": 301000.0,
       "year_read": 2025
     },
     {
@@ -1365,7 +1365,7 @@
       "tier": "C",
       "title": "The Final Empire",
       "wa": 7.6419,
-      "words": 180000,
+      "words": 180000.0,
       "year_read": 2025
     },
     {
@@ -1403,7 +1403,7 @@
       "tier": "C",
       "title": "The Path of Daggers",
       "wa": 7.6391,
-      "words": 223000,
+      "words": 223000.0,
       "year_read": 2025
     },
     {
@@ -1441,7 +1441,7 @@
       "tier": "C",
       "title": "Iron Gold",
       "wa": 7.6318,
-      "words": 203435,
+      "words": 203435.0,
       "year_read": 2025
     },
     {
@@ -1479,7 +1479,7 @@
       "tier": "C",
       "title": "Sailing to Sarantium",
       "wa": 7.5876,
-      "words": 170000,
+      "words": 170000.0,
       "year_read": 2025
     },
     {
@@ -1517,7 +1517,7 @@
       "tier": "C",
       "title": "Crossroads of Twilight",
       "wa": 7.5465,
-      "words": 265000,
+      "words": 265000.0,
       "year_read": 2025
     },
     {
@@ -1555,7 +1555,7 @@
       "tier": "C",
       "title": "The Oresteia",
       "wa": 7.5064,
-      "words": 35000,
+      "words": 35000.0,
       "year_read": 2025
     },
     {
@@ -1593,7 +1593,7 @@
       "tier": "C",
       "title": "New Spring",
       "wa": 7.4708,
-      "words": 101000,
+      "words": 101000.0,
       "year_read": 2025
     },
     {
@@ -1631,7 +1631,7 @@
       "tier": "C",
       "title": "Ender's Shadow",
       "wa": 7.454,
-      "words": 170000,
+      "words": 170000.0,
       "year_read": 2025
     },
     {
@@ -1669,7 +1669,7 @@
       "tier": "C",
       "title": "The Hero of Ages",
       "wa": 7.3702,
-      "words": 310000,
+      "words": 310000.0,
       "year_read": 2025
     },
     {
@@ -1707,7 +1707,7 @@
       "tier": "C",
       "title": "Children of the Mind",
       "wa": 7.3497,
-      "words": 140000,
+      "words": 140000.0,
       "year_read": 2025
     },
     {
@@ -1745,7 +1745,7 @@
       "tier": "C",
       "title": "Shadows Upon Time",
       "wa": 7.3454,
-      "words": 370000,
+      "words": 370000.0,
       "year_read": 2025
     },
     {
@@ -1783,7 +1783,7 @@
       "tier": "C",
       "title": "Wind and Truth",
       "wa": 7.3335,
-      "words": 487000,
+      "words": 487000.0,
       "year_read": 2025
     },
     {
@@ -1821,7 +1821,7 @@
       "tier": "C",
       "title": "Howling Dark",
       "wa": 7.2789,
-      "words": 256000,
+      "words": 256000.0,
       "year_read": 2025
     },
     {
@@ -1859,7 +1859,7 @@
       "tier": "C",
       "title": "Rosencrantz and Guildenstern are Dead",
       "wa": 7.2437,
-      "words": 46000,
+      "words": 46000.0,
       "year_read": 2025
     },
     {
@@ -1897,7 +1897,7 @@
       "tier": "C",
       "title": "Warbreaker",
       "wa": 7.2093,
-      "words": 175000,
+      "words": 175000.0,
       "year_read": 2025
     },
     {
@@ -1935,7 +1935,7 @@
       "tier": "C",
       "title": "Elantris",
       "wa": 7.1374,
-      "words": 200000,
+      "words": 200000.0,
       "year_read": 2025
     },
     {
@@ -1973,7 +1973,7 @@
       "tier": "C",
       "title": "The Well of Ascension",
       "wa": 7.1329,
-      "words": 250000,
+      "words": 250000.0,
       "year_read": 2025
     },
     {
@@ -2011,7 +2011,7 @@
       "tier": "C",
       "title": "Empire of Silence",
       "wa": 7.1174,
-      "words": 236000,
+      "words": 236000.0,
       "year_read": 2025
     },
     {
@@ -2049,7 +2049,7 @@
       "tier": "C",
       "title": "Inferno",
       "wa": 7.1025,
-      "words": 23000,
+      "words": 23000.0,
       "year_read": 2025
     },
     {
@@ -2087,7 +2087,7 @@
       "tier": "D",
       "title": "Silence",
       "wa": 7.0602,
-      "words": 67000,
+      "words": 67000.0,
       "year_read": 2025
     },
     {
@@ -2125,7 +2125,7 @@
       "tier": "D",
       "title": "Project Hail Mary",
       "wa": 7.0194,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2025
     },
     {
@@ -2163,7 +2163,7 @@
       "tier": "D",
       "title": "Ender in Exile",
       "wa": 6.9465,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2025
     },
     {
@@ -2201,7 +2201,7 @@
       "tier": "D",
       "title": "Xenocide",
       "wa": 6.8985,
-      "words": 150000,
+      "words": 150000.0,
       "year_read": 2025
     },
     {
@@ -2239,7 +2239,7 @@
       "tier": "D",
       "title": "The Dragonbone Chair",
       "wa": 6.6979,
-      "words": 195750,
+      "words": 195750.0,
       "year_read": 2025
     },
     {
@@ -2277,7 +2277,7 @@
       "tier": "D",
       "title": "Sister Carrie",
       "wa": 6.5563,
-      "words": 156000,
+      "words": 156000.0,
       "year_read": 2025
     },
     {
@@ -2315,7 +2315,7 @@
       "tier": "D",
       "title": "Dark Force Rising",
       "wa": 6.5342,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2025
     },
     {
@@ -2353,7 +2353,7 @@
       "tier": "D",
       "title": "Shadows in Flight",
       "wa": 6.5276,
-      "words": 43000,
+      "words": 43000.0,
       "year_read": 2025
     },
     {
@@ -2391,7 +2391,7 @@
       "tier": "D",
       "title": "Twenty Thousand Leagues Under the Sea",
       "wa": 6.2503,
-      "words": 87000,
+      "words": 87000.0,
       "year_read": 2025
     },
     {
@@ -2429,7 +2429,7 @@
       "tier": "F",
       "title": "The Emperor's Soul",
       "wa": 6.1932,
-      "words": 37000,
+      "words": 37000.0,
       "year_read": 2025
     },
     {
@@ -2467,7 +2467,7 @@
       "tier": "F",
       "title": "Edgedancer",
       "wa": 6.1001,
-      "words": 40000,
+      "words": 40000.0,
       "year_read": 2025
     },
     {
@@ -2505,7 +2505,7 @@
       "tier": "F",
       "title": "Heir to the Empire",
       "wa": 5.9618,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2025
     },
     {
@@ -2543,7 +2543,7 @@
       "tier": "F",
       "title": "Dawnshard",
       "wa": 5.9044,
-      "words": 42000,
+      "words": 42000.0,
       "year_read": 2025
     },
     {
@@ -2581,7 +2581,7 @@
       "tier": "F",
       "title": "Martin Eden",
       "wa": 5.6037,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2025
     },
     {
@@ -2619,7 +2619,7 @@
       "tier": "F",
       "title": "The Last Command",
       "wa": 5.3671,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2025
     },
     {
@@ -2657,7 +2657,7 @@
       "tier": "F",
       "title": "Station 11",
       "wa": 5.2519,
-      "words": 95000,
+      "words": 95000.0,
       "year_read": 2025
     },
     {
@@ -2695,7 +2695,7 @@
       "tier": "F",
       "title": "Shadows for Silence",
       "wa": 5.0654,
-      "words": 23000,
+      "words": 23000.0,
       "year_read": 2025
     },
     {
@@ -2733,7 +2733,7 @@
       "tier": "F",
       "title": "Ironweed",
       "wa": 4.7665,
-      "words": 57000,
+      "words": 57000.0,
       "year_read": 2025
     },
     {
@@ -2771,7 +2771,7 @@
       "tier": "F",
       "title": "The Stone of Farewell",
       "wa": 4.5275,
-      "words": 175000,
+      "words": 175000.0,
       "year_read": 2025
     },
     {
@@ -2809,7 +2809,7 @@
       "tier": "F",
       "title": "Mistborn: Secret History",
       "wa": 4.409,
-      "words": 41000,
+      "words": 41000.0,
       "year_read": 2025
     }
   ],

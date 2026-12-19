@@ -35,7 +35,7 @@
       "tier": "S+",
       "title": "Toll the Hounds",
       "wa": 9.6975,
-      "words": 389000,
+      "words": 389000.0,
       "year_read": 2026
     },
     {
@@ -73,7 +73,7 @@
       "tier": "S+",
       "title": "The Crippled God",
       "wa": 9.5425,
-      "words": 385000,
+      "words": 385000.0,
       "year_read": 2026
     },
     {
@@ -111,7 +111,7 @@
       "tier": "S",
       "title": "Deadhouse Gates",
       "wa": 9.196,
-      "words": 267000,
+      "words": 267000.0,
       "year_read": 2026
     },
     {
@@ -149,7 +149,7 @@
       "tier": "S",
       "title": "Hyperion",
       "wa": 9.1394,
-      "words": 235000,
+      "words": 235000.0,
       "year_read": 2026
     },
     {
@@ -187,7 +187,7 @@
       "tier": "S",
       "title": "Memories of Ice",
       "wa": 9.1392,
-      "words": 355000,
+      "words": 355000.0,
       "year_read": 2026
     },
     {
@@ -225,7 +225,7 @@
       "tier": "S",
       "title": "Dune",
       "wa": 9.0476,
-      "words": 188000,
+      "words": 188000.0,
       "year_read": 2026
     },
     {
@@ -263,34 +263,34 @@
       "tier": "S",
       "title": "A Storm of Swords",
       "wa": 9.0452,
-      "words": 424000,
+      "words": 424000.0,
       "year_read": 2026
     },
     {
       "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
-          "Narration": 9.6,
-          "Prose": 8.9
+          "Narration": 9.2,
+          "Prose": 8.6
         },
         "Character": {
-          "Depth": 9.3,
-          "Emotional Impact": 8.5,
-          "Motivations": 9.8
+          "Depth": 9.5,
+          "Emotional Impact": 8.4,
+          "Motivations": 9.3
         },
         "Story": {
-          "Action": 8.3,
+          "Action": 8.9,
           "Ending": 8.8,
-          "Entertainment": 9.3,
-          "Plot": 9.1
+          "Entertainment": 9.4,
+          "Plot": 9.6
         },
         "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.5
+          "Insights": 8.5,
+          "Thought-Provokingness": 9.3
         },
         "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 8.9,
+          "Depth2": 8.6,
+          "Integration": 9.3,
           "Originality": 8.2
         }
       },
@@ -300,8 +300,8 @@
       "series_number": 6,
       "tier": "S",
       "title": "Night Watch",
-      "wa": 9.0401,
-      "words": 110000,
+      "wa": 9.0448,
+      "words": 110000.0,
       "year_read": 2026
     },
     {
@@ -339,7 +339,7 @@
       "tier": "S",
       "title": "The Bonehunters",
       "wa": 9.0145,
-      "words": 355000,
+      "words": 355000.0,
       "year_read": 2026
     },
     {
@@ -377,7 +377,7 @@
       "tier": "A",
       "title": "Midnight Tides",
       "wa": 8.9698,
-      "words": 267000,
+      "words": 267000.0,
       "year_read": 2026
     },
     {
@@ -415,7 +415,7 @@
       "tier": "A",
       "title": "The Fall of Hyperion",
       "wa": 8.8557,
-      "words": 235000,
+      "words": 235000.0,
       "year_read": 2026
     },
     {
@@ -453,7 +453,45 @@
       "tier": "A",
       "title": "Reaper's Gale",
       "wa": 8.7764,
-      "words": 382000,
+      "words": 382000.0,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.6,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 8.9,
+          "Emotional Impact": 7.9,
+          "Motivations": 8.9
+        },
+        "Story": {
+          "Action": 8.3,
+          "Ending": 8.6,
+          "Entertainment": 9.4,
+          "Plot": 9.2
+        },
+        "Theme": {
+          "Insights": 9.0,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 8.4,
+          "Originality": 8.4
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 13,
+      "series": "Discworld: City Watch",
+      "series_number": 2,
+      "tier": "A",
+      "title": "Men at Arms",
+      "wa": 8.7602,
+      "words": 105000.0,
       "year_read": 2026
     },
     {
@@ -485,13 +523,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 13,
+      "rank": 14,
       "series": "Malazan: Book of the Fallen",
       "series_number": 9,
       "tier": "A",
       "title": "Dust of Dreams",
       "wa": 8.7446,
-      "words": 382000,
+      "words": 382000.0,
       "year_read": 2026
     },
     {
@@ -523,13 +561,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 14,
+      "rank": 15,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
       "title": "The Heroes",
       "wa": 8.7427,
-      "words": 203000,
+      "words": 203000.0,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.8,
+          "Prose": 8.9
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 8.6,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 7.7,
+          "Entertainment": 9.4,
+          "Plot": 8.9
+        },
+        "Theme": {
+          "Insights": 8.1,
+          "Thought-Provokingness": 9.1
+        },
+        "Worldbuilding": {
+          "Depth2": 8.4,
+          "Integration": 8.7,
+          "Originality": 9.5
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 16,
+      "series": "Discworld: City Watch",
+      "series_number": 1,
+      "tier": "A",
+      "title": "Guards! Guards!",
+      "wa": 8.6618,
+      "words": 95000.0,
       "year_read": 2026
     },
     {
@@ -561,13 +637,13 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 15,
+      "rank": 17,
       "series": "Remembrance of Earth's Past",
       "series_number": 2,
       "tier": "A",
       "title": "The Dark Forest",
       "wa": 8.644,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2026
     },
     {
@@ -599,13 +675,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 16,
+      "rank": 18,
       "series": "Lord of the Rings",
       "series_number": 3,
       "tier": "A",
       "title": "The Return of the King",
       "wa": 8.6426,
-      "words": 137000,
+      "words": 137000.0,
       "year_read": 2026
     },
     {
@@ -637,13 +713,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 17,
+      "rank": 19,
       "series": "Malazan: Book of the Fallen",
       "series_number": 4,
       "tier": "A",
       "title": "House of Chains",
       "wa": 8.6237,
-      "words": 302000,
+      "words": 302000.0,
       "year_read": 2026
     },
     {
@@ -675,51 +751,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 18,
+      "rank": 20,
       "series": "Lord of the Rings",
       "series_number": 2,
       "tier": "A",
       "title": "The Two Towers",
       "wa": 8.6229,
-      "words": 143000,
-      "year_read": 2026
-    },
-    {
-      "author": "Terry Pratchett",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.6,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 7.9,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 8.2,
-          "Ending": 8.6,
-          "Entertainment": 9.2,
-          "Plot": 9.2
-        },
-        "Theme": {
-          "Insights": 8.7,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.1,
-          "Integration": 8.4,
-          "Originality": 8.4
-        }
-      },
-      "genre": "Literary Fantasy",
-      "rank": 19,
-      "series": "Discworld: City Watch",
-      "series_number": 2,
-      "tier": "A",
-      "title": "Men at Arms",
-      "wa": 8.6053,
-      "words": 105000,
+      "words": 143000.0,
       "year_read": 2026
     },
     {
@@ -751,51 +789,51 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 20,
+      "rank": 21,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
       "title": "Between Two Fires",
       "wa": 8.5867,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2026
     },
     {
-      "author": "Terry Pratchett",
+      "author": "Frank Herbert",
       "components": {
         "Aesthetics": {
-          "Narration": 9.6,
-          "Prose": 8.9
+          "Narration": 7.2,
+          "Prose": 8.7
         },
         "Character": {
-          "Depth": 8.1,
-          "Emotional Impact": 8.6,
-          "Motivations": 8.8
+          "Depth": 8.8,
+          "Emotional Impact": 7.1,
+          "Motivations": 9.8
         },
         "Story": {
-          "Action": 7.7,
-          "Ending": 7.2,
-          "Entertainment": 9.4,
+          "Action": 5.5,
+          "Ending": 7.4,
+          "Entertainment": 7.9,
           "Plot": 8.9
         },
         "Theme": {
-          "Insights": 8.1,
-          "Thought-Provokingness": 9.1
+          "Insights": 9.1,
+          "Thought-Provokingness": 9.5
         },
         "Worldbuilding": {
-          "Depth2": 8.4,
-          "Integration": 8.7,
-          "Originality": 9.5
+          "Depth2": 9.3,
+          "Integration": 9.4,
+          "Originality": 9.7
         }
       },
-      "genre": "Literary Fantasy",
-      "rank": 21,
-      "series": "Discworld: City Watch",
-      "series_number": 1,
+      "genre": "Science Fiction (Soft)",
+      "rank": 22,
+      "series": "Dune",
+      "series_number": 3,
       "tier": "A",
-      "title": "Guards! Guards!",
-      "wa": 8.5328,
-      "words": 95000,
+      "title": "Children of Dune",
+      "wa": 8.531,
+      "words": null,
       "year_read": 2026
     },
     {
@@ -827,13 +865,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 22,
+      "rank": 23,
       "series": "A Song of Ice and Fire",
       "series_number": 1,
       "tier": "B",
       "title": "A Game of Thrones",
       "wa": 8.493,
-      "words": 298000,
+      "words": 298000.0,
+      "year_read": 2026
+    },
+    {
+      "author": "Terry Pratchett",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.2,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.7,
+          "Emotional Impact": 7.9,
+          "Motivations": 7.9
+        },
+        "Story": {
+          "Action": 8.4,
+          "Ending": 7.2,
+          "Entertainment": 8.2,
+          "Plot": 8.7
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 8.6
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.7,
+          "Originality": 8.5
+        }
+      },
+      "genre": "Literary Fantasy",
+      "rank": 24,
+      "series": "Discworld: City Watch",
+      "series_number": 5,
+      "tier": "B",
+      "title": "The Fifth Elephant",
+      "wa": 8.4295,
+      "words": 105000.0,
       "year_read": 2026
     },
     {
@@ -865,13 +941,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 23,
+      "rank": 25,
       "series": "A Song of Ice and Fire",
       "series_number": 2,
       "tier": "B",
       "title": "A Clash of Kings",
       "wa": 8.4246,
-      "words": 326000,
+      "words": 326000.0,
       "year_read": 2026
     },
     {
@@ -903,13 +979,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 24,
+      "rank": 26,
       "series": "Malazan: Book of the Fallen",
       "series_number": 1,
       "tier": "B",
       "title": "Gardens of the Moon",
       "wa": 8.4058,
-      "words": 209000,
+      "words": 209000.0,
       "year_read": 2026
     },
     {
@@ -941,13 +1017,13 @@
         }
       },
       "genre": "Gothic Fiction",
-      "rank": 25,
+      "rank": 27,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Frankenstein",
       "wa": 8.3973,
-      "words": 72000,
+      "words": 72000.0,
       "year_read": 2026
     },
     {
@@ -979,51 +1055,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 26,
+      "rank": 28,
       "series": "The Sarantine Mosaic",
       "series_number": 2,
       "tier": "B",
       "title": "Lord of Emperors",
       "wa": 8.368,
-      "words": 175000,
-      "year_read": 2026
-    },
-    {
-      "author": "Terry Pratchett",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.2,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 8.7,
-          "Emotional Impact": 7.9,
-          "Motivations": 7.9
-        },
-        "Story": {
-          "Action": 7.8,
-          "Ending": 7.2,
-          "Entertainment": 8.2,
-          "Plot": 8.2
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 8.6
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 8.7,
-          "Originality": 8.5
-        }
-      },
-      "genre": "Literary Fantasy",
-      "rank": 27,
-      "series": "Discworld: City Watch",
-      "series_number": 5,
-      "tier": "B",
-      "title": "The Fifth Elephant",
-      "wa": 8.3425,
-      "words": 105000,
+      "words": 175000.0,
       "year_read": 2026
     },
     {
@@ -1055,13 +1093,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 28,
+      "rank": 29,
       "series": "The Chronicles of the Black Company",
       "series_number": 2,
       "tier": "B",
       "title": "Shadows Linger",
       "wa": 8.3268,
-      "words": 115000,
+      "words": 115000.0,
       "year_read": 2026
     },
     {
@@ -1093,13 +1131,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 29,
+      "rank": 30,
       "series": "Discworld: City Watch",
       "series_number": 7,
       "tier": "B",
       "title": "Thud!",
       "wa": 8.28,
-      "words": 105000,
+      "words": 105000.0,
       "year_read": 2026
     },
     {
@@ -1131,13 +1169,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 30,
+      "rank": 31,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Momo",
       "wa": 8.2668,
-      "words": 100000,
+      "words": 100000.0,
       "year_read": 2026
     },
     {
@@ -1169,13 +1207,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 31,
+      "rank": 32,
       "series": "A Song of Ice and Fire",
       "series_number": 5,
       "tier": "B",
       "title": "A Dance with Dragons",
       "wa": 8.2501,
-      "words": 422000,
+      "words": 422000.0,
       "year_read": 2026
     },
     {
@@ -1207,13 +1245,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 32,
+      "rank": 33,
       "series": "Discworld: City Watch",
       "series_number": 4,
       "tier": "B",
       "title": "Jingo",
       "wa": 8.2009,
-      "words": 95000,
+      "words": 95000.0,
       "year_read": 2026
     },
     {
@@ -1245,13 +1283,51 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 33,
+      "rank": 34,
       "series": "Discworld: City Watch",
       "series_number": 3,
       "tier": "B",
       "title": "Feet of Clay",
       "wa": 8.1224,
-      "words": 100000,
+      "words": 100000.0,
+      "year_read": 2026
+    },
+    {
+      "author": "Frank Herbert",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.7,
+          "Prose": 7.5
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 8.6,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 4.9,
+          "Ending": 7.9,
+          "Entertainment": 7.8,
+          "Plot": 8.3
+        },
+        "Theme": {
+          "Insights": 9.0,
+          "Thought-Provokingness": 8.7
+        },
+        "Worldbuilding": {
+          "Depth2": 9.1,
+          "Integration": 6.7,
+          "Originality": 9.3
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 35,
+      "series": "Dune",
+      "series_number": 2,
+      "tier": "B",
+      "title": "Dune: Messiah",
+      "wa": 8.1002,
+      "words": 75000.0,
       "year_read": 2026
     },
     {
@@ -1283,13 +1359,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 34,
+      "rank": 36,
       "series": "The Kingkiller Chronicle",
       "series_number": 2,
       "tier": "B",
       "title": "The Wise Man's Fear",
       "wa": 8.0829,
-      "words": 395000,
+      "words": 395000.0,
       "year_read": 2026
     },
     {
@@ -1321,13 +1397,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 35,
+      "rank": 37,
       "series": "The First Law",
       "series_number": 3,
       "tier": "B",
       "title": "The Last Argument of Kings",
       "wa": 8.0573,
-      "words": 234100,
+      "words": 234100.0,
       "year_read": 2026
     },
     {
@@ -1359,13 +1435,13 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 36,
+      "rank": 38,
       "series": "Remembrance of Earth's Past",
       "series_number": 3,
       "tier": "B",
       "title": "Death’s End",
       "wa": 8.0385,
-      "words": 200000,
+      "words": 200000.0,
       "year_read": 2026
     },
     {
@@ -1397,13 +1473,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 37,
+      "rank": 39,
       "series": "Lord of the Rings",
       "series_number": 1,
       "tier": "B",
       "title": "The Fellowship of the Ring",
       "wa": 8.0243,
-      "words": 177000,
+      "words": 177000.0,
       "year_read": 2026
     },
     {
@@ -1435,13 +1511,13 @@
         }
       },
       "genre": "Russian Literature",
-      "rank": 38,
+      "rank": 40,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Notes From a Dead House",
       "wa": 8.0167,
-      "words": 120000,
+      "words": 120000.0,
       "year_read": 2026
     },
     {
@@ -1473,13 +1549,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 39,
+      "rank": 41,
       "series": "The First Law",
       "series_number": 1,
       "tier": "B",
       "title": "The Blade Itself",
       "wa": 7.9578,
-      "words": 191200,
+      "words": 191200.0,
       "year_read": 2026
     },
     {
@@ -1511,13 +1587,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 40,
+      "rank": 42,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Best Served Cold",
       "wa": 7.8329,
-      "words": 228000,
+      "words": 228000.0,
       "year_read": 2026
     },
     {
@@ -1549,13 +1625,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 41,
+      "rank": 43,
       "series": "The First Law",
       "series_number": 2,
       "tier": "B",
       "title": "Before They Are Hanged",
       "wa": 7.8311,
-      "words": 198300,
+      "words": 198300.0,
       "year_read": 2026
     },
     {
@@ -1587,13 +1663,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 42,
+      "rank": 44,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "The Hobbit",
       "wa": 7.8103,
-      "words": 95000,
+      "words": 95000.0,
       "year_read": 2026
     },
     {
@@ -1625,13 +1701,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 43,
+      "rank": 45,
       "series": "Dungeon Crawler Carl",
       "series_number": 7,
       "tier": "B",
       "title": "This Inevitable Ruin",
       "wa": 7.8073,
-      "words": 220000,
+      "words": 220000.0,
       "year_read": 2026
     },
     {
@@ -1663,13 +1739,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 44,
+      "rank": 46,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Piranesi",
       "wa": 7.8059,
-      "words": 90000,
+      "words": 90000.0,
       "year_read": 2026
     },
     {
@@ -1701,13 +1777,13 @@
         }
       },
       "genre": "Gothic Fiction",
-      "rank": 45,
+      "rank": 47,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "Picture of Dorian Gray",
       "wa": 7.7926,
-      "words": 55000,
+      "words": 55000.0,
       "year_read": 2026
     },
     {
@@ -1739,13 +1815,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 46,
+      "rank": 48,
       "series": "Dungeon Crawler Carl",
       "series_number": 5,
       "tier": "B",
       "title": "The Butcher's Masquerade",
       "wa": 7.7646,
-      "words": 180000,
+      "words": 180000.0,
       "year_read": 2026
     },
     {
@@ -1777,13 +1853,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 47,
+      "rank": 49,
       "series": "Discworld: City Watch",
       "series_number": 8,
       "tier": "C",
       "title": "Snuff",
       "wa": 7.7118,
-      "words": 100000,
+      "words": 100000.0,
       "year_read": 2026
     },
     {
@@ -1815,13 +1891,13 @@
         }
       },
       "genre": "Russian Literature",
-      "rank": 48,
+      "rank": 50,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
       "title": "The Death of Ivan Ilyich",
       "wa": 7.7014,
-      "words": 34000,
+      "words": 34000.0,
       "year_read": 2026
     },
     {
@@ -1853,13 +1929,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 49,
+      "rank": 51,
       "series": "Hyperion Cantos",
       "series_number": 4,
       "tier": "C",
       "title": "The Rise of Endymion",
       "wa": 7.6864,
-      "words": 250000,
+      "words": 250000.0,
       "year_read": 2026
     },
     {
@@ -1891,13 +1967,13 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 50,
+      "rank": 52,
       "series": "Remembrance of Earth's Past",
       "series_number": 1,
       "tier": "C",
       "title": "The Three-Body Problem",
       "wa": 7.656,
-      "words": 104000,
+      "words": 104000.0,
       "year_read": 2026
     },
     {
@@ -1929,13 +2005,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 51,
+      "rank": 53,
       "series": "A Song of Ice and Fire",
       "series_number": 4,
       "tier": "C",
       "title": "A Feast for Crows",
       "wa": 7.6198,
-      "words": 300000,
+      "words": 300000.0,
       "year_read": 2026
     },
     {
@@ -1967,51 +2043,13 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 52,
+      "rank": 54,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
       "title": "Blindsight",
       "wa": 7.6186,
-      "words": 90000,
-      "year_read": 2026
-    },
-    {
-      "author": "Frank Herbert",
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.7,
-          "Prose": 7.5
-        },
-        "Character": {
-          "Depth": 8.1,
-          "Emotional Impact": 8.6,
-          "Motivations": 9.1
-        },
-        "Story": {
-          "Action": 4.9,
-          "Ending": 7.9,
-          "Entertainment": 7.8,
-          "Plot": 6.8
-        },
-        "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 6.8,
-          "Integration": 5.7,
-          "Originality": 7.1
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 53,
-      "series": "Dune",
-      "series_number": 2,
-      "tier": "C",
-      "title": "Dune: Messiah",
-      "wa": 7.6171,
-      "words": 75000,
+      "words": 90000.0,
       "year_read": 2026
     },
     {
@@ -2043,13 +2081,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 54,
+      "rank": 55,
       "series": "Gentleman Bastards",
       "series_number": 1,
       "tier": "C",
       "title": "The Lies of Locke Lamora",
       "wa": 7.4998,
-      "words": 180500,
+      "words": 180500.0,
       "year_read": 2026
     },
     {
@@ -2081,13 +2119,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 55,
+      "rank": 56,
       "series": "Dungeon Crawler Carl",
       "series_number": 8,
       "tier": "C",
       "title": "A Parade of Horribles",
       "wa": 7.4715,
-      "words": 220000,
+      "words": 220000.0,
       "year_read": 2026
     },
     {
@@ -2119,13 +2157,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 56,
+      "rank": 57,
       "series": "The Chronicles of the Black Company",
       "series_number": 1,
       "tier": "C",
       "title": "The Black Company",
       "wa": 7.4425,
-      "words": 107000,
+      "words": 107000.0,
       "year_read": 2026
     },
     {
@@ -2157,13 +2195,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 57,
+      "rank": 58,
       "series": "The Kingkiller Chronicle",
       "series_number": 1,
       "tier": "C",
       "title": "The Name of the Wind",
       "wa": 7.4249,
-      "words": 259000,
+      "words": 259000.0,
       "year_read": 2026
     },
     {
@@ -2195,13 +2233,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 58,
+      "rank": 59,
       "series": "Dungeon Crawler Carl",
       "series_number": 6,
       "tier": "C",
       "title": "The Eye of the Bedlam Bride",
       "wa": 7.309,
-      "words": 210000,
+      "words": 210000.0,
       "year_read": 2026
     },
     {
@@ -2233,13 +2271,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 59,
+      "rank": 60,
       "series": "Hyperion Cantos",
       "series_number": 3,
       "tier": "C",
       "title": "Endymion",
       "wa": 7.3085,
-      "words": 180000,
+      "words": 180000.0,
       "year_read": 2026
     },
     {
@@ -2271,13 +2309,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 60,
+      "rank": 61,
       "series": "The Hitchhiker's Guide to the Galaxy",
       "series_number": 1,
       "tier": "C",
       "title": "The Hitchhiker’s Guide to the Galaxy",
       "wa": 7.3023,
-      "words": 46000,
+      "words": 46000.0,
       "year_read": 2026
     },
     {
@@ -2309,13 +2347,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 61,
+      "rank": 62,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
       "title": "Red Country",
       "wa": 7.2712,
-      "words": 172000,
+      "words": 172000.0,
       "year_read": 2026
     },
     {
@@ -2347,13 +2385,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 62,
+      "rank": 63,
       "series": "Dungeon Crawler Carl",
       "series_number": 3,
       "tier": "C",
       "title": "The Dungeon Anarchist's Cookbook",
       "wa": 7.2217,
-      "words": 150000,
+      "words": 150000.0,
       "year_read": 2026
     },
     {
@@ -2385,13 +2423,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 63,
+      "rank": 64,
       "series": "Ender's Shadow",
       "series_number": 4,
       "tier": "C",
       "title": "Shadow of the Giant",
       "wa": 7.1851,
-      "words": 107000,
+      "words": 107000.0,
       "year_read": 2026
     },
     {
@@ -2423,13 +2461,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 64,
+      "rank": 65,
       "series": "Dungeon Crawler Carl",
       "series_number": 4,
       "tier": "C",
       "title": "The Gate of the Feral Gods",
       "wa": 7.1423,
-      "words": 165000,
+      "words": 165000.0,
       "year_read": 2026
     },
     {
@@ -2461,13 +2499,13 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 65,
+      "rank": 66,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
       "title": "The Martian Chronicles",
       "wa": 7.1035,
-      "words": 64198,
+      "words": 64198.0,
       "year_read": 2026
     },
     {
@@ -2499,13 +2537,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 66,
+      "rank": 67,
       "series": "Dungeon Crawler Carl",
       "series_number": 2,
       "tier": "D",
       "title": "Carl's Doomsday Scenario",
       "wa": 6.9709,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2026
     },
     {
@@ -2537,13 +2575,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 67,
+      "rank": 68,
       "series": "The Broken Earth",
       "series_number": 1,
       "tier": "D",
       "title": "The Fifth Season",
       "wa": 6.8731,
-      "words": 105000,
+      "words": 105000.0,
       "year_read": 2026
     },
     {
@@ -2575,13 +2613,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 68,
+      "rank": 69,
       "series": "Gentleman Bastards",
       "series_number": 2,
       "tier": "D",
       "title": "Red Seas Under Red Skies",
       "wa": 6.7731,
-      "words": 210000,
+      "words": 210000.0,
       "year_read": 2026
     },
     {
@@ -2613,13 +2651,13 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 69,
+      "rank": 70,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
       "title": "Rendezvous with Rama",
       "wa": 6.7653,
-      "words": 80000,
+      "words": 80000.0,
       "year_read": 2026
     },
     {
@@ -2651,13 +2689,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 70,
+      "rank": 71,
       "series": "The Burning",
       "series_number": 2,
       "tier": "D",
       "title": "The Fires of Vengeance",
       "wa": 6.736,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2026
     },
     {
@@ -2689,13 +2727,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 71,
+      "rank": 72,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
       "title": "There Is No Antimemetics Division",
       "wa": 6.5657,
-      "words": 65000,
+      "words": 65000.0,
       "year_read": 2026
     },
     {
@@ -2727,13 +2765,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 72,
+      "rank": 73,
       "series": "The Burning",
       "series_number": 1,
       "tier": "D",
       "title": "The Rage of Dragons",
       "wa": 6.5398,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2026
     },
     {
@@ -2765,13 +2803,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 73,
+      "rank": 74,
       "series": "The Broken Earth",
       "series_number": 3,
       "tier": "D",
       "title": "The Stone Sky",
       "wa": 6.5273,
-      "words": 110000,
+      "words": 110000.0,
       "year_read": 2026
     },
     {
@@ -2803,13 +2841,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 74,
+      "rank": 75,
       "series": "Dungeon Crawler Carl",
       "series_number": 1,
       "tier": "D",
       "title": "Dungeon Crawler Carl",
       "wa": 6.4827,
-      "words": 100000,
+      "words": 100000.0,
       "year_read": 2026
     },
     {
@@ -2841,13 +2879,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 75,
+      "rank": 76,
       "series": "Gentleman Bastards",
       "series_number": 3,
       "tier": "D",
       "title": "The Republic of Thieves",
       "wa": 6.4416,
-      "words": 215000,
+      "words": 215000.0,
       "year_read": 2026
     },
     {
@@ -2879,13 +2917,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 76,
+      "rank": 77,
       "series": "Ender's Shadow",
       "series_number": 3,
       "tier": "D",
       "title": "Shadow Puppets",
       "wa": 6.3878,
-      "words": 99000,
+      "words": 99000.0,
       "year_read": 2026
     },
     {
@@ -2917,13 +2955,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 77,
+      "rank": 78,
       "series": "Ender's Shadow",
       "series_number": 2,
       "tier": "D",
       "title": "Shadow of the Hegemon",
       "wa": 6.3768,
-      "words": 95000,
+      "words": 95000.0,
       "year_read": 2026
     },
     {
@@ -2955,13 +2993,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 78,
+      "rank": 79,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 3,
       "tier": "F",
       "title": "To Green Angel Tower",
       "wa": 6.0286,
-      "words": 520000,
+      "words": 520000.0,
       "year_read": 2026
     },
     {
@@ -2993,13 +3031,13 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 79,
+      "rank": 80,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
       "title": "Einstein's Dreams",
       "wa": 5.9099,
-      "words": 44000,
+      "words": 44000.0,
       "year_read": 2026
     },
     {
@@ -3031,13 +3069,13 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 80,
+      "rank": 81,
       "series": "The Broken Earth",
       "series_number": 2,
       "tier": "F",
       "title": "The Obelisk Gate",
       "wa": 5.8425,
-      "words": 130000,
+      "words": 130000.0,
       "year_read": 2026
     },
     {
@@ -3069,13 +3107,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 81,
+      "rank": 82,
       "series": "Ready Player One",
       "series_number": 1,
       "tier": "F",
       "title": "Ready Player One",
       "wa": 4.4922,
-      "words": 136500,
+      "words": 136500.0,
       "year_read": 2026
     },
     {
@@ -3107,13 +3145,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 82,
+      "rank": 83,
       "series": "Ready Player One",
       "series_number": 2,
       "tier": "F",
       "title": "Ready Player Two",
       "wa": 3.937,
-      "words": 117000,
+      "words": 117000.0,
       "year_read": 2026
     },
     {
@@ -3145,13 +3183,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 83,
+      "rank": 84,
       "series": "Ender's Shadow",
       "series_number": 6,
       "tier": "F",
       "title": "The Last Shadow",
       "wa": 3.7716,
-      "words": 100000,
+      "words": 100000.0,
       "year_read": 2026
     }
   ],
@@ -3163,9 +3201,9 @@
     "Worldbuilding"
   ],
   "tier_counts": {
-    "A": 12,
-    "B": 25,
-    "C": 19,
+    "A": 13,
+    "B": 26,
+    "C": 18,
     "D": 12,
     "F": 6,
     "S": 7,

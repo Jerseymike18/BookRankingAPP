@@ -539,8 +539,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.5171,
-      "actual_wa": 9.1355,
+      "abs_error": 0.4091,
+      "actual_wa": 9.0275,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 39,
@@ -548,7 +548,7 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 1,
-      "signed_error": -0.5171,
+      "signed_error": -0.4091,
       "title": "Ender's Game",
       "year_read": 2025
     },
@@ -1995,8 +1995,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 1.4751,
-      "actual_wa": 8.5328,
+      "abs_error": 1.6041,
+      "actual_wa": 8.6618,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 143,
@@ -2004,13 +2004,13 @@
       "predicted_wa": 7.0577,
       "series": "Discworld: City Watch",
       "series_number": 1,
-      "signed_error": -1.4751,
+      "signed_error": -1.6041,
       "title": "Guards! Guards!",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0781,
-      "actual_wa": 8.6053,
+      "abs_error": 0.233,
+      "actual_wa": 8.7602,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 144,
@@ -2018,7 +2018,7 @@
       "predicted_wa": 8.5272,
       "series": "Discworld: City Watch",
       "series_number": 2,
-      "signed_error": -0.0781,
+      "signed_error": -0.233,
       "title": "Men at Arms",
       "year_read": 2026
     },
@@ -2051,8 +2051,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.083,
-      "actual_wa": 8.3425,
+      "abs_error": 0.004,
+      "actual_wa": 8.4295,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 147,
@@ -2060,13 +2060,13 @@
       "predicted_wa": 8.4255,
       "series": "Discworld: City Watch",
       "series_number": 5,
-      "signed_error": 0.083,
+      "signed_error": -0.004,
       "title": "The Fifth Elephant",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0284,
-      "actual_wa": 9.0401,
+      "abs_error": 0.0238,
+      "actual_wa": 9.0448,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 148,
@@ -2074,7 +2074,7 @@
       "predicted_wa": 9.0686,
       "series": "Discworld: City Watch",
       "series_number": 6,
-      "signed_error": 0.0284,
+      "signed_error": 0.0238,
       "title": "Night Watch",
       "year_read": 2026
     },
@@ -2149,8 +2149,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1725,
-      "actual_wa": 7.6171,
+      "abs_error": 0.3107,
+      "actual_wa": 8.1002,
       "author": "Frank Herbert",
       "genre": "Science Fiction (Soft)",
       "pool_size": 154,
@@ -2158,22 +2158,36 @@
       "predicted_wa": 7.7895,
       "series": "Dune",
       "series_number": 2,
-      "signed_error": 0.1725,
+      "signed_error": -0.3107,
       "title": "Dune: Messiah",
+      "year_read": 2026
+    },
+    {
+      "abs_error": 0.7543,
+      "actual_wa": 8.531,
+      "author": "Frank Herbert",
+      "genre": "Science Fiction (Soft)",
+      "pool_size": 155,
+      "position": 155,
+      "predicted_wa": 7.7766,
+      "series": "Dune",
+      "series_number": 3,
+      "signed_error": -0.7543,
+      "title": "Children of Dune",
       "year_read": 2026
     }
   ],
   "headline": {
-    "n_books": 154,
-    "naive_wa_mae": 0.8854,
-    "raw_wa_mae": 0.6357,
-    "wa_mae": 0.5194
+    "n_books": 155,
+    "naive_wa_mae": 0.8889,
+    "raw_wa_mae": 0.6443,
+    "wa_mae": 0.5224
   },
   "interval_coverage": {
     "served_conformal": {
       "label": "density-bucketed conformal band (served on Predict / Read-queue)",
-      "measured": 0.8766,
-      "n": 154,
+      "measured": 0.8774,
+      "n": 155,
       "nominal": 0.8
     }
   },
@@ -2186,21 +2200,21 @@
     },
     {
       "genre": "Science Fiction (Hard)",
-      "honest_mae": 0.7008,
+      "honest_mae": 0.6954,
       "n": 20,
-      "raw_mae": 0.6325
+      "raw_mae": 0.6327
     },
     {
       "genre": "Science Fiction (Soft)",
-      "honest_mae": 0.5981,
-      "n": 21,
-      "raw_mae": 0.6378
+      "honest_mae": 0.6114,
+      "n": 22,
+      "raw_mae": 0.6811
     },
     {
       "genre": "Literary Fantasy",
-      "honest_mae": 0.5194,
+      "honest_mae": 0.5285,
       "n": 22,
-      "raw_mae": 0.6148
+      "raw_mae": 0.6319
     },
     {
       "genre": "Classical Epic",
@@ -3333,6 +3347,13 @@
         "pool_size": 154,
         "position": 154,
         "title": "Dune: Messiah",
+        "window_n": 12
+      },
+      {
+        "honest_rolling_mae": 0.2907,
+        "pool_size": 155,
+        "position": 155,
+        "title": "Children of Dune",
         "window_n": 12
       }
     ],

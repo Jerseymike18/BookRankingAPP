@@ -12,7 +12,7 @@
     },
     {
       "author": "Orson Scott Card",
-      "avg_wa": 7.02,
+      "avg_wa": 7.01,
       "books": 11
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "author": "Terry Pratchett",
-      "avg_wa": 8.35,
+      "avg_wa": 8.4,
       "books": 8
     },
     {
@@ -66,6 +66,11 @@
       "books": 3
     },
     {
+      "author": "Frank Herbert",
+      "avg_wa": 8.56,
+      "books": 3
+    },
+    {
       "author": "Guy Gavriel Kay",
       "avg_wa": 8.19,
       "books": 3
@@ -93,11 +98,6 @@
     {
       "author": "Michael Ende",
       "avg_wa": 8.79,
-      "books": 2
-    },
-    {
-      "author": "Frank Herbert",
-      "avg_wa": 8.33,
       "books": 2
     },
     {
@@ -298,8 +298,8 @@
       "genre": "Cyberpunk"
     },
     {
-      "avg_total_average": 7.63,
-      "avg_wa": 7.61,
+      "avg_total_average": 7.64,
+      "avg_wa": 7.63,
       "avg_words": 104045.0,
       "books": 22,
       "genre": "Literary Fantasy"
@@ -312,18 +312,18 @@
       "genre": "Science Fiction (Hard)"
     },
     {
+      "avg_total_average": 7.32,
+      "avg_wa": 7.38,
+      "avg_words": 166338.0,
+      "books": 38,
+      "genre": "Science Fiction (Soft)"
+    },
+    {
       "avg_total_average": 5.99,
       "avg_wa": 7.38,
       "avg_words": 40500.0,
       "books": 2,
       "genre": "Classical Drama"
-    },
-    {
-      "avg_total_average": 7.27,
-      "avg_wa": 7.34,
-      "avg_words": 166338.0,
-      "books": 37,
-      "genre": "Science Fiction (Soft)"
     },
     {
       "avg_total_average": 6.81,
@@ -349,24 +349,24 @@
   ],
   "per_year": [
     {
-      "avg_total_average": 7.28,
+      "avg_total_average": 7.27,
       "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
       "year": 2025
     },
     {
-      "avg_total_average": 7.59,
-      "avg_wa": 7.72,
+      "avg_total_average": 7.61,
+      "avg_wa": 7.74,
       "avg_words": 181142.0,
-      "books": 83,
+      "books": 84,
       "year": 2026
     }
   ],
   "summary": {
-    "avg_total_average": 7.44,
-    "avg_wa": 7.61,
+    "avg_total_average": 7.45,
+    "avg_wa": 7.62,
     "avg_words": 192207.0,
-    "total_books": 157
+    "total_books": 158
   }
 }
