@@ -56,7 +56,7 @@ def check(browser, port, showcase):
         return route.continue_()
 
     page.route("**/*", intercept)
-    for path in ("stats", "analytics", "read-queue", "tier-list"):
+    for path in ("", "stats", "analytics", "read-queue", "tier-list"):
         page.goto(f"http://127.0.0.1:{port}/{path}", wait_until="domcontentloaded", timeout=90000)
         expect(page.locator("main h1:visible").first).to_be_visible()
         page.wait_for_load_state("networkidle")
@@ -64,7 +64,7 @@ def check(browser, port, showcase):
         if showcase:
             expect(page.get_by_text("Customize cards", exact=True)).to_have_count(0)
             expect(page.locator(".card-dismiss")).to_have_count(0)
-        elif path == "analytics":
+        elif path in ("", "analytics"):
             check_card_preferences(page)
         for width in (320, 390, 1024, 1366):
             page.set_viewport_size({"width": width, "height": 844})
@@ -72,7 +72,13 @@ def check(browser, port, showcase):
                 page.evaluate("s => document.documentElement.style.fontSize = s + '%'", scale)
                 overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
                 assert overflow <= 1, (path, width, scale, overflow)
-        print(path, "layout passed")
+        if not path:
+            expect(page.get_by_role("heading", name="Your library")).to_be_visible()
+            page.locator('main a[href="/stats"]').last.click()
+            page.wait_for_url(f"http://127.0.0.1:{port}/stats")
+            page.locator(".ledger-mark:visible").click()
+            page.wait_for_url(f"http://127.0.0.1:{port}/")
+        print(path or "Home", "layout passed")
 
     page.evaluate("document.documentElement.style.fontSize = ''")
     book = page.locator('.tier-wall-item[role="button"]').first

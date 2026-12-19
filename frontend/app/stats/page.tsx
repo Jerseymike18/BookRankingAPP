@@ -5,7 +5,6 @@ import { getServerAccessToken } from "@/lib/supabase/server";
 import { parseTypeScope } from "@/lib/scope";
 import StatsBrowser from "./StatsBrowser";
 import ChartReveal from "@/components/ChartReveal";
-import { SearchButton } from "@/components/SearchOverlay";
 import ReadingStatusPanel from "@/components/views/ReadingView";
 import WrappedBanner from "@/components/WrappedBanner";
 import { readYears } from "@/lib/reads";
@@ -57,7 +56,7 @@ export default async function StatsPage({
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "var(--color-muted)" }}>
-            <span className="md:hidden">The Reading Ledger · </span>{today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+            {today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
           </p>
           <h1 className="font-display text-3xl font-bold leading-tight mt-1">Stats</h1>
           {stats.totals.total_books > 0 && (
@@ -69,8 +68,6 @@ export default async function StatsPage({
         {stats.totals.total_books > 0 && (
           <a href="#rankings" className="ml-auto shrink-0 text-sm font-semibold text-(--color-sage)">Rankings ↓</a>
         )}
-        {/* Phones have no top-bar search; desktop does (⌘K too). */}
-        <SearchButton className="md:hidden" />
       </div>
       <OptionalCard id="wrap">
         <WrappedBanner

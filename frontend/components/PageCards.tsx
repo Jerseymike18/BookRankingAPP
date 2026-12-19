@@ -45,7 +45,7 @@ export function HideCard({ id }: { id: string }) {
 
 export default function PageCards({ children }: { children: ReactNode }) {
   // The main segment stays put when a parallel book dialog opens.
-  const path = "/" + useSelectedLayoutSegment();
+  const path = "/" + (useSelectedLayoutSegment() ?? "");
   if (useReadOnly() || !Object.hasOwn(cardsByPage, path)) return children;
   return <Preferences key={path} page={path as CardPage}>{children}</Preferences>;
 }
@@ -53,7 +53,7 @@ export default function PageCards({ children }: { children: ReactNode }) {
 type Settings = { owner: string; hidden: string[] };
 
 function Preferences({ page, children }: { page: CardPage; children: ReactNode }) {
-  const key = "cards_" + page.slice(1);
+  const key = "cards_" + (page.slice(1) || "home");
   const [saved, setSaved] = useState<Settings | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);

@@ -271,11 +271,15 @@ export function MobileTopBar() {
   const detail = isDetailRoute(NAV_GROUPS, path);
 
   return (
+    <>
+    <div className="app-chrome md:hidden bg-(--color-forest) flex justify-between items-center px-4 pt-[env(safe-area-inset-top)]">
+      <div className="flex items-center min-h-12"><Wordmark /></div>
+      <SearchButton tone="forest" />
+    </div>
     <header
       className="app-chrome md:hidden sticky top-0 z-50"
       style={{
         background: "var(--color-surface)",
-        paddingTop: "env(safe-area-inset-top)",
         paddingLeft: "env(safe-area-inset-left)",
         paddingRight: "env(safe-area-inset-right)",
       }}
@@ -300,6 +304,7 @@ export function MobileTopBar() {
         <PredictJobPill />
       </div>
     </header>
+    </>
   );
 }
 

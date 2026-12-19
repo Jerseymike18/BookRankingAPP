@@ -3021,3 +3021,6 @@ select:not([multiple]):not([size]) {
 .optional-card[data-card="pace"] > .card-dismiss { top: 0; }
 /* Column spans belong to the outer grid item when it has a dismiss control. */
 .grid > .optional-card > :is(.col-span-2, .sm\:col-span-2) { grid-column: 1; }
+
+.home-library:not(:has(a)) > p { display: block; }
+.home-library > .optional-card > a:focus-visible { outline-offset: 3px; }

@@ -1,5 +1,12 @@
 // Stable keys are saved per page. Labels may change without resetting preferences.
 export const cardsByPage = {
+  "/": {
+    "spotlight": "Reading spotlight",
+    "stats": "Stats",
+    "to-read": "To-Read",
+    "taste": "Taste Lab",
+    "tiers": "Tier List"
+  },
   "/stats": {
     "wrap": "Reading Wrapped",
     "fiction-now": "Fiction · current or upcoming",
