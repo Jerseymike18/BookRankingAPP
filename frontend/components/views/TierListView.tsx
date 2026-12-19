@@ -1,5 +1,6 @@
 "use client";
 
+import TierPoster from "@/components/TierPoster";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
 import EmptyState from "@/components/EmptyState";
@@ -127,7 +128,10 @@ function TierListSingle({
         >
           Tier List
         </KindTitle>
-        <ShareLinkButton path={(h) => sharePath.tiers(h, kind)} title="My tier list" label="Share tier list" />
+        <div className="flex flex-wrap items-center gap-x-4">
+          <ShareLinkButton path={(h) => sharePath.tiers(h, kind)} title="My tier list" label="Share tier list" />
+          {books.length > 0 && <TierPoster tiers={tier_order} items={itemsByTier} shelf={kind === "fiction" ? "Fiction" : "Nonfiction"} year={yearTab} />}
+        </div>
       </div>
 
       {yearTabs.length > 0 && (

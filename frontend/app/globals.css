@@ -1443,8 +1443,6 @@ select:not([multiple]):not([size]) {
 
 /* Tier-list cover wall (components/TierLadder.tsx, `covers`). */
 .tier-wall-item {
-  width: 3.5rem;
-  flex-shrink: 0;
   cursor: pointer;
   border-radius: var(--radius-cover);
   transition: transform 150ms ease-out;
@@ -1453,14 +1451,6 @@ select:not([multiple]):not([size]) {
 .tier-wall-item:focus-visible { outline: 2px solid var(--color-sage); outline-offset: 2px; }
 .tier-wall-item { position: relative; overflow: hidden; }
 .tier-wall-item .book-cover { display: block; }
-/* The top tiers are the headline: their covers are larger. */
-.tier-wall-item.is-lg { width: 4rem; }
-.tier-wall-item.is-xl { width: 4.5rem; }
-@media (min-width: 640px) {
-  .tier-wall-item { width: 4rem; }
-  .tier-wall-item.is-lg { width: 4.75rem; }
-  .tier-wall-item.is-xl { width: 5.5rem; }
-}
 .tier-wall-score {
   position: absolute;
   inset: auto 0 0 0;
@@ -2826,3 +2816,69 @@ select:not([multiple]):not([size]) {
 .reading-slots:not(:has(> p, .reading-shelf > .grid)),
 .glance-slots:not(:has(> .grid > *, > p, > div:not(.grid) > *)) { display: none; }
 .reading-shelf > .grid > .featured-card:only-child { grid-column: 1 / -1; }
+
+/* Tier List — keep the letter within reach through long shelves. */
+.tier-tools, .tier-tools > div, .tier-shelf, .tier-marker { display: flex; }
+.tier-tools {
+  margin: 1rem 0; align-items: center; justify-content: space-between;
+  gap: .5rem; flex-wrap: wrap; font-size: .8125rem; font-weight: 600;
+}
+.tier-tools > div { background: var(--color-surface-2); border-radius: 2rem; padding: 3px; }
+.tier-tools button { min-height: 42px; padding: 0 .85rem; border-radius: 2rem; }
+.tier-tools > button { padding-inline: .25rem; color: var(--color-sage); }
+.tier-tools [aria-pressed=true] { background: var(--color-surface); box-shadow: var(--shadow-card); }
+.tier-jump { min-height: 36px; min-width: 44px; justify-content: center; }
+.tier-shelves { display: grid; gap: .875rem; }
+.tier-shelf {
+  align-items: flex-start; scroll-margin-top: 6rem;
+  background: color-mix(in srgb, var(--shelf-color) 6%, var(--color-surface));
+  padding: .625rem; gap: .75rem; border-radius: 1rem; box-shadow: var(--shadow-card);
+}
+.tier-marker {
+  position: sticky; top: 5rem; z-index: 1; flex: 0 0 48px;
+  flex-direction: column; align-items: center; padding: .625rem 0 .25rem;
+  color: var(--color-on-accent); text-shadow: 0 1px 2px #0004;
+  font-size: .75rem; font-variant-numeric: tabular-nums; border-radius: .75rem;
+}
+.tier-marker strong { font: bold 1.5rem/1.1 var(--font-display); }
+.tier-marker span:last-child { font-size: 1rem; }
+.tier-marker[aria-expanded=false] { flex-direction: row; justify-content: space-evenly; flex-basis: 96px; min-height: 44px; padding: 0; }
+.tier-marker + button { align-self: stretch; }
+.tier-books {
+  flex: 1; min-width: 0; display: grid; gap: .75rem;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,4.5rem),1fr));
+}
+.tier-shelf.is-featured {
+  background: color-mix(in srgb, var(--shelf-color) 12%, var(--color-surface));
+  outline: 1px solid color-mix(in srgb, var(--shelf-color) 48%, transparent);
+}
+.is-featured .tier-books { grid-template-columns: repeat(auto-fill,minmax(min(100%,6rem),1fr)); }
+.tier-books .tier-wall-item { width: 100%; min-width: 0; }
+.tier-books.by-title { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .375rem; }
+.by-title .tier-wall-item {
+  background: var(--color-surface); border-radius: .625rem; padding: .7rem;
+  display: flex; gap: .5rem; justify-content: space-between; align-items: center;
+}
+.tier-text { overflow-wrap: anywhere; font-size: .875rem; }
+.tier-text small { display: block; color: var(--color-muted); }
+.by-title .tier-wall-score {
+  position: static; font-size: .8125rem; opacity: 1; background: none; padding: 0;
+  color: var(--color-sage); text-shadow: none; width: auto; flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .tier-marker { flex-basis: 64px; }
+  .tier-shelf { padding: 1rem; gap: 1rem; }
+  .tier-books { grid-template-columns: repeat(auto-fill,minmax(5.5rem,1fr)); gap: 1rem; }
+  .is-featured .tier-books { grid-template-columns: repeat(auto-fill,minmax(8rem,1fr)); }
+}
+
+.tier-caption { display: block; padding: .5rem .25rem; font: 600 .9rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.tier-caption small { display: block; margin-top: .2rem; color: var(--color-muted); font: 400 .75rem/1.35 var(--font-body); }
+.tier-caption + .tier-wall-score { inset: .25rem .25rem auto auto; padding: .2rem .4rem; background: #17221fd9; border-radius: 2rem; }
+@media (min-width: 768px) {
+  .is-featured .tier-books:not(.by-title) { grid-template-columns: repeat(auto-fill,minmax(18rem,1fr)); }
+  .is-featured .tier-books:not(.by-title) .tier-wall-item { display: flex; align-items: center; gap: .75rem; }
+  .tier-caption { font-size: 1.25rem; }
+  .tier-caption + .tier-wall-score { opacity: 1; inset: auto auto .5rem .5rem; }
+  .tier-shelf.is-featured .tier-wall-item .book-cover { flex: 0 0 8rem; }
+}

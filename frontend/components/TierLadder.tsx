@@ -126,7 +126,10 @@ function TierRow({
   onHover,
   onLeave,
   covers = false,
-  last = false,
+  titles,
+  collapsed,
+  toggle,
+  featured,
   onOpen,
 }: {
   tier: string;
@@ -134,7 +137,10 @@ function TierRow({
   onHover: (item: TierItem, e: React.MouseEvent<HTMLDivElement>, toggle?: boolean) => void;
   onLeave: () => void;
   covers?: boolean;
-  last?: boolean;
+  titles: boolean;
+  collapsed: boolean;
+  toggle: () => void;
+  featured: boolean;
   onOpen?: (item: TierItem, fill: string) => void;
 }) {
   const fmt = useFmtScore();
@@ -144,150 +150,105 @@ function TierRow({
   return (
     <div
       id={tierAnchor(tier)}
-      className="scroll-mt-24"
-      style={{
-        display: "flex",
-        alignItems: "stretch",
-        borderBottom: last ? "none" : "1px solid var(--color-rule)",
-      }}
+      className={`tier-shelf${featured ? " is-featured" : ""}`}
+      style={{ "--shelf-color": color } as React.CSSProperties}
     >
-      {/* Label block: the letter, how many it holds, on the tier's own fill
-          (its lo → hi circle shades, the same pair the badges blend between). */}
-      <div
+      <button
+        type="button"
+        className="tier-marker"
+        aria-expanded={!collapsed}
+        aria-label={`${tier} tier, ${items.length} items`}
+        onClick={() => { onLeave(); toggle(); }}
         style={{
-          width: 72,
-          flexShrink: 0,
           background: spine
             ? `linear-gradient(160deg, var(--circle-lo-${spine}), var(--circle-hi-${spine}))`
             : color,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
-          minHeight: 64,
-          color: "var(--color-on-accent)",
-          textShadow: "0 1px 2px rgba(0,0,0,0.25)",
         }}
       >
-        <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.6rem", lineHeight: 1 }}>
-          {tier}
-        </span>
-        <span style={{ fontSize: "0.65rem", fontWeight: 600, opacity: 0.9, fontVariantNumeric: "tabular-nums" }}>
-          {items.length}
-        </span>
-      </div>
-
-      {/* Book/series boxes, on a faint wash of the tier colour */}
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 6,
-          padding: "8px 10px",
-          background: `color-mix(in srgb, ${color} 7%, var(--color-surface))`,
-          alignContent: "flex-start",
-          minHeight: 64,
-        }}
-      >
-        {covers && items.map((item, i) => {
-          const fill = spine ? tierBadgeFill(spine, i, items.length) : "var(--color-surface-2)";
-          return (
-            <div
-              key={i}
-              className={`tier-wall-item${tier === "S+" ? " is-xl" : tier === "S" ? " is-lg" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label={item.author ? `${item.label} by ${item.author}` : item.label}
-              onMouseEnter={(e) => onHover(item, e)}
-              onMouseLeave={onLeave}
-              // Touch has no hover: a tap shows the same card, a second tap hides it.
-              // With `onOpen` (a book wall) any tap or click opens the detail
-              // sheet; the hover card stays a mouse-only preview.
-              onClick={(e) => {
-                if (onOpen) {
-                  onLeave();
-                  onOpen(item, fill);
-                  return;
-                }
-                // A mouse already opened it on enter; toggling here would shut it.
-                if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
-                onHover(item, e, true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  if (onOpen) onOpen(item, fill);
-                  else onHover(item, e as unknown as React.MouseEvent<HTMLDivElement>, true);
-                }
-              }}
-              onBlur={onLeave}
-            >
-              <BookCover
-                title={item.cover?.title ?? item.label}
-                author={item.cover?.author ?? item.author ?? ""}
-                className="w-full"
-                placeholder={
-                  // No cover (yet): the old filled title box, in jacket shape.
-                  <span
-                    className="tier-wall-title"
-                    style={{
-                      background: fill,
-                      color: spine ? "var(--color-on-accent)" : "var(--color-ink)",
-                      textShadow: spine ? "0 1px 2px rgba(0, 0, 0, 0.3)" : undefined,
-                    }}
-                  >
-                    {item.label}
+        <strong>{tier}</strong>
+        <span>{items.length}</span>
+        <span aria-hidden="true">{collapsed ? "+" : "−"}</span>
+      </button>
+      {collapsed ? (
+        <button type="button" onClick={toggle} className="flex-1 text-left px-4 text-sm">
+          Show {tier} tier
+        </button>
+      ) : (
+        <div className={titles ? "tier-books by-title" : "tier-books"}>
+          {items.map((item, i) => {
+            const fill = spine ? tierBadgeFill(spine, i, items.length) : "var(--color-surface-2)";
+            return (
+              <div
+                key={item.label}
+                className={`tier-wall-item${tier === "S+" ? " is-xl" : tier === "S" ? " is-lg" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label={item.author ? `${item.label} by ${item.author}` : item.label}
+                onMouseEnter={(e) => onHover(item, e)}
+                onMouseLeave={onLeave}
+                // Touch has no hover: a tap shows the same card, a second tap hides it.
+                // With `onOpen` (a book wall) any tap or click opens the detail
+                // sheet; the hover card stays a mouse-only preview.
+                onClick={(e) => {
+                  if (onOpen) {
+                    onLeave();
+                    onOpen(item, fill);
+                    return;
+                  }
+                  // A mouse already opened it on enter; toggling here would shut it.
+                  if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
+                  onHover(item, e, true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (onOpen) onOpen(item, fill);
+                    else onHover(item, e as unknown as React.MouseEvent<HTMLDivElement>, true);
+                  }
+                }}
+                onBlur={onLeave}
+              >
+                {titles || !covers ? (
+                  <span className="tier-text">
+                    <strong>{item.label}</strong>
+                    {item.author && <small>{item.author}</small>}
                   </span>
-                }
-              />
-              {/* The score, fading up from the jacket's foot on hover. */}
-              {item.score != null && (
-                <span className="tier-wall-score" aria-hidden="true">{fmt(item.score)}</span>
-              )}
-            </div>
-          );
-        })}
-        {items.length === 0 && (
-          <span className="self-center text-xs italic" style={{ color: "var(--color-faint)" }}>No books yet</span>
-        )}
-        {!covers && items.map((item, i) => (
-          <div
-            key={i}
-            onMouseEnter={(e) => onHover(item, e)}
-            onMouseLeave={onLeave}
-            style={{
-              height: 50,
-              width: 144,
-              padding: "0 10px",
-              background: spine ? tierBadgeFill(spine, i, items.length) : "var(--color-surface-2)",
-              border: "1px solid transparent",
-              borderRadius: 6,
-              display: "flex",
-              alignItems: "center",
-              overflow: "hidden",
-              cursor: "default",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "0.78rem",
-                color: spine ? "var(--color-on-accent)" : "var(--color-ink)",
-                fontWeight: spine ? 600 : undefined,
-                textShadow: spine ? "0 1px 2px rgba(0, 0, 0, 0.3)" : undefined,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                lineHeight: 1.3,
-              }}
-            >
-              {item.label}
-            </span>
-          </div>
-        ))}
-      </div>
+                ) : <BookCover
+                  title={item.cover?.title ?? item.label}
+                  author={item.cover?.author ?? item.author ?? ""}
+                  className="w-full"
+                  series={item.series}
+                  volume={item.seriesNumber}
+                  placeholder={item.cover ?
+                    <span
+                      className="tier-wall-title"
+                      style={{
+                        background: fill,
+                        color: spine ? "var(--color-on-accent)" : "var(--color-ink)",
+                        textShadow: spine ? "0 1px 2px rgba(0, 0, 0, 0.3)" : undefined,
+                      }}
+                    >
+                      {item.label}
+                    </span> : undefined
+                  }
+                />}
+                {featured && !titles && covers && (
+                  <span className="tier-caption">
+                    <strong>{item.label}</strong>
+                    {item.author && <small>{item.author}</small>}
+                  </span>
+                )}
+                {item.score != null && (
+                  <span className="tier-wall-score" aria-hidden="true">{fmt(item.score)}</span>
+                )}
+              </div>
+            );
+          })}
+          {items.length === 0 && (
+            <span className="self-center text-xs italic" style={{ color: "var(--color-faint)" }}>No books yet</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -301,12 +262,18 @@ function tierAnchor(tier: string): string {
    The ladder's shape at a glance: one segment per non-empty tier, sized by how
    many it holds, in the tier colours. Each segment jumps to its row. Counts are
    just the lengths of the lists the ladder is about to draw. */
-function TierStrip({ tierOrder, itemsByTier }: { tierOrder: string[]; itemsByTier: Record<string, TierItem[]> }) {
+function TierStrip({ tierOrder, itemsByTier, expand }: { expand: (tier: string) => void; tierOrder: string[]; itemsByTier: Record<string, TierItem[]> }) {
   const tiers = tierOrder.filter((t) => (itemsByTier[t]?.length ?? 0) > 0);
   const total = tiers.reduce((n, t) => n + itemsByTier[t].length, 0);
   if (tiers.length < 2) return null;
-  const jump = (t: string) =>
-    document.getElementById(tierAnchor(t))?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  const jump = (t: string) => {
+    expand(t);
+    requestAnimationFrame(() => {
+      const shelf = document.getElementById(tierAnchor(t));
+      shelf?.querySelector("button")?.focus({ preventScroll: true });
+      shelf?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+  };
   return (
     <div className="mb-4">
       <div className="flex h-3 rounded-full overflow-hidden gap-px" style={{ background: "var(--color-surface-2)" }}>
@@ -321,13 +288,13 @@ function TierStrip({ tierOrder, itemsByTier }: { tierOrder: string[]; itemsByTie
           />
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+      <div className="flex flex-wrap gap-x-1 gap-y-1 mt-2">
         {tiers.map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => jump(t)}
-            className="flex items-center gap-1 text-xs"
+            className="tier-jump flex items-center gap-1 text-xs"
             style={{ color: "var(--color-muted)" }}
           >
             <span className="inline-block w-2 h-2 rounded-full" style={{ background: TIER_COLORS[t] }} />
@@ -355,6 +322,10 @@ export function TierLadder({
    *  first volume as `cover`. */
   covers?: boolean;
 }) {
+  const [titles, setTitles] = useState(false);
+  const [folded, setFolded] = useState<string[]>([]);
+  const featured = tierOrder.find(t => itemsByTier[t]?.length);
+  const expand = (tier: string) => setFolded(current => current.filter(t => t !== tier));
   const [hover, setHover] = useState<HoverState | null>(null);
 
   const onHover = useCallback(
@@ -384,16 +355,20 @@ export function TierLadder({
 
   return (
     <>
-      <TierStrip tierOrder={tierOrder} itemsByTier={itemsByTier} />
-      <div
-        style={{
-          borderRadius: 16,
-          overflow: "hidden",
-          boxShadow: "var(--shadow-card)",
-          background: "var(--color-surface)",
-        }}
-      >
-        {tierOrder.map((tier, i) => (
+      <div className="tier-tools">
+        <div role="group" aria-label="Tier view">
+          {["Covers", "Titles"].map((name, i) => (
+            <button key={name} type="button" aria-pressed={titles === (i === 1)}
+              onClick={() => { onLeave(); setTitles(i === 1); }}>{name}</button>
+          ))}
+        </div>
+        <button type="button" onClick={() => { onLeave(); setFolded(folded.length ? [] : tierOrder); }}>
+          {folded.length ? "Expand all" : "Collapse all"}
+        </button>
+      </div>
+      <TierStrip tierOrder={tierOrder} itemsByTier={itemsByTier} expand={expand} />
+      <div className="tier-shelves">
+        {tierOrder.map(tier => (
           <TierRow
             key={tier}
             tier={tier}
@@ -402,7 +377,10 @@ export function TierLadder({
             onLeave={onLeave}
             covers={covers}
             onOpen={onOpen}
-            last={i === tierOrder.length - 1}
+            titles={titles}
+            featured={tier === featured}
+            collapsed={folded.includes(tier)}
+            toggle={() => folded.includes(tier) ? expand(tier) : setFolded(current => [...current, tier])}
           />
         ))}
       </div>
