@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · Hover, keyboard and touch reveal for × are local, pending release. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
@@ -81,9 +81,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
 
 ## Evidence and release record
 
+- 2026-12-19 UTC · Card controls `7a8fe02` and `30b8cdc` pushed to dev/visual-polish and main. Both previews and GitHub checks passed. Vercel personal 8680482094 and showcase 8680475049 succeeded. Later production `fabcb70` retains both changes. Verified live styles, login redirect and showcase read-only controls. Gesture checks used local Chromium emulation and disposable data.
+
 - 2026-12-19 UTC · Railway auto-deploy restored. Pushes to `main` had stopped reaching Railway after `d2248c5` (its last automatic deploy, 13:26 UTC on 2026-12-18): the Railway App's GitHub repository access is "Only select repositories" and `BookRankingAPP` was no longer selected, so GitHub sent no push events and Railway showed "Could not load branches". Re-added the repo under GitHub → Settings → Installed GitHub Apps → Railway App. Railway settings were already right (branch `main`, auto deploys on, Wait for CI off, no watch paths). If deploys stop again, check that list first. Rule-break fixes `2728beb`, `715df6a`, `d1e9d76` were deployed by hand before this.
 
-- Card × is hidden until hover, keyboard focus, a tap on blank space or a 400 ms touch hold. A normal tap still opens links. Tapping away or scrolling clears the touch reveal. Chromium touch emulation on local disposable data passed hold, dismiss, navigation, outside tap and scroll. Desktop hover and keyboard fixture, TypeScript and constraint lint passed. Pending deployment.
+- Card × is hidden until hover, keyboard focus, a tap on blank space or a 400 ms touch hold. A normal tap still opens links. Tapping away or scrolling clears the touch reveal. Chromium touch emulation on local disposable data passed hold, dismiss, navigation, outside tap and scroll. Desktop hover and keyboard fixture, TypeScript and constraint lint passed. Released at `30b8cdc`.
 
 - 2026-12-19 UTC · Combined release `233871a` pushed to `dev/visual-polish` and `main` after GitHub checks and both previews passed. Vercel production succeeded for book-ranking-app 8680345679 and the-reading-ledger 8680334824. The logo opens Your library at `/` on desktop and mobile. Stats remains at `/stats`. Home and Stats store independent hidden cards. The × hides a card and Customize cards restores it. 254 tests, constraint lint, local production build with substitute fonts and both browser modes passed. Verified live showcase navigation at 320, 390 and 1366 px, personal login redirect and both sites’ styles. Hide, reload and restore tested locally on disposable data. No hosted private account writes or backend changes.
 
