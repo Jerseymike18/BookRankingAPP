@@ -81,6 +81,12 @@
   --color-forest:   #153F35;
   --color-gold:     #B38B47;
   --color-gold-ink: #8A6A2F;
+  /* The podium's place numbers are medals (owner, 2026-12-19): #1 gold-ink,
+     #2 silver, #3 bronze — on the podium only. Silver is a cool grey, lighter
+     than --color-muted so it reads as metal (3.7:1 on the surface, for the
+     large numerals); bronze is the C spine's own bronze (4.9:1). */
+  --color-silver-ink: #7E858D;
+  --color-bronze-ink: var(--color-spine-c);
   /* Text and accents on a forest fill (the featured reading card, the desktop
      bar). Forest stays dark in both themes, so these don't change with it:
      on-forest 10.2:1 / 8.7:1 (light / dark forest), muted 6.1 / 5.2, accent
@@ -175,6 +181,7 @@
   --color-forest:   #1E4A3D;
   --color-gold:     #D5B779;
   --color-gold-ink: #D5B779;
+  --color-silver-ink: #C5CBD2;   /* 9.7:1 on the dark surface; bronze follows the dark C spine (5.3:1) */
 
   --color-spine-sp:    #D5B779;
   --color-spine-s:     #3FAE7C;
@@ -1582,8 +1589,8 @@ select:not([multiple]):not([size]) {
 .podium-place.is-first .podium-cover { width: 88%; max-width: 8.5rem; }
 .podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
 /* The #1 is the one exceptional thing on a podium: a gold keyline round its
-   cover (direction A keeps gold for S+, the #1 and records). Its place number
-   stays ink. */
+   cover (direction A keeps gold for S+, the #1 and records). The place
+   numbers are medals: gold, silver, bronze. */
 .podium-place.is-first .podium-cover .book-cover {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-gold), var(--shadow-card-hover);
 }
@@ -1606,7 +1613,9 @@ select:not([multiple]):not([size]) {
   line-height: 1;
   color: var(--color-muted);
 }
-.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-ink); }
+.podium-place.is-first .podium-rank { font-size: 2rem; color: var(--color-gold-ink); }
+.podium-place.is-second .podium-rank { color: var(--color-silver-ink); }
+.podium-place.is-third .podium-rank { color: var(--color-bronze-ink); }
 .podium-title {
   margin-top: 0.25rem;
   font-family: var(--font-display);
