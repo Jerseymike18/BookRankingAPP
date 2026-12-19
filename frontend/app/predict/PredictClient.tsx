@@ -257,8 +257,7 @@ function PredictFlow({
           style={{
             background: "var(--color-surface)",
             border: "1px solid currentColor",
-            color: savedNote.startsWith("Removal unconfirmed") ? "var(--color-warning)"
-              : run.undoing ? "var(--color-muted)" : "var(--color-sage)",
+            color: "var(--color-sage)",
           }}
         >
           <span className="flex-1">{cancelled}</span>
@@ -772,6 +771,7 @@ function ScoredCard({
   repredictError?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const removalUnconfirmed = saveMsg === "Saved · removal unconfirmed";
   const landing = useLanding(result, kind);
   const scoreNode = useRef<HTMLSpanElement>(null);
   useEffect(() => watchScore(scoreNode.current?.querySelector<HTMLElement>(".cover-score-badge"), result.components),
@@ -792,7 +792,7 @@ function ScoredCard({
   // the open card. Work in flight still shows here so a changing badge is
   // explained without opening anything.
   const status = repredicting
-    ? { text: "re-predicting…", color: "var(--color-muted)", pulse: true }
+    ? { text: "refreshing…", color: "var(--color-muted)", pulse: true }
     : refining
       ? { text: "grounding…", color: "var(--color-muted)", pulse: true }
       : result.sourcing === "hybrid"
@@ -1091,9 +1091,10 @@ function ScoredCard({
             className="text-xs"
             role="status"
             style={{ color: saveMsg.startsWith("Error") ? "var(--color-danger)"
-              : saveMsg.startsWith("Saved") ? "var(--color-sage)" : "var(--color-warning)" }}
+              : !removalUnconfirmed && saveMsg.startsWith("Saved") ? "var(--color-sage)" : "var(--color-warning)" }}
           >
-            {saveMsg === "Saved" ? "✓ Saved to To-Read"
+            {removalUnconfirmed ? "Removal unconfirmed. Check To-Read before retrying."
+              : saveMsg === "Saved" ? "✓ Saved to To-Read"
               : saveMsg.startsWith("Saved ·") ? "✓ " + saveMsg : saveMsg}
           </p>
         </div>

@@ -6,6 +6,7 @@
  * is purely visual (nothing throws), so pin them here.
  */
 import { describe, expect, it } from "vitest";
+import { READONLY } from "@/lib/readonly";
 import {
   NAV_GROUPS,
   activeGroup,
@@ -91,9 +92,9 @@ describe("isRememberablePath", () => {
     return g ? isRememberablePath(NAV_GROUPS, g, p) : false;
   };
   it("remembers a section's own pages and detail pages", () => {
-    expect(remember("/queue")).toBe(true);
+    expect(remember("/queue")).toBe(!READONLY);
     expect(remember("/read-queue")).toBe(true);
-    expect(remember("/u/someone")).toBe(true);
+    expect(remember("/u/someone")).toBe(!READONLY);
   });
   it("never remembers Add a Book, so the Reading tab can't reopen it", () => {
     expect(remember("/add-book")).toBe(false);
