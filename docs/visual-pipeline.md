@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Next is row 08, To-Read toolbar and layout. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Next is row 09, Comparisons. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -36,7 +36,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 05 | Scores and tiers | 9–10 | Very high | Medium | [x] | [x] | [x] |
 | 06 | Predict and result presentation | 15–17 | Very high | High | [x] | [x] | [x] |
 | 07 | Book detail consolidation | 18 | High | Medium | [x] | [x] | [x] |
-| 08 | To-Read toolbar and layout | 13 | High | Medium | [ ] | [ ] | [ ] |
+| 08 | To-Read toolbar and layout | 13 | High | Medium | [x] | [ ] | [ ] |
 | 09 | Comparisons | 19 | High | Medium | [ ] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
 | 11 | Taste Lab | 21 | High | Medium | [ ] | [ ] | [ ] |
@@ -313,4 +313,6 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-18 · GitHub push verified on `dev/visual-polish` at `fd85e06` after transfer back to Jerseymike18. Rows 01–03 refer to the reconciled designs on the current branch. Original checkpoint designs remain separate.
 - 2026-12-18 UTC · Rows 01–07 · Fast-forwarded Jerseymike18/BookRankingAPP main from `a260855` to `fd85e06`. Frontend, backend and constraint checks passed on both branches. GitHub reports production success for Vercel personal app 8674258584 and showcase 8674259051. Public /try and showcase /stats served the updated detail styles. Showcase Stats included monthly activity and ranking rows, and /read-queue loaded. No signed-in smoke test. Railway /health passed but /api/version returned `d2248c5`. Row 06 needs the new predicted tier fields on Railway. No row 08 edits.
 - 2026-12-18 UTC · Railway production deployment `efc64567-d2a8-4518-9eb7-c917155c204c` succeeded after manually deploying main commit `fd85e06` to the existing service. Initial 502s cleared. Repeated /api/version and /health checks confirmed the release and healthy service. The service continues to follow main. Verify automatic deployment on the next push. Rows 01–07 live.
+- 2026-12-18 UTC · Row 08 (brief 13) · `cab2cc3` local on `dev/visual-polish`. Moved count into heading, put search above Books, Series and Up Next, and kept Mood, Filters and Sort visible on scroll. Active mood weights and Reset remain available when collapsed. Opening Mood brings the dials into view after scrolling. First result started at 244 px on the phone layouts.
+  - 243 frontend tests, constraint lint, TypeScript and showcase Webpack build with local fonts passed. Chromium checked personal and read-only data in light and dark at 320 (large text), 390, 768 and 1366 px. Verified sticky controls, desktop filter placement, mood reset, direction reversal on both shelves, series filtering and clearing, and single-result title search. Personal Up Next narrowed 594 books to 12 and stayed selected for 3 series. Showcase hid the private chip. No physical device checks, push or deployment. Next is row 09, Comparisons.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
