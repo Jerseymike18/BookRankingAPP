@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Personal cards** · First released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
+**Personal cards** · Direct × and matching page order are local at `aec3bb8`, pending release. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). All 20 rows live at `3e9a775`. The delivery table is complete.
 
@@ -80,6 +80,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · Personal cards follow-up `aec3bb8` local on `dev/visual-polish`. The × saves the same per-page preference as Customize cards. Restore with the checkbox and Save. Visible choices follow page order, hidden choices retain their slots and unavailable choices follow. Wrapped keeps story order. Local Chromium verified hide, reload and restore on Stats, Taste Lab, Series, Year in Review and Wrapped. Checked read-only controls, TypeScript, constraint lint, showcase build with local fonts and 254 frontend tests. No hosted account writes. Await owner release instruction.
 
 - 2026-12-19 UTC · Owner authorized the final three rows. Pushed `3e9a775` to `dev/visual-polish` and promoted it to `main` after GitHub tests, constraint lint and both previews passed. Vercel production succeeded for book-ranking-app 8680150777 and the-reading-ledger 8680141302. Public Chromium checks passed on /try and showcase /analytics at 390 and 1366 px in both themes. Verified colors, page width, offline and reconnect notices, chart accessibility label and read-only guards. No hosted private account writes. Railway remained healthy at `6c976ef` with unchanged backend code. All 20 rows are live.
 
