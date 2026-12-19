@@ -63,15 +63,16 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
   useTouchDismiss();
 
   useEffect(() => {
+    // Hosted: the reader's account (user_metadata). Local dev has no account, so
+    // the choice lasts the tab's session (CLAUDE.md: sessionStorage, not local).
     if (!hosted) {
       function readLocal() {
         let value: unknown;
-        try { value = JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { /* use defaults */ }
+        try { value = JSON.parse(sessionStorage.getItem(key) ?? "[]"); } catch { /* use defaults */ }
         setSaved({ owner: "local", hidden: hiddenCards(page, value) });
       }
       readLocal();
-      window.addEventListener("storage", readLocal);
-      return () => window.removeEventListener("storage", readLocal);
+      return;
     }
     const { data } = createSupabaseBrowserClient().auth.onAuthStateChange((_, session) => {
       const user = session?.user;
@@ -94,7 +95,7 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
         // Refresh the token as well as the session's user metadata.
         await auth.refreshSession();
       } else {
-        localStorage.setItem(key, JSON.stringify(next.hidden));
+        sessionStorage.setItem(key, JSON.stringify(next.hidden));
       }
       setSaved(current => current?.owner === next.owner ? next : current);
       dialog.current?.close();

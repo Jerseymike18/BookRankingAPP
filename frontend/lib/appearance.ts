@@ -12,6 +12,9 @@
  *                                        lookups, and no cover tint
  *   score    hundredths | tenths       → useFmtScore() (8.74 vs 8.7 on book
  *                                        badges and rows; display only)
+ *   rankings list | grid | table      → the Rankings layout, set by the
+ *                                        Rankings page's own List / Grid /
+ *                                        Table switch (no <html> attribute)
  *   shelf    auto | fiction | nonfiction → the shelf two-way pages open on
  *                                        when the URL names none. Kept in a
  *                                        COOKIE (SHELF_COOKIE), not
@@ -44,6 +47,7 @@ export const APPEARANCE = {
   motion: { key: "trl:motion", options: ["reduced", "auto", "more"], fallback: "auto" },
   covers: { key: "trl:covers", options: ["covers", "plain"], fallback: "covers" },
   score: { key: "trl:score", options: ["hundredths", "tenths"], fallback: "hundredths" },
+  rankings: { key: "trl:rankings", options: ["list", "grid", "table"], fallback: "list" },
   shelf: { key: "trl-shelf", options: ["auto", "fiction", "nonfiction"], fallback: "auto" },
 } as const;
 

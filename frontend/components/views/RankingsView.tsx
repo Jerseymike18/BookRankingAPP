@@ -8,7 +8,8 @@ import { finishBounds, readingTimeLabel } from "@/lib/reading-pace";
 import { readIn, readYears } from "@/lib/reads";
 import { offerUndo } from "@/lib/undo";
 import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
-import { useFmtScore } from "@/lib/use-appearance";
+import { useFmtScore, useSetting } from "@/lib/use-appearance";
+import { setSetting } from "@/lib/appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreScale from "@/components/ScoreScale";
 import EmptyState from "@/components/EmptyState";
@@ -1006,8 +1007,6 @@ const rankingModes = [
   { id: "grid", label: "Grid" },
   { id: "table", label: "Table" },
 ] as const;
-type RankingMode = typeof rankingModes[number]["id"];
-const modeKey = "reading-ledger:ranking-mode";
 
 type BookListItem = { book: Book; kind: BookKind; categoryOrder: string[]; key: string };
 
@@ -1047,20 +1046,14 @@ function RankingBrowser<T>({
    *  absent the row falls back to the fixed-WA-cutoff bands. */
   tierPosOf?: (item: BookListItem) => TierPos | undefined;
 }) {
-  const [mode, setMode] = useState<RankingMode>("list");
+  // Remembered as an Appearance setting (lib/appearance.ts), read through its store.
+  const mode = useSetting("rankings");
   const [featured, setFeatured] = useState(true);
   const [author, setAuthor] = useState("");
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(modeKey);
-      if (saved === "grid" || saved === "table") setMode(saved);
-    } catch { /* Storage is optional. */ }
-  }, []);
   const authors = useMemo(() => [...new Set(ranked.map(r => r.book.author).filter(Boolean))].sort(), [ranked]);
   const activeAuthor = authors.includes(author) ? author : "";
-  useEffect(() => {
-    if (author && !activeAuthor) setAuthor("");
-  }, [author, activeAuthor]);
+  // An author who leaves the list drops the filter for good (adjusted during render).
+  if (author && !activeAuthor) setAuthor("");
   const items = activeAuthor ? ranked.filter(it => it.book.author === activeAuthor) : ranked;
   // Combined columns read the wrapper, single-track columns read the book.
   const sortRows = activeAuthor ? sourceRows?.filter((_, i) => ranked[i].book.author === activeAuthor) : sourceRows;
@@ -1158,10 +1151,7 @@ function RankingBrowser<T>({
     <div>
       <div className="rank-tools">
         <ViewModeButtons modes={rankingModes} value={mode} ariaLabel="Ranking view" className="rank-modes"
-          onChange={next => {
-            setMode(next);
-            try { localStorage.setItem(modeKey, next); } catch { /* In-memory preference still works. */ }
-          }} />
+          onChange={next => setSetting("rankings", next)} />
         <select aria-label="Filter rankings by author" value={activeAuthor} onChange={e => setAuthor(e.target.value)}>
           <option value="">All authors</option>
           {authors.map(name => <option key={name}>{name}</option>)}
