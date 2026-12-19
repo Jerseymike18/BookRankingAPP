@@ -125,6 +125,8 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
                 "category_avgs": {},
             }
         author, genre, series, series_number, words = row[:5]
+        # The To-Read row's word count rides along so "Rank it" pre-fills it.
+        words_out = int(words) if words else None
         comp_vals = dict(zip(COMPONENTS, row[5:]))
         has_scores = any(v is not None for v in comp_vals.values())
         if not has_scores:
@@ -134,6 +136,7 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
                 "genre": (genre or "").strip(),
                 "series": (series or "").strip().strip("'\""),
                 "series_number": core._norm_snum(series_number),
+                "words": words_out,
                 "has_prediction": False,
                 "wa": None, "rank": None, "total": total_rated,
                 "category_avgs": {},
@@ -156,6 +159,7 @@ def get_reading_status(user_id: str = Depends(auth.get_current_user_id),
             "genre": genre_str,
             "series": (series or "").strip().strip("'\""),
             "series_number": core._norm_snum(series_number),
+            "words": words_out,
             "has_prediction": True,
             "wa": round(wa, 2),
             "rank": predicted_rank,

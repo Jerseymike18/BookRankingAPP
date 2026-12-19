@@ -124,6 +124,9 @@ export interface StatusSlot {
   genre: string;
   series: string;
   series_number: number | null;
+  /** The To-Read row's word count, so "Rank it" (lib/rank-href.ts) pre-fills
+   *  Add a Book with it. Absent on a last-read slot. */
+  words?: number | null;
   has_prediction: boolean;
   wa: number | null;
   rank: number | null;
