@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Card ordering** · Implemented locally at `4a0358a` on `dev/visual-polish`. Pending release and signed-in cross-device verification. Personalized fiction picks complete locally at `e61cf64`. Next is the reading calendar.
+**Reader improvements** · 1–2 released at `16d88c5`. 3–5 built at `c065b50` on top of the latest snapshot `2ed27bf`. Signed-in cross-device verification remains open.
 
 **Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
 
@@ -85,11 +85,11 @@ evidence after each milestone. Preserve past release evidence on reopen.
 
 | Priority | Work | Status |
 |---|---|---|
-| 1 | Reorder cards within page sections | Local, pending release |
-| 2 | Personalized recommendations | Complete locally · fiction To-Read shortlist |
-| 3 | Reading calendar | Next |
-| 4 | Custom bookshelves | Planned |
-| 5 | Advanced filtering | Planned |
+| 1 | Reorder cards within page sections | Live · 16d88c5 |
+| 2 | Personalized recommendations | Live · 16d88c5 |
+| 3 | Reading calendar | Built · c065b50 |
+| 4 | Custom bookshelves | Built · c065b50 |
+| 5 | Advanced filtering | Built · c065b50 |
 | 6 | Recommendation explanations | Planned |
 | 7 | Performance audit | Planned · include 21b, reconcile spend before paid tests |
 | 8 | New-reader experience | Planned · commercial work remains deferred |
@@ -97,6 +97,9 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 10 | Backup and recovery verification | Planned |
 
 ## Evidence and release record
+
+- Reader improvements 1–5 · Both production Vercel projects and Railway succeeded at `16d88c5`. Public Home rendered Picked for you, personal /try returned 200. Direct main push bypassed two pending checks. Constraints and frontend passed. Backend failure also present on the preceding snapshot reproduced locally in test_pages.py. All 34 page checks passed with the explicit disposable gap at `0202ca9`. Other 42 suites passed including engine 38/38.
+- `c065b50` · Timeline counts finishes with known months, including rereads. Personal Rankings shelves use capped account metadata (1,500 UTF-8 bytes) or local tab storage. Filters combine length, series and reread status. Chromium checked month selection and shelf creation, reload, membership and deletion with disposable local data at 320, 390 and 1366px. Three focused unit tests passed.
 
 - Reader improvements 2 · `e61cf64` · Home reuses the existing bet card and served fiction predictions for up to three picks, prioritizing distinct authors and earlier available volumes. 269 tests, TypeScript, targeted ESLint and constraint lint passed. Local Chromium verified the fiction link and widths 320, 390 and 1366 at 125% text. No production changes.
 - Reader improvements 1 · `4a0358a` · Customize cards uses up/down controls within sections. Reset order preserves visibility. Single cards and cards tied to separate headings stay in place. Hosted preferences use account metadata, local development uses tab storage. Verified with disposable data and Chromium keyboard and touch emulation. Cancel, save, reload, hide/restore and reset checked. 267 frontend tests, TypeScript, constraint lint, showcase build with local fonts and personal and read-only layout checks passed. Signed-in cross-device sync remains unverified. No production writes.
