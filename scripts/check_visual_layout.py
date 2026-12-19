@@ -1,0 +1,91 @@
+"""Run with Python Playwright and Chromium against a local, disposable ledger.
+
+Use --showcase for a static read-only build. No hosted requests or real note writes.
+"""
+import argparse
+import shutil
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser, port, showcase):
+    page = browser.new_page(reduced_motion="reduce", service_workers="block")
+    expect.set_options(timeout=15000)
+    page.set_default_timeout(30000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    notes_available = False
+
+    def intercept(route):
+        request = route.request
+        url = urlsplit(request.url)
+        if url.hostname not in {"127.0.0.1", "localhost"}:
+            return route.abort()
+        if url.path == "/api/notes":
+            headers = {"Access-Control-Allow-Origin": request.headers.get("origin", "*"),
+                       "Access-Control-Allow-Credentials": "true",
+                       "Access-Control-Allow-Headers": "*",
+                       "Access-Control-Allow-Methods": "GET, PUT, OPTIONS"}
+            if request.method == "GET":
+                if not notes_available:
+                    return route.fulfill(status=503, headers=headers, json={})
+            return route.fulfill(headers=headers, json={"note": "Existing note", "reads": {}})
+        return route.continue_()
+
+    page.route("**/*", intercept)
+    for path in ("stats", "analytics", "read-queue", "tier-list"):
+        page.goto(f"http://127.0.0.1:{port}/{path}", wait_until="domcontentloaded", timeout=90000)
+        expect(page.locator("main h1:visible").first).to_be_visible()
+        page.wait_for_load_state("networkidle")
+        expect(page.locator("html")).to_have_attribute("data-motion", "reduce")
+        if showcase:
+            expect(page.get_by_text("Customize cards", exact=True)).to_have_count(0)
+        for width in (320, 390, 1024, 1366):
+            page.set_viewport_size({"width": width, "height": 844})
+            for scale in (100, 125):
+                page.evaluate("s => document.documentElement.style.fontSize = s + '%'", scale)
+                overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+                assert overflow <= 1, (path, width, scale, overflow)
+        print(path, "layout passed")
+
+    page.evaluate("document.documentElement.style.fontSize = ''")
+    book = page.locator('.tier-wall-item[role="button"]').first
+    book.focus()
+    page.keyboard.press("Enter")
+    dialog = page.get_by_role("dialog").last
+    expect(dialog).to_be_visible()
+    notes = dialog.locator("textarea[aria-label^='Notes on']")
+    if not showcase:
+        retry = dialog.get_by_role("button", name="Retry", exact=True)
+        expect(retry).to_be_visible()
+        expect(notes).to_have_count(0)
+        notes_available = True
+        retry.click()
+        expect(notes).to_have_value("Existing note")
+        notes.fill("Edited note")
+        dialog.get_by_role("button", name="Save note").click()
+        expect(dialog.get_by_text("✓ Saved", exact=True)).to_be_visible()
+    else:
+        expect(notes).to_have_count(0)
+    page.keyboard.press("Escape")
+    expect(dialog).not_to_be_visible()
+    page.context.set_offline(True)
+    notice = page.get_by_text("You’re offline.", exact=False)
+    expect(notice).to_be_visible()
+    page.context.set_offline(False)
+    expect(notice).to_have_count(0)
+    assert not errors, errors
+    print("Keyboard, notes access and connectivity passed")
+    page.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", required=True, type=int)
+    parser.add_argument("--showcase", action="store_true")
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        chromium = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+        check(chromium, args.port, args.showcase)
+        chromium.close()
