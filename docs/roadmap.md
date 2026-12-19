@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Personal cards** · Owner request implemented locally in `14786d4` on `dev/visual-polish`. Readers can hide and restore optional cards across 12 pages, including Taste Lab. Review with two hosted accounts before release. No push or deployment. Visual row 13 remains next.
+
 **Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–12 live on both Vercel sites and Railway at `41a8247` on `main`. Next is row 13, Tier List. Row 12 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
@@ -78,6 +80,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-19 UTC · `14786d4` · Customize cards saves per-page choices in signed-in reader metadata. Single-reader local builds use browser storage. Wrapped has a Cards button. Public profiles and the read-only showcase keep their layouts. No book, prediction or privacy data changes. See [visual pipeline](visual-pipeline.md) for checks and limits.
 
 - 2026-12-19 UTC · Rows 08–12 pushed to `dev/visual-polish` at `41a8247`. Fast-forwarded main from `fd85e06` after successful previews. Frontend, backend and constraint checks passed on both branches. Vercel personal 8679525009 and showcase 8679531812 succeeded. Verified all five rows’ styles on /try and showcase /stats, plus showcase rankings, Taste Lab, To-Read and Track Record. No signed-in production test. Railway manually deployed `41a8247` to the existing service (821f5538-4393-42f6-bcf9-42ba4ec9d63a). Verified /api/version and /health. Automatic Railway deployment remains unconfirmed. Next is row 13, Tier List.
 
