@@ -84,8 +84,8 @@ def check(browser, port, showcase):
                 assert overflow <= 1, (path, width, scale, overflow)
         if not path:
             expect(page.get_by_role("heading", name="Your library")).to_be_visible()
-            page.locator('main a[href="/stats"]').last.click()
-            page.wait_for_url(f"http://127.0.0.1:{port}/stats")
+            expect(page.get_by_role("heading", name="Latest verdict")).to_be_visible()
+            page.goto(f"http://127.0.0.1:{port}/stats")
             page.locator(".ledger-mark:visible").click()
             page.wait_for_url(f"http://127.0.0.1:{port}/")
         print(path or "Home", "layout passed")

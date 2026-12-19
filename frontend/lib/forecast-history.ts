@@ -1,5 +1,37 @@
 import type { DeltaLogEntry } from "./types";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "read Jul 2026" from the book's read date, falling back to the log date. */
+export function readWhen(entry: DeltaLogEntry): string {
+  if (entry.read_year != null && entry.read_month != null) {
+    return `read ${MONTHS[entry.read_month - 1] ?? entry.read_month} ${entry.read_year}`;
+  }
+  if (entry.read_year != null) return `read ${entry.read_year}`;
+  return `logged ${entry.logged_at.slice(0, 10)}`;
+}
+
+/** A signed gap to two decimals: "+0.42", "-0.10", "—". */
+export function signed(v: number | null): string {
+  if (v == null) return "—";
+  return (v >= 0 ? "+" : "") + v.toFixed(2);
+}
+
+/** How far off a forecast was, as a colour: close, off, or well off. */
+export function driftColor(v: number | null): string {
+  if (v == null) return "var(--color-faint)";
+  const abs = Math.abs(v);
+  if (abs < 0.3) return "var(--color-sage)";
+  if (abs < 0.7) return "var(--color-spine-b)";
+  return "var(--color-spine-c)";
+}
+
+/** The most recently read book with both a forecast and a rating. Entries
+ *  arrive most-recently-read first (delta_log_view). */
+export function latestVerdict(rows: DeltaLogEntry[]) {
+  return rows.find(r => ratingGap(r) != null) ?? null;
+}
+
 export function forecastLabel(entry: DeltaLogEntry) {
   switch (entry.forecast_source) {
     case "live": return "Forecast at finish";
@@ -7,6 +39,12 @@ export function forecastLabel(entry: DeltaLogEntry) {
     case "reconstructed": return "Later reconstruction";
     default: return "Recorded forecast";
   }
+}
+
+/** How the rating landed against the forecast, in words. */
+export function gapVerdict(gap: number) {
+  return Math.abs(gap) < .005 ? "Exact to two decimals" :
+    Math.abs(gap) <= .25 ? "Within a quarter point" : gap > 0 ? "Rated higher than predicted" : "Rated lower than predicted";
 }
 
 export function ratingGap(row: DeltaLogEntry) {

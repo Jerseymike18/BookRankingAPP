@@ -2,10 +2,8 @@
 export const cardsByPage = {
   "/": {
     "spotlight": "Reading spotlight",
-    "stats": "Stats",
-    "to-read": "To-Read",
-    "taste": "Taste Lab",
-    "tiers": "Tier List"
+    "verdict": "Latest verdict",
+    "earlier": "Earlier verdicts"
   },
   "/stats": {
     "wrap": "Reading Wrapped",

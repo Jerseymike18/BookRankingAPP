@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fetchDeltaLog } from "@/lib/api";
 import Link from "next/link";
-import { bandRange, forecastLabel, largestMiss, ratingGap } from "@/lib/forecast-history";
+import { bandRange, forecastLabel, gapVerdict, largestMiss, ratingGap } from "@/lib/forecast-history";
 import type { Book, DeltaLogEntry } from "@/lib/types";
 
 export default function ForecastHistory({ book }: { book: Pick<Book, "title" | "wa"> }) {
@@ -31,8 +31,7 @@ export default function ForecastHistory({ book }: { book: Pick<Book, "title" | "
             <p>Rating on record <strong>{result.act_wa?.toFixed(2) ?? "Unavailable"}</strong></p>
           </div>
           {gap != null && <p className="my-2 font-semibold">
-            {gap > 0 ? "+" : ""}{gap.toFixed(2)} · {Math.abs(gap) < .005 ? "Exact to two decimals" :
-              Math.abs(gap) <= .25 ? "Within a quarter point" : gap > 0 ? "Rated higher than predicted" : "Rated lower than predicted"}
+            {gap > 0 ? "+" : ""}{gap.toFixed(2)} · {gapVerdict(gap)}
           </p>}
           {range && <p>{range.inside ? "Inside" : "Outside"} the 80% range of {range.low.toFixed(2)}–{range.high.toFixed(2)}.</p>}
           {miss && <p>Largest component gap · {miss.name} {miss.gap > 0 ? "+" : ""}{miss.gap.toFixed(2)}</p>}

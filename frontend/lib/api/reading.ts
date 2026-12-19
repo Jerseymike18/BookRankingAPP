@@ -362,9 +362,9 @@ export async function fetchStats(token?: ServerToken): Promise<CombinedStatsResp
   return res.json();
 }
 
-export async function fetchDeltaLog(): Promise<DeltaLogResponse> {
+export async function fetchDeltaLog(token?: ServerToken): Promise<DeltaLogResponse> {
   if (STATIC) return getJSON<DeltaLogResponse>("delta-log.json");
-  const res = await apiFetch(`${API}/api/delta-log`, { cache: "no-store" });
+  const res = await apiFetch(`${API}/api/delta-log`, { cache: "no-store" }, token);
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
 }
