@@ -426,7 +426,7 @@ def get_delta_log(user_id: str = Depends(auth.get_current_user_id)):
     pred_cols = [f'"pred_{_col(c)}" as "pred_{_col(c)}"' for c in COMPS]
     act_cols  = [f'"act_{_col(c)}"  as "act_{_col(c)}"'  for c in COMPS]
     d_cols    = [f'"d_{_col(c)}"    as "d_{_col(c)}"'    for c in COMPS]
-    base_cols = ["id", "title", "logged_at", "pred_wa", "act_wa", "d_wa"]
+    base_cols = ["id", "title", "logged_at", "pred_wa", "act_wa", "d_wa", "ci_low", "ci_high", "pred_author"]
     # `tag` is fetched only to classify rows (genuine vs re-prediction audit, and
     # backfill vs retro_sweep for dedup); it is stripped before the response.
     sel = ", ".join(base_cols + pred_cols + act_cols + d_cols + ["tag"])

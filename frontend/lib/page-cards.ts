@@ -103,6 +103,8 @@ export const cardsByPage = {
     "reader": "Trust the reader"
   },
   "/delta-log": {
+    "history": "Live forecast summary",
+    "trend": "Recent forecast errors",
     "drift": "Component drift"
   },
   "/timeline": {

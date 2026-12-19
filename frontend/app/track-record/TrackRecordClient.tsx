@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { OptionalCard } from "@/components/PageCards";
 import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
 
@@ -181,6 +182,7 @@ function NotAvailable() {
   return (
     <div>
       <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
+      <Link href="/delta-log" className="inline-block text-sm text-(--color-sage) py-2 font-semibold">Prediction History →</Link>
       <div className="mt-6">
         <EmptyState
           title="No track record yet"
@@ -209,6 +211,7 @@ export default function TrackRecordClient({ data }: { data: TrackRecord | null }
   return (
     <div>
       <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>Track Record</h1>
+      <Link href="/delta-log" className="inline-block text-sm text-(--color-sage) py-2 font-semibold">Prediction History →</Link>
       <p className="text-sm mb-6" style={{ color: "var(--color-muted)" }}>
         How well the engine predicted <em>your</em> books <em>before</em> you read them — the score it served, next to the score you actually gave.
       </p>

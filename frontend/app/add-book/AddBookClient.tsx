@@ -229,12 +229,13 @@ function ScoreGrid({
   genre: string;
 }) {
   const wb = useWorldbuildingGenres();
+  const [folded, setFolded] = useState<string[]>([]);
   return (
     <div className="space-y-5">
       {Object.entries(categories).filter(([cat]) => rateScoreCategory(cat, genre, wb, kind)).map(([cat, comps]) => {
         const filled = comps.filter((c) => (scores[c] ?? "").trim() !== "").length;
         return (
-        <div key={cat}>
+        <div key={cat} className="rating-category">
           <div className="flex items-center gap-2 mb-2">
             <p className="text-xs font-semibold uppercase tracking-widest"
               style={{ color: "var(--color-muted)" }}>
@@ -249,8 +250,16 @@ function ScoreGrid({
             >
               {filled}/{comps.length}
             </span>
+            {filled === comps.length && (
+              <button type="button" className="ml-auto text-xs font-semibold text-(--color-sage) min-h-10"
+                aria-expanded={!folded.includes(cat)} aria-label={`Toggle ${cat}`}
+                onClick={() => setFolded(old => old.includes(cat) ? old.filter(c => c !== cat) : [...old, cat])}>
+                {folded.includes(cat) ? "Show" : "Collapse"}
+              </button>
+            )}
           </div>
           <div
+            hidden={filled === comps.length && folded.includes(cat)}
             className="grid gap-x-6 gap-y-3"
             style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(15rem, 100%), 1fr))" }}
           >
@@ -529,7 +538,18 @@ export default function AddBookClient({
     [categories, kind],
   );
 
+  const rated = requiredComps.filter(c => previewScores[c] !== undefined).length;
+  const detailsRef = useRef<HTMLHeadingElement>(null);
+  const ratingsRef = useRef<HTMLHeadingElement>(null);
+  const finishRef = useRef<HTMLHeadingElement>(null);
+  function jump(target: HTMLHeadingElement | null) {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }
+
   async function handleSubmit() {
+    if (saving) return;
+    requestAnimationFrame(() => jump(finishRef.current));
     // A new book must have every required rating (worldbuilding is optional
     // for fiction; nonfiction has no optional components). Empty boxes are
     // never silently saved as 0 — block and name what's missing.
@@ -608,7 +628,7 @@ export default function AddBookClient({
   }
 
   return (
-    <div>
+    <div className="entry-form">
       {/* Page header */}
       <div className="mb-6">
         <KindTitle
@@ -661,11 +681,18 @@ export default function AddBookClient({
       )}
 
 
+      <nav aria-label="Add a book steps" className="entry-progress">
+        <button onClick={() => jump(detailsRef.current)}>Book details</button>
+        <button onClick={() => jump(ratingsRef.current)}>Ratings <span>{rated}/{requiredComps.length}</span></button>
+        <button onClick={() => jump(finishRef.current)}>Finish</button>
+        <progress aria-label="Required ratings completed" value={rated} max={requiredComps.length} />
+      </nav>
       {/* ── Book details ── type a title, then Look up fills the rest ─────── */}
       <section
         className="rounded-xl p-5 mb-6"
         style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
       >
+        <h2 ref={detailsRef} tabIndex={-1} className="section-title entry-step mb-4">Book details</h2>
         {prefilled && (
           <p className="text-xs mb-4 px-3 py-2 rounded-lg"
             style={{ background: "var(--color-sage-light)", color: "var(--color-sage)" }}>
@@ -784,7 +811,7 @@ export default function AddBookClient({
             <TextInput value={series} onChange={setSeries} placeholder="e.g. The Kingkiller Chronicle #1" />
           </div>
           <div>
-            <FieldLabel>Word count (estimate)</FieldLabel>
+            <FieldLabel>Word count (optional estimate)</FieldLabel>
             <NumberInput value={words} onChange={setWords} min={0} step={1000} />
           </div>
           <div>
@@ -806,15 +833,15 @@ export default function AddBookClient({
           </div>
         </div>
 
+      </section>
+      <section className="entry-ratings">
         {/* Component scores */}
         <div
           className="pt-5"
           style={{ borderTop: "1px solid var(--color-rule)" }}
         >
-          <h3 className="font-display font-semibold text-sm mb-4" style={{ color: "var(--color-ink)" }}>
-            Component scores
-          </h3>
-          <ScoreGrid categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} genre={genre} />
+          <h2 ref={ratingsRef} tabIndex={-1} className="section-title entry-step mb-3">Ratings</h2>
+          <ScoreGrid key={kind} categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} genre={genre} />
           {/* Pinned while scoring: where the book would land, live. */}
           <div className="score-dock">
             <StandingPreview kind={kind} genre={genre} scores={previewScores} required={requiredComps} onStanding={setLiveStanding} />
@@ -822,9 +849,14 @@ export default function AddBookClient({
         </div>
       </section>
 
+      <h2 ref={finishRef} tabIndex={-1} className="section-title entry-step mb-2">Finish</h2>
+      <p className="text-sm mb-3 text-(--color-muted)">
+        {!title.trim() || !author.trim() ? "Enter a title and author to save." : rated === requiredComps.length
+          ? "All required ratings entered." : `${requiredComps.length - rated} required ratings remaining.`}
+      </p>
       {/* Save feedback */}
       {saveError && (
-        <div className="rounded-lg px-4 py-3 text-sm mb-4"
+        <div role="alert" className="rounded-lg px-4 py-3 text-sm mb-4"
           style={{ background: "var(--color-danger-bg)", color: "var(--color-danger)", border: "1px solid var(--color-danger-border)" }}>
           {saveError}
         </div>
@@ -856,14 +888,16 @@ export default function AddBookClient({
         <RepredictPanel report={repredictReport} />
       )}
 
-      <button
-        onClick={handleSubmit}
-        disabled={saving || !title.trim() || !author.trim()}
-        className="px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
-        style={buttonStyle}
-      >
-        {saving ? "Adding…" : "Add book to ledger"}
-      </button>
+      <div className="entry-save">
+        <button
+          onClick={handleSubmit}
+          disabled={saving || !title.trim() || !author.trim()}
+          className="w-full px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
+          style={buttonStyle}
+        >
+          {saving ? "Adding…" : "Add book to ledger"}
+        </button>
+      </div>
     </div>
   );
 }

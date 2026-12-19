@@ -24,7 +24,7 @@ import { AppearanceRow } from "@/components/AppearanceSheet";
 import { SearchButton, openSearch } from "@/components/SearchOverlay";
 import Glyph from "@/components/Glyph";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useSelectedLayoutSegment, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { READONLY } from "@/lib/readonly";
@@ -99,9 +99,18 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 /* ───────────────────────────── shared bits ───────────────────────────── */
 
+export function LedgerMain({ children }: { children: React.ReactNode }) {
+  const segment = useSelectedLayoutSegment();
+  return <main data-page={segment} className="ledger-main flex-1 mx-auto w-full min-w-0 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-24">{children}</main>;
+}
+
 function Wordmark() {
   return (
-    <Link href="/" className="app-bar-link no-underline rounded-md">
+    <Link href="/" className="app-bar-link ledger-mark no-underline rounded-md">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" stroke="currentColor" fill="none" strokeWidth="1.7" strokeLinejoin="round">
+        <path d="M15 8Q10 4 3 5v17q7-1 12 3 5-4 12-3V5Q20 4 15 8v17"/>
+        <path d="M7 10q2 0 5 1.5M7 15q2 0 5 1.5M19 7v9l2-2 2 1V5"/>
+      </svg>
       <span
         className="font-display text-xl font-semibold leading-none"
         style={{ color: "var(--color-on-forest)" }}
@@ -594,7 +603,7 @@ export function DesktopTopBar() {
 
   return (
     <header className="app-chrome app-bar hidden md:block sticky top-0 z-50">
-      <div className="max-w-5xl mx-auto px-8 h-14 flex items-center gap-4">
+      <div className="max-w-7xl mx-auto px-6 h-14 flex items-center gap-4">
         <Wordmark />
         <nav aria-label="Main" className="ml-auto flex items-center gap-1">
           <SearchButton label tone="forest" className="mr-1" />
@@ -676,6 +685,15 @@ export function DesktopTopBar() {
               </div>
             )}
           </div>
+          {!fabHidden(path) && <div className="header-actions">
+            <Link href="/predict" aria-label="Predict a book">Predict</Link>
+            <Link href="/add-book" aria-label="Add a book">+ Add book</Link>
+          </div>}
+          {!READONLY && <Link href="/profile" aria-label="My profile" title="My profile" className="app-bar-tab header-profile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/>
+            </svg>
+          </Link>}
         </nav>
         <div className="empty:hidden">
           <PredictJobPill />
@@ -683,7 +701,7 @@ export function DesktopTopBar() {
       </div>
 
       {detail && (
-        <div className="max-w-5xl mx-auto px-8">
+        <div className="max-w-7xl mx-auto px-6">
           <button
             onClick={() => router.back()}
             className="app-bar-link -ml-2 flex items-center gap-0.5 rounded-md h-10 pl-1 pr-2 text-sm font-medium"

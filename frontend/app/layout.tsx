@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Lora, Inter } from "next/font/google";
 import "./globals.css";
 import { SPLASH_SCREENS } from "@/lib/splash-screens";
-import { DesktopTopBar, MobileTopBar, TabBar, AddBookFab, PredictFab } from "@/components/Nav";
+import { LedgerMain, DesktopTopBar, MobileTopBar, TabBar, AddBookFab, PredictFab } from "@/components/Nav";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import SearchOverlay from "@/components/SearchOverlay";
 import AppearanceSheet from "@/components/AppearanceSheet";
@@ -105,9 +105,9 @@ export default function RootLayout({
               widen the page — on iOS that drags the fixed tab bar with it. */}
           <DesktopTopBar />
           <MobileTopBar />
-          <main className="flex-1 max-w-5xl mx-auto w-full min-w-0 overflow-x-clip pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 pb-[calc(9rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-24">
+          <LedgerMain>
             <PageCards>{children}</PageCards>
-          </main>
+          </LedgerMain>
           <TabBar />
           <PredictFab />
           <AddBookFab />

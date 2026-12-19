@@ -10,11 +10,25 @@
  * Presentation only: the caller owns every value and does the filtering.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { componentLabel } from "@/lib/format";
 import BottomSheet from "@/components/BottomSheet";
 import Glyph from "@/components/Glyph";
 
 /* ── Mood ─────────────────────────────────────────────────────────────── */
+
+const moodMarks: Record<string, string> = {
+  "Action-Heavy": "M14 2 4 14h7l-1 8 10-12h-7z",
+  "Emotion-Heavy": "M12 21 3 12C-2 4 8 1 12 7c4-6 14-3 9 5z",
+  "Immersion-Heavy": "M2 19 10 5l4 7 3-4 5 11zM7 10l3 2 2-2",
+  "Character-Heavy": "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+  "Story-Heavy": "M4 4h16v16H4zM12 4v16",
+  "Well-Written": "M3 21l2-6L17 3l4 4L9 19zM14 6l4 4",
+  Informative: "M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18M12 11v5M12 7v.3",
+  Rigorous: "M3 19h18M6 15V9m6 6V4m6 11v-4",
+  Accessible: "M3 12h18M3 6h18M3 18h10",
+  Entertaining: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 14q4 5 8 0M9 9v1m6-1v1",
+};
 
 function MoodDial({
   name,
@@ -38,31 +52,28 @@ function MoodDial({
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span
-          className="text-sm font-semibold leading-tight"
-          style={{ color: active ? "var(--color-sage)" : "var(--color-ink)", fontFamily: "var(--font-display)" }}
-        >
-          {name}
-        </span>
+        <button type="button" className="mood-select" aria-pressed={active} onClick={() => onChange(active ? 0 : 1)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+            <path d={moodMarks[name] ?? "M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"} />
+          </svg>
+          <span>{name}</span>
+          {active && <Glyph name="check" size={15} />}
+        </button>
         <div className="flex items-center gap-1 flex-shrink-0">
           <button
             onClick={() => onChange(Math.max(0, value - 1))}
             disabled={value === 0}
-            className="w-6 h-6 rounded flex items-center justify-center disabled:opacity-30"
+            className="size-10 rounded-full flex items-center justify-center disabled:opacity-30"
             style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
             aria-label={`Decrease ${name}`}
           >
             <Glyph name="minus" size={12} />
           </button>
-          <span className="mood-pips" role="img" aria-label={`${name}: ${value} of 5`}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <span key={n} className={`mood-pip${n <= value ? " is-on" : ""}`} />
-            ))}
-          </span>
+          <output className="w-6 text-center tabular-nums text-sm font-semibold">{value}</output>
           <button
             onClick={() => onChange(Math.min(5, value + 1))}
             disabled={value === 5}
-            className="w-6 h-6 rounded flex items-center justify-center disabled:opacity-30"
+            className="size-10 rounded-full flex items-center justify-center disabled:opacity-30"
             style={{ background: "var(--color-surface-2)", color: "var(--color-ink)", border: "1px solid var(--color-rule)" }}
             aria-label={`Increase ${name}`}
           >
@@ -70,6 +81,8 @@ function MoodDial({
           </button>
         </div>
       </div>
+      <input aria-label={`${name} weight`} type="range" min={0} max={5} step={1} value={value}
+        className="w-full min-w-0 h-8 accent-(--color-sage)" onChange={e => onChange(e.currentTarget.valueAsNumber)} />
       <p className="text-xs leading-tight" style={{ color: "var(--color-muted)" }}>
         {describe}
       </p>
@@ -83,7 +96,11 @@ export function MoodPanel({
   weights,
   onChange,
   onReset,
+  moved,
+  kind,
 }: {
+  kind: string;
+  moved: number | null;
   open: boolean;
   /** Each mood and the components it leans on, in display order. */
   moods: Record<string, string[]>;
@@ -91,19 +108,34 @@ export function MoodPanel({
   onChange: (name: string, v: number) => void;
   onReset: () => void;
 }) {
+  const grid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = grid.current;
+    if (!open || !node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      node.toggleAttribute("data-in-view", entry.isIntersecting);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [open]);
   const active = Object.keys(moods).filter((name) => weights[name] > 0);
   if (!open && !active.length) return null;
   return (
     <section aria-label="Mood settings" className="mb-2">
       {active.length > 0 && (
         <div className="flex items-center gap-2 text-sm mb-2">
-          <span className="flex-1">{active.map((m) => `${m} ${weights[m]}`).join(" · ")}</span>
+          <div className="flex-1">{active.map((m) => `${m} ${weights[m]}/5`).join(" · ")}
+            <p role="status" className="text-xs mt-1 text-(--color-sage)">
+              {moved == null ? "Mood scores updated. Choose Mood to sort by them." :
+                moved ? `${moved} changed position with these moods.` : "Order unchanged with these moods."}
+            </p>
+          </div>
           <button type="button" onClick={onReset} className="btn-quiet text-xs px-3 py-2 rounded-lg">Reset</button>
         </div>
       )}
-      {open && <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      {open && <div ref={grid} className="mood-grid grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 gap-2">
         {Object.entries(moods).map(([name, comps]) => (
-          <MoodDial key={name} name={name} describe={comps.join(" · ")}
+          <MoodDial key={name} name={name} describe={comps.map(c => componentLabel(c, kind)).join(" · ")}
             value={weights[name] ?? 0} onChange={(v) => onChange(name, v)} />
         ))}
       </div>}

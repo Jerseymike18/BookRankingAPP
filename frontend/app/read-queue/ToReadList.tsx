@@ -236,6 +236,19 @@ export default function ToReadList<R extends ToReadRec>({
     [results, sortField, sortDir, hasMoods],
   );
 
+  // Compare the same filtered list and direction with its no-mood order.
+  const moved = useMemo(() => {
+    if (!hasMoods) return null;
+    if (mode === "series") {
+      if (seriesSortKey !== "mood") return null;
+      const base = sortSeries(seriesGroups, "avg", seriesSort.dir);
+      return seriesGroups.filter((group, i) => group !== base[i]).length;
+    }
+    if (sortField !== "mood") return null;
+    const base = sortBooks(results, "mood", sortDir, false);
+    return sortedResults.filter((book, i) => book !== base[i]).length;
+  }, [hasMoods, mode, seriesSortKey, seriesGroups, seriesSort.dir, sortField, results, sortDir, sortedResults]);
+
   const dropRow = (title: string) => setDeletedTitles((prev) => new Set([...prev, title]));
   // An undone DNF puts its row back.
   useEffect(() => {
@@ -357,7 +370,7 @@ export default function ToReadList<R extends ToReadRec>({
               />
             )}
           </div>
-          <MoodPanel open={moodOpen} moods={moods} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
+          <MoodPanel kind={kind} moved={moved} open={moodOpen} moods={moods} weights={moodWeights} onChange={setMood} onReset={resetMoods} />
 
           <section aria-label="Results" className="queue-results">
             {(resultsNote || (mode === "books" && sortField === "upside")) && (
