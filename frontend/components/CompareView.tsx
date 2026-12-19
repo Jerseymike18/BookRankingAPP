@@ -1,7 +1,7 @@
 "use client";
 
 import QueueAction from "./QueueAction";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { useFmtScore } from "@/lib/use-appearance";
 import BookCover from "@/components/BookCover";
 import { compareBooks, EVEN, type Side } from "@/lib/compare";
@@ -28,26 +28,32 @@ export default function CompareView({
   library: Book[];
   onBack: () => void;
 }) {
+  const back = useRef<HTMLButtonElement>(null);
   const [other, setOther] = useState<Book | null>(null);
   return (
     <div className="pb-4">
       <button
         type="button"
+        ref={back}
         onClick={other ? () => setOther(null) : onBack}
-        className="btn-quiet inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg mb-3"
+        className="btn-quiet inline-flex items-center gap-1 text-xs px-2 min-h-11 rounded-lg mb-3 mr-1"
       >
         <span aria-hidden>‹</span>
         {other ? "Pick another book" : "Back to the book"}
       </button>
-      {other && book.prediction && (
-        <button type="button" className="btn-quiet text-xs px-2 py-1 rounded-lg mb-3" onClick={onBack}>
+      {other && (
+        <button type="button" className="btn-quiet text-xs px-2 min-h-11 rounded-lg mb-3 mr-1" onClick={onBack}>
           Back to the book
         </button>
       )}
       {other ? (
         <HeadToHead a={book} b={other} kind={kind} />
       ) : (
-        <Picker book={book} library={library} onPick={setOther} />
+        <Picker book={book} library={library} onPick={choice => {
+          setOther(choice);
+          back.current?.closest(".overflow-y-auto")?.scrollTo({ top: 0 });
+          back.current?.focus({ preventScroll: true });
+        }} />
       )}
     </div>
   );
@@ -111,28 +117,50 @@ function Picker({ book, library, onPick }: { book: Book; library: Book[]; onPick
 
 /* ── Side by side ──────────────────────────────────────────────────────── */
 
-const cell = (v: Side, lead: boolean, digits: number) => (
-  <span
-    className={`text-right tabular-nums text-sm${lead ? " font-bold" : ""}`}
-    style={{ color: v == null ? "var(--color-faint)" : lead ? "var(--color-sage)" : "var(--color-ink)" }}
-  >
-    {v == null ? "—" : v.toFixed(digits)}
-  </span>
-);
+// Close differences keep their numerical lead without strong visual emphasis.
+const closeGap = 0.1;
+const scale = (score: number) => Math.min(100, Math.max(0, score * 10));
 
-/** "◀ 1.50" when the left book leads, "1.50 ▶" for the right, "even". */
-const lead = (d: number | null, digits: number) => (
-  <span className="text-right tabular-nums text-xs" style={{ color: "var(--color-muted)" }}>
-    {d == null ? "" : Math.abs(d) < EVEN ? "even" : d > 0 ? `◀ ${Math.abs(d).toFixed(digits)}` : `${Math.abs(d).toFixed(digits)} ▶`}
-  </span>
-);
+function RangePlot({ a, b }: { a: Book; b: Book }) {
+  const x = a.prediction, y = b.prediction;
+  if (x?.low == null || x.high == null || y?.low == null || y.high == null) return null;
+  const start = Math.max(x.low, y.low);
+  const end = Math.min(x.high, y.high);
+  return (
+    <div className="comparison-ranges" aria-hidden="true">
+      {[[x.low, x.high], [y.low, y.high]].map(([low, high], i) => (
+        <div key={i}>
+          {i ? "Right" : "Left"}
+          <span><i style={{ left: scale(low) + "%", width: scale(high - low) + "%" }} />
+            {end >= start && <b style={{ left: scale(start) + "%", width: scale(end - start) + "%" }} />}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-const GRID: React.CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0,1fr) 3.25rem 3.25rem 3.75rem", gap: "0.25rem 0.5rem", alignItems: "baseline" };
+function bar(value: Side, winner: boolean) {
+  return (
+    <span className="comparison-bar" data-win={winner || undefined}>
+      {value == null ? "—" : value.toFixed(2)}
+      <span aria-hidden="true">{value != null && <i style={{ width: scale(value) + "%" }} />}</span>
+    </span>
+  );
+}
+
+function lead(diff: Side, digits: number) {
+  if (diff == null) return "—";
+  const gap = Math.abs(diff);
+  if (gap < EVEN) return "Even";
+  const value = gap.toFixed(gap < 0.1 ? 2 : digits);
+  return diff > 0 ? "← " + value : value + " →";
+}
 
 function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
   const wb = useWorldbuildingGenres();
   const order = useMemo(
-    () => [...new Set([...Object.keys(a.category_avgs ?? {}), ...Object.keys(a.components ?? {}), ...Object.keys(b.components ?? {})])],
+    () => [...new Set([...Object.keys(a.category_avgs ?? {}), ...Object.keys(b.category_avgs ?? {}), ...Object.keys(a.components ?? {}), ...Object.keys(b.components ?? {})])],
     [a, b],
   );
   const c = useMemo(
@@ -145,13 +173,12 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
   const ahead = Math.abs(c.waDiff) < EVEN ? null : c.waDiff > 0 ? a : b;
 
   const head = (bk: Book) => (
-    <div className="min-w-0 flex-1 flex flex-col items-center text-center gap-1.5">
+    <div className="comparison-book">
       <BookCover title={bk.title} author={bk.author} series={bk.series} volume={bk.series_number} className="w-16" />
       <div className="comparison-score" data-predicted={bk.prediction ? true : undefined}>
-        <strong className="block text-2xl font-display tabular-nums">{fmt(bk.wa)}</strong>
+        <strong className="block text-3xl font-display tabular-nums">{fmt(bk.wa)}</strong>
         {bk.prediction ? "Predicted WA" : "Rated WA"}
       </div>
-      <span className="font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{bk.title}</span>
       <span className="text-xs" style={{ color: "var(--color-muted)" }}>{bk.prediction && "Predicted "}#{bk.rank} · {bk.genre}</span>
       {bk.prediction && (
         <div className="text-xs tabular-nums">
@@ -165,31 +192,27 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
 
   return (
     <div>
-      <div className="flex items-start gap-3 mb-4">
-        {head(a)}
-        <span className="font-display font-bold text-lg self-center" style={{ color: "var(--color-faint)" }}>vs</span>
-        {head(b)}
+      <div className="comparison-pair">{head(a)}{head(b)}</div>
+      <div className="comparison-names">
+        {[a, b].map(book => <strong key={book.title} title={book.title}>
+          <span className="line-clamp-2">{book.title}</span>
+        </strong>)}
       </div>
-
-      <div className="rounded-xl px-3 py-3 mb-4 text-sm" style={{ background: "var(--color-surface-2)", color: "var(--color-ink)" }}>
-        <p>
-          {ahead ? (
-            <><strong>{ahead.title}</strong> {outlook ? "is predicted to lead by" : "is ahead by"} {Math.abs(c.waDiff).toFixed(2)} WA</>
-          ) : (
-            <>Level on WA</>
-          )}
-          {scoredCats > 0 && (
-            <> · categories: {c.leads.a} – {c.leads.b}{c.leads.even ? `, ${c.leads.even} even` : ""}</>
-          )}
-          .
+      <div className="rounded-xl px-3 py-3 my-3 text-sm" style={{ background: "var(--color-surface-2)", color: "var(--color-ink)" }}>
+        <p className="font-display text-lg font-semibold">
+          {ahead == null ? "Level" : Math.abs(c.waDiff) < closeGap ? "Near tie" : outlook ? "Predicted gap" : "Score gap"}
+          {" · "}{Math.abs(c.waDiff).toFixed(2)} WA
         </p>
+        {ahead && <p>{ahead.title} {outlook ? "has the higher prediction." : "has the higher rating."}</p>}
+        {scoredCats > 0 && <p>Category leads · {c.leads.a} left, {c.leads.b} right, {c.leads.even} even</p>}
+        <RangePlot a={a} b={b} />
         {outlook?.overlap && <p className="mt-1">The ranges overlap. Either book could end up higher.</p>}
         {outlook?.moodPick && (
           <p className="mt-1"><strong>{outlook.moodPick.title}</strong> fits your current mood better.</p>
         )}
         {c.biggest.length > 0 && (
-          <p className="mt-1" style={{ color: "var(--color-muted)" }}>
-            Biggest gaps:{" "}
+          <details className="mt-1" style={{ color: "var(--color-muted)" }}>
+            <summary className="cursor-pointer py-2 font-semibold">Biggest component gaps</summary>
             {c.biggest.map((g, i) => (
               <span key={`${g.category}:${g.comp}`}>
                 {i > 0 && ", "}
@@ -198,7 +221,7 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
               </span>
             ))}
             .
-          </p>
+          </details>
         )}
         {!c.sameGenre && (
           <p className="mt-1 text-xs" style={{ color: "var(--color-muted)" }}>
@@ -207,32 +230,31 @@ function HeadToHead({ a, b, kind }: { a: Book; b: Book; kind: BookKind }) {
         )}
       </div>
 
-      <div style={GRID} className="mb-1 px-1">
-        <span />
-        <span className="text-right text-[11px] truncate" style={{ color: "var(--color-faint)" }} title={a.title}>Left</span>
-        <span className="text-right text-[11px] truncate" style={{ color: "var(--color-faint)" }} title={b.title}>Right</span>
-        <span className="text-right text-[11px]" style={{ color: "var(--color-faint)" }}>Lead</span>
-      </div>
-      <div className="flex flex-col gap-3">
-        {c.rows.map((r) => (
-          <section key={r.category} className="rounded-xl px-1 py-1">
-            <div style={GRID} className="py-1" >
-              <span className="font-semibold text-sm" style={{ color: "var(--color-ink)" }}>{r.category}</span>
-              {cell(r.a, r.diff != null && r.diff >= EVEN, 2)}
-              {cell(r.b, r.diff != null && r.diff <= -EVEN, 2)}
-              {lead(r.diff, 2)}
-            </div>
-            {r.comps.map((x) => (
-              <div key={x.comp} style={GRID} className="py-0.5">
-                <span className="text-xs pl-3 truncate" style={{ color: "var(--color-muted)" }}>{componentLabel(x.comp, kind)}</span>
-                {cell(x.a, x.diff != null && x.diff >= EVEN, 1)}
-                {cell(x.b, x.diff != null && x.diff <= -EVEN, 1)}
-                {lead(x.diff, 1)}
-              </div>
-            ))}
-          </section>
-        ))}
-      </div>
+      {c.rows.map(r => (
+        <details key={r.category} className="comparison-category">
+          <summary>
+            {r.category}
+            <span className="comparison-bars">
+              {bar(r.a, r.diff != null && r.diff >= closeGap)}
+              <span>{lead(r.diff, 2)}</span>
+              {bar(r.b, r.diff != null && r.diff <= -closeGap)}
+            </span>
+          </summary>
+          <table aria-label={r.category + " scores"}>
+            <thead><tr><th>Score</th><th>Left</th><th>Right</th><th>Lead</th></tr></thead>
+            <tbody>
+              {[{ ...r, comp: null }, ...r.comps].map(x => (
+                <tr key={x.comp ?? "average"}>
+                  <th scope="row">{x.comp ? componentLabel(x.comp, kind) : "Average"}</th>
+                  <td>{x.a?.toFixed(x.comp ? 1 : 2) ?? "—"}</td>
+                  <td>{x.b?.toFixed(x.comp ? 1 : 2) ?? "—"}</td>
+                  <td>{lead(x.diff, x.comp ? 1 : 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      ))}
     </div>
   );
 }

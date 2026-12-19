@@ -2475,3 +2475,86 @@ select:not([multiple]):not([size]) {
   .queue-sort { min-width: 8rem; }
 }
 @media (max-height: 28rem) { .queue-tools { position: relative; top: auto; } }
+
+/* Comparison sheet */
+.comparison-pair, .comparison-names {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .5rem;
+  text-align: center;
+}
+.comparison-book {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: start;
+}
+.comparison-names {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: .625rem;
+  background: var(--color-ground);
+  border-bottom: 1px solid var(--color-rule);
+  font: 600 .95rem/1.3 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.comparison-ranges, .comparison-category table {
+  font-size: .75rem;
+  color: var(--color-muted);
+  margin-block: .625rem;
+}
+.comparison-ranges > div {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+}
+.comparison-ranges span, .comparison-bar span {
+  position: relative;
+  background: var(--color-rule);
+  height: .45rem;
+  border-radius: 1rem;
+}
+.comparison-ranges i, .comparison-ranges b, .comparison-bar i {
+  position: absolute;
+  inset-block: 0;
+  min-width: 1px;
+  border-radius: inherit;
+  background: var(--color-sage);
+}
+.comparison-ranges b { background: var(--color-ink); }
+.comparison-category {
+  border-top: 1px solid var(--color-rule);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.comparison-category summary {
+  cursor: pointer;
+  padding: .75rem .25rem;
+  font-weight: 600;
+  scroll-margin-top: 4.5rem;
+}
+.comparison-bars, .comparison-bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.comparison-bars { margin-top: .375rem; }
+.comparison-bars > span:nth-child(2) {
+  width: 4rem;
+  text-align: center;
+  font-size: .75rem;
+  color: var(--color-muted);
+}
+.comparison-bar, .comparison-bar span { flex: 1; }
+.comparison-bar:last-child { flex-direction: row-reverse; }
+.comparison-bar:first-child i { right: 0; }
+.comparison-bar:last-child i { left: 0; }
+.comparison-bar:not([data-win]) i { background: var(--color-muted); }
+.comparison-bar[data-win] { color: var(--color-sage); font-weight: 700; }
+.comparison-category table { width: 100%; text-align: right; }
+.comparison-category :is(td, th) { padding: .3rem .15rem; }
+.comparison-category th:first-child { text-align: left; overflow-wrap: anywhere; }
+.comparison-category td { white-space: nowrap; color: var(--color-ink); }
+.comparison-category tbody tr:first-child { background: var(--color-surface-2); }
