@@ -1,3 +1,4 @@
+import { OptionalCard } from "@/components/PageCards";
 import { fetchBooks, fetchReadingStatus, fetchStats, fetchTiers } from "@/lib/api";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
@@ -71,9 +72,11 @@ export default async function StatsPage({
         {/* Phones have no top-bar search; desktop does (⌘K too). */}
         <SearchButton className="md:hidden" />
       </div>
-      <WrappedBanner
-        years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
-      />
+      <OptionalCard id="wrap">
+        <WrappedBanner
+          years={[...new Set([...fiction.books, ...nonfiction.books].flatMap((b) => readYears(b)))]}
+        />
+      </OptionalCard>
       <ReadingStatusPanel
         fiction={fStatus}
         nonfiction={nStatus}

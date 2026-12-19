@@ -1,5 +1,7 @@
 "use client";
 
+import { useCards } from "@/components/PageCards";
+
 import { tierCircleStyle } from "@/lib/tier-tint";
 import { rankHref } from "@/lib/rank-href";
 import { useEffect, useState } from "react";
@@ -448,29 +450,35 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
     total: best.total,
     category_avgs: best.book.category_avgs,
   };
+  const { hidden } = useCards();
+  const featured = !hidden.includes(kind + "-now");
+  const lastVisible = !hidden.includes(kind + "-last");
+  const otherVisible = currents.length > 0 ? !hidden.includes(kind + "-next") : !!bestSlot && !hidden.includes(kind + "-best");
+  const side = lastVisible || otherVisible;
+  if (!featured && !side) return null;
   const sheetBook = (b: StatusSlot) => ({
     kind, title: b.title, author: b.author, wa: b.wa, rank: b.rank,
     genre: b.genre, series: b.series || null, series_number: b.series_number,
   });
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <FeaturedCard
+    <div className={featured && side ? "grid gap-3 sm:grid-cols-3" : "grid gap-3"}>
+      {featured && <FeaturedCard
         kind={kind}
         books={currents}
         next={next}
         dayOf={dayOf}
         actionsFor={actionsFor}
         onOpenNext={() => next && setOpenPred(next.title)}
-      />
-      <div className="flex flex-col gap-3 min-w-0">
-        <SlotCard
+      />}
+      {side && <div className="flex flex-col gap-3 min-w-0">
+        {lastVisible && <SlotCard
           label="Last Read"
           slot={last}
           predicted={false}
           className="sm:flex-1"
           onTap={last ? () => setOpen("last") : undefined}
-        />
-        {currents.length > 0 ? (
+        />}
+        {otherVisible && (currents.length > 0 ? (
           <SlotCard
             label="Reading Next"
             slot={next}
@@ -487,8 +495,8 @@ function StatusTab({ status, kind, best }: { status: ReadingStatusResponse; kind
             className="sm:flex-1"
             onTap={() => setOpen("best")}
           />
-        ) : null}
-      </div>
+        ) : null)}
+      </div>}
       {open === "last" && last && <LibraryBookSheet book={sheetBook(last)} onClose={() => setOpen(null)} />}
       {open === "best" && bestSlot && <LibraryBookSheet book={sheetBook(bestSlot)} onClose={() => setOpen(null)} />}
       {predSlot && (
@@ -544,7 +552,7 @@ export default function ReadingStatusPanel({
   ];
   if (rows.length === 2 && isReading(nonfiction) && !isReading(fiction)) rows.reverse();
   return (
-    <section aria-label="Reading" className="mb-8 flex flex-col gap-4">
+    <section aria-label="Reading" className="mb-8 flex flex-col gap-4 reading-slots">
       {(!fiction || !nonfiction) && (
         <p role="status" className="text-sm" style={{ color: "var(--color-muted)" }}>
           Reading status unavailable for {!fiction && !nonfiction ? "both shelves" : !fiction ? "fiction" : "nonfiction"}.{" "}
@@ -552,7 +560,7 @@ export default function ReadingStatusPanel({
         </p>
       )}
       {rows.map(({ kind, status }) => (
-        <div key={kind}>
+        <div key={kind} className="reading-shelf">
           {rows.length > 1 && (
             <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-faint)" }}>
               {kind === "fiction" ? "Fiction" : "Nonfiction"}

@@ -1,5 +1,6 @@
 "use client";
 
+import { CardGroup, OptionalCard } from "@/components/PageCards";
 import EmptyState from "@/components/EmptyState";
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -210,246 +211,270 @@ export default function SeriesBreakdownClient({
         </p>
       </header>
 
-      <Section title="The score">
-        <div
-          className="rounded-xl p-4 mb-4 text-sm"
-          style={{ background: "var(--color-surface-2)", color: "var(--color-ink)" }}
-        >
-          <code style={{ fontVariantNumeric: "tabular-nums" }}>
-            Score = Avg WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±
-            {m ? m.quality_clamp.toFixed(2) : "0.75"}) + Evidence
-          </code>
-        </div>
-        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-          Avg WA sets the broad shape — a series of great books should outrank a series of
-          mediocre ones, and that part was already right. The modifiers only re-order
-          neighbours. Consistency, Peak, Finale, Trajectory and Unfinished share one budget so no series
-          can be carried or buried by structure alone; Evidence sits outside it, because it is a
-          guard against judging a series on too few books rather than a judgement about
-          the series itself.
-        </p>
-      </Section>
-
-      <Section title="The terms">
-        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
-          <TermCard
-            name="Consistency"
-            question="Is even its weakest book excellent?"
-            measures="library percentile of the worst volume"
-            coefficient={m ? `× ${m.consistency.k}` : "—"}
-            cap={m ? `±${m.consistency.cap.toFixed(2)}` : "—"}
-            note={
-              m
-                ? `Centred on your median book and shrunk by n/(n+${m.consistency.shrink_k}) — two good books are weaker evidence of consistency than ten.`
-                : undefined
-            }
-          />
-          <TermCard
-            name="Peak"
-            question="Did it ever produce a standout?"
-            measures="max WA − avg WA"
-            coefficient={m ? `× ${m.peak.k}` : "—"}
-            cap={m ? `+${m.peak.cap.toFixed(2)}` : "—"}
-            note="A mean flattens the top: one transcendent volume and a uniformly good run average out the same."
-          />
-          <TermCard
-            name="Finale"
-            question="Did it stick the landing?"
-            measures="final volume's Ending − mean Ending"
-            coefficient={m ? `× ${m.finale.k}` : "—"}
-            cap={m ? `+${m.finale.cap_up.toFixed(2)} / −${m.finale.cap_down.toFixed(2)}` : "—"}
-            note="Asymmetric on purpose: a botched ending damages a series more than a great one redeems it. Only applied to a series marked finished."
-          />
-          <TermCard
-            name="Trajectory"
-            question="Did it get better or worse as it went?"
-            measures="fitted first-to-last change in WA, in series order"
-            coefficient={m?.trajectory ? `× ${m.trajectory.k}` : "—"}
-            cap={m?.trajectory ? `±${m.trajectory.cap.toFixed(2)}` : "—"}
-            note={
-              m?.trajectory
-                ? `The mean, Consistency and Peak can't see order, so a series climbing 7 → 9 used to score like its mirror falling 9 → 7. A best-fit line through the books in order, shrunk by n/(n+${m.trajectory.shrink_k}); ${m.trajectory.min_books}+ books only. Two-way: rising series gain, falling ones lose.`
-                : undefined
-            }
-          />
-          <TermCard
-            name="Unfinished"
-            question="Has it actually ended?"
-            measures="completeness flag"
-            coefficient={m ? `−${m.unfinished.penalty.toFixed(2)} while ongoing` : "—"}
-            cap={m ? `−${m.unfinished.penalty.toFixed(2)}` : "—"}
-            note="Not the same as a suppressed Finale, and both apply: Finale going to zero means there's no evidence about the ending, while this prices the fact that a series you can't finish is worth less than one you can commit to."
-          />
-          <TermCard
-            name="Evidence"
-            question="Are there enough books to judge at all?"
-            measures="book count"
-            coefficient={m ? `−${m.evidence.penalty.toFixed(2)} below ${m.evidence.min_books}` : "—"}
-            cap="outside the shared budget"
-            note="One book has no spread and no ordering — nothing to be consistent about. It is held back rather than ranked on a single volume."
-          />
-        </div>
-      </Section>
-
-      <Section title="Why there is no length bonus">
-        <p className="text-sm max-w-3xl" style={{ color: "var(--color-muted)" }}>
-          This model used to pay a compounding bonus for long series. That was wrong for a
-          reader who finishes everything they start: book count then measures how much you
-          read, not how good it was. The bonus was also the largest modifier in the model —
-          a 15-book series collected <strong>+0.532</strong>, more than any other term&apos;s
-          entire cap — so it reliably lifted long, uneven series above short excellent ones.
-          Measured here, that term correlated <strong>+0.88</strong> with book count and only
-          +0.24 with the series&apos; average WA. Consistency correlates{" "}
-          <strong>−0.00</strong> with count. Length now earns nothing; sustained quality does.
-        </p>
-      </Section>
-
-      <Section title="Why deviations, not levels">
-        <p className="text-sm mb-4 max-w-3xl" style={{ color: "var(--color-muted)" }}>
-          Peak and Finale are measured against the series&apos; <em>own</em> average, not as
-          raw levels. That is not a stylistic choice — it is what stops them from quietly
-          re-weighting Avg WA and calling it new information. (Consistency is the deliberate
-          exception: judging the weakest volume against your <em>whole library</em> is the
-          point of it, so it is expected to track quality.) Measured on this library:
-        </p>
-        <div style={{ overflowX: "auto" }}>
-          <table className="w-full text-sm tabular-nums" style={{ borderCollapse: "collapse", maxWidth: 620 }}>
-            <thead>
-              <tr style={{ background: "var(--color-surface-2)" }}>
-                <th className="px-3 py-2 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>Candidate signal</th>
-                <th className="px-3 py-2 text-right font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>r with Avg WA</th>
-                <th className="px-3 py-2 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>Verdict</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["finale's raw Ending score", "+0.84", "redundant", false],
-                ["best book's WA", "+0.95", "redundant", false],
-                ["worst book's WA", "+0.90", "redundant", false],
-                ["finale lift (vs own mean Ending)", "+0.45", "carries new information", true],
-                ["peak lift (vs own average)", "+0.03", "carries new information", true],
-              ].map(([label, r, verdict, good], i) => (
-                <tr key={i} style={{ borderTop: "1px solid var(--color-rule)" }}>
-                  <td className="px-3 py-2" style={{ color: "var(--color-ink)" }}>{label as string}</td>
-                  <td className="px-3 py-2 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{r as string}</td>
-                  <td className="px-3 py-2" style={{ color: good ? POS : NEG }}>{verdict as string}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs mt-3 max-w-3xl" style={{ color: "var(--color-faint)" }}>
-          The level forms track Avg WA so closely that adding them would double-count the
-          average while looking like a new axis. The same quantities as deviations do not.
-        </p>
-      </Section>
-
-      <Section title="Every series, term by term">
-        <p className="chart-note">Right adds to the average. Left subtracts. The largest adjustment across all series is {maxAdj.toFixed(2)} points in magnitude.</p>
-        <div className="flex items-center flex-wrap gap-3 mb-4">
-          <button
-            onClick={() => setShowOngoing((v) => !v)}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium"
-            style={{
-              background: showOngoing ? "var(--color-surface)" : "var(--color-sage-light)",
-              border: "1px solid var(--color-rule)",
-              color: "var(--color-sage)",
-              cursor: "pointer",
-            }}
+      <OptionalCard id="score">
+        <Section title="The score">
+          <div
+            className="rounded-xl p-4 mb-4 text-sm"
+            style={{ background: "var(--color-surface-2)", color: "var(--color-ink)" }}
           >
-            {showOngoing ? "Show finished only" : "Show all series"}
-          </button>
-          <span className="text-xs" style={{ color: "var(--color-faint)" }}>
-            {sorted.length} shown · {nComplete} of {data.series.length} marked finished
-            {" "}(only those get a Finale term)
-          </span>
-        </div>
+            <code style={{ fontVariantNumeric: "tabular-nums" }}>
+              Score = Avg WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±
+              {m ? m.quality_clamp.toFixed(2) : "0.75"}) + Evidence
+            </code>
+          </div>
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+            Avg WA sets the broad shape — a series of great books should outrank a series of
+            mediocre ones, and that part was already right. The modifiers only re-order
+            neighbours. Consistency, Peak, Finale, Trajectory and Unfinished share one budget so no series
+            can be carried or buried by structure alone; Evidence sits outside it, because it is a
+            guard against judging a series on too few books rather than a judgement about
+            the series itself.
+          </p>
+        </Section>
+      </OptionalCard>
 
-        <div style={{ overflowX: "auto" }}>
-          <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ background: "var(--color-surface-2)", borderBottom: "1px solid var(--color-rule)" }}>
-                {COLS.map((col) => (
-                  <SortableTh key={col.key} col={col} sortState={sortState} onSort={handleSort} />
+      <CardGroup ids={["consistency", "peak", "finale", "trajectory", "unfinished", "evidence"]}>
+        <Section title="The terms">
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            <OptionalCard id="consistency">
+              <TermCard
+                name="Consistency"
+                question="Is even its weakest book excellent?"
+                measures="library percentile of the worst volume"
+                coefficient={m ? `× ${m.consistency.k}` : "—"}
+                cap={m ? `±${m.consistency.cap.toFixed(2)}` : "—"}
+                note={
+                  m
+                    ? `Centred on your median book and shrunk by n/(n+${m.consistency.shrink_k}) — two good books are weaker evidence of consistency than ten.`
+                    : undefined
+                }
+              />
+            </OptionalCard>
+            <OptionalCard id="peak">
+              <TermCard
+                name="Peak"
+                question="Did it ever produce a standout?"
+                measures="max WA − avg WA"
+                coefficient={m ? `× ${m.peak.k}` : "—"}
+                cap={m ? `+${m.peak.cap.toFixed(2)}` : "—"}
+                note="A mean flattens the top: one transcendent volume and a uniformly good run average out the same."
+              />
+            </OptionalCard>
+            <OptionalCard id="finale">
+              <TermCard
+                name="Finale"
+                question="Did it stick the landing?"
+                measures="final volume's Ending − mean Ending"
+                coefficient={m ? `× ${m.finale.k}` : "—"}
+                cap={m ? `+${m.finale.cap_up.toFixed(2)} / −${m.finale.cap_down.toFixed(2)}` : "—"}
+                note="Asymmetric on purpose: a botched ending damages a series more than a great one redeems it. Only applied to a series marked finished."
+              />
+            </OptionalCard>
+            <OptionalCard id="trajectory">
+              <TermCard
+                name="Trajectory"
+                question="Did it get better or worse as it went?"
+                measures="fitted first-to-last change in WA, in series order"
+                coefficient={m?.trajectory ? `× ${m.trajectory.k}` : "—"}
+                cap={m?.trajectory ? `±${m.trajectory.cap.toFixed(2)}` : "—"}
+                note={
+                  m?.trajectory
+                    ? `The mean, Consistency and Peak can't see order, so a series climbing 7 → 9 used to score like its mirror falling 9 → 7. A best-fit line through the books in order, shrunk by n/(n+${m.trajectory.shrink_k}); ${m.trajectory.min_books}+ books only. Two-way: rising series gain, falling ones lose.`
+                    : undefined
+                }
+              />
+            </OptionalCard>
+            <OptionalCard id="unfinished">
+              <TermCard
+                name="Unfinished"
+                question="Has it actually ended?"
+                measures="completeness flag"
+                coefficient={m ? `−${m.unfinished.penalty.toFixed(2)} while ongoing` : "—"}
+                cap={m ? `−${m.unfinished.penalty.toFixed(2)}` : "—"}
+                note="Not the same as a suppressed Finale, and both apply: Finale going to zero means there's no evidence about the ending, while this prices the fact that a series you can't finish is worth less than one you can commit to."
+              />
+            </OptionalCard>
+            <OptionalCard id="evidence">
+              <TermCard
+                name="Evidence"
+                question="Are there enough books to judge at all?"
+                measures="book count"
+                coefficient={m ? `−${m.evidence.penalty.toFixed(2)} below ${m.evidence.min_books}` : "—"}
+                cap="outside the shared budget"
+                note="One book has no spread and no ordering — nothing to be consistent about. It is held back rather than ranked on a single volume."
+              />
+            </OptionalCard>
+          </div>
+        </Section>
+      </CardGroup>
+
+      <OptionalCard id="length">
+        <Section title="Why there is no length bonus">
+          <p className="text-sm max-w-3xl" style={{ color: "var(--color-muted)" }}>
+            This model used to pay a compounding bonus for long series. That was wrong for a
+            reader who finishes everything they start: book count then measures how much you
+            read, not how good it was. The bonus was also the largest modifier in the model —
+            a 15-book series collected <strong>+0.532</strong>, more than any other term&apos;s
+            entire cap — so it reliably lifted long, uneven series above short excellent ones.
+            Measured here, that term correlated <strong>+0.88</strong> with book count and only
+            +0.24 with the series&apos; average WA. Consistency correlates{" "}
+            <strong>−0.00</strong> with count. Length now earns nothing; sustained quality does.
+          </p>
+        </Section>
+      </OptionalCard>
+
+      <OptionalCard id="deviations">
+        <Section title="Why deviations, not levels">
+          <p className="text-sm mb-4 max-w-3xl" style={{ color: "var(--color-muted)" }}>
+            Peak and Finale are measured against the series&apos; <em>own</em> average, not as
+            raw levels. That is not a stylistic choice — it is what stops them from quietly
+            re-weighting Avg WA and calling it new information. (Consistency is the deliberate
+            exception: judging the weakest volume against your <em>whole library</em> is the
+            point of it, so it is expected to track quality.) Measured on this library:
+          </p>
+          <div style={{ overflowX: "auto" }}>
+            <table className="w-full text-sm tabular-nums" style={{ borderCollapse: "collapse", maxWidth: 620 }}>
+              <thead>
+                <tr style={{ background: "var(--color-surface-2)" }}>
+                  <th className="px-3 py-2 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>Candidate signal</th>
+                  <th className="px-3 py-2 text-right font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>r with Avg WA</th>
+                  <th className="px-3 py-2 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ["finale's raw Ending score", "+0.84", "redundant", false],
+                  ["best book's WA", "+0.95", "redundant", false],
+                  ["worst book's WA", "+0.90", "redundant", false],
+                  ["finale lift (vs own mean Ending)", "+0.45", "carries new information", true],
+                  ["peak lift (vs own average)", "+0.03", "carries new information", true],
+                ].map(([label, r, verdict, good], i) => (
+                  <tr key={i} style={{ borderTop: "1px solid var(--color-rule)" }}>
+                    <td className="px-3 py-2" style={{ color: "var(--color-ink)" }}>{label as string}</td>
+                    <td className="px-3 py-2 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{r as string}</td>
+                    <td className="px-3 py-2" style={{ color: good ? POS : NEG }}>{verdict as string}</td>
+                  </tr>
                 ))}
-                <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>
-                  Driven by
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((s, i) => {
-                const adj = adjustment(s);
-                const dom = dominantTerm(s);
-                return (
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs mt-3 max-w-3xl" style={{ color: "var(--color-faint)" }}>
+            The level forms track Avg WA so closely that adding them would double-count the
+            average while looking like a new axis. The same quantities as deviations do not.
+          </p>
+        </Section>
+      </OptionalCard>
+
+      <OptionalCard id="table">
+        <Section title="Every series, term by term">
+          <p className="chart-note">Right adds to the average. Left subtracts. The largest adjustment across all series is {maxAdj.toFixed(2)} points in magnitude.</p>
+          <div className="flex items-center flex-wrap gap-3 mb-4">
+            <button
+              onClick={() => setShowOngoing((v) => !v)}
+              className="px-3 py-1.5 rounded-lg text-xs font-medium"
+              style={{
+                background: showOngoing ? "var(--color-surface)" : "var(--color-sage-light)",
+                border: "1px solid var(--color-rule)",
+                color: "var(--color-sage)",
+                cursor: "pointer",
+              }}
+            >
+              {showOngoing ? "Show finished only" : "Show all series"}
+            </button>
+            <span className="text-xs" style={{ color: "var(--color-faint)" }}>
+              {sorted.length} shown · {nComplete} of {data.series.length} marked finished
+              {" "}(only those get a Finale term)
+            </span>
+          </div>
+
+          <div style={{ overflowX: "auto" }}>
+            <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ background: "var(--color-surface-2)", borderBottom: "1px solid var(--color-rule)" }}>
+                  {COLS.map((col) => (
+                    <SortableTh key={col.key} col={col} sortState={sortState} onSort={handleSort} />
+                  ))}
+                  <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider" style={{ color: "var(--color-muted)" }}>
+                    Driven by
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((s, i) => {
+                  const adj = adjustment(s);
+                  const dom = dominantTerm(s);
+                  return (
+                    <tr key={s.series} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
+                      <td className="px-3 py-2.5 font-medium" style={{ color: "var(--color-ink)" }}>
+                        {s.series}
+                        {s.complete && (
+                          <span className="ml-2 text-xs font-normal" style={{ color: "var(--color-faint)" }}>finished</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{s.books}</td>
+                      <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-ink)", fontVariantNumeric: "tabular-nums" }}>{num(s.avg_wa)}</td>
+                      {TERM_KEYS.map((k) => {
+                        const v = s[k] ?? 0;
+                        return (
+                          <td key={k} className="px-3 py-2.5 text-right" style={{ color: tone(v), fontVariantNumeric: "tabular-nums" }}>
+                            {signed(v)}
+                          </td>
+                        );
+                      })}
+                      <td className="px-3 py-2.5 text-right" style={{ color: tone(adj), fontVariantNumeric: "tabular-nums" }}>{signed(adj)}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold" style={{ color: "var(--color-sage)", fontVariantNumeric: "tabular-nums" }}>{num(s.adjusted_wa)}</td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <AdjustmentBar value={adj} max={maxAdj} />
+                          <span className="text-xs whitespace-nowrap" style={{ color: tone(dom.value) }}>{dom.label}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      </OptionalCard>
+
+      <OptionalCard id="raw">
+        <Section title="Reading the raw deviations">
+          <div style={{ overflowX: "auto" }}>
+            <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ background: "var(--color-surface-2)", borderBottom: "1px solid var(--color-rule)" }}>
+                  {["Series", "Worst book beats", "Peak lift (WA)", "Finale lift (Ending pts)"].map((h, i) => (
+                    <th key={h} className={`px-3 py-2.5 font-semibold text-xs uppercase tracking-wider ${i === 0 ? "text-left" : "text-right"}`} style={{ color: "var(--color-muted)" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((s, i) => (
                   <tr key={s.series} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
-                    <td className="px-3 py-2.5 font-medium" style={{ color: "var(--color-ink)" }}>
-                      {s.series}
-                      {s.complete && (
-                        <span className="ml-2 text-xs font-normal" style={{ color: "var(--color-faint)" }}>finished</span>
-                      )}
+                    <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{s.series}</td>
+                    <td className="px-3 py-2.5 text-right" style={{ color: s.weakest_pct == null ? "var(--color-faint)" : "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>
+                      {s.weakest_pct == null ? "n/a" : `${Math.round(s.weakest_pct * 100)}%`}
                     </td>
-                    <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{s.books}</td>
-                    <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-ink)", fontVariantNumeric: "tabular-nums" }}>{num(s.avg_wa)}</td>
-                    {TERM_KEYS.map((k) => {
-                      const v = s[k] ?? 0;
-                      return (
-                        <td key={k} className="px-3 py-2.5 text-right" style={{ color: tone(v), fontVariantNumeric: "tabular-nums" }}>
-                          {signed(v)}
-                        </td>
-                      );
-                    })}
-                    <td className="px-3 py-2.5 text-right" style={{ color: tone(adj), fontVariantNumeric: "tabular-nums" }}>{signed(adj)}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold" style={{ color: "var(--color-sage)", fontVariantNumeric: "tabular-nums" }}>{num(s.adjusted_wa)}</td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <AdjustmentBar value={adj} max={maxAdj} />
-                        <span className="text-xs whitespace-nowrap" style={{ color: tone(dom.value) }}>{dom.label}</span>
-                      </div>
+                    <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{num(s.peak_lift)}</td>
+                    <td className="px-3 py-2.5 text-right" style={{ color: s.complete ? "var(--color-muted)" : "var(--color-faint)", fontVariantNumeric: "tabular-nums" }}>
+                      {s.complete ? signed(s.finale_lift, 2) : "not finished"}
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section title="Reading the raw deviations">
-        <div style={{ overflowX: "auto" }}>
-          <table className="w-full text-sm" style={{ borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ background: "var(--color-surface-2)", borderBottom: "1px solid var(--color-rule)" }}>
-                {["Series", "Worst book beats", "Peak lift (WA)", "Finale lift (Ending pts)"].map((h, i) => (
-                  <th key={h} className={`px-3 py-2.5 font-semibold text-xs uppercase tracking-wider ${i === 0 ? "text-left" : "text-right"}`} style={{ color: "var(--color-muted)" }}>{h}</th>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sorted.map((s, i) => (
-                <tr key={s.series} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-rule)" }}>
-                  <td className="px-3 py-2.5" style={{ color: "var(--color-ink)" }}>{s.series}</td>
-                  <td className="px-3 py-2.5 text-right" style={{ color: s.weakest_pct == null ? "var(--color-faint)" : "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>
-                    {s.weakest_pct == null ? "n/a" : `${Math.round(s.weakest_pct * 100)}%`}
-                  </td>
-                  <td className="px-3 py-2.5 text-right" style={{ color: "var(--color-muted)", fontVariantNumeric: "tabular-nums" }}>{num(s.peak_lift)}</td>
-                  <td className="px-3 py-2.5 text-right" style={{ color: s.complete ? "var(--color-muted)" : "var(--color-faint)", fontVariantNumeric: "tabular-nums" }}>
-                    {s.complete ? signed(s.finale_lift, 2) : "not finished"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs mt-3 max-w-3xl" style={{ color: "var(--color-faint)" }}>
-          These are the quantities the coefficients above are applied to. &quot;Worst book
-          beats&quot; is the share of your rated books the series&apos; weakest volume
-          outscores — the raw input to Consistency. Finale lift is in Ending points (0–10),
-          not WA, which is why its coefficient is the smallest. A one-book series has no
-          spread and no ordering, so it scores zero on all three and takes the Evidence
-          penalty instead.
-        </p>
-      </Section>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs mt-3 max-w-3xl" style={{ color: "var(--color-faint)" }}>
+            These are the quantities the coefficients above are applied to. &quot;Worst book
+            beats&quot; is the share of your rated books the series&apos; weakest volume
+            outscores — the raw input to Consistency. Finale lift is in Ending points (0–10),
+            not WA, which is why its coefficient is the smallest. A one-book series has no
+            spread and no ordering, so it scores zero on all three and takes the Evidence
+            penalty instead.
+          </p>
+        </Section>
+      </OptionalCard>
 
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
         Mark a series finished from the{" "}

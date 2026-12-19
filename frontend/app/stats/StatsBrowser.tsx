@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 import { useFillPages } from "@/lib/use-fill-pages";
 import { paceLine } from "@/lib/reading-pace";
 import DnfYearCount from "@/components/DnfYearCount";
@@ -150,51 +151,57 @@ export default function StatsBrowser({
           }
         />
       )}
-      {year != null ? (
-        <MonthlyActivity books={books} year={year} period={period}
-          onFocusYear={() => jump({ ...NO_SELECTION, year })} />
-      ) : (
-        <p className="text-sm text-(--color-muted) mb-4">No reading years recorded. All-time rankings are available below.</p>
-      )}
-      {stats.per_year.length > 0 && (
-        <div className="mb-8">
-          <YearChart
-            rows={stats.per_year}
-            selection={sel}
-            onSelect={setSel}
-            summary={summary}
-            genres={genreCounts}
-            headline={headline && (
-              <>
-                <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
-                  Books by year
-                </p>
-                <p className="font-display text-xl sm:text-2xl font-semibold leading-snug mt-1" style={{ color: "var(--color-ink)" }}>
-                  {headline}
-                </p>
-              </>
-            )}
-          />
-          <DnfYearCount year={sel.year} className="mt-3" />
-        </div>
-      )}
+      <OptionalCard id="month">
+        {year != null ? (
+          <MonthlyActivity books={books} year={year} period={period}
+            onFocusYear={() => jump({ ...NO_SELECTION, year })} />
+        ) : (
+          <p className="text-sm text-(--color-muted) mb-4">No reading years recorded. All-time rankings are available below.</p>
+        )}
+      </OptionalCard>
+      <OptionalCard id="year">
+        {stats.per_year.length > 0 && (
+          <div className="mb-8">
+            <YearChart
+              rows={stats.per_year}
+              selection={sel}
+              onSelect={setSel}
+              summary={summary}
+              genres={genreCounts}
+              headline={headline && (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-muted)" }}>
+                    Books by year
+                  </p>
+                  <p className="font-display text-xl sm:text-2xl font-semibold leading-snug mt-1" style={{ color: "var(--color-ink)" }}>
+                    {headline}
+                  </p>
+                </>
+              )}
+            />
+            <DnfYearCount year={sel.year} className="mt-3" />
+          </div>
+        )}
+      </OptionalCard>
 
-      {combined.length > 0 && (
-        <button type="button" onClick={() => jump(NO_SELECTION)}
-          className="w-full flex items-center justify-between gap-3 mb-5 text-left">
-          <span className="shrink-0 text-sm font-semibold">
-            All-time leaders
-            <span className="block text-(--color-sage) mt-1">View all →</span>
-          </span>
-          <span className="flex gap-2 min-w-0 overflow-hidden py-1">
-            {combined.slice(0, 5).map(b => (
-              <span key={b.rank} className="shrink-0" title={b.title}>
-                <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
-              </span>
-            ))}
-          </span>
-        </button>
-      )}
+      <OptionalCard id="leaders">
+        {combined.length > 0 && (
+          <button type="button" onClick={() => jump(NO_SELECTION)}
+            className="w-full flex items-center justify-between gap-3 mb-5 text-left">
+            <span className="shrink-0 text-sm font-semibold">
+              All-time leaders
+              <span className="block text-(--color-sage) mt-1">View all →</span>
+            </span>
+            <span className="flex gap-2 min-w-0 overflow-hidden py-1">
+              {combined.slice(0, 5).map(b => (
+                <span key={b.rank} className="shrink-0" title={b.title}>
+                  <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
+                </span>
+              ))}
+            </span>
+          </button>
+        )}
+      </OptionalCard>
       <section id="rankings" tabIndex={-1} className="scroll-mt-24">
         <div className="flex items-center justify-between gap-3 mb-3">
           <h2 className="section-title">Rankings</h2>

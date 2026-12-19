@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 import Stat from "@/components/StatTile";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -692,22 +693,26 @@ function TechnicalView({
         genre → author, with two live constants:
       </Body>
       <div className="grid grid-cols-2 gap-3 my-4">
-        <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
-          <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Genre → global</div>
-          <TeXBlock>{`w_g = \\dfrac{n_g}{n_g + ${wt(kg)}}`}</TeXBlock>
-          <div className="text-xs" style={{ color: "var(--color-muted)" }}>
-            <TeX>{`K_{\\text{genre}} = ${wt(kg)}`}</TeX>. A genre needs real volume before it overrides the global
-            picture — a 10-book genre gets weight <span className="font-mono">{f2(wGenre10)}</span>.
+        <OptionalCard id="genreWeight">
+          <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
+            <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Genre → global</div>
+            <TeXBlock>{`w_g = \\dfrac{n_g}{n_g + ${wt(kg)}}`}</TeXBlock>
+            <div className="text-xs" style={{ color: "var(--color-muted)" }}>
+              <TeX>{`K_{\\text{genre}} = ${wt(kg)}`}</TeX>. A genre needs real volume before it overrides the global
+              picture — a 10-book genre gets weight <span className="font-mono">{f2(wGenre10)}</span>.
+            </div>
           </div>
-        </div>
-        <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
-          <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Author → genre</div>
-          <TeXBlock>{`w_a = \\dfrac{n_a}{n_a + ${wt(ka)}}`}</TeXBlock>
-          <div className="text-xs" style={{ color: "var(--color-muted)" }}>
-            <TeX>{`K_{\\text{author}} = ${wt(ka)}`}</TeX>. Author signal is precious and scarce, so it&rsquo;s trusted
-            fast — a single same-author book already gets weight <span className="font-mono">{f2(wAuthor1)}</span>.
+        </OptionalCard>
+        <OptionalCard id="authorWeight">
+          <div className="rounded-xl px-4 py-3" style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}>
+            <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-ink)" }}>Author → genre</div>
+            <TeXBlock>{`w_a = \\dfrac{n_a}{n_a + ${wt(ka)}}`}</TeXBlock>
+            <div className="text-xs" style={{ color: "var(--color-muted)" }}>
+              <TeX>{`K_{\\text{author}} = ${wt(ka)}`}</TeX>. Author signal is precious and scarce, so it&rsquo;s trusted
+              fast — a single same-author book already gets weight <span className="font-mono">{f2(wAuthor1)}</span>.
+            </div>
           </div>
-        </div>
+        </OptionalCard>
       </div>
       <Body>
         Two refinements sit alongside the shrinkage. A <strong>slope lift</strong> of{" "}
@@ -874,10 +879,18 @@ function TechnicalView({
             </Callout>
           )}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-            <Stat label="Honest MAE" value={f2(validation.headline.honest_wa_mae)} note="corrected, no leakage" />
-            <Stat label="Raw MAE" value={f2(validation.headline.raw_wa_mae)} note="research only" />
-            <Stat label="Naïve baseline" value={f2(validation.headline.naive_wa_mae)} note="predict the mean" />
-            <Stat label="Books tested" value={String(validation.headline.n_folds)} note={`burn-in ${validation.headline.burn_in}`} />
+            <OptionalCard id="honest">
+              <Stat label="Honest MAE" value={f2(validation.headline.honest_wa_mae)} note="corrected, no leakage" />
+            </OptionalCard>
+            <OptionalCard id="raw">
+              <Stat label="Raw MAE" value={f2(validation.headline.raw_wa_mae)} note="research only" />
+            </OptionalCard>
+            <OptionalCard id="baseline">
+              <Stat label="Naïve baseline" value={f2(validation.headline.naive_wa_mae)} note="predict the mean" />
+            </OptionalCard>
+            <OptionalCard id="books">
+              <Stat label="Books tested" value={String(validation.headline.n_folds)} note={`burn-in ${validation.headline.burn_in}`} />
+            </OptionalCard>
           </div>
           <Body>
             The honest, chronological error is <strong>{f2(validation.headline.honest_wa_mae)}</strong> WA points across{" "}

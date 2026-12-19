@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 /* Reviews vs your taste — how much of a prediction is what readers online say
  * about the book, and how much is the reader's own taste. Every figure comes
  * from /api/influence-split (influence_split.py); this file only presents it. */
@@ -135,57 +136,67 @@ export function InfluenceTechnical({ resp }: { resp: InfluenceSplitResponse | nu
     <>
       {shares && <SplitBar online={shares.o} taste={shares.t} />}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-        <Stat label="Reviews share" value={s.share_online != null ? pct0(s.share_online) : "—"} note="of the spread" />
-        <Stat label="Taste share" value={s.share_taste != null ? pct0(s.share_taste) : "—"} note="of the spread" />
-        <Stat label="Avg taste move" value={s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"} note="WA points" />
-        <Stat
-          label="Spread"
-          value={s.sd_online != null && s.sd_final != null ? `${f2(s.sd_online)}→${f2(s.sd_final)}` : "—"}
-          note="SD, reviews → served"
-        />
+        <OptionalCard id="reviews">
+          <Stat label="Reviews share" value={s.share_online != null ? pct0(s.share_online) : "—"} note="of the spread" />
+        </OptionalCard>
+        <OptionalCard id="taste">
+          <Stat label="Taste share" value={s.share_taste != null ? pct0(s.share_taste) : "—"} note="of the spread" />
+        </OptionalCard>
+        <OptionalCard id="move">
+          <Stat label="Avg taste move" value={s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"} note="WA points" />
+        </OptionalCard>
+        <OptionalCard id="spread">
+          <Stat
+            label="Spread"
+            value={s.sd_online != null && s.sd_final != null ? `${f2(s.sd_online)}→${f2(s.sd_final)}` : "—"}
+            note="SD, reviews → served"
+          />
+        </OptionalCard>
       </div>
-      <div
-        className="rounded-xl overflow-hidden text-sm"
-        style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
-      >
-        <table className="w-full">
-          <thead>
-            <tr style={{ borderBottom: "1px solid var(--color-rule)" }}>
-              {["Layer", "Avg move", "Avg size"].map((h, i) => (
-                <th
-                  key={h}
-                  className={`px-3 py-2 font-medium ${i === 0 ? "text-left" : "text-right"}`}
-                  style={{ color: "var(--color-muted)" }}
-                >
-                  {h}
-                </th>
+      <OptionalCard id="layers">
+        <div
+          className="rounded-xl overflow-hidden text-sm"
+          style={{ boxShadow: "var(--shadow-card)", background: "var(--color-surface)" }}
+        >
+          <table className="w-full">
+            <thead>
+              <tr style={{ borderBottom: "1px solid var(--color-rule)" }}>
+                {["Layer", "Avg move", "Avg size"].map((h, i) => (
+                  <th
+                    key={h}
+                    className={`px-3 py-2 font-medium ${i === 0 ? "text-left" : "text-right"}`}
+                    style={{ color: "var(--color-muted)" }}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {s.layers.map((l) => (
+                <tr key={l.key} style={{ borderTop: "1px solid var(--color-rule)" }}>
+                  <td className="px-3 py-1.5" style={{ color: "var(--color-ink)" }}>{l.label}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums font-mono" style={{ color: "var(--color-muted)" }}>
+                    {l.mean != null ? signed(l.mean) : "—"}
+                  </td>
+                  <td className="px-3 py-1.5 text-right tabular-nums font-mono" style={{ color: "var(--color-ink)" }}>
+                    {l.mean_abs != null ? f2(l.mean_abs) : "—"}
+                  </td>
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {s.layers.map((l) => (
-              <tr key={l.key} style={{ borderTop: "1px solid var(--color-rule)" }}>
-                <td className="px-3 py-1.5" style={{ color: "var(--color-ink)" }}>{l.label}</td>
+              <tr style={{ borderTop: "1px solid var(--color-rule)" }}>
+                <td className="px-3 py-1.5 font-semibold" style={{ color: "var(--color-ink)" }}>All taste layers</td>
                 <td className="px-3 py-1.5 text-right tabular-nums font-mono" style={{ color: "var(--color-muted)" }}>
-                  {l.mean != null ? signed(l.mean) : "—"}
+                  {s.taste_mean != null ? signed(s.taste_mean) : "—"}
                 </td>
-                <td className="px-3 py-1.5 text-right tabular-nums font-mono" style={{ color: "var(--color-ink)" }}>
-                  {l.mean_abs != null ? f2(l.mean_abs) : "—"}
+                <td className="px-3 py-1.5 text-right tabular-nums font-mono font-semibold" style={{ color: "var(--color-ink)" }}>
+                  {s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"}
                 </td>
               </tr>
-            ))}
-            <tr style={{ borderTop: "1px solid var(--color-rule)" }}>
-              <td className="px-3 py-1.5 font-semibold" style={{ color: "var(--color-ink)" }}>All taste layers</td>
-              <td className="px-3 py-1.5 text-right tabular-nums font-mono" style={{ color: "var(--color-muted)" }}>
-                {s.taste_mean != null ? signed(s.taste_mean) : "—"}
-              </td>
-              <td className="px-3 py-1.5 text-right tabular-nums font-mono font-semibold" style={{ color: "var(--color-ink)" }}>
-                {s.taste_mean_abs != null ? f2(s.taste_mean_abs) : "—"}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            </tbody>
+          </table>
+        </div>
+      </OptionalCard>
       <p className="text-sm mt-3 mb-3 leading-relaxed" style={{ color: "var(--color-ink)" }}>
         The layers telescope: their moves sum exactly to served − reviews for every book.
         {s.author_layer_known_mean_abs != null && s.n_known_author > 0 && (

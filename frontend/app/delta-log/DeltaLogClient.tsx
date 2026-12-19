@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 import { forecastLabel } from "@/lib/forecast-history";
 import EmptyState from "@/components/EmptyState";
 import { useState, useEffect } from "react";
@@ -242,7 +243,9 @@ export default function DeltaLogClient() {
       </p>
 
       {data.entries.length > 0 && (
-        <DriftBar components={data.components} drift={data.drift} />
+        <OptionalCard id="drift">
+          <DriftBar components={data.components} drift={data.drift} />
+        </OptionalCard>
       )}
 
       {data.entries.length === 0 ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 import { useMemo } from "react";
 import StatTile from "@/components/StatTile";
 import { useFmtScore } from "@/lib/use-appearance";
@@ -46,23 +47,35 @@ export default function YearGlance({
   }, [fiction, nonfiction, year, prevYear]);
 
   return (
-    <section aria-label={`${year} at a glance`} className="mb-8">
+    <section aria-label={`${year} at a glance`} className="mb-8 glance-slots">
       <h2 className="section-title mb-3">{year} at a glance</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatTile label="Books read" value={books.toLocaleString()} note={<Change d={countDelta(books, prevBooks, prevYear)} />} />
-        <StatTile label="Words read" value={fmtWords(cur.words)} note={<Change d={percentDelta(cur.words, prev.words, prevYear)} />} />
-        <StatTile
-          label={track === "fiction" ? "Fiction average" : "Nonfiction average"}
-          value={cur.avg != null ? fmt(cur.avg) : "—"}
-          note={<Change d={scoreDelta(cur.avg, prev.avg, prevYear)} />}
-        />
-        <StatTile label="Authors" value={cur.authors.toLocaleString()} note={<Change d={countDelta(cur.authors, prev.authors, prevYear)} />} />
+        <OptionalCard id="books">
+          <StatTile label="Books read" value={books.toLocaleString()} note={<Change d={countDelta(books, prevBooks, prevYear)} />} />
+        </OptionalCard>
+        <OptionalCard id="words">
+          <StatTile label="Words read" value={fmtWords(cur.words)} note={<Change d={percentDelta(cur.words, prev.words, prevYear)} />} />
+        </OptionalCard>
+        <OptionalCard id="avg">
+          <StatTile
+            label={track === "fiction" ? "Fiction average" : "Nonfiction average"}
+            value={cur.avg != null ? fmt(cur.avg) : "—"}
+            note={<Change d={scoreDelta(cur.avg, prev.avg, prevYear)} />}
+          />
+        </OptionalCard>
+        <OptionalCard id="authors">
+          <StatTile label="Authors" value={cur.authors.toLocaleString()} note={<Change d={countDelta(cur.authors, prev.authors, prevYear)} />} />
+        </OptionalCard>
       </div>
-      {pace && (
-        <p className="text-xs mt-2.5 tabular-nums" style={{ color: "var(--color-muted)" }}>{pace}</p>
-      )}
+      <OptionalCard id="pace">
+        {pace && (
+          <p className="text-xs mt-2.5 tabular-nums" style={{ color: "var(--color-muted)" }}>{pace}</p>
+        )}
+      </OptionalCard>
       {/* ReadingGoal renders nothing off its own year or without an account. */}
-      {goal && <div className="mt-3 empty:hidden">{goal}</div>}
+      <OptionalCard id="goal">
+        {goal && <div className="mt-3 empty:hidden">{goal}</div>}
+      </OptionalCard>
     </section>
   );
 }

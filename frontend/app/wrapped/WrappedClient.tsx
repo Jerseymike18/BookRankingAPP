@@ -1,8 +1,10 @@
 "use client";
 
+import { useCards } from "@/components/PageCards";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { isValidElement, Children, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
@@ -54,6 +56,7 @@ export default function WrappedClient({
   const today = useToday();
 
   const years = useMemo(() => (today ? wrappedYears(library, today) : []), [library, today]);
+  const { hidden, editing } = useCards();
   const [picked, setPicked] = useState<number | null>(null);
   const year = picked != null && years.includes(picked)
     ? picked
@@ -103,7 +106,7 @@ export default function WrappedClient({
   const byTitle = new Map((w?.books ?? []).map((b) => [b.book.title, b]));
 
   const cards: React.ReactNode[] = [];
-  if (locked && soFar > 0) {
+  if (locked && soFar > 0 && !hidden.includes("countdown")) {
     cards.push(
       <Card key="countdown" kicker={`${thisYear} is still being written`} style={hue("spine-sp")}>
         <p className="wrapped-big"><CountUp text={String(daysUntilWrapped(today))} /></p>
@@ -116,8 +119,8 @@ export default function WrappedClient({
     );
   }
   if (w && w.books.length > 0) {
-    cards.push(...slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length }));
-  } else if (!cards.length) {
+    cards.push(...slides({ w, open, badge, fillOf, byTitle, dnf: dnfIn(dnf, w.year).length }, hidden));
+  } else if (!(locked && soFar > 0)) {
     cards.push(
       <Card key="empty" kicker="Reading Wrapped" style={hue("sage")}>
         <p className="wrapped-head">{locked ? "Your first Wrapped opens December 31." : "Nothing to wrap yet."}</p>
@@ -125,6 +128,13 @@ export default function WrappedClient({
         <Link href="/add-book" className="wrapped-cta mt-6">Add a book</Link>
       </Card>,
     );
+  }
+
+  const allHidden = !cards.length;
+  if (allHidden) {
+    cards.push(<Card key="hidden" kicker="Reading Wrapped" style={hue("sage")}>
+      <p className="wrapped-lede">All available cards are hidden. Choose Cards above to bring them back.</p>
+    </Card>);
   }
 
   // Wrapped is the story and nothing else: closing it (× / Esc / past the
@@ -138,12 +148,12 @@ export default function WrappedClient({
     <>
       <div className="wrapped-boot" aria-hidden="true" />
       <Story
-        key={year ?? 0}
+        key={JSON.stringify([year, hidden])}
         label={year != null ? String(year) : null}
         years={years}
         year={year}
         onPickYear={setPicked}
-        hold={sheet != null}
+        hold={editing || sheet != null}
         onClose={close}
       >
         {cards}
@@ -164,10 +174,14 @@ type SlideProps = {
 };
 
 /** Every card of the year, in order — one full-screen story card each. */
-function slides(p: SlideProps): React.ReactNode[] {
+function slides(p: SlideProps, hidden: string[]): React.ReactNode[] {
   // slideTree returns ONE fragment; its children are the cards (falsy ones dropped).
   const tree = slideTree(p) as React.ReactElement<{ children: React.ReactNode }>;
-  return Children.toArray(tree.props.children);
+  const visible: React.ReactNode[] = [];
+  Children.forEach(tree.props.children, child => {
+    if (isValidElement(child) && !hidden.includes(String(child.key))) visible.push(child);
+  });
+  return visible;
 }
 
 function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
@@ -195,7 +209,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
   return (
     <>
       {/* 1 — The year */}
-      <Card style={next()} kicker={`${w.year} in books`}>
+      <Card key="year" style={next()} kicker={`${w.year} in books`}>
         <p className="wrapped-big"><CountUp text={String(n)} /></p>
         <p className="wrapped-lede">
           {n === 1 ? "book" : "books"} read
@@ -212,7 +226,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 2 — Volume */}
       {w.words != null && (
-        <Card style={next()} kicker="The sheer volume">
+        <Card key="volume" style={next()} kicker="The sheer volume">
           <p className="wrapped-big"><CountUp text={fmtWords(w.words)} /></p>
           <p className="wrapped-lede">words read. That&rsquo;s {w.lotr!.toFixed(w.lotr! >= 10 ? 0 : 1)} trips through <em>The Lord of the Rings</em>.</p>
           <Facts items={[
@@ -225,7 +239,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 3 — Against last year */}
       {w.prev && (
-        <Card style={next()} kicker={`${w.year} vs ${w.prev.year}`}>
+        <Card key="compare" style={next()} kicker={`${w.year} vs ${w.prev.year}`}>
           <p className="wrapped-head">{compareLine(n, w.prev.books, "book")}</p>
           <Facts items={[
             [`${signed(n - w.prev.books, 0)}`, `books (${w.prev.books} → ${n})`],
@@ -251,7 +265,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 4 — Month by month */}
       {w.months.some(Boolean) && (
-        <Card style={next()} kicker="Month by month">
+        <Card key="month" style={next()} kicker="Month by month">
           {w.busiestMonth && (
             <p className="wrapped-head">
               {MONTH_NAMES[w.busiestMonth - 1]} was your month: {w.months[w.busiestMonth - 1]} books,
@@ -285,7 +299,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 5 — Pace */}
       {w.timed.length >= 3 && w.avgDays != null && (
-        <Card style={next()} kicker="Your reading rhythm">
+        <Card key="pace" style={next()} kicker="Your reading rhythm">
           <p className="wrapped-big"><CountUp text={w.avgDays.toFixed(1)} /></p>
           <p className="wrapped-lede">days a book, on average{w.timed.length < n ? ` (${w.timed.length} books with exact dates)` : ""}.</p>
           <Facts items={[
@@ -306,7 +320,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 6 — Genres */}
       {w.genres.length > 0 && (
-        <Card style={next()} kicker="What you reached for">
+        <Card key="genres" style={next()} kicker="What you reached for">
           <p className="wrapped-head">
             {w.genres[0].key} — {Math.round((w.topGenreShare ?? 0) * 100)}% of everything you read.
           </p>
@@ -328,7 +342,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 7 — Authors */}
       {w.authors.length > 0 && (
-        <Card style={next()} kicker="Who you spent the year with">
+        <Card key="authors" style={next()} kicker="Who you spent the year with">
           <p className="wrapped-head">{w.authors[0].key}</p>
           <p className="wrapped-lede">
             {w.authors[0].count} {w.authors[0].count === 1 ? "book" : "books"}
@@ -353,7 +367,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 8 — Series */}
       {w.seriesBooks > 0 && (
-        <Card style={next()} kicker="Series life">
+        <Card key="series" style={next()} kicker="Series life">
           <p className="wrapped-big"><CountUp text={`${Math.round((w.seriesBooks / n) * 100)}%`} /></p>
           <p className="wrapped-lede">of your books were part of a series — {w.seriesTouched.length} {w.seriesTouched.length === 1 ? "series" : "different series"}{w.seriesStarted.length ? `, ${w.seriesStarted.length} of them started this year` : ""}.</p>
           {w.binge && (
@@ -373,7 +387,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 9 — Length */}
       {w.longest && (
-        <Card style={next()} kicker="Big books, small books">
+        <Card key="length" style={next()} kicker="Big books, small books">
           <Facts items={[
             w.doorstoppers.length > 0 && [`${w.doorstoppers.length}`, `doorstoppers over ${DOORSTOPPER_WORDS / 1000}k words`],
             w.lengthLove != null && [w.lengthLove.toFixed(2), lengthLoveLine(w.lengthLove)],
@@ -387,7 +401,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 10 — Tiers */}
       {tierTotal > 0 && (
-        <Card style={next()} kicker="How it all ranked">
+        <Card key="tiers" style={next()} kicker="How it all ranked">
           <p className="wrapped-head">
             {(() => {
               const top = w.tiers.filter((t) => ["S+", "S", "A"].includes(t.key)).reduce((s, t) => s + t.count, 0);
@@ -413,7 +427,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 11 — Category champions */}
       {w.champions.length > 0 && (
-        <Card style={next()} kicker="Category champions">
+        <Card key="champions" style={next()} kicker="Category champions">
           <p className="wrapped-head">The best of the year, one category at a time.</p>
           <div className="wrapped-champs">
             {w.champions.map((c) => (
@@ -436,7 +450,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 12 — Predictions */}
       {w.predicted > 0 && (
-        <Card style={next()} kicker="Did the ledger know you?">
+        <Card key="predictions" style={next()} kicker="Did the ledger know you?">
           <p className="wrapped-big"><CountUp text={`${Math.round((w.close / w.predicted) * 100)}%`} /></p>
           <p className="wrapped-lede">of the {w.predicted} predicted books landed within half a point of your rating.</p>
           <Facts items={[
@@ -453,7 +467,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 13 — The one that didn't land */}
       {w.lowest && (
-        <Card style={next()} kicker="The one that didn't land">
+        <Card key="lowest" style={next()} kicker="The one that didn't land">
           {bookBtn(w.lowest, `${w.lowest.book.wa.toFixed(2)} · your lowest of ${w.year}`)}
           {dnf > 0 && (
             <p className="wrapped-sub mt-3">
@@ -465,7 +479,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 14 — Top five */}
       {w.top.length >= 3 && (
-        <Card style={next()} kicker={`Your top ${Math.min(5, w.top.length)}`}>
+        <Card key="top" style={next()} kicker={`Your top ${Math.min(5, w.top.length)}`}>
           <Podium entries={w.top.slice(0, 3).map((b) => ({
             key: b.book.title, title: b.book.title, author: b.book.author,
             score: b.book.wa.toFixed(2), fill: fillOf(b), onSelect: () => open(b),
@@ -478,7 +492,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 15 — Book of the year */}
       {w.bookOfYear && (
-        <Card style={next()} kicker={`Your book of ${w.year}`} className="wrapped-finale">
+        <Card key="best" style={next()} kicker={`Your book of ${w.year}`} className="wrapped-finale">
           <button type="button" className="book-tap wrapped-hero-cover" onClick={() => open(w.bookOfYear!)} aria-label={`${w.bookOfYear.book.title}, details`}>
             {ring(w.bookOfYear)}
           </button>
@@ -489,7 +503,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 16 — Reader type */}
       {w.badges.length > 0 && (
-        <Card style={next()} kicker={`You, in ${w.year}`}>
+        <Card key="type" style={next()} kicker={`You, in ${w.year}`}>
           <p className="wrapped-big wrapped-title">{w.badges[0].title}</p>
           <p className="wrapped-lede">{w.badges[0].line}.</p>
           {w.badges.length > 1 && (
@@ -503,7 +517,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
       )}
 
       {/* 17 — Summary */}
-      <Card style={next()} kicker={`${w.year}, wrapped`}>
+      <Card key="summary" style={next()} kicker={`${w.year}, wrapped`}>
         <div className="wrapped-summary">
           <div><span>Books</span><strong>{n}</strong></div>
           {w.words != null && <div><span>Words</span><strong>{fmtWords(w.words)}</strong></div>}
@@ -557,6 +571,7 @@ function Story({ label, years, year, onPickYear, hold, onClose, children }: {
   onClose: () => void;
   children: React.ReactNode[];
 }) {
+  const { edit } = useCards();
   const items = children;
   const n = items.length;
   const [i, setI] = useState(0);
@@ -568,7 +583,7 @@ function Story({ label, years, year, onPickYear, hold, onClose, children }: {
   const down = useRef<{ t: number; x: number; y: number; onControl: boolean; drag: boolean } | null>(null);
   const swipedAt = useRef(0);
   const [dir, setDir] = useState<"next" | "prev" | null>(null);
-  const paused = hold || held || hidden || still;
+  const paused = hold || held || hidden || still || (isValidElement(items[i]) && items[i].key === "hidden");
 
   const next = () => {
     if (i + 1 >= n) { onClose(); return; }
@@ -721,6 +736,7 @@ function Story({ label, years, year, onPickYear, hold, onClose, children }: {
         <div className="wrapped-story-bar">
           <span className="wrapped-story-years">
             <span>Reading Wrapped{years.length <= 1 && label ? ` · ${label}` : ""}</span>
+            {edit && <button type="button" aria-label="Customize cards" onClick={edit}>Cards</button>}
             {years.length > 1 && years.map((y) => (
               <button key={y} type="button" className={y === year ? "is-on" : ""} aria-pressed={y === year}
                 onClick={() => y !== year && onPickYear(y)}>{y}</button>

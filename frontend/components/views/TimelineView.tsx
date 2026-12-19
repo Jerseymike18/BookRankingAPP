@@ -1,5 +1,6 @@
 "use client";
 
+import { OptionalCard } from "@/components/PageCards";
 import { pagesLabel } from "@/lib/format";
 import EmptyState from "@/components/EmptyState";
 import { Fragment, useMemo, useState } from "react";
@@ -502,7 +503,9 @@ function TimelineSingle({
         </KindTitle>
       </div>
 
-      <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
+      <OptionalCard id="years">
+        <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
+      </OptionalCard>
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
 
       {/* By year — per track only: fiction and nonfiction score different
@@ -519,11 +522,13 @@ function TimelineSingle({
           {/* The table carries the exact figures (category averages, words);
               the line chart is the one picture of how the categories trend. */}
           <TimelineTable rows={data.rows} categories={data.categories} booksByYear={booksByYear} />
-          <LineChart
-            points={data.rows.map((r) => ({ ...r, label: String(r.year) }))}
-            categories={data.categories}
-            title="Category averages per year"
-          />
+          <OptionalCard id="annual">
+            <LineChart
+              points={data.rows.map((r) => ({ ...r, label: String(r.year) }))}
+              categories={data.categories}
+              title="Category averages per year"
+            />
+          </OptionalCard>
         </>
       )}
 
@@ -535,11 +540,13 @@ function TimelineSingle({
         <>
           <MonthlyTable months={months} categories={data.categories} monthBooks={data.month_books} onOpen={openBook} />
           {!all && (
-            <LineChart
-              points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
-              categories={data.categories}
-              title="Category averages per month"
-            />
+            <OptionalCard id="monthly">
+              <LineChart
+                points={months.map((m) => ({ ...m, label: monthAxis(m) }))}
+                categories={data.categories}
+                title="Category averages per month"
+              />
+            </OptionalCard>
           )}
         </>
       ) : (

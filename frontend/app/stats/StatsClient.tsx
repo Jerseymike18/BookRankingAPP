@@ -1,5 +1,6 @@
 "use client";
 
+import { CardGroup, OptionalCard } from "@/components/PageCards";
 import { useFmtScore } from "@/lib/use-appearance";
 import StatTile from "@/components/StatTile";
 import CountUp from "@/components/CountUp";
@@ -78,35 +79,41 @@ function Highlights({ data }: { data: CombinedStatsResponse }) {
   if (!top && !topGenre && sCount === 0) return null;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
-      {top && (
-        <HeroCard background="var(--color-sage)" className="col-span-2 lg:col-span-1 flex-row! items-center gap-4!">
-          <BookCover title={top.title} author={top.author} className="w-16 sm:w-20" />
-          <div className="min-w-0">
-            <p className="hero-label">Your #1</p>
-            <p className="font-display text-xl sm:text-2xl font-bold leading-tight line-clamp-2">{top.title}</p>
-            <p className="text-xs mt-1 truncate opacity-85">{top.author}</p>
-            <p className="font-display text-3xl font-bold leading-none tabular-nums mt-2">
-              <CountUp text={fmt(top.wa!)} /> <span className="text-xs font-semibold opacity-85">WA</span>
-            </p>
-          </div>
-        </HeroCard>
-      )}
-      {sCount > 0 && (
-        <HeroCard background="var(--circle-hi-spine-sp)">
-          <p className="hero-label">S tier &amp; above</p>
-          <p className="hero-number">{sCount}</p>
-          <p className="text-xs opacity-85">{pct(sCount)}% of your {total} books</p>
-        </HeroCard>
-      )}
-      {topGenre && (
-        <HeroCard background="var(--color-ink)" color="var(--color-surface)">
-          <p className="hero-label">Most-read genre</p>
-          <p className="hero-number">{topGenre[1]}</p>
-          <p className="text-sm font-semibold truncate">{topGenre[0]}</p>
-          <p className="text-xs opacity-75">{pct(topGenre[1])}% of your books</p>
-        </HeroCard>
-      )}
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3 empty:hidden">
+      <OptionalCard id="top">
+        {top && (
+          <HeroCard background="var(--color-sage)" className="col-span-2 lg:col-span-1 flex-row! items-center gap-4!">
+            <BookCover title={top.title} author={top.author} className="w-16 sm:w-20" />
+            <div className="min-w-0">
+              <p className="hero-label">Your #1</p>
+              <p className="font-display text-xl sm:text-2xl font-bold leading-tight line-clamp-2">{top.title}</p>
+              <p className="text-xs mt-1 truncate opacity-85">{top.author}</p>
+              <p className="font-display text-3xl font-bold leading-none tabular-nums mt-2">
+                <CountUp text={fmt(top.wa!)} /> <span className="text-xs font-semibold opacity-85">WA</span>
+              </p>
+            </div>
+          </HeroCard>
+        )}
+      </OptionalCard>
+      <OptionalCard id="high">
+        {sCount > 0 && (
+          <HeroCard background="var(--circle-hi-spine-sp)">
+            <p className="hero-label">S tier &amp; above</p>
+            <p className="hero-number">{sCount}</p>
+            <p className="text-xs opacity-85">{pct(sCount)}% of your {total} books</p>
+          </HeroCard>
+        )}
+      </OptionalCard>
+      <OptionalCard id="genre">
+        {topGenre && (
+          <HeroCard background="var(--color-ink)" color="var(--color-surface)">
+            <p className="hero-label">Most-read genre</p>
+            <p className="hero-number">{topGenre[1]}</p>
+            <p className="text-sm font-semibold truncate">{topGenre[0]}</p>
+            <p className="text-xs opacity-75">{pct(topGenre[1])}% of your books</p>
+          </HeroCard>
+        )}
+      </OptionalCard>
     </div>
   );
 }
@@ -542,35 +549,49 @@ export default function StatsClient({
 
       {/* Headline tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatTile
-          label="Books read"
-          value={`${totals.total_books}`}
-          note={`${totals.fiction_books} fiction · ${totals.nonfiction_books} nonfiction`}
-        >
-          <SplitBar fiction={totals.fiction_books} nonfiction={totals.nonfiction_books} />
-        </StatTile>
-        <StatTile
-          label="Words read"
-          value={fmtWords(totals.total_words)}
-          note={`${fmtWords(by_type.fiction.total_words)} fiction · ${fmtWords(by_type.nonfiction.total_words)} nonfiction`}
-        />
-        <StatTile
-          label={thisYear ? `Read in ${thisYear.year}` : "This year"}
-          value={thisYear ? `${thisYear.books}` : "—"}
-          note={lastYear ? `${lastYear.books} in ${lastYear.year}` : undefined}
-        />
-        <StatTile
-          label="Avg Total Avg"
-          value={totals.avg_total_average != null ? totals.avg_total_average.toFixed(2) : "—"}
-        />
+        <OptionalCard id="books">
+          <StatTile
+            label="Books read"
+            value={`${totals.total_books}`}
+            note={`${totals.fiction_books} fiction · ${totals.nonfiction_books} nonfiction`}
+          >
+            <SplitBar fiction={totals.fiction_books} nonfiction={totals.nonfiction_books} />
+          </StatTile>
+        </OptionalCard>
+        <OptionalCard id="words">
+          <StatTile
+            label="Words read"
+            value={fmtWords(totals.total_words)}
+            note={`${fmtWords(by_type.fiction.total_words)} fiction · ${fmtWords(by_type.nonfiction.total_words)} nonfiction`}
+          />
+        </OptionalCard>
+        <OptionalCard id="year">
+          <StatTile
+            label={thisYear ? `Read in ${thisYear.year}` : "This year"}
+            value={thisYear ? `${thisYear.books}` : "—"}
+            note={lastYear ? `${lastYear.books} in ${lastYear.year}` : undefined}
+          />
+        </OptionalCard>
+        <OptionalCard id="avg">
+          <StatTile
+            label="Avg Total Avg"
+            value={totals.avg_total_average != null ? totals.avg_total_average.toFixed(2) : "—"}
+          />
+        </OptionalCard>
       </div>
 
       {/* Each track once: its tier mix, book count and average WA. */}
-      <SectionHeading>Tiers</SectionHeading>
-      <div className="rounded-2xl p-4" style={tileStyle}>
-        <TierBar label="Fiction" counts={tier_distribution.fiction} order={tier_distribution.tier_order} avgWA={by_type.fiction.avg_wa} />
-        <TierBar label="Nonfiction" counts={tier_distribution.nonfiction} order={tier_distribution.tier_order} avgWA={by_type.nonfiction.avg_wa} />
-      </div>
+      <CardGroup ids={["fiction", "nonfiction"]}>
+        <SectionHeading>Tiers</SectionHeading>
+        <div className="rounded-2xl p-4" style={tileStyle}>
+          <OptionalCard id="fiction">
+            <TierBar label="Fiction" counts={tier_distribution.fiction} order={tier_distribution.tier_order} avgWA={by_type.fiction.avg_wa} />
+          </OptionalCard>
+          <OptionalCard id="nonfiction">
+            <TierBar label="Nonfiction" counts={tier_distribution.nonfiction} order={tier_distribution.tier_order} avgWA={by_type.nonfiction.avg_wa} />
+          </OptionalCard>
+        </div>
+      </CardGroup>
       </>
       )}
 

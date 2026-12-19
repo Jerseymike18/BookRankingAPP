@@ -1,5 +1,7 @@
 "use client";
 
+import { useCards } from "@/components/PageCards";
+
 import { CoverTintWash } from "@/lib/cover-tint";
 import EmptyState from "@/components/EmptyState";
 import BookDetailSheet, { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
@@ -450,7 +452,7 @@ function RankingsTab({
   );
   // The podium follows the sort (any score, best first); the list then picks up at #4.
   const sortCol = cols.find((c) => c.key === sortState.key);
-  const podiumOn = !!sortCol && sortCol.type === "numeric" && sortState.dir === "desc" && sorted.length >= 3;
+  const podiumOn = !useCards().hidden.includes("podium") && !!sortCol && sortCol.type === "numeric" && sortState.dir === "desc" && sorted.length >= 3;
   // A category / component sort shows that average on each row and the podium.
   const scoreSort = scoreCols.find((c) => c.key === sortState.key);
   const scoreSortLabel = scoreSort

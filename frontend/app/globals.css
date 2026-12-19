@@ -2820,3 +2820,9 @@ select:not([multiple]):not([size]) {
   }
 }
 @keyframes chart-appear { from { opacity: .4; transform: translateY(2px); } }
+
+/* Collapse headings and margins when the last optional card goes away. */
+.reading-shelf:not(:has(> .grid)),
+.reading-slots:not(:has(> p, .reading-shelf > .grid)),
+.glance-slots:not(:has(> .grid > *, > p, > div:not(.grid) > *)) { display: none; }
+.reading-shelf > .grid > .featured-card:only-child { grid-column: 1 / -1; }

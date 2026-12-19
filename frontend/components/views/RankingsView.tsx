@@ -1,5 +1,7 @@
 "use client";
 
+import { useCards } from "@/components/PageCards";
+
 import ShareLinkButton from "@/components/ShareLinkButton";
 import { sharePath } from "@/lib/api";
 import { finishBounds, readingTimeLabel } from "@/lib/reading-pace";
@@ -1072,7 +1074,7 @@ function RankingBrowser<T>({
   // The podium follows the sort: any score, best first — "Top 3 by Prose" as
   // readily as by WA. (A text sort, or lowest-first, has no podium.)
   const podiumCol = sortCol && sortCol.type === "numeric" && sortState.dir === "desc" ? sortCol : null;
-  const podium = !!podiumCol && items.length >= 3 && value(podiumCol.key, 2) !== "—";
+  const podium = !useCards().hidden.includes("podium") && !!podiumCol && items.length >= 3 && value(podiumCol.key, 2) !== "—";
   // What the picker offers, grouped: overall scores, then each category with
   // its components ("comp:<Category>:<Component>" columns) beneath it.
   const listKind: BookKind = items[0]?.kind ?? "fiction";
