@@ -146,6 +146,8 @@ def main():
             quiet(db_write.set_book_pages, "fiction", two[1], 250, user_id=SEED)
             rq = c.get("/api/read-queue?blurbs=0").json()["recommendations"]
             check("/api/read-queue carries pages", next(x for x in rq if x["title"] == two[1])["pages"] == 250)
+            # Give the disposable ledger a genuine gap even after a full snapshot refresh.
+            quiet(db_write.set_book_pages, "fiction", two[0], None, user_id=SEED)
             n_missing = len(db_write.books_missing_pages(user_id=SEED))
             r = c.post("/api/pages/fill").json()
             check("fill reports what's missing", r["missing"] == n_missing and r["running"], str(r))
