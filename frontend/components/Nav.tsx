@@ -74,8 +74,6 @@ const MORE_GROUPS = NAV_GROUPS.filter((g) => !g.tab);
 
 const ICON_PATHS: Record<IconName, string> = {
   stats: "M4 20V10M10 20V4M16 20v-7M22 20H2",
-  // A ranked list: each line shorter than the one above.
-  rankings: "M3 6h1.5M3 12h1.5M3 18h1.5M8.5 6H21M8.5 12h9M8.5 18h5",
   reading: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5",
   predict: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
   explore: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z",

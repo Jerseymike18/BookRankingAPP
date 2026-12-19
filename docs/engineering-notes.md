@@ -918,8 +918,8 @@ fiction/nonfiction/all toggle + full tables, including the cross-type leaderboar
 its embedded prop. `/rankings` — and the old `/fiction|/nonfiction/rankings` — now
 redirect to `/stats` (see `next.config.ts`), preserving `?type=`; `#rankings` jumps to
 the tables, and the top-level "Stats" nav link occupies the slot Rankings used to hold.
-**Split again (owner, 2026-12-18):** `/rankings` is its own page and nav tab
-(`app/rankings`, the standalone `RankingsView`), and `/stats` keeps the year at a glance,
+**Split again (owner, 2026-12-18):** `/rankings` is its own page again
+(`app/rankings`, the standalone `RankingsView`), sharing a "Books" nav tab with Stats, and `/stats` keeps the year at a glance,
 the monthly strip, the year chart and the leaders, each linking to Rankings filtered by
 `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`). The Reading panel leads the `/`
 home screen.

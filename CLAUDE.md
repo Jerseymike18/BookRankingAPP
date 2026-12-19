@@ -324,8 +324,8 @@ the engine) [→ *Genre recommendation*]:
 - **Predict is a floating button, not a tab** (owner, 2026-12-09): `PredictFab` sits
   above the Add-a-Book "+" and opens `/predict` as a sheet (`app/@modal/(.)predict`);
   Genre Prediction lives under Explore.
-- **No sibling tabs:** a nav group with several pages (Reading,
-  Explore) opens a menu of its pages exactly like More — a bottom sheet on
+- **No sibling tabs:** a nav group with several pages (Books,
+  Reading, Explore) opens a menu of its pages exactly like More — a bottom sheet on
   phones, a dropdown on desktop. No hub pages and no row of sibling-page tabs
   (owner, 2026-11-29).
 
@@ -334,7 +334,7 @@ the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (+ `predict/genres`) · `read-queue` · `queue` · `dnf` ·
 `stats` · `rankings` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
-`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel). Stats has the year at a glance, the monthly strip and the year chart; Rankings (its own tab) has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`). `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel). Stats has the year at a glance, the monthly strip and the year chart; Rankings has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`); the two share the Books tab. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via
 `lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,

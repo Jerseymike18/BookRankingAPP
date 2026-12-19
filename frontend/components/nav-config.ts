@@ -26,13 +26,15 @@ export type NavGroup = {
   icon: IconName;
 };
 
-export type IconName = "stats" | "rankings" | "reading" | "predict" | "explore" | "community" | "library" | "nerds" | "more";
+export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "library" | "nerds" | "more";
 
-// Stats — the year at a glance, month by month and the books-by-year chart.
-const STATS_ITEMS: NavItem[] = [{ href: "/stats", label: "Stats", blurb: "Your reading, year by year" }];
-
-// Rankings — every rated book, best first (Stats links here, filtered).
-const RANKINGS_ITEMS: NavItem[] = [{ href: "/rankings", label: "Rankings", blurb: "Every book you've rated, best first" }];
+// Books — Rankings (every rated book, best first) and Stats (the year at a
+// glance, month by month and the books-by-year chart, which link to Rankings
+// filtered). One tab; like Reading, it opens a menu of its two pages.
+const BOOKS_ITEMS: NavItem[] = [
+  { href: "/rankings", label: "Rankings", blurb: "Every book you've rated, best first" },
+  { href: "/stats", label: "Stats", blurb: "Your reading, year by year" },
+];
 
 // Reading — To-Read (the mood-scored list) and (write-only) Up Next (the
 // ordered queue). Import lives under Your Library. Currently Reading leads the home screen (/reading
@@ -89,8 +91,7 @@ const NERD_ITEMS: NavItem[] = [
 ];
 
 export const NAV_GROUPS: NavGroup[] = [
-  { id: "stats", label: "Stats", items: STATS_ITEMS, tab: true, icon: "stats" },
-  { id: "rankings", label: "Rankings", items: RANKINGS_ITEMS, tab: true, icon: "rankings" },
+  { id: "books", label: "Books", items: BOOKS_ITEMS, tab: true, icon: "stats" },
   { id: "reading", label: "Reading", items: READING_ITEMS, tab: true, icon: "reading" },
   { id: "explore", label: "Explore", items: EXPLORE_ITEMS, tab: true, icon: "explore" },
   ...(READONLY
@@ -123,7 +124,7 @@ const ROUTE_GROUP_HINTS: { prefix: string; group: string }[] = [
   { prefix: "/u", group: "community" },
   { prefix: "/add-book", group: "reading" },
   { prefix: "/predict", group: "reading" },
-  { prefix: "/edit-ratings", group: "rankings" },
+  { prefix: "/edit-ratings", group: "books" },
 ];
 
 /** The group the current path lives in, or null (e.g. /login, /try). When two
@@ -153,7 +154,7 @@ export function isDetailRoute(groups: NavGroup[], currentPath: string): boolean 
 /** Whether a tab may return the reader to `path` later. Only the group's own
  *  pages and detail pages beneath them (e.g. /u/<handle>) qualify. Routes that
  *  merely BELONG to a group via ROUTE_GROUP_HINTS (Add a Book under Reading,
- *  Edit Ratings under Rankings) do not: Add a Book opens as a sheet from the "+"
+ *  Edit Ratings under Books) do not: Add a Book opens as a sheet from the "+"
  *  button, and remembering it made the Reading tab reopen the form. */
 export function isRememberablePath(groups: NavGroup[], group: NavGroup, currentPath: string): boolean {
   return (

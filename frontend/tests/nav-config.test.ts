@@ -19,9 +19,9 @@ const groupOf = (p: string) => activeGroup(NAV_GROUPS, p)?.id ?? null;
 
 describe("activeGroup", () => {
   it.each([
-    ["/stats", "stats"],
-    ["/rankings", "rankings"],
-    ["/edit-ratings", "rankings"],
+    ["/stats", "books"],
+    ["/rankings", "books"],
+    ["/edit-ratings", "books"],
     ["/read-queue", "reading"],
     ["/tier-list", "explore"],
     ["/methodology", "nerds"],
