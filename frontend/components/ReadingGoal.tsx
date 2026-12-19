@@ -148,7 +148,7 @@ export default function ReadingGoal({ year: cardYear, totals }: { year: number; 
           <button
             type="submit" disabled={saving}
             className="px-3 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)", opacity: saving ? 0.6 : 1 }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)", opacity: saving ? 0.6 : 1 }}
           >
             {saving ? "Saving…" : "Save"}
           </button>

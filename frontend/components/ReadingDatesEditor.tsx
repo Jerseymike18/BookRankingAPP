@@ -85,7 +85,7 @@ export default function ReadingDatesEditor({ kind, book }: { kind: BookKind; boo
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={save} disabled={busy}
               className="text-xs px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40"
-              style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+              style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
               {busy ? "Saving…" : "Save dates"}
             </button>
             <button type="button" disabled={busy}

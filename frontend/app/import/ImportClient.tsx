@@ -676,7 +676,7 @@ export default function ImportClient({
             <li>Upload it below — nothing is added to your library until you review and commit.</li>
           </ol>
           <label className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)", opacity: uploading ? 0.5 : 1 }}>
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)", opacity: uploading ? 0.5 : 1 }}>
             {uploading ? "Uploading…" : "Choose CSV file"}
             <input type="file" accept=".csv,text/csv" onChange={handleFile} disabled={uploading} className="hidden" />
           </label>
@@ -734,7 +734,7 @@ export default function ImportClient({
                 onClick={finishEnrichment}
                 disabled={reEnriching}
                 className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
-                style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
               >
                 {reEnriching ? "Classifying…" : `Classify the remaining ${enrichStalled} →`}
               </button>
@@ -757,7 +757,7 @@ export default function ImportClient({
                   {shelf === "read" && (
                     <button onClick={startRanking}
                       className="ml-auto px-3 py-1 rounded-lg text-xs font-semibold transition-colors"
-                      style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+                      style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
                       Rank these →
                     </button>
                   )}
@@ -777,7 +777,7 @@ export default function ImportClient({
           <div className="flex flex-wrap items-center gap-3 mt-6">
             <button onClick={commit} disabled={committing || committable === 0}
               className="px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
-              style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+              style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
               {committing ? "Committing…" : `Commit — add ${committable} to your predictions`}
             </button>
             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -820,7 +820,7 @@ export default function ImportClient({
               </div>
               <button onClick={startRanking}
                 className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-                style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
                 Rank your read books →
               </button>
             </div>
@@ -841,7 +841,7 @@ export default function ImportClient({
               </ul>
               <button onClick={() => setPhase("review")}
                 className="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}>
+                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
                 Back to review to fix these
               </button>
             </div>

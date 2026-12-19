@@ -480,7 +480,7 @@ export default function UpNextQueue({
             onClick={handleTextSave}
             disabled={saving}
             className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
           >
             {saving ? "Saving…" : "Save queue"}
           </button>
@@ -583,7 +583,7 @@ export default function UpNextQueue({
           onClick={() => handleSave()}
           disabled={saving || !isDirty}
           className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity"
-          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
         >
           {saving ? "Saving…" : "Save queue"}
         </button>

@@ -812,7 +812,7 @@ function ScoredCard({
             onClick={addToUpNext}
             disabled={upNext === "adding" || upNext === "added"}
             className="px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-70"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
           >
             {upNext === "added" ? "✓ In Up Next" : upNext === "adding" ? "Adding…" : "Add to Up Next"}
           </button>

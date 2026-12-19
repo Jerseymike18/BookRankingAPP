@@ -247,7 +247,7 @@ export default function TryClient() {
         <Link
           href="/stats"
           className="text-sm font-semibold px-3 py-1.5 rounded-lg no-underline"
-          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
         >
           Open your ledger
         </Link>
@@ -298,7 +298,7 @@ export default function TryClient() {
             type="submit"
             disabled={loading || !title.trim()}
             className="px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
           >
             {loading ? "Predicting…" : "Predict"}
           </button>

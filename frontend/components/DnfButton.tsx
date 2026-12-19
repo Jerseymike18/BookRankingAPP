@@ -94,7 +94,7 @@ export default function DnfButton({ kind, title, onDone }: { kind: BookKind; tit
           onClick={save}
           disabled={saving}
           className="text-xs px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40"
-          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
         >
           {saving ? "Saving…" : "Move to Did Not Finish"}
         </button>

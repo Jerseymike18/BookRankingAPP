@@ -55,7 +55,7 @@ export default function UndoToast() {
             onClick={run}
             disabled={busy}
             className="shrink-0 text-sm font-semibold px-3 py-1 rounded-lg"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)", opacity: busy ? 0.6 : 1 }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)", opacity: busy ? 0.6 : 1 }}
           >
             {busy ? "Restoring…" : "Undo"}
           </button>

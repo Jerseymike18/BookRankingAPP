@@ -25,7 +25,7 @@ export function ScoreBadge({ row }: { row: ShareRow }) {
   return (
     <span
       className="wa-badge"
-      style={tierCircleStyle(row.tier ? { tier: row.tier } : null) ?? { background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+      style={tierCircleStyle(row.tier ? { tier: row.tier } : null) ?? { background: "var(--color-action)", color: "var(--color-on-accent)" }}
     >
       {row.score.toFixed(2)}
     </span>

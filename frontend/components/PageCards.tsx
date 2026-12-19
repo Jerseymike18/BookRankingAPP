@@ -117,7 +117,7 @@ function Preferences({ page, children }: { page: CardPage; children: ReactNode }
             {error && <p role="alert">Couldn’t save your cards. Please try again.</p>}
             <div className="flex justify-end gap-5">
               <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
-              <button type="button" className="rounded-full bg-(--color-sage) text-(--color-on-accent) px-5 py-2" onClick={() => save(draft)}>
+              <button type="button" className="rounded-full bg-(--color-action) text-(--color-on-accent) px-5 py-2" onClick={() => save(draft)}>
                 {busy ? "Saving…" : "Save"}
               </button>
             </div>

@@ -148,7 +148,7 @@ function SaveButton({
       onClick={onClick}
       disabled={disabled || busy}
       className="px-4 py-2 rounded-lg font-semibold text-sm disabled:opacity-40 transition-colors"
-      style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+      style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
     >
       {busy ? "Saving…" : label}
     </button>

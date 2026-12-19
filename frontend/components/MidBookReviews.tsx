@@ -144,7 +144,7 @@ export function MidBookReviews({ slot, kind, bare = false }: {
           <button
             onClick={handleAdd} disabled={saving}
             className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-opacity"
-            style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+            style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
           >
             {saving ? "Saving…" : "Log checkpoint"}
           </button>

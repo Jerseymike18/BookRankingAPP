@@ -334,7 +334,7 @@ function RecExpandedPanel({
                 onClick={handleSaveMeta}
                 disabled={saving}
                 className="text-xs px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40 transition-colors"
-                style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
               >
                 {saving ? "Saving…" : "Save changes"}
               </button>

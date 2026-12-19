@@ -310,7 +310,7 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
           onClick={handleSave}
           disabled={saving || loadingScores}
           className="px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
-          style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
         >
           {saving ? "Saving…" : "Save changes"}
         </button>

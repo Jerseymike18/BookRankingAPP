@@ -79,7 +79,7 @@ export function SageButton({
       className={`${variant === "primary" ? "" : "btn-quiet "}px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40 transition-colors`}
       style={
         variant === "primary"
-          ? { background: "var(--color-sage)", color: "var(--color-on-accent)" }
+          ? { background: "var(--color-action)", color: "var(--color-on-accent)" }
           : { color: "var(--color-muted)" }
       }
     >

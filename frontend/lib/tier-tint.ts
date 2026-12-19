@@ -109,7 +109,7 @@ export function tierNoticeStyle(s: TierStandingLike): CSSProperties {
  *  there's no tier yet. */
 export function tierButtonStyle(s: TierStandingLike | TierPos): CSSProperties {
   const cls = s?.tier ? tierSpineClass(s.tier) : undefined;
-  if (!cls) return { background: "var(--color-sage)", color: "var(--color-on-accent)" };
+  if (!cls) return { background: "var(--color-action)", color: "var(--color-on-accent)" };
   return {
     background: `var(--circle-hi-${cls})`,
     color: "var(--color-on-accent)",

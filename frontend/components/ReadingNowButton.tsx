@@ -115,7 +115,7 @@ export default function ReadingNowButton({
           onClick={() => run(true)}
           disabled={busy}
           className={forest ? "featured-btn is-primary disabled:opacity-40" : `${BTN} font-semibold disabled:opacity-40`}
-          style={forest ? undefined : { background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+          style={forest ? undefined : { background: "var(--color-action)", color: "var(--color-on-accent)" }}
         >
           {busy ? "Starting…" : "Start reading"}
         </button>

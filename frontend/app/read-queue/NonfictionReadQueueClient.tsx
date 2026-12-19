@@ -162,7 +162,7 @@ function RecExpandedPanel({ rec, moodScore, onDelete }: { rec: NonfictionRecomme
               <button
                 onClick={handleRepredict}
                 className="text-xs px-3 py-1.5 rounded-lg font-semibold"
-                style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
               >
                 Yes, re-predict
               </button>

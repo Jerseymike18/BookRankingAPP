@@ -66,7 +66,7 @@ export default function NotesEditor({ kind, title }: { kind: BookKind; title: st
               onClick={save}
               disabled={state === "saving"}
               className="px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-50"
-              style={{ background: "var(--color-sage)", color: "var(--color-on-accent)" }}
+              style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
             >
               {state === "saving" ? "Saving…" : "Save note"}
             </button>
