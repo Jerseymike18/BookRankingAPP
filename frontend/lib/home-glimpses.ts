@@ -30,7 +30,7 @@ export type YearCount = { year: number; books: number; prevBooks: number };
 export type Glimpses = {
   top: CombinedRankRow[];
   year: YearCount | null;
-  bet: BestBet | null;
+  picks: BestBet[];
   topSeries: TopSeries | null;
   accuracy: Accuracy | null;
   continueRows: ContinueRow[];
@@ -81,15 +81,41 @@ export function latestYear(stats: CombinedStatsResponse): YearCount | null {
   return { year: cur.year, books: cur.books, prevBooks: prev?.books ?? 0 };
 }
 
-/** The highest-predicted book on To-Read (its served WA), skipping titles in
- *  `skip` (titlesToSkip). Ties go to the better predicted rank. */
-export function bestBet(recs: Recommendation[], skip: Set<string>): BestBet | null {
-  let best: Recommendation | null = null;
+/** Shortlist existing fiction predictions. Choose the earliest available
+ * volume before comparing scores, then prefer variety across authors. */
+export function readingPicks(recs: Recommendation[], skip: Set<string>, active: Set<string>): BestBet[] {
+  const candidates: Recommendation[] = [];
+  const series = new Map<string, Recommendation>();
+  const byScore = (a: Recommendation, b: Recommendation) =>
+    b.wa - a.wa || a.predicted_rank - b.predicted_rank || a.title.localeCompare(b.title);
   for (const r of recs) {
     if (skip.has(normTitle(r.title)) || !Number.isFinite(r.wa)) continue;
-    if (!best || r.wa > best.wa || (r.wa === best.wa && r.predicted_rank < best.predicted_rank)) best = r;
+    if (!inSeries(r.series)) {
+      candidates.push(r);
+      continue;
+    }
+    if (active.has(r.series)) continue;
+    const prev = series.get(r.series);
+    const n = r.series_number ?? Infinity;
+    const prior = prev?.series_number ?? Infinity;
+    if (!prev || n < prior || (n === prior && byScore(r, prev) < 0)) series.set(r.series, r);
   }
-  return best && { title: best.title, author: best.author, wa: best.wa };
+  candidates.push(...series.values());
+  const authors = new Set<string>();
+  const titles = new Set<string>();
+  const picks: BestBet[] = [];
+  const repeats: BestBet[] = [];
+  for (const { title, author, wa } of candidates.sort(byScore)) {
+    const key = normTitle(title) || title;
+    if (titles.has(key)) continue;
+    titles.add(key);
+    const name = author.trim().toLowerCase();
+    if (authors.has(name)) repeats.push({ title, author, wa });
+    else picks.push({ title, author, wa });
+    authors.add(name);
+    if (picks.length === 3) break;
+  }
+  return picks.concat(repeats).slice(0, 3);
 }
 
 /** The series ranked first on the Series page (its adjusted score). */

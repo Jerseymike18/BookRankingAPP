@@ -11,8 +11,8 @@ export const cardsByPage = {
     "nonfiction-next": "Nonfiction · reading next",
     "nonfiction-best": "Nonfiction · best of the year",
     "top": "Your top three",
+    "bet": "Picked for you · Fiction",
     "year": "Books this year",
-    "bet": "Best bet to read",
     "series": "Top series",
     "accuracy": "Prediction accuracy",
     "continue": "Continue a series"
@@ -185,7 +185,7 @@ export const cardSections: Partial<Record<CardPage, CardId[][]>> = {
   "/": [
     ["fiction-now", "fiction-last", "fiction-next", "fiction-best"],
     ["nonfiction-now", "nonfiction-last", "nonfiction-next", "nonfiction-best"],
-    ["top", "year", "bet", "series", "accuracy", "continue"],
+    ["top", "bet", "year", "series", "accuracy", "continue"],
   ],
   "/stats": [
     ["books", "words", "avg", "authors"],

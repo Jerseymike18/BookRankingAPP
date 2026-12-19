@@ -3041,6 +3041,6 @@ select:not([multiple]):not([size]) {
 /* Column spans belong to the outer grid item when it has a dismiss control. */
 .grid > .optional-card > :is(.col-span-2, .sm\:col-span-2) { grid-column: 1; }
 
-.home-glimpses > :is([data-card="top"], [data-card="continue"]),
+.home-glimpses > :is([data-card="top"], [data-card="bet"], [data-card="continue"]),
 .home-glimpses > a:has(ol, ul),
 .reading-shelf .custom-shelf > .optional-card:has(> .featured-card) { grid-column: 1 / -1; }

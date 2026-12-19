@@ -14,12 +14,12 @@ const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card
 /**
  * "Across your ledger" — one real figure from each part of the site, each card
  * opening its page: the top three (Rankings), the latest year's count (Stats),
- * the best bet (To-Read), the top series (Series), the average prediction miss
+ * personal picks (To-Read), the top series (Series), the average prediction miss
  * (Track Record) and series to continue (To-Read). Shared StatTiles and covers,
  * so nothing here is a new style. The section hides itself when every card is
  * empty or hidden (.glance-slots).
  */
-export default function GlimpseCards({ top, year, bet, topSeries, accuracy, continueRows }: Glimpses) {
+export default function GlimpseCards({ top, year, picks, topSeries, accuracy, continueRows }: Glimpses) {
   const fmt = useFmtScore();
   const delta = year && countDelta(year.books, year.prevBooks, year.year - 1);
   return (
@@ -55,17 +55,30 @@ export default function GlimpseCards({ top, year, bet, topSeries, accuracy, cont
             )}
           </OptionalCard>
 
+          <OptionalCard id="bet">
+            {picks.length > 0 && (
+              <Link href="/read-queue?type=fiction" className="block rounded-2xl p-4 no-underline" style={card}>
+                <CardHead label="Picked for you · Fiction" />
+                <p className="mt-1 text-xs text-(--color-muted)">From your To-Read list, with predicted scores</p>
+                <ul className="mt-3 flex flex-col gap-3">
+                  {picks.map(({ title, author, wa }) => (
+                    <li key={title} className="flex items-center gap-3 min-w-0">
+                      <BookCover title={title} author={author} className="w-7 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold wrap-anywhere">{title}</span>
+                        <span className="block text-xs truncate text-(--color-muted)">{author}</span>
+                      </span>
+                      <span className="font-display font-bold tabular-nums text-(--color-gold-ink)">{fmt(wa)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Link>
+            )}
+          </OptionalCard>
           <OptionalCard id="year">
             {year && (
               <Link href="/stats" className="block min-w-0 no-underline">
                 <StatTile label={`Books in ${year.year}`} value={year.books.toLocaleString()} note={delta?.text ?? "books read"} />
-              </Link>
-            )}
-          </OptionalCard>
-          <OptionalCard id="bet">
-            {bet && (
-              <Link href="/read-queue" className="block min-w-0 no-underline">
-                <StatTile label="Best bet to read" value={fmt(bet.wa)} note={<span className="block truncate">{bet.title}</span>} />
               </Link>
             )}
           </OptionalCard>

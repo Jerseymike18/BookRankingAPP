@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accuracyOf, bestBet, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
+  accuracyOf, readingPicks, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse, Recommendation, SeriesEntry, TrackRecord } from "@/lib/types";
 
@@ -19,8 +19,23 @@ describe("home glimpses", () => {
 
   it("picks the best bet by predicted WA, ties to the better rank", () => {
     const skip = titlesToSkip([], { reading_next: slot("Top") } as unknown as ReadingStatusResponse);
-    expect(bestBet([rec("Top", 9.5), rec("B", 8.9, undefined, null, 4), rec("C", 8.9, undefined, null, 2), rec("D", 7)], skip)?.title).toBe("C");
-    expect(bestBet([], skip)).toBe(null);
+    expect(readingPicks([rec("Top", 9.5), rec("B", 8.9, undefined, null, 4), rec("C", 8.9, undefined, null, 2), rec("D", 7)], skip, new Set())[0]?.title).toBe("C");
+    expect(readingPicks([], skip, new Set())).toEqual([]);
+  });
+
+  it("keeps earlier volumes, skips active series and favors different authors", () => {
+    const rows = [
+      rec("Later", 10, "Saga", 2), rec("First", 9, "Saga", 1),
+      rec("In progress", 10, "Ongoing", 2), rec("Repeat", 8),
+      { ...rec("Fresh", 7), author: "B" }, rec("Missing", NaN),
+    ];
+    expect(readingPicks(rows, new Set(), new Set(["Ongoing"])).map(p => p.title))
+      .toEqual(["First", "Fresh", "Repeat"]);
+  });
+
+  it("deduplicates normalized titles and limits the shortlist to three", () => {
+    const rows = [rec("The Moon", 9), rec("Moon!", 8), rec("Sun", 7), rec("Stars", 6), rec("Sky", 5)];
+    expect(readingPicks(rows, new Set(), new Set()).map(p => p.title)).toEqual(["The Moon", "Sun", "Stars"]);
   });
 
   it("finds the next book of each started series, newest series first", () => {
