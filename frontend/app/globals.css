@@ -81,10 +81,11 @@
   --color-forest:   #153F35;
   --color-gold:     #B38B47;
   --color-gold-ink: #8A6A2F;
-  /* The podium's place numbers are medals (owner, 2026-12-19): #1 gold-ink,
-     #2 silver, #3 bronze — on the podium only. Silver is a cool grey, lighter
-     than --color-muted so it reads as metal (3.7:1 on the surface, for the
-     large numerals); bronze is the C spine's own bronze (4.9:1). */
+  /* Top-three place numbers are medals (owner, 2026-12-19): #1 gold-ink,
+     #2 silver, #3 bronze — on the podium and the home screen's "Your top
+     three" card only. Silver is a cool grey, lighter than --color-muted so it
+     reads as metal: 3.7:1 on the surface, so LARGE numerals only (bold 20px
+     or more); bronze is the C spine's own bronze (4.9:1). */
   --color-silver-ink: #7E858D;
   --color-bronze-ink: var(--color-spine-c);
   /* Text and accents on a forest fill (the featured reading card, the desktop

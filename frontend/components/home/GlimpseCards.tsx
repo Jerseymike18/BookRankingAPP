@@ -10,6 +10,8 @@ import { countDelta } from "@/lib/year-glance";
 import type { Glimpses } from "@/lib/home-glimpses";
 
 const card = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)", color: "var(--color-ink)" } as const;
+/** The top three's place numbers wear the podium's medal colours. */
+const MEDAL = ["var(--color-gold-ink)", "var(--color-silver-ink)", "var(--color-bronze-ink)"];
 
 /**
  * "Across your ledger" — one real figure from each part of the site, each card
@@ -33,8 +35,8 @@ export default function GlimpseCards({ top, year, bet, topSeries, accuracy, cont
             <ol className="mt-2 flex flex-col gap-2">
               {top.map((b, i) => (
                 <li key={`${b.type}:${b.title}`} className="flex items-center gap-3 min-w-0">
-                  <span className="w-4 shrink-0 text-center font-display font-bold tabular-nums"
-                    style={{ color: i === 0 ? "var(--color-gold-ink)" : "var(--color-muted)" }}>
+                  <span className="w-4 shrink-0 text-center text-xl leading-none font-display font-bold tabular-nums"
+                    style={{ color: MEDAL[i] ?? "var(--color-muted)" }}>
                     {b.rank}
                   </span>
                   <BookCover title={b.title} author={b.author} className="w-7 shrink-0" />
