@@ -59,6 +59,9 @@
   --shadow-cover: 0 0 0 1px rgba(26, 23, 20, 0.06), 0 1px 3px rgba(26, 23, 20, 0.12);
   --backdrop:     rgba(26, 23, 20, 0.4);
   --shadow-sheet: 0 -8px 30px rgba(26, 23, 20, 0.15);
+  /* Light text on a tier spine, and the score pill laid over Tier List covers. */
+  --shadow-on-accent: 0 1px 2px #0004;
+  --color-cover-scrim: #17221fd9;
 }
 
 /* ── Status + elevation tokens, and the dark theme ─────────────────────────
@@ -158,6 +161,10 @@
   --color-muted:       #B1BEB5;
   --color-faint:       #9AAFA4;
   --color-rule:        #384D43;
+  /* Dark charts: guides, bar tracks and control edges a step above --color-rule. */
+  --color-chart-rule:   #486154;
+  --color-chart-track:  #354E42;
+  --color-chart-border: #598070;
 
   /* Mint for text, focus and plotted data. Deep emerald under white labels. */
   --color-sage:        #65C99A;
@@ -2838,7 +2845,7 @@ select:not([multiple]):not([size]) {
 .tier-marker {
   position: sticky; top: 5rem; z-index: 1; flex: 0 0 48px;
   flex-direction: column; align-items: center; padding: .625rem 0 .25rem;
-  color: var(--color-on-accent); text-shadow: 0 1px 2px #0004;
+  color: var(--color-on-accent); text-shadow: var(--shadow-on-accent);
   font-size: .75rem; font-variant-numeric: tabular-nums; border-radius: .75rem;
 }
 .tier-marker strong { font: bold 1.5rem/1.1 var(--font-display); }
@@ -2875,7 +2882,7 @@ select:not([multiple]):not([size]) {
 
 .tier-caption { display: block; padding: .5rem .25rem; font: 600 .9rem/1.25 var(--font-display); overflow-wrap: anywhere; }
 .tier-caption small { display: block; margin-top: .2rem; color: var(--color-muted); font: 400 .75rem/1.35 var(--font-body); }
-.tier-caption + .tier-wall-score { inset: .25rem .25rem auto auto; padding: .2rem .4rem; background: #17221fd9; border-radius: 2rem; }
+.tier-caption + .tier-wall-score { inset: .25rem .25rem auto auto; padding: .2rem .4rem; background: var(--color-cover-scrim); border-radius: 2rem; }
 @media (min-width: 768px) {
   .is-featured .tier-books:not(.by-title) { grid-template-columns: repeat(auto-fill,minmax(18rem,1fr)); }
   .is-featured .tier-books:not(.by-title) .tier-wall-item { display: flex; align-items: center; gap: .75rem; }
@@ -2962,13 +2969,13 @@ select:not([multiple]):not([size]) {
 
 /* Keep chart guides distinguishable without competing with the marks. */
 :root[data-theme="dark"] .chart-viewport {
-  --color-rule: #486154;
+  --color-rule: var(--color-chart-rule);
   --color-faint: var(--color-muted);
 }
 :root[data-theme="dark"] .chart-viewport line[stroke="var(--color-rule)"] { opacity: 1; }
-:root[data-theme="dark"] :is(.chart-track,.year-bars-track,.comparison-bar > span) { background: #354E42; }
+:root[data-theme="dark"] :is(.chart-track,.year-bars-track,.comparison-bar > span) { background: var(--color-chart-track); }
 :root[data-theme="dark"] :is(.chart-controls button,.chart-picker,.chart-controls select) {
-  border-color: #598070;
+  border-color: var(--color-chart-border);
 }
 :root[data-theme="dark"] .chart-viewport [data-inspected] { stroke: var(--color-on-forest); stroke-width: 2.5px; }
 :root[data-theme="dark"] :is(.chart-readout,.chart-note) { color: var(--color-muted); }

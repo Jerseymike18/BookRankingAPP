@@ -73,7 +73,7 @@ export const cardsByPage = {
     "trajectory": "Trajectory",
     "unfinished": "Unfinished",
     "evidence": "Evidence",
-    "length": "Length bonus",
+    "length": "Why there is no length bonus",
     "deviations": "Why deviations",
     "table": "Every series, term by term",
     "raw": "Reading the raw deviations"
