@@ -1,7 +1,6 @@
 "use client";
 
 import BookCover from "@/components/BookCover";
-import { CoverTintWash } from "@/lib/cover-tint";
 
 export type PodiumEntry = {
   key: string;
@@ -30,7 +29,9 @@ export function Podium({ entries, caption }: {
 }) {
   if (entries.length < 3) return null;
   const order = [entries[1], entries[0], entries[2]];
-  const places = [2, 1, 3];
+  const places = [2, 1, 3] as const;
+  // The #1 is raised; all three place numbers wear medal colours.
+  const placeClass = { 1: " is-first", 2: " is-second", 3: " is-third" };
   return (
     <>
     {caption && <p className="podium-caption">{caption}</p>}
@@ -41,10 +42,9 @@ export function Podium({ entries, caption }: {
           type="button"
           role="listitem"
           onClick={e.onSelect}
-          className={`podium-place${places[i] === 1 ? " is-first" : ""}`}
+          className={`podium-place${placeClass[places[i]]}`}
           aria-label={`#${places[i]} ${e.title} by ${e.author}, ${e.score}`}
         >
-          <CoverTintWash image title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} under fade="down" />
           <span className="podium-cover">
             <BookCover title={e.cover?.title ?? e.title} author={e.cover?.author ?? e.author} className="w-full" />
             <span className="wa-badge podium-badge" style={{ background: e.fill }}>{e.score}</span>

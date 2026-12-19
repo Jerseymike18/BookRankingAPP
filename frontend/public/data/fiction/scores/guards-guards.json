@@ -2,17 +2,17 @@
   "author": "Terry Pratchett",
   "components": {
     "Aesthetics": {
-      "Narration": 9.6,
+      "Narration": 9.8,
       "Prose": 8.9
     },
     "Character": {
-      "Depth": 8.1,
+      "Depth": 8.5,
       "Emotional Impact": 8.6,
       "Motivations": 8.8
     },
     "Story": {
-      "Action": 7.7,
-      "Ending": 7.2,
+      "Action": 8.2,
+      "Ending": 7.7,
       "Entertainment": 9.4,
       "Plot": 8.9
     },
@@ -28,5 +28,5 @@
   },
   "genre": "Literary Fantasy",
   "title": "Guards! Guards!",
-  "wa": 8.5328
+  "wa": 8.6618
 }

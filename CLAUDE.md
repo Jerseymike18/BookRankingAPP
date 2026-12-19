@@ -83,13 +83,15 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    up"): parchment ground, ivory surfaces, emerald actions (still named `--color-sage`),
    `--color-forest` for navigation and emphasis, and `--color-gold` / `--color-gold-ink`
    for exceptional things only (S+, the #1, personal records). Change it only on
-   explicit request.
+   explicit request. The top-3 podium's place numbers are medals (owner, 2026-12-19):
+   `--color-gold-ink`, `--color-silver-ink`, `--color-bronze-ink` (the C spine's
+   bronze) — on the podium and the home screen's "Your top three" card only,
+   always as large numerals (silver is 3:1-class).
    The one sanctioned colour from outside the palette is the **cover tint**
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` washes every book card with the
-   book's own cover colour (`CoverTintWash`), fading across the row; the top-3
-   podium alone shows a faded IMAGE of the cover instead (`image`, `.cover-art-wash`,
-   owner 2026-12-14 — on wide rows an image is a cropped or smeared slice) (library, series, To-Read, Predict, Year in Review and
-   Delta Log rows, Timeline year cards by their best book, search results, the reading side cards atop the home screen — not the forest featured card nor the gold best-of-year card — and the top-3 podium — owner 2026-12-14)
+   book's own cover colour (`CoverTintWash`), fading across the row (library, series, To-Read, Predict, Year in Review and
+   Delta Log rows, Timeline year cards by their best book, search results, the reading side cards atop the home screen — not the forest featured card nor the gold best-of-year card; the top-3
+   podium has no cover backdrop at all — owner 2026-12-19, replacing the faded cover image of 2026-12-14)
    plus the detail sheet, at the `--tint-*`
    strengths in `globals.css`. Don't spread it to new surfaces without asking.
    The **genre bands** in the Stats year chart (owner, 2026-12-13) reuse palette hues

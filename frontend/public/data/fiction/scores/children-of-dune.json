@@ -1,0 +1,32 @@
+{
+  "author": "Frank Herbert",
+  "components": {
+    "Aesthetics": {
+      "Narration": 7.2,
+      "Prose": 8.7
+    },
+    "Character": {
+      "Depth": 8.8,
+      "Emotional Impact": 7.1,
+      "Motivations": 9.8
+    },
+    "Story": {
+      "Action": 5.5,
+      "Ending": 7.4,
+      "Entertainment": 7.9,
+      "Plot": 8.9
+    },
+    "Theme": {
+      "Insights": 9.1,
+      "Thought-Provokingness": 9.5
+    },
+    "Worldbuilding": {
+      "Depth2": 9.3,
+      "Integration": 9.4,
+      "Originality": 9.7
+    }
+  },
+  "genre": "Science Fiction (Soft)",
+  "title": "Children of Dune",
+  "wa": 8.531
+}

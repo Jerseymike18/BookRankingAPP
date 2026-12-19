@@ -15,7 +15,7 @@
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.0682,
+    "slope_wa_per_dex": 1.0663,
     "source": "fitted"
   },
   "genre_category_weights": {
@@ -560,7 +560,7 @@
     "blend_weight": 1.0,
     "min_own_fit": 15,
     "model_source": "own",
-    "n_rated_books": 157
+    "n_rated_books": 158
   },
   "models": {
     "discover": "claude-sonnet-4-6",
@@ -573,8 +573,8 @@
       "Aesthetics",
       "Theme"
     ],
-    "r2": 0.9747,
-    "resid_sd": 0.1847
+    "r2": 0.9749,
+    "resid_sd": 0.1841
   },
   "schema": {
     "categories": [
