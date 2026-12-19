@@ -3,19 +3,19 @@
     "applied_when": "no same-author analog (same-author count = 0)",
     "author_prior": false,
     "carried_by": "components",
-    "center_words": 160695,
+    "center_words": 159902,
     "feature": "log10(word count), centered",
     "fit": "OLS on the reader's leave-one-out (actual − corrected) residuals",
     "fitted": true,
     "genre_prior": false,
     "genre_prior_source": "off",
     "min_books_to_fit": 25,
-    "n_books_fit": 153,
+    "n_books_fit": 154,
     "range_words": [
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.071,
+    "slope_wa_per_dex": 1.0682,
     "source": "fitted"
   },
   "genre_category_weights": {
@@ -560,7 +560,7 @@
     "blend_weight": 1.0,
     "min_own_fit": 15,
     "model_source": "own",
-    "n_rated_books": 156
+    "n_rated_books": 157
   },
   "models": {
     "discover": "claude-sonnet-4-6",
@@ -573,8 +573,8 @@
       "Aesthetics",
       "Theme"
     ],
-    "r2": 0.9743,
-    "resid_sd": 0.1863
+    "r2": 0.9747,
+    "resid_sd": 0.1847
   },
   "schema": {
     "categories": [

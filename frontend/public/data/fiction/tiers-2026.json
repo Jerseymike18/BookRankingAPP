@@ -115,6 +115,44 @@
       "year_read": 2026
     },
     {
+      "author": "Dan Simmons",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.4,
+          "Prose": 9.1
+        },
+        "Character": {
+          "Depth": 9.7,
+          "Emotional Impact": 9.4,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 8.5,
+          "Entertainment": 9.2,
+          "Plot": 9.6
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 9.6
+        },
+        "Worldbuilding": {
+          "Depth2": 9.4,
+          "Integration": 9.1,
+          "Originality": 9.2
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 4,
+      "series": "Hyperion Cantos",
+      "series_number": 1,
+      "tier": "S",
+      "title": "Hyperion",
+      "wa": 9.1394,
+      "words": 235000,
+      "year_read": 2026
+    },
+    {
       "author": "Steven Erikson",
       "components": {
         "Aesthetics": {
@@ -143,7 +181,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 4,
+      "rank": 5,
       "series": "Malazan: Book of the Fallen",
       "series_number": 3,
       "tier": "S",
@@ -153,41 +191,41 @@
       "year_read": 2026
     },
     {
-      "author": "Terry Pratchett",
+      "author": "Frank Herbert",
       "components": {
         "Aesthetics": {
-          "Narration": 9.6,
-          "Prose": 8.9
+          "Narration": 9.1,
+          "Prose": 8.4
         },
         "Character": {
-          "Depth": 9.3,
-          "Emotional Impact": 8.5,
-          "Motivations": 9.8
+          "Depth": 9.4,
+          "Emotional Impact": 8.6,
+          "Motivations": 9.7
         },
         "Story": {
-          "Action": 8.5,
+          "Action": 7.2,
           "Ending": 8.8,
-          "Entertainment": 9.3,
+          "Entertainment": 9.1,
           "Plot": 9.4
         },
         "Theme": {
-          "Insights": 9.0,
-          "Thought-Provokingness": 9.5
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.1
         },
         "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 8.9,
-          "Originality": 8.2
+          "Depth2": 9.4,
+          "Integration": 9.0,
+          "Originality": 9.6
         }
       },
-      "genre": "Literary Fantasy",
-      "rank": 5,
-      "series": "Discworld: City Watch",
-      "series_number": 6,
+      "genre": "Science Fiction (Soft)",
+      "rank": 6,
+      "series": "Dune",
+      "series_number": 1,
       "tier": "S",
-      "title": "Night Watch",
-      "wa": 9.1101,
-      "words": 110000,
+      "title": "Dune",
+      "wa": 9.0476,
+      "words": 188000,
       "year_read": 2026
     },
     {
@@ -219,7 +257,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 6,
+      "rank": 7,
       "series": "A Song of Ice and Fire",
       "series_number": 3,
       "tier": "S",
@@ -229,41 +267,41 @@
       "year_read": 2026
     },
     {
-      "author": "Dan Simmons",
+      "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
-          "Narration": 9.4,
-          "Prose": 9.1
+          "Narration": 9.6,
+          "Prose": 8.9
         },
         "Character": {
-          "Depth": 9.5,
-          "Emotional Impact": 9.4,
-          "Motivations": 8.8
+          "Depth": 9.3,
+          "Emotional Impact": 8.5,
+          "Motivations": 9.8
         },
         "Story": {
-          "Action": 7.2,
-          "Ending": 8.5,
-          "Entertainment": 9.2,
-          "Plot": 9.0
+          "Action": 8.3,
+          "Ending": 8.8,
+          "Entertainment": 9.3,
+          "Plot": 9.1
         },
         "Theme": {
           "Insights": 8.8,
-          "Thought-Provokingness": 9.6
+          "Thought-Provokingness": 9.5
         },
         "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 9.1,
-          "Originality": 9.2
+          "Depth2": 8.5,
+          "Integration": 8.9,
+          "Originality": 8.2
         }
       },
-      "genre": "Science Fiction (Soft)",
-      "rank": 7,
-      "series": "Hyperion Cantos",
-      "series_number": 1,
+      "genre": "Literary Fantasy",
+      "rank": 8,
+      "series": "Discworld: City Watch",
+      "series_number": 6,
       "tier": "S",
-      "title": "Hyperion",
-      "wa": 9.0449,
-      "words": 235000,
+      "title": "Night Watch",
+      "wa": 9.0401,
+      "words": 110000,
       "year_read": 2026
     },
     {
@@ -295,51 +333,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 8,
+      "rank": 9,
       "series": "Malazan: Book of the Fallen",
       "series_number": 6,
       "tier": "S",
       "title": "The Bonehunters",
       "wa": 9.0145,
       "words": 355000,
-      "year_read": 2026
-    },
-    {
-      "author": "Frank Herbert",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.1,
-          "Prose": 8.4
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.6,
-          "Motivations": 9.7
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 8.6,
-          "Entertainment": 8.9,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 9.3,
-          "Thought-Provokingness": 9.1
-        },
-        "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 9.0,
-          "Originality": 9.6
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 9,
-      "series": "Dune",
-      "series_number": 1,
-      "tier": "S",
-      "title": "Dune",
-      "wa": 9.0116,
-      "words": 188000,
       "year_read": 2026
     },
     {
@@ -358,7 +358,7 @@
           "Action": 8.9,
           "Ending": 9.0,
           "Entertainment": 8.7,
-          "Plot": 8.8
+          "Plot": 9.4
         },
         "Theme": {
           "Insights": 9.0,
@@ -376,7 +376,7 @@
       "series_number": 5,
       "tier": "A",
       "title": "Midnight Tides",
-      "wa": 8.8858,
+      "wa": 8.9698,
       "words": 267000,
       "year_read": 2026
     },
@@ -700,7 +700,7 @@
           "Action": 8.2,
           "Ending": 8.6,
           "Entertainment": 9.2,
-          "Plot": 9.1
+          "Plot": 9.2
         },
         "Theme": {
           "Insights": 8.7,
@@ -718,7 +718,7 @@
       "series_number": 2,
       "tier": "A",
       "title": "Men at Arms",
-      "wa": 8.5933,
+      "wa": 8.6053,
       "words": 105000,
       "year_read": 2026
     },
@@ -1977,6 +1977,44 @@
       "year_read": 2026
     },
     {
+      "author": "Frank Herbert",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.7,
+          "Prose": 7.5
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 8.6,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 4.9,
+          "Ending": 7.9,
+          "Entertainment": 7.8,
+          "Plot": 6.8
+        },
+        "Theme": {
+          "Insights": 8.0,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 6.8,
+          "Integration": 5.7,
+          "Originality": 7.1
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 53,
+      "series": "Dune",
+      "series_number": 2,
+      "tier": "C",
+      "title": "Dune: Messiah",
+      "wa": 7.6171,
+      "words": 75000,
+      "year_read": 2026
+    },
+    {
       "author": "Scott Lynch",
       "components": {
         "Aesthetics": {
@@ -2005,7 +2043,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 53,
+      "rank": 54,
       "series": "Gentleman Bastards",
       "series_number": 1,
       "tier": "C",
@@ -2043,7 +2081,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 54,
+      "rank": 55,
       "series": "Dungeon Crawler Carl",
       "series_number": 8,
       "tier": "C",
@@ -2081,7 +2119,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 55,
+      "rank": 56,
       "series": "The Chronicles of the Black Company",
       "series_number": 1,
       "tier": "C",
@@ -2119,7 +2157,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 56,
+      "rank": 57,
       "series": "The Kingkiller Chronicle",
       "series_number": 1,
       "tier": "C",
@@ -2157,7 +2195,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 57,
+      "rank": 58,
       "series": "Dungeon Crawler Carl",
       "series_number": 6,
       "tier": "C",
@@ -2195,7 +2233,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 58,
+      "rank": 59,
       "series": "Hyperion Cantos",
       "series_number": 3,
       "tier": "C",
@@ -2233,7 +2271,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 59,
+      "rank": 60,
       "series": "The Hitchhiker's Guide to the Galaxy",
       "series_number": 1,
       "tier": "C",
@@ -2271,7 +2309,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 60,
+      "rank": 61,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
@@ -2309,7 +2347,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 61,
+      "rank": 62,
       "series": "Dungeon Crawler Carl",
       "series_number": 3,
       "tier": "C",
@@ -2347,7 +2385,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 62,
+      "rank": 63,
       "series": "Ender's Shadow",
       "series_number": 4,
       "tier": "C",
@@ -2385,7 +2423,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 63,
+      "rank": 64,
       "series": "Dungeon Crawler Carl",
       "series_number": 4,
       "tier": "C",
@@ -2423,7 +2461,7 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 64,
+      "rank": 65,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
@@ -2461,7 +2499,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 65,
+      "rank": 66,
       "series": "Dungeon Crawler Carl",
       "series_number": 2,
       "tier": "D",
@@ -2499,7 +2537,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 66,
+      "rank": 67,
       "series": "The Broken Earth",
       "series_number": 1,
       "tier": "D",
@@ -2537,7 +2575,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 67,
+      "rank": 68,
       "series": "Gentleman Bastards",
       "series_number": 2,
       "tier": "D",
@@ -2575,7 +2613,7 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 68,
+      "rank": 69,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -2613,7 +2651,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 69,
+      "rank": 70,
       "series": "The Burning",
       "series_number": 2,
       "tier": "D",
@@ -2651,7 +2689,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 70,
+      "rank": 71,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -2689,7 +2727,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 71,
+      "rank": 72,
       "series": "The Burning",
       "series_number": 1,
       "tier": "D",
@@ -2727,7 +2765,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 72,
+      "rank": 73,
       "series": "The Broken Earth",
       "series_number": 3,
       "tier": "D",
@@ -2765,7 +2803,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 73,
+      "rank": 74,
       "series": "Dungeon Crawler Carl",
       "series_number": 1,
       "tier": "D",
@@ -2803,7 +2841,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 74,
+      "rank": 75,
       "series": "Gentleman Bastards",
       "series_number": 3,
       "tier": "D",
@@ -2841,7 +2879,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 75,
+      "rank": 76,
       "series": "Ender's Shadow",
       "series_number": 3,
       "tier": "D",
@@ -2879,7 +2917,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 76,
+      "rank": 77,
       "series": "Ender's Shadow",
       "series_number": 2,
       "tier": "D",
@@ -2917,7 +2955,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 77,
+      "rank": 78,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 3,
       "tier": "F",
@@ -2955,7 +2993,7 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 78,
+      "rank": 79,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -2993,7 +3031,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 79,
+      "rank": 80,
       "series": "The Broken Earth",
       "series_number": 2,
       "tier": "F",
@@ -3031,7 +3069,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 80,
+      "rank": 81,
       "series": "Ready Player One",
       "series_number": 1,
       "tier": "F",
@@ -3069,7 +3107,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 81,
+      "rank": 82,
       "series": "Ready Player One",
       "series_number": 2,
       "tier": "F",
@@ -3107,7 +3145,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 82,
+      "rank": 83,
       "series": "Ender's Shadow",
       "series_number": 6,
       "tier": "F",
@@ -3127,7 +3165,7 @@
   "tier_counts": {
     "A": 12,
     "B": 25,
-    "C": 18,
+    "C": 19,
     "D": 12,
     "F": 6,
     "S": 7,

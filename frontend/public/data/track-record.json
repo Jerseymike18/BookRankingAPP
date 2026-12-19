@@ -175,8 +175,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.7516,
-      "actual_wa": 8.855,
+      "abs_error": 0.7854,
+      "actual_wa": 8.8887,
       "author": "Pierce Brown",
       "genre": "Science Fiction (Soft)",
       "pool_size": 13,
@@ -184,7 +184,7 @@
       "predicted_wa": 8.1034,
       "series": "Red Rising",
       "series_number": 5,
-      "signed_error": -0.7516,
+      "signed_error": -0.7854,
       "title": "Dark Age",
       "year_read": 2025
     },
@@ -539,8 +539,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.3688,
-      "actual_wa": 8.9872,
+      "abs_error": 0.5171,
+      "actual_wa": 9.1355,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 39,
@@ -548,7 +548,7 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 1,
-      "signed_error": -0.3688,
+      "signed_error": -0.5171,
       "title": "Ender's Game",
       "year_read": 2025
     },
@@ -1141,8 +1141,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.0113,
-      "actual_wa": 8.8858,
+      "abs_error": 0.0727,
+      "actual_wa": 8.9698,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 82,
@@ -1150,7 +1150,7 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 5,
-      "signed_error": 0.0113,
+      "signed_error": -0.0727,
       "title": "Midnight Tides",
       "year_read": 2026
     },
@@ -1659,8 +1659,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.47,
-      "actual_wa": 9.0449,
+      "abs_error": 0.5645,
+      "actual_wa": 9.1394,
       "author": "Dan Simmons",
       "genre": "Science Fiction (Hard)",
       "pool_size": 119,
@@ -1668,7 +1668,7 @@
       "predicted_wa": 8.5749,
       "series": "Hyperion Cantos",
       "series_number": 1,
-      "signed_error": -0.47,
+      "signed_error": -0.5645,
       "title": "Hyperion",
       "year_read": 2026
     },
@@ -2009,8 +2009,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.0661,
-      "actual_wa": 8.5933,
+      "abs_error": 0.0781,
+      "actual_wa": 8.6053,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 144,
@@ -2018,7 +2018,7 @@
       "predicted_wa": 8.5272,
       "series": "Discworld: City Watch",
       "series_number": 2,
-      "signed_error": -0.0661,
+      "signed_error": -0.0781,
       "title": "Men at Arms",
       "year_read": 2026
     },
@@ -2065,8 +2065,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.0416,
-      "actual_wa": 9.1101,
+      "abs_error": 0.0284,
+      "actual_wa": 9.0401,
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
       "pool_size": 148,
@@ -2074,7 +2074,7 @@
       "predicted_wa": 9.0686,
       "series": "Discworld: City Watch",
       "series_number": 6,
-      "signed_error": -0.0416,
+      "signed_error": 0.0284,
       "title": "Night Watch",
       "year_read": 2026
     },
@@ -2135,8 +2135,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 1.2468,
-      "actual_wa": 9.0116,
+      "abs_error": 1.2828,
+      "actual_wa": 9.0476,
       "author": "Frank Herbert",
       "genre": "Science Fiction (Soft)",
       "pool_size": 153,
@@ -2144,22 +2144,36 @@
       "predicted_wa": 7.7648,
       "series": "Dune",
       "series_number": 1,
-      "signed_error": -1.2468,
+      "signed_error": -1.2828,
       "title": "Dune",
+      "year_read": 2026
+    },
+    {
+      "abs_error": 0.1725,
+      "actual_wa": 7.6171,
+      "author": "Frank Herbert",
+      "genre": "Science Fiction (Soft)",
+      "pool_size": 154,
+      "position": 154,
+      "predicted_wa": 7.7895,
+      "series": "Dune",
+      "series_number": 2,
+      "signed_error": 0.1725,
+      "title": "Dune: Messiah",
       "year_read": 2026
     }
   ],
   "headline": {
-    "n_books": 153,
-    "naive_wa_mae": 0.8893,
-    "raw_wa_mae": 0.6368,
-    "wa_mae": 0.5192
+    "n_books": 154,
+    "naive_wa_mae": 0.8854,
+    "raw_wa_mae": 0.6357,
+    "wa_mae": 0.5194
   },
   "interval_coverage": {
     "served_conformal": {
       "label": "density-bucketed conformal band (served on Predict / Read-queue)",
-      "measured": 0.8758,
-      "n": 153,
+      "measured": 0.8766,
+      "n": 154,
       "nominal": 0.8
     }
   },
@@ -2172,21 +2186,21 @@
     },
     {
       "genre": "Science Fiction (Hard)",
-      "honest_mae": 0.6887,
+      "honest_mae": 0.7008,
       "n": 20,
-      "raw_mae": 0.6299
+      "raw_mae": 0.6325
     },
     {
       "genre": "Science Fiction (Soft)",
-      "honest_mae": 0.6159,
-      "n": 20,
-      "raw_mae": 0.6506
+      "honest_mae": 0.5981,
+      "n": 21,
+      "raw_mae": 0.6378
     },
     {
       "genre": "Literary Fantasy",
-      "honest_mae": 0.5195,
+      "honest_mae": 0.5194,
       "n": 22,
-      "raw_mae": 0.6175
+      "raw_mae": 0.6148
     },
     {
       "genre": "Classical Epic",
@@ -2196,9 +2210,9 @@
     },
     {
       "genre": "Epic Fantasy",
-      "honest_mae": 0.4804,
+      "honest_mae": 0.4814,
       "n": 61,
-      "raw_mae": 0.6317
+      "raw_mae": 0.633
     },
     {
       "genre": "Science Fantasy",
@@ -3312,6 +3326,13 @@
         "pool_size": 153,
         "position": 153,
         "title": "Dune",
+        "window_n": 12
+      },
+      {
+        "honest_rolling_mae": 0.3496,
+        "pool_size": 154,
+        "position": 154,
+        "title": "Dune: Messiah",
         "window_n": 12
       }
     ],

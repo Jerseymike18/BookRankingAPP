@@ -10,7 +10,8 @@
     "2025-6": [
       {
         "author": "Ben Mezrich",
-        "pages": null,
+        "pages": 272,
+        "reading_days": 1,
         "title": "Bringing Down the House",
         "wa": 7.02
       }
@@ -18,7 +19,8 @@
     "2025-8": [
       {
         "author": "Jonathan Haidt",
-        "pages": null,
+        "pages": 395,
+        "reading_days": 1,
         "title": "The Anxious Generation",
         "wa": 8.49
       }
@@ -26,7 +28,8 @@
     "2026-1": [
       {
         "author": "Niccolò Machiavelli",
-        "pages": null,
+        "pages": 156,
+        "reading_days": 7,
         "title": "The Prince",
         "wa": 8.13
       }
@@ -34,7 +37,8 @@
     "2026-3": [
       {
         "author": "Friedrich Nietzsche",
-        "pages": null,
+        "pages": 72,
+        "reading_days": 1,
         "title": "Twilight of the Idols",
         "wa": 5.24
       }
@@ -42,7 +46,8 @@
     "2026-4": [
       {
         "author": "Sigmund Freud",
-        "pages": null,
+        "pages": 81,
+        "reading_days": 1,
         "title": "Future of an Illusion",
         "wa": 7.56
       }

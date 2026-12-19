@@ -11,13 +11,13 @@
       "Motivations": 9.8
     },
     "Story": {
-      "Action": 8.5,
+      "Action": 8.3,
       "Ending": 8.8,
       "Entertainment": 9.3,
-      "Plot": 9.4
+      "Plot": 9.1
     },
     "Theme": {
-      "Insights": 9.0,
+      "Insights": 8.8,
       "Thought-Provokingness": 9.5
     },
     "Worldbuilding": {
@@ -28,5 +28,5 @@
   },
   "genre": "Literary Fantasy",
   "title": "Night Watch",
-  "wa": 9.1101
+  "wa": 9.0401
 }

@@ -12,17 +12,17 @@
     },
     {
       "author": "Orson Scott Card",
-      "avg_wa": 7.01,
+      "avg_wa": 7.02,
       "books": 11
     },
     {
       "author": "Steven Erikson",
-      "avg_wa": 9.0,
+      "avg_wa": 9.01,
       "books": 10
     },
     {
       "author": "Terry Pratchett",
-      "avg_wa": 8.36,
+      "avg_wa": 8.35,
       "books": 8
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "author": "Dan Simmons",
-      "avg_wa": 8.22,
+      "avg_wa": 8.25,
       "books": 4
     },
     {
@@ -96,6 +96,11 @@
       "books": 2
     },
     {
+      "author": "Frank Herbert",
+      "avg_wa": 8.33,
+      "books": 2
+    },
+    {
       "author": "Fyodor Dostoevsky",
       "avg_wa": 8.27,
       "books": 2
@@ -129,11 +134,6 @@
       "author": "Ernest Cline",
       "avg_wa": 4.21,
       "books": 2
-    },
-    {
-      "author": "Frank Herbert",
-      "avg_wa": 9.01,
-      "books": 1
     },
     {
       "author": "Christopher Buehlman",
@@ -319,10 +319,10 @@
       "genre": "Classical Drama"
     },
     {
-      "avg_total_average": 7.26,
-      "avg_wa": 7.32,
-      "avg_words": 168875.0,
-      "books": 36,
+      "avg_total_average": 7.27,
+      "avg_wa": 7.34,
+      "avg_words": 166338.0,
+      "books": 37,
       "genre": "Science Fiction (Soft)"
     },
     {
@@ -349,7 +349,7 @@
   ],
   "per_year": [
     {
-      "avg_total_average": 7.27,
+      "avg_total_average": 7.28,
       "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
@@ -358,15 +358,15 @@
     {
       "avg_total_average": 7.59,
       "avg_wa": 7.72,
-      "avg_words": 182437.0,
-      "books": 82,
+      "avg_words": 181142.0,
+      "books": 83,
       "year": 2026
     }
   ],
   "summary": {
     "avg_total_average": 7.44,
     "avg_wa": 7.61,
-    "avg_words": 192959.0,
-    "total_books": 156
+    "avg_words": 192207.0,
+    "total_books": 157
   }
 }

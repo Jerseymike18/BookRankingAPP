@@ -1,0 +1,32 @@
+{
+  "author": "Frank Herbert",
+  "components": {
+    "Aesthetics": {
+      "Narration": 6.7,
+      "Prose": 7.5
+    },
+    "Character": {
+      "Depth": 8.1,
+      "Emotional Impact": 8.6,
+      "Motivations": 9.1
+    },
+    "Story": {
+      "Action": 4.9,
+      "Ending": 7.9,
+      "Entertainment": 7.8,
+      "Plot": 6.8
+    },
+    "Theme": {
+      "Insights": 8.0,
+      "Thought-Provokingness": 8.3
+    },
+    "Worldbuilding": {
+      "Depth2": 6.8,
+      "Integration": 5.7,
+      "Originality": 7.1
+    }
+  },
+  "genre": "Science Fiction (Soft)",
+  "title": "Dune: Messiah",
+  "wa": 7.6171
+}
