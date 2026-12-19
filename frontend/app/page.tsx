@@ -119,13 +119,14 @@ function Verdict({ entry, components }: { entry: DeltaLogEntry; components: stri
       <div className="flex items-start gap-4">
         <BookCover title={entry.title} author={author} className="w-16 sm:w-20 shrink-0" />
         <div className="min-w-0">
-          <p className="text-xs text-(--color-faint)">{readWhen(entry)}</p>
+          <p className="text-xs text-(--color-faint)">{readWhen(entry)} · {forecastLabel(entry)}</p>
           <h3 className="font-display text-xl sm:text-2xl font-semibold leading-tight wrap-anywhere">{entry.title}</h3>
           {author && <p className="text-sm text-(--color-muted) wrap-anywhere">{author}</p>}
         </div>
       </div>
-      <div className="forecast-pair">
-        <p>{forecastLabel(entry)} <strong>{entry.pred_wa!.toFixed(2)}</strong></p>
+      {/* Three across at every width, so the trio reads as one comparison. */}
+      <div className="forecast-pair" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+        <p>Forecast <strong>{entry.pred_wa!.toFixed(2)}</strong></p>
         <p>Your rating <strong>{entry.act_wa!.toFixed(2)}</strong></p>
         <p>Gap <strong style={{ color: driftColor(gap) }}>{signed(gap)}</strong></p>
       </div>
