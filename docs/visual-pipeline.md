@@ -4,7 +4,7 @@
 
 > Read AGENTS.md, docs/roadmap.md and this document. Inspect the current branch, working tree and relevant commits. Resume from the first authorized unfinished row in the delivery table. Preserve existing functionality and record progress here and in the roadmap. The owner prefers 55% Private Library and 45% Modern Ledger. Literary Journal is excluded from the blend. The owner subsequently authorized beginning implementation. See the progress log for scope.
 
-**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Next is row 09, Comparisons. Commercial phases 4 and 5 stay deferred.
+**Current stage** • Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Row 08, To-Read toolbar and layout, verified locally at `cab2cc3` on `dev/visual-polish`. Row 09, Comparisons, verified locally at `6a0be98`. Next is row 10, Rankings and browsing modes. Commercial phases 4 and 5 stay deferred.
 
 [Interactive offline comparison](visual-demo.html) · [Original three directions](visual-demo.png) · [Preferred blend](visual-blend.png)
 
@@ -37,7 +37,7 @@ Each priority maps to the original numbered design brief below. Check **Done** o
 | 06 | Predict and result presentation | 15–17 | Very high | High | [x] | [x] | [x] |
 | 07 | Book detail consolidation | 18 | High | Medium | [x] | [x] | [x] |
 | 08 | To-Read toolbar and layout | 13 | High | Medium | [x] | [ ] | [ ] |
-| 09 | Comparisons | 19 | High | Medium | [ ] | [ ] | [ ] |
+| 09 | Comparisons | 19 | High | Medium | [x] | [ ] | [ ] |
 | 10 | Rankings and browsing modes | 11–12 | High | High | [ ] | [ ] | [ ] |
 | 11 | Taste Lab | 21 | High | Medium | [ ] | [ ] | [ ] |
 | 12 | Chart consistency | 22 | High | High | [ ] | [ ] | [ ] |
@@ -315,4 +315,7 @@ For each applicable row, capture before/after screens at 390 and 1366 px in both
 - 2026-12-18 UTC · Railway production deployment `efc64567-d2a8-4518-9eb7-c917155c204c` succeeded after manually deploying main commit `fd85e06` to the existing service. Initial 502s cleared. Repeated /api/version and /health checks confirmed the release and healthy service. The service continues to follow main. Verify automatic deployment on the next push. Rows 01–07 live.
 - 2026-12-18 UTC · Row 08 (brief 13) · `cab2cc3` local on `dev/visual-polish`. Moved count into heading, put search above Books, Series and Up Next, and kept Mood, Filters and Sort visible on scroll. Active mood weights and Reset remain available when collapsed. Opening Mood brings the dials into view after scrolling. First result started at 244 px on the phone layouts.
   - 243 frontend tests, constraint lint, TypeScript and showcase Webpack build with local fonts passed. Chromium checked personal and read-only data in light and dark at 320 (large text), 390, 768 and 1366 px. Verified sticky controls, desktop filter placement, mood reset, direction reversal on both shelves, series filtering and clearing, and single-result title search. Personal Up Next narrowed 594 books to 12 and stayed selected for 3 series. Showcase hid the private chip. No physical device checks, push or deployment. Next is row 09, Comparisons.
+- 2026-12-19 UTC · Row 09 (brief 19) · `6a0be98` on local `dev/visual-polish`. Aligned scores, sticky titles, mirrored category bars, expandable numerical tables and shared interval graphic. Personal and showcase checks passed for predicted and rated comparisons. No push or deployment.
+  - Differences below 0.10 get restrained styling only. Existing even threshold, category counts and score calculations remain unchanged. Both ranges must exist for the graphic. Personal Jade Legacy vs War and Remembrance showed a 0.01 WA near tie and a different mood leader. Showcase showed a 0.33 WA gap. Checked overlap, personal queue controls without writes, keyboard expansion, sticky labels, return, no-match search and focus after picking the last rated book.
+  - 243 tests, TypeScript, constraint lint and showcase Webpack build with local fonts passed. Chromium captured before and after at 390 and 1366 px in both themes plus 320 px with large text. Fixed dark summary contrast. External page lookups unavailable, fallback covers exercised. No physical device checks. Next is row 10.
 - New entry template — Date · priority and brief numbers · decision and evidence · implementation SHA · pushed branch and SHA · deployed targets and SHA · open issues · next action.
