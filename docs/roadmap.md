@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Both Vercel sites are live. Railway still reports `d2248c5`, leaving row 06 partially deployed. Verify the Railway release before starting row 08 (To-Read toolbar and layout). Row 07 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
+**Visual design** • [Pipeline and evidence](visual-pipeline.md) · [Demo](visual-demo.html) · [Blend D](visual-blend.png) (55% Private Library, 45% Modern Ledger, no Literary Journal). Rows 01–07 pushed to `dev/visual-polish` and `main` at `fd85e06`. Verified both Vercel sites and Railway at `fd85e06`. Next is row 08, To-Read toolbar and layout. Row 07 passed 243 frontend tests, TypeScript, constraint lint and showcase build with local fonts.
 
 **Historical Phase 3 baseline • Deployed through Phase 3 at `6a1dfb5`.** Branch `dev/review-recovery` follows `dev/to-read-sorting`.
 Timing `65f8f75`, speed `f0c2674`, worker status `8cd9ed6`, reload fix `7059469`.
@@ -78,6 +78,8 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
 
 ## Evidence and release record
+
+- 2026-12-18 UTC · Railway production deployment `efc64567-d2a8-4518-9eb7-c917155c204c` succeeded after manually deploying main commit `fd85e06` to the existing service. Initial 502s cleared. Repeated /api/version and /health checks confirmed the release and healthy service. The service continues to follow main. Verify automatic deployment on the next push. Rows 01–07 live.
 
 - 2026-12-18 UTC · Rows 01–07 · Fast-forwarded Jerseymike18/BookRankingAPP main from `a260855` to `fd85e06`. Frontend, backend and constraint checks passed on both branches. GitHub reports production success for Vercel personal app 8674258584 and showcase 8674259051. Public /try and showcase /stats served the updated detail styles. Showcase Stats included monthly activity and ranking rows, and /read-queue loaded. No signed-in smoke test. Railway /health passed but /api/version returned `d2248c5`. Row 06 needs the new predicted tier fields on Railway. No row 08 edits.
 
