@@ -3035,3 +3035,23 @@ select:not([multiple]):not([size]) {
 .home-glimpses > :is([data-card="top"], [data-card="bet"], [data-card="continue"]),
 .home-glimpses > a:has(ol, ul),
 .reading-shelf .custom-shelf > .optional-card:has(> .featured-card) { grid-column: 1 / -1; }
+
+/* Taste Lab • the genre picker scopes both the profile and its examples. */
+.dna-modes.view-modes { flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.dna-modes .view-mode { white-space: normal; min-height: 2.75rem; }
+.dna-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin-top: 1rem; }
+.dna-example {
+  display: flex; align-items: center; gap: .9rem; padding: 1rem;
+  background: var(--color-surface-2); border-radius: .75rem;
+}
+.dna-portrait {
+  --inset: clamp(1rem, 3vw, 1.75rem);
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 1rem;
+  border-radius: .85rem .85rem 0 0; padding: var(--inset);
+  background: var(--color-forest); color: var(--color-on-forest);
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.dna-portrait .detail-kicker, .dna-portrait svg { color: var(--color-on-forest-accent); }
+.dna-portrait h2 { color: inherit; font-size: clamp(1.85rem, 4vw, 2.7rem); line-height: 1.13; margin: .35rem 0 .65rem; }
+.dna-portrait svg { width: 10rem; flex: none; }
+@media (max-width: 42rem) { .dna-portrait svg { display: none; } }

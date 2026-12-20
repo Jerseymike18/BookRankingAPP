@@ -44,7 +44,7 @@ export const cardsByPage = {
     "nonfiction": "Nonfiction tiers"
   },
   "/analytics": {
-    "profile": "Your reading profile",
+    "profile": "Your Reading DNA",
     "favorite": "What drives a favorite",
     "sharp": "Where you rate sharply",
     "radar": "Your taste in five dimensions",

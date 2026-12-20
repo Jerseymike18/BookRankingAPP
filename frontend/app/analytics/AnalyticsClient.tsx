@@ -1,5 +1,8 @@
 "use client";
 
+import ReaderPortrait from "./ReaderPortrait";
+import ReadingDNA from "./ReadingDNA";
+import { dnaTraits } from "@/lib/reading-dna";
 import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
 
@@ -9,7 +12,6 @@ import { componentLabel } from "@/lib/format";
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
 import {
-  componentTrend,
   headerStats,
   libraryMeanWA,
   tasteFingerprint,
@@ -518,9 +520,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
   const genres = useMemo(() => genreAffinity(filtered), [filtered]);
   const authors = useMemo(() => authorLeaderboard(filtered), [filtered]);
   const lengths: LengthSweetSpot = useMemo(() => lengthSweetSpot(filtered), [filtered]);
-  const strongest = fingerprint.filter(row => row.n >= 4 && row.r != null && row.r > 0).slice(0, 3);
-  const leading = strongest[0];
-  const trend = leading ? componentTrend(filtered, leading.comp) : [];
+  const strongest = useMemo(() => dnaTraits(filtered, fingerprint), [filtered, fingerprint]);
   const repeat = authors.filter(a => a.author && a.books >= 2).sort((a, b) => b.avgWA - a.avgWA)[0];
   const heat: CoMovement = useMemo(() => coMovement(filtered), [filtered]);
 
@@ -529,17 +529,11 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
       <h1 className="font-display text-3xl font-bold mb-4">Taste Lab</h1>
       <OptionalCard id="profile">
         <section className="taste-profile" tabIndex={-1} ref={profile} aria-labelledby="profile-heading">
-          <p className="detail-kicker">{genre ?? "All fiction"}</p>
-          <h2 id="profile-heading" className="font-display text-2xl font-bold">Your reading profile</h2>
+          <ReaderPortrait books={filtered} traits={strongest} genre={genre} />
           <p className="taste-summary">
-            {header.books === 0 ? "Rate a fiction book to start your profile." : <>
-              {leading ? <><strong>{componentLabel(leading.comp.name)}</strong> tracks most closely with your overall ratings. </>
-                : !enoughForCorr ? "At least four rated books are needed to compare preferences. "
-                : "No clear positive correlation stands out in these ratings. "}
               {!genre && genres.length > 1 && genres[0].count > genres[1].count &&
                 <>You read <strong>{genres[0].genre}</strong> most often ({genres[0].count} books). </>}
               {repeat && <><strong>{repeat.author}</strong> leads repeat authors with an average of {f2(repeat.avgWA)} across {repeat.books} books.</>}
-            </>}
           </p>
           <dl className="taste-totals">
             <div><dt>Rated books</dt><dd>{header.books}</dd></div>
@@ -547,32 +541,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
             <div><dt>Genres</dt><dd>{header.genres}</dd></div>
             <div><dt>Avg WA</dt><dd>{header.avgWA != null ? f2(header.avgWA) : "—"}</dd></div>
           </dl>
-          {leading && <div className="taste-findings">
-            <div>
-              <h3>Strongest links to your ratings</h3>
-              {strongest.map(({ comp, r, n }) => (
-                <div key={comp.name} className="taste-link">
-                  <strong>{componentLabel(comp.name)}</strong>
-                  <span>{n} books</span><b>r = {f2(r!)}</b>
-                </div>
-              ))}
-            </div>
-            <div>
-              <h3>{componentLabel(leading.comp.name)} by year</h3>
-              {trend.length === 2 ? trend.map(year => (
-                <div className="taste-link" key={year.year}>
-                  <strong>{year.year}</strong><span>{year.count} books</span><b>{f2(year.average)} / 10</b>
-                </div>
-              )) : <p>Yearly averages appear when two years each have at least four scores.</p>}
-            </div>
-          </div>}
-          {leading && <details className="taste-method">
-            <summary>How the profile works</summary>
-            <p>WA is your weighted average. Pearson’s r measures how closely a component moves with WA.
-              These components contribute to WA, so the links don’t prove cause and effect.
-              We show up to three positive correlations with at least four paired scores.
-              The two latest qualifying years use each book’s latest read year and positive component scores.</p>
-          </details>}
+          <ReadingDNA key={genre} books={filtered} traits={strongest} />
         </section>
       </OptionalCard>
       {allGenres.length > 0 && <GenrePicker genres={allGenres} selected={genre} onSelect={name => {
