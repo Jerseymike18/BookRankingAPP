@@ -37,8 +37,8 @@ export default function RankingsBrowser({
       <div>
         <h1 className="font-display text-3xl font-bold leading-tight mb-6">Rankings</h1>
         <EmptyState
-          title="Start with a book you know well"
-          body={readOnly ? "No books have been rated yet." : "Rate a book to give it a place on your shelf. As you add more, you’ll see how your favorites compare."}
+          title="Your library is empty"
+          body={readOnly ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
           action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
           secondary={readOnly ? undefined : { label: "Import from Goodreads", href: "/import" }}
         />

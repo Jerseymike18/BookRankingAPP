@@ -1,4 +1,3 @@
-import ReadingNook from "@/components/ReadingNook";
 import Link from "next/link";
 import { Suspense } from "react";
 import { OptionalCard } from "@/components/PageCards";
@@ -44,22 +43,21 @@ export default async function Home() {
   const total = stats.totals.total_books;
   return (
     <div>
-      <header className="library-welcome">
-        <div>
-          <p className="detail-kicker">
-            {today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+      <div className="mb-6">
+        <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: "var(--color-muted)" }}>
+          {today.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+        </p>
+        <h1 className="font-display text-3xl font-bold leading-tight mt-1">Your library</h1>
+        {total > 0 && (
+          <p className="mt-1 text-sm text-(--color-muted)">
+            {total.toLocaleString("en-US")} {total === 1 ? "book" : "books"} in your ledger
           </p>
-          <h1 className="font-display font-bold leading-tight">Your library</h1>
-          <p className="text-sm text-(--color-muted)">
-            {total ? <>{total.toLocaleString("en-US")} {total === 1 ? "book" : "books"} on your shelves</> : "A place for the books you love."}
-          </p>
-        </div>
-        <ReadingNook />
-      </header>
+        )}
+      </div>
       {total === 0 && (
         <EmptyState
-          title="Which book comes to mind first?"
-          body={READONLY ? "No books have been rated yet." : "Start with a favorite, a recent read, or even a book that surprised you. You can also bring your reading history over from Goodreads."}
+          title="Your library is empty"
+          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
           action={READONLY ? undefined : { label: "Add a book", href: "/add-book" }}
           secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
         />

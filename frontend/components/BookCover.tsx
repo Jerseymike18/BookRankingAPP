@@ -36,10 +36,7 @@ export default function BookCover({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const plain = useSetting("covers") === "plain";
-  // A second copy of a book (e.g. in the streamed top three) can reach
-  // hydration after the first one has populated the browser cache. Start
-  // with the same initial as the server. requestCover reuses cached results.
-  const [url, setUrl] = useState<string | null>();
+  const [url, setUrl] = useState<string | null | undefined>(() => knownCover(title, author));
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [originalOnly, setOriginalOnly] = useState(false);

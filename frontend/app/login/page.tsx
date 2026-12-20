@@ -1,7 +1,5 @@
 "use client";
 
-import ReadingNook from "@/components/ReadingNook";
-
 import { useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { signUp } from "@/lib/api";
@@ -9,7 +7,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 
 const inputStyle: React.CSSProperties = {
   background: "var(--color-surface-2)",
-  border: "1px solid color-mix(in srgb, var(--color-muted) 72%, var(--color-surface-2))",
+  border: "1px solid transparent",
   color: "var(--color-ink)",
   fontFamily: "var(--font-body)",
 };
@@ -89,18 +87,16 @@ export default function LoginPage() {
   const isSignup = mode === "signup";
 
   return (
-    <div className="ledger-entrance">
-      <header>
-        <ReadingNook />
-        <h1 className="font-display font-bold leading-tight">The Reading Ledger</h1>
-        <p>A home for the books you’ve read and the ones you’re curious about.</p>
-      </header>
-      <div className="entrance-form">
-        <h2 className="font-display text-2xl font-bold mb-1">
-          {isSignup ? "Create your ledger" : "Welcome back"}
-        </h2>
-        <p className="text-sm mb-5 text-(--color-muted)">
-          {isSignup ? "Use your invite code to join." : "Sign in to pick up where you left off."}
+    <div className="max-w-sm mx-auto w-full">
+      <div
+        className="rounded-xl p-6 mt-8"
+        style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
+      >
+        <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
+          The Reading Ledger
+        </h1>
+        <p className="text-xs mb-5" style={{ color: "var(--color-muted)" }}>
+          {isSignup ? "Create your ledger." : "Sign in to your ledger."}
         </p>
 
         {!configured ? (
@@ -110,7 +106,7 @@ export default function LoginPage() {
         ) : (
           <>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <label className="text-sm font-medium" style={{ color: "var(--color-muted)" }}>
+              <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
                 Email
                 <input
                   type="email"
@@ -118,11 +114,11 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full mt-1 px-3 py-2.5 rounded-lg text-base border focus:outline-none focus:ring-2"
+                  className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
                   style={inputStyle}
                 />
               </label>
-              <label className="text-sm font-medium" style={{ color: "var(--color-muted)" }}>
+              <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
                 Password
                 <input
                   type="password"
@@ -130,13 +126,13 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full mt-1 px-3 py-2.5 rounded-lg text-base border focus:outline-none focus:ring-2"
+                  className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
                   style={inputStyle}
                 />
               </label>
 
               {isSignup && (
-                <label className="text-sm font-medium" style={{ color: "var(--color-muted)" }}>
+                <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
                   Invite code
                   <input
                     type="text"
@@ -144,7 +140,7 @@ export default function LoginPage() {
                     required
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    className="w-full mt-1 px-3 py-2.5 rounded-lg text-base border focus:outline-none focus:ring-2"
+                    className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
                     style={inputStyle}
                   />
                 </label>
@@ -179,12 +175,12 @@ export default function LoginPage() {
               )}
             </form>
 
-            <p className="text-sm mt-4" style={{ color: "var(--color-muted)" }}>
+            <p className="text-xs mt-4" style={{ color: "var(--color-muted)" }}>
               {isSignup ? "Already have an account?" : "Have an invite code?"}{" "}
               <button
                 type="button"
                 onClick={() => switchMode(isSignup ? "signin" : "signup")}
-                className="font-medium underline inline-block py-2"
+                className="font-medium underline"
                 style={{ color: "var(--color-sage)" }}
               >
                 {isSignup ? "Sign in" : "Create an account"}
