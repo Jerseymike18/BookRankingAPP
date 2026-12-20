@@ -83,9 +83,10 @@
   --color-gold-ink: #8A6A2F;
   /* Top-three place numbers are medals (owner, 2026-12-19): #1 gold-ink,
      #2 silver, #3 bronze — on the podium and the home screen's "Your top
-     three" card only. Silver is a cool grey, lighter than --color-muted so it
-     reads as metal: 3.7:1 on the surface, so LARGE numerals only (bold 20px
-     or more); bronze is the C spine's own bronze (4.9:1). */
+     three" card only; the podium covers wear the same medals as keylines
+     (owner, 2026-12-20). Silver is a cool grey, lighter than --color-muted so
+     it reads as metal: 3.7:1 on the surface, so as text LARGE numerals only
+     (bold 20px or more); bronze is the C spine's own bronze (4.9:1). */
   --color-silver-ink: #7E858D;
   --color-bronze-ink: var(--color-spine-c);
   /* Text and accents on a forest fill (the featured reading card, the desktop
@@ -1589,11 +1590,18 @@ select:not([multiple]):not([size]) {
 }
 .podium-place.is-first .podium-cover { width: 88%; max-width: 8.5rem; }
 .podium-cover .book-cover { display: block; box-shadow: var(--shadow-card-hover); }
-/* The #1 is the one exceptional thing on a podium: a gold keyline round its
-   cover (direction A keeps gold for S+, the #1 and records). The place
-   numbers are medals: gold, silver, bronze. */
+/* Each podium cover wears its medal as a keyline (owner, 2026-12-20): gold
+   round the #1 (direction A keeps gold for S+, the #1 and records), silver
+   round the #2, bronze round the #3 — the same medals as the place numbers.
+   A keyline is a graphic, so silver's 3.7:1 clears the 3:1 non-text bar. */
 .podium-place.is-first .podium-cover .book-cover {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-gold), var(--shadow-card-hover);
+}
+.podium-place.is-second .podium-cover .book-cover {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-silver-ink), var(--shadow-card-hover);
+}
+.podium-place.is-third .podium-cover .book-cover {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-bronze-ink), var(--shadow-card-hover);
 }
 .podium-cover .wa-badge.podium-badge {
   position: absolute;

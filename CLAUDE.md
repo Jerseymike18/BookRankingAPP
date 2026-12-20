@@ -86,7 +86,8 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    explicit request. The top-3 podium's place numbers are medals (owner, 2026-12-19):
    `--color-gold-ink`, `--color-silver-ink`, `--color-bronze-ink` (the C spine's
    bronze) — on the podium and the home screen's "Your top three" card only,
-   always as large numerals (silver is 3:1-class).
+   as text always large numerals (silver is 3:1-class). The podium covers wear
+   the same medals as keylines (owner, 2026-12-20): gold, silver, bronze.
    The one sanctioned colour from outside the palette is the **cover tint**
    (owner-approved 2026-11-29): `lib/cover-tint.tsx` washes every book card with the
    book's own cover colour (`CoverTintWash`), fading across the row (library, series, To-Read, Predict, Year in Review and
