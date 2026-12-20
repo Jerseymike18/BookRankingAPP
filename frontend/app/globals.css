@@ -9,13 +9,13 @@
    ──────────────────────────────────────────────────────────────────────── */
 @theme inline {
   /* Colors */
-  --color-ground:      #F7F4ED;   /* warm parchment */
-  --color-surface:     #FFFDF9;   /* ivory */
-  --color-surface-2:   #EFE9DE;
-  --color-ink:         #242621;   /* charcoal ink */
-  --color-muted:       #646861;   /* warm graphite — 5.2:1 on the ground */
-  --color-faint:       #66695F;   /* 4.5:1 or better across the three surfaces */
-  --color-rule:        #E5DED2;   /* soft sandstone */
+  --color-ground:      #F8F1E5;   /* warm parchment */
+  --color-surface:     #FFFCF5;   /* ivory */
+  --color-surface-2:   #F1E7D8;
+  --color-ink:         #2D2821;   /* charcoal ink */
+  --color-muted:       #675D51;   /* warm graphite */
+  --color-faint:       #6B6257;   /* 4.5:1 or better across the three surfaces */
+  --color-rule:        #E7D9C5;   /* soft sandstone */
 
   /* Emerald — the action colour (named "sage" since Fable) */
   --color-sage:        #207553;
@@ -51,7 +51,7 @@
   --tint-row:   34%;
 
   /* Elevation — app-style cards: a soft lift instead of a hard outline. */
-  --shadow-card:  0 0 0 1px rgba(26, 23, 20, 0.04), 0 1px 2px rgba(26, 23, 20, 0.05), 0 4px 14px rgba(26, 23, 20, 0.05);
+  --shadow-card:  0 0 0 1px rgba(26, 23, 20, 0.04), 0 1px 2px rgba(26, 23, 20, 0.05), 0 5px 16px color-mix(in srgb, var(--color-spine-c) 8%, transparent);
   --shadow-card-hover: 0 0 0 1px rgba(26, 23, 20, 0.05), 0 2px 4px rgba(26, 23, 20, 0.06), 0 8px 24px rgba(26, 23, 20, 0.08);
   /* A cover's printed edge, the dim layer behind a sheet/menu, and a sheet's
      own lift — each needs its own dark value (an ink-tinted shadow vanishes
@@ -161,13 +161,13 @@
 
   /* Direction A's dark: a midnight forest rather than brown-black, so the
      dark theme carries the brand's green. */
-  --color-ground:      #111A17;
-  --color-surface:     #192520;
-  --color-surface-2:   #22312B;
+  --color-ground:      #191C18;
+  --color-surface:     #232823;
+  --color-surface-2:   #30352D;
   --color-ink:         #F2EFE6;
-  --color-muted:       #B1BEB5;
-  --color-faint:       #9AAFA4;
-  --color-rule:        #384D43;
+  --color-muted:       #C8C2B4;
+  --color-faint:       #B5B2A6;
+  --color-rule:        #484D40;
   /* Dark charts: guides, bar tracks and control edges a step above --color-rule. */
   --color-chart-rule:   #486154;
   --color-chart-track:  #354E42;
@@ -260,6 +260,9 @@
 
 body {
   background-color: var(--color-ground);
+  background-image: radial-gradient(ellipse at 80% 0, color-mix(in srgb, var(--color-spine-d) 8%, transparent), transparent 68%);
+  background-size: 100% 30rem;
+  background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -513,7 +516,7 @@ select:not([multiple]):not([size]) {
   text-align: center;
   padding: 2.5rem 1.5rem 2.25rem;
   border-radius: 1rem;
-  background: var(--color-surface);
+  background: linear-gradient(var(--color-surface), color-mix(in srgb, var(--color-surface) 74%, var(--color-surface-2)));
   box-shadow: var(--shadow-card);
   animation: row-enter 320ms ease-out backwards;
 }
@@ -1527,10 +1530,13 @@ select:not([multiple]):not([size]) {
    the head of Up Next — with its predicted score, the served 80% band (the
    shared IntervalBar, tone="forest"), and its actions as light buttons. Every
    control in it takes a light focus ring (sage is 2.2:1 on forest). */
-.featured-card { padding: 1.25rem; gap: 0.75rem; min-height: 0; }
+.featured-card {
+  padding: 1.25rem; gap: 0.75rem; min-height: 0;
+  background-image: linear-gradient(120deg, color-mix(in srgb, var(--color-forest) 82%, var(--cover-5)), transparent 65%);
+}
 @media (min-width: 640px) { .featured-card { padding: 1.5rem 1.75rem; } }
 .featured-card .hero-label { color: var(--color-on-forest-accent); opacity: 1; }
-.featured-card .book-cover { box-shadow: var(--shadow-card-hover); }
+.featured-card .book-cover { box-shadow: var(--shadow-card-hover), 0 .5rem .75rem var(--backdrop); }
 .featured-card :focus-visible { outline: 2px solid var(--color-on-forest); outline-offset: 2px; }
 .featured-btn {
   display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 600;
@@ -3073,4 +3079,77 @@ select:not([multiple]):not([size]) {
 .finished-book .btn-quiet { min-height: 2.75rem; padding: .65rem .95rem; border-radius: .75rem; }
 @media (max-width: 24rem) {
   .finish-cover { flex-direction: column; text-align: center; }
+}
+
+/* A small reading nook at the entrance to the library. Keep the whole scene
+   beside the title without pushing the current read below the fold on phones. */
+.reading-nook {
+  --nook-sky: color-mix(in srgb, var(--color-spine-d) 23%, var(--cover-ink));
+  display: block; height: auto; width: 100%; pointer-events: none;
+}
+:root[data-theme="dark"] .reading-nook {
+  --nook-sky: color-mix(in srgb, var(--color-spine-c) 32%, var(--color-surface));
+}
+.library-welcome {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; margin-bottom: 1.25rem;
+}
+.library-welcome > div { min-width: 0; }
+.library-welcome h1 {
+  font-size: clamp(1.75rem, 4.6vw, 2.75rem);
+  margin-bottom: .25rem; letter-spacing: -.035em;
+}
+.library-welcome .detail-kicker {
+  display: flex; align-items: center; gap: .65rem;
+  letter-spacing: .12em; font-size: .75rem;
+}
+.library-welcome .detail-kicker::after {
+  content: ""; width: 2.5rem; height: 1px; background: var(--color-spine-d);
+}
+.library-welcome .reading-nook { width: min(39%, 18rem); flex: none; }
+#ledger-glimpses { display: flex; align-items: center; gap: 1rem; }
+#ledger-glimpses::after { content: ""; flex: 1; border-top: 1px solid var(--color-rule); }
+@media (max-width: 35rem) {
+  .library-welcome .detail-kicker::after { display: none; }
+  .library-welcome .reading-nook { width: 36%; }
+  .ledger-main[data-page="welcome"] .reading-nook { display: none; }
+}
+@media (max-width: 21rem) {
+  .library-welcome .reading-nook { width: 29%; }
+}
+
+.ledger-entrance {
+  max-width: 56rem; margin: clamp(1rem, 9vh, 6rem) auto 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+.ledger-entrance header { text-align: center; }
+.ledger-entrance h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); text-wrap: balance; }
+.ledger-entrance header p {
+  max-width: 31ch; margin: .75rem auto 0; line-height: 1.6;
+  text-wrap: balance; color: var(--color-muted);
+}
+.ledger-entrance .reading-nook { max-width: 21rem; margin: 0 auto 1.25rem; }
+.entrance-form {
+  min-width: 0; padding: clamp(1.25rem, 4vw, 2rem); border-radius: 1.25rem;
+  box-shadow: var(--shadow-card); background: var(--color-surface);
+}
+.entrance-form input { min-height: 2.75rem; }
+@media (max-width: 46rem) {
+  .ledger-entrance { grid-template-columns: 1fr; gap: 1.25rem; max-width: 26rem; margin-top: 0; }
+  .ledger-entrance .reading-nook { width: 11rem; margin-bottom: .5rem; }
+  .ledger-entrance header p { display: none; }
+}
+@media (max-height: 36rem) {
+  .ledger-entrance { margin-top: 0; }
+  .ledger-entrance .reading-nook { display: none; }
+}
+
+/* Let the forecast and actions use the space below the cover on phones. */
+@media (max-width: 39.99rem) {
+  .featured-content { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .featured-details { display: contents; }
+  .featured-details > :first-child { align-self: center; overflow-wrap: anywhere; }
+  .featured-details > :not(:first-child) { grid-column: 1 / -1; }
+  .featured-details .featured-btn { min-height: 2.75rem; }
 }

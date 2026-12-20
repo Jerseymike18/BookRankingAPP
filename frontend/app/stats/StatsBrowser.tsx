@@ -101,8 +101,8 @@ export default function StatsBrowser({
   if (fiction.books.length === 0 && nonfiction.books.length === 0) {
     return (
       <EmptyState
-        title="Your library is empty"
-        body={readOnly ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+        title="Your reading year starts here"
+        body={readOnly ? "No books have been rated yet." : "Add a book and include the month you finished it. You’ll see your reading habits take shape here."}
         action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
         secondary={readOnly ? undefined : { label: "Import from Goodreads", href: "/import" }}
       />

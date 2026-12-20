@@ -166,11 +166,11 @@ function FeaturedCard({
   const kicker = reading
     ? ["Currently reading", books.length > 1 ? `${books.length} books` : null, day ? `day ${day}` : null]
         .filter(Boolean).join(" · ")
-    : next ? "Nothing on the go · Up next" : "Nothing on the go";
+    : next ? "Up next" : "Between books";
   return (
     <div
       className="hero-card featured-card sm:col-span-2"
-      style={{ background: "var(--color-forest)", color: "var(--color-on-forest)" }}
+      style={{ backgroundColor: "var(--color-forest)", color: "var(--color-on-forest)" }}
     >
       {books.length > 1 && (
         <ViewModeButtons
@@ -182,9 +182,9 @@ function FeaturedCard({
         />
       )}
       {slot ? (
-        <div className="flex gap-4 sm:gap-6 items-start">
+        <div className="featured-content flex gap-4 sm:gap-6 items-start">
           <BookCover title={slot.title} author={slot.author} series={slot.series} volume={slot.series_number} className="w-20 lg:w-28 flex-shrink-0" />
-          <div className="min-w-0 flex-1 flex flex-col gap-3">
+          <div className="featured-details min-w-0 flex-1 flex flex-col gap-3">
             <div className="min-w-0">
               <p className="hero-label">{kicker}</p>
               <p className="font-display text-xl sm:text-2xl lg:text-3xl font-semibold leading-tight mt-1.5 line-clamp-3">
@@ -200,7 +200,7 @@ function FeaturedCard({
                 <>
                   {!readOnly && <ReadingNowButton kind={kind} title={slot.title} tone="forest" />}
                   <button type="button" onClick={onOpenNext} className="featured-btn is-quiet">Prediction</button>
-                  {!readOnly && <Link href={queueHref} className="featured-btn is-quiet">Browse To-Read</Link>}
+                  {!readOnly && <Link href={queueHref} className="featured-btn is-quiet">To-Read</Link>}
                 </>
               )}
             </div>
@@ -210,7 +210,7 @@ function FeaturedCard({
         <div>
           <p className="hero-label">{kicker}</p>
           <p className="font-display text-xl sm:text-2xl font-semibold leading-tight mt-1.5">
-            Pick your next book from To-Read.
+            What would you like to read next?
           </p>
           {!readOnly && (
             <div className="mt-3">

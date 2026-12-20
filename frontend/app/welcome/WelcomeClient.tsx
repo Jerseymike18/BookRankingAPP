@@ -1,5 +1,7 @@
 "use client";
 
+import ReadingNook from "@/components/ReadingNook";
+
 import { useEffect, useRef, useState } from "react";
 import {
   resetScoreAnchors,
@@ -820,28 +822,16 @@ export default function WelcomeClient({
 
   return (
     <div>
-      {/* Hero */}
-      <div className="mb-5">
-        <p
-          className="text-xs font-semibold uppercase tracking-widest mb-2"
-          style={{ color: "var(--color-sage)" }}
-        >
-          Welcome
-        </p>
-        <h1
-          className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Your reading ledger
-        </h1>
-        <p
-          className="mt-2 text-sm max-w-2xl leading-relaxed"
-          style={{ color: "var(--color-muted)" }}
-        >
-          A quick tour, then four short setup steps — about a minute. You can
-          change everything later.
-        </p>
-      </div>
+      <header className="library-welcome">
+        <div>
+          <p className="detail-kicker">Welcome</p>
+          <h1 className="font-display font-bold leading-tight">Your reading ledger</h1>
+          <p className="text-sm text-(--color-muted)">
+            Let’s get to know your taste in books. You can change your answers anytime.
+          </p>
+        </div>
+        {step === 0 && <ReadingNook />}
+      </header>
 
       {/* Progress indicator */}
       <div className="mb-5">
@@ -874,27 +864,24 @@ export default function WelcomeClient({
       {/* ── Window 1 — the tour (old steps 1–3, combined) ─────────────────── */}
       {step === 0 && (
         <>
-          <Section eyebrow="What this is" title="A taste engine, calibrated to you">
+          <Section eyebrow="Your taste" title="What makes a book stay with you?">
             <p>
-              A personal book-rating and prediction system. You rate every book you
-              read on 14 fine-grained components — grouped into five categories:{" "}
-              <strong>Story</strong>, <strong>Character</strong>,{" "}
-              <strong>Aesthetics</strong>, <strong>Theme</strong>, and{" "}
-              <strong>Worldbuilding</strong>{" "}— each scored 0–10. From those ratings the
-              engine learns your taste and predicts how much you&rsquo;ll enjoy a book
-              you haven&rsquo;t read yet, before you open it.
+              Maybe it’s a character you miss or a world you’d visit again. When you finish
+              a novel, you can rate up to 14 qualities from 0 to 10 across <strong>Story</strong>,{" "}
+              <strong>Character</strong>, <strong>Aesthetics</strong>, <strong>Theme</strong> and{" "}
+              <strong>Worldbuilding</strong>. Your ratings help the ledger predict which books you’ll enjoy next.
             </p>
           </Section>
 
-          <Section eyebrow="What you'll do" title="The three things you’ll do">
+          <Section eyebrow="Getting started" title="A tour of your library">
             <ul className="space-y-3">
               <li>
                 <p className="font-semibold" style={{ color: "var(--color-ink)" }}>
                   Log a book you&rsquo;ve read
                 </p>
                 <p style={{ color: "var(--color-muted)" }}>
-                  Enter its scores across the components; it drops into your rankings.{" "}
-                  <LocationTag>Predictions ▸ Add a Book</LocationTag>
+                  Rate the book to see where it lands among your other reads.{" "}
+                  <LocationTag>+ Add book</LocationTag>
                 </p>
               </li>
               <li>
@@ -902,9 +889,9 @@ export default function WelcomeClient({
                   Predict an unread book
                 </p>
                 <p style={{ color: "var(--color-muted)" }}>
-                  Give a title, author, and genre; the engine estimates every component,
-                  a weighted score, and a predicted rank — with a calibrated range.{" "}
-                  <LocationTag>Predictions ▸ Predict</LocationTag>
+                  Enter a title, author and genre to see how you might rate the book,
+                  where it might rank and how much the estimate could vary.{" "}
+                  <LocationTag>Predict</LocationTag>
                 </p>
               </li>
               <li>
@@ -915,20 +902,22 @@ export default function WelcomeClient({
                   Your predicted books rank alongside the ones you&rsquo;ve read, so the
                   queue is ordered by expected enjoyment.{" "}
                   <LocationTag>Reading ▸ To-Read</LocationTag>{" "}·{" "}
-                  <LocationTag>Fiction ▸ Rankings</LocationTag>
+                  <LocationTag>Books ▸ Rankings</LocationTag>
                 </p>
               </li>
             </ul>
           </Section>
 
-          <Section eyebrow="How it predicts" title="How the predictions work">
+          <Section eyebrow="Predictions" title="Your priorities shape the score">
             <p>
-              Each book&rsquo;s scores flow through a genre-weighted schema — the same
-              weights you&rsquo;re about to set — to a single weighted score the whole
-              library sorts by. The engine is checked with{" "}
-              <em>walk-forward validation</em>: for every book it re-predicts using only
-              what was known before you read it, so the accuracy you see is honest rather
-              than hindsight. The details live under{" "}
+              You might care more about the world in a fantasy novel and the plot in a mystery.
+              You can give each quality a different weight by genre. Together, those weights
+              turn your ratings into a single score for each book.
+            </p>
+            <p className="mt-3">
+              To check how well predictions work, the ledger looks back at each book using
+              only what it knew before you read it. This is called <em>walk-forward validation</em>.
+              You can explore the details in{" "}
               <LocationTag>More ▸ Methodology</LocationTag>{" "}and{" "}
               <LocationTag>More ▸ Track Record</LocationTag>.
             </p>
