@@ -1,18 +1,18 @@
 "use client";
 
-import ForecastHistory from "@/components/ForecastHistory";
+import FinishedBook, { type SavedBook } from "./FinishedBook";
 import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding } from "@/lib/api";
+import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding, type AddBookResult } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
 import ScoreScale from "@/components/ScoreScale";
-import { LandingLadder } from "@/components/LandingLadder";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
-import type { LookupResult, BookKind, RepredictReport, RepredictHandle } from "@/lib/types";
-import { componentLabel, standingText } from "@/lib/format";
-import { tierNoticeStyle, tierButtonStyle } from "@/lib/tier-tint";
+import type { LookupResult, BookKind, RepredictReport } from "@/lib/types";
+import { componentLabel } from "@/lib/format";
+import { tierButtonStyle } from "@/lib/tier-tint";
 import { ProgressBar } from "@/components/ProgressBar";
 
 import {
@@ -207,13 +207,6 @@ function parseScores(raw: Record<string, string>): Record<string, number> {
   return parsed;
 }
 
-/** The "added" notice, naming the new book's WA and rank when the server has them. */
-function addedMessage(title: string, standing?: BookStanding | null): string {
-  return standing
-    ? `Added "${title}" — ${standingText(standing)}.`
-    : `Added "${title}" to the ledger.`;
-}
-
 function ScoreGrid({
   categories,
   scores,
@@ -314,6 +307,7 @@ export default function AddBookClient({
 }) {
   // Fiction vs nonfiction — drives the component set, the genre field, and the
   // target table.
+  const router = useRouter();
   const [kind, setKind] = useState<BookKind>(initialKind);
   const categories = COMPONENT_CATEGORIES_BY_KIND[kind];
 
@@ -349,7 +343,6 @@ export default function AddBookClient({
     setKind(k);
     setScores(defaultScores(k));
     setSaveError(null);
-    setSaveSuccess(null);
   }
 
   /* ── Keep a half-rated book across navigations ────────────────────────────
@@ -436,14 +429,10 @@ export default function AddBookClient({
   // Save state
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   // The live preview's standing, so the page's buttons can wear the tier the
   // book would land in (only while it has scores; sage otherwise).
   const [liveStanding, setLiveStanding] = useState<BookStanding | null>(null);
-  // The saved book's standing, so the "added" notice can wear its tier colour.
-  const [savedStanding, setSavedStanding] = useState<BookStanding | null>(null);
-  // The saved book itself, for the "where it landed" card (the form resets).
-  const [savedBook, setSavedBook] = useState<{ title: string; author: string; kind: BookKind } | null>(null);
+  const [savedBook, setSavedBook] = useState<SavedBook | null>(null);
 
   // Background cohort re-prediction (fiction only): the add returns instantly and
   // we poll for the report. pollIdRef supersedes an in-flight poll if the user
@@ -564,9 +553,6 @@ export default function AddBookClient({
 
     setSaving(true);
     setSaveError(null);
-    setSaveSuccess(null);
-    setSavedStanding(null);
-    setSavedBook(null);
     try {
       const common = {
         title,
@@ -578,19 +564,16 @@ export default function AddBookClient({
         year_read: yearRead,
         read_month: monthRead,
       };
-      const submittedTitle = title;
-      setSavedBook({ title, author, kind });
-      let handle: RepredictHandle | null = null;
-      if (kind === "nonfiction") {
-        const result = await addNonfictionBook(common);
-        setSaveSuccess(addedMessage(submittedTitle, result.standing));
-        setSavedStanding(result.standing ?? null);
-      } else {
-        const result = await addBook({ ...common, genre });
-        setSaveSuccess(addedMessage(submittedTitle, result.standing));
-        setSavedStanding(result.standing ?? null);
-        handle = result.repredict ?? null;
-      }
+      const result: AddBookResult = kind === "nonfiction"
+        ? await addNonfictionBook(common)
+        : await addBook({ ...common, genre });
+      if (!result.ok) throw new Error(result.message || "Could not add book.");
+      setSavedBook({
+        title: title.trim(), author: author.trim(), kind, scores: parsedScores, standing: result.standing ?? null,
+      });
+      // Invalidate cached Taste Lab and To-Read pages before the reader returns.
+      router.refresh();
+      const handle = result.repredict;
 
       // Fiction adds fire a background cohort re-prediction; poll for its report.
       if (handle && handle.status === "running") {
@@ -605,6 +588,9 @@ export default function AddBookClient({
       // to protect — and leaving it would restore the book they just added.
       clearAddBookDraft();
       setRestored(null);
+      clearLookup();
+      setLiveStanding(null);
+      setCoverFor(null);
       setTitle("");
       setAuthor("");
       setGenre(validGenres[0] ?? "");
@@ -626,6 +612,31 @@ export default function AddBookClient({
       setSaving(false);
     }
   }
+
+  if (savedBook) return (
+    <FinishedBook book={savedBook} onAnother={() => {
+      pollIdRef.current += 1;
+      setRepredictStatus("idle");
+      setRepredictReport(null);
+      setSavedBook(null);
+      requestAnimationFrame(() => jump(detailsRef.current));
+    }}>
+      {repredictStatus === "running" && (
+        <div className="rounded-lg px-4 py-3 mb-4"
+          style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
+          {/* The backend reports only pending/done for this pass — no partial
+              count exists to drive a percentage, so the bar is indeterminate. */}
+          <ProgressBar
+            label="Updating related recommendations…"
+            hint="Your book is already saved — this runs in the background and reports below."
+          />
+        </div>
+      )}
+      {repredictStatus === "done" && repredictReport && (
+        <RepredictPanel report={repredictReport} />
+      )}
+    </FinishedBook>
+  );
 
   return (
     <div className="entry-form">
@@ -861,33 +872,6 @@ export default function AddBookClient({
           {saveError}
         </div>
       )}
-      {saveSuccess && (
-        <div className="rounded-lg px-4 py-3 text-sm mb-4" role="status"
-          style={tierNoticeStyle(savedStanding)}>
-          <span aria-hidden="true" style={{ color: "var(--color-sage)" }}>✓</span> {saveSuccess}
-        </div>
-      )}
-      {saveSuccess && savedStanding && savedBook?.kind === "fiction" && (
-        <ForecastHistory key={savedBook.title} book={{ title: savedBook.title, wa: savedStanding.wa }} />
-      )}
-      {saveSuccess && savedStanding && savedBook && (
-        <LandingLadder title={savedBook.title} author={savedBook.author} standing={savedStanding} />
-      )}
-      {repredictStatus === "running" && (
-        <div className="rounded-lg px-4 py-3 mb-4"
-          style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-rule)" }}>
-          {/* The backend reports only pending/done for this pass — no partial
-              count exists to drive a percentage, so the bar is indeterminate. */}
-          <ProgressBar
-            label="Updating related recommendations…"
-            hint="Your book is already saved — this runs in the background and reports below."
-          />
-        </div>
-      )}
-      {repredictStatus === "done" && repredictReport && (
-        <RepredictPanel report={repredictReport} />
-      )}
-
       <div className="entry-save">
         <button
           onClick={handleSubmit}

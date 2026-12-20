@@ -3055,3 +3055,22 @@ select:not([multiple]):not([size]) {
 .dna-portrait h2 { color: inherit; font-size: clamp(1.85rem, 4vw, 2.7rem); line-height: 1.13; margin: .35rem 0 .65rem; }
 .dna-portrait svg { width: 10rem; flex: none; }
 @media (max-width: 42rem) { .dna-portrait svg { display: none; } }
+
+/* The saved book and its reflection share a single card. */
+.finish-cover {
+  background: var(--color-forest); color: var(--color-on-forest);
+  border-radius: 1rem 1rem 0 0; display: flex; align-items: center;
+  gap: clamp(1rem, 4vw, 2rem); padding: clamp(1rem, 4vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.finish-cover h1 { color: inherit; line-height: 1.15; }
+.finish-cover .detail-kicker { color: var(--color-on-forest-accent); }
+.finish-memory {
+  border-radius: 0 0 1rem 1rem; background: var(--color-surface);
+  padding: clamp(1rem, 4vw, 2rem); padding-bottom: .75rem; box-shadow: var(--shadow-card);
+}
+.finish-memory summary { color: var(--color-sage); }
+.finished-book .btn-quiet { min-height: 2.75rem; padding: .65rem .95rem; border-radius: .75rem; }
+@media (max-width: 24rem) {
+  .finish-cover { flex-direction: column; text-align: center; }
+}
