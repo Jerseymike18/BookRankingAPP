@@ -65,6 +65,7 @@ async function signOut() {
   } catch {
     /* ignore — navigate to /login regardless */
   }
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so nothing of the signed-out reader stays in memory
   window.location.assign("/login");
 }
 

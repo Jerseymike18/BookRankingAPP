@@ -13,7 +13,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
  *   - no valid session   -> send the user to /login, preserving where they were;
  *   - valid session      -> the render most likely hit a stale server-side
  *                           cookie, so re-fetch the segment ONCE with the token
- *                           the browser just refreshed (unstable_retry).
+ *                           the browser just refreshed (retry).
  * A short sessionStorage guard prevents a retry loop when the failure isn't auth
  * (e.g. the backend is actually down) — after one attempt it shows the manual
  * fallback instead. When auth is off (local dev / static showcase) it skips all
@@ -32,10 +32,10 @@ const RETRY_WINDOW_MS = 15_000;
 
 export default function Error({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   // On the auth build we first try to recover, so start in the quiet
   // "checking" state; with auth off there's nothing to check.
@@ -61,6 +61,7 @@ export default function Error({
       if (!hasSession) {
         const path =
           window.location.pathname + window.location.search + window.location.hash;
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the proxy re-runs and the crashed tree is dropped
         window.location.assign(`/login?next=${encodeURIComponent(path)}`);
         return;
       }
@@ -71,7 +72,7 @@ export default function Error({
       const last = Number(sessionStorage.getItem(RETRY_KEY) || "0");
       if (Date.now() - last > RETRY_WINDOW_MS) {
         sessionStorage.setItem(RETRY_KEY, String(Date.now()));
-        unstable_retry();
+        retry();
         return; // stay in "checking": either it recovers or it re-errors here
       }
       setChecking(false);
@@ -80,7 +81,7 @@ export default function Error({
     return () => {
       cancelled = true;
     };
-    // Re-evaluate whenever a new error arrives (e.g. a failed retry); unstable_retry
+    // Re-evaluate whenever a new error arrives (e.g. a failed retry); retry
     // is intentionally not a dep — we always call the latest within one error.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
@@ -106,7 +107,7 @@ export default function Error({
               type="button"
               onClick={() => {
                 setChecking(false);
-                unstable_retry();
+                retry();
               }}
               className="px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
               style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}

@@ -113,6 +113,7 @@ export async function apiFetch(
   }
   if (res.status === 401 && typeof window !== "undefined") {
     const next = encodeURIComponent(window.location.pathname + window.location.search);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the proxy re-runs; this is not a component, so there is no router
     window.location.assign(`/login?next=${next}`);
   }
   const method = (init.method ?? "GET").toUpperCase();
