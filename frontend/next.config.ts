@@ -71,6 +71,15 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // The showcase reads its snapshot from disk on the server (`getJSON` in
+  // lib/api/http.ts) through an import the bundler is told to ignore, so file
+  // tracing can't see it. Next 16.2 happened to include public/data anyway;
+  // 16.5 doesn't, and every showcase page failed on Vercel. Only the static
+  // build needs it. `next start` never shows this: locally the files are there.
+  ...(process.env.NEXT_PUBLIC_STATIC_DATA === "1" && {
+    outputFileTracingIncludes: { "/*": ["./public/data/**/*"] },
+  }),
+
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
