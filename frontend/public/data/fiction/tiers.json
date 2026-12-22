@@ -320,7 +320,7 @@
           "Action": 7.2,
           "Ending": 8.8,
           "Entertainment": 9.1,
-          "Plot": 9.4
+          "Plot": 9.5
         },
         "Theme": {
           "Insights": 9.3,
@@ -338,7 +338,7 @@
       "series_number": 1,
       "tier": "S",
       "title": "Dune",
-      "wa": 9.0476,
+      "wa": 9.0596,
       "words": 188000,
       "year_read": 2026
     },
@@ -571,6 +571,44 @@
       "year_read": 2026
     },
     {
+      "author": "Robert Jordan",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 9.2,
+          "Ending": 9.8,
+          "Entertainment": 8.5,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.9,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 16,
+      "series": "The Wheel of Time",
+      "series_number": 6,
+      "tier": "A",
+      "title": "Lord of Chaos",
+      "wa": 8.9128,
+      "words": 395000,
+      "year_read": 2025
+    },
+    {
       "author": "Pierce Brown",
       "components": {
         "Aesthetics": {
@@ -599,7 +637,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 16,
+      "rank": 17,
       "series": "Red Rising",
       "series_number": 5,
       "tier": "A",
@@ -637,7 +675,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 17,
+      "rank": 18,
       "series": "Hyperion Cantos",
       "series_number": 2,
       "tier": "A",
@@ -645,44 +683,6 @@
       "wa": 8.8557,
       "words": 235000,
       "year_read": 2026
-    },
-    {
-      "author": "Robert Jordan",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.7,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 9.2,
-          "Ending": 9.7,
-          "Entertainment": 8.5,
-          "Plot": 8.8
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.0,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 18,
-      "series": "The Wheel of Time",
-      "series_number": 6,
-      "tier": "A",
-      "title": "Lord of Chaos",
-      "wa": 8.819,
-      "words": 395000,
-      "year_read": 2025
     },
     {
       "author": "Robert Jordan",
@@ -1407,6 +1407,44 @@
       "year_read": 2025
     },
     {
+      "author": "George R.R. Martin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 8.4
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 8.1,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 7.9,
+          "Entertainment": 8.6,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.6,
+          "Originality": 8.3
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 38,
+      "series": "A Song of Ice and Fire",
+      "series_number": 1,
+      "tier": "A",
+      "title": "A Game of Thrones",
+      "wa": 8.545,
+      "words": 298000,
+      "year_read": 2026
+    },
+    {
       "author": "Frank Herbert",
       "components": {
         "Aesthetics": {
@@ -1435,7 +1473,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 38,
+      "rank": 39,
       "series": "Dune",
       "series_number": 3,
       "tier": "A",
@@ -1473,7 +1511,7 @@
         }
       },
       "genre": "Russian Literature",
-      "rank": 39,
+      "rank": 40,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
@@ -1481,44 +1519,6 @@
       "wa": 8.5242,
       "words": 164000,
       "year_read": 2025
-    },
-    {
-      "author": "George R.R. Martin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.6,
-          "Prose": 8.4
-        },
-        "Character": {
-          "Depth": 9.2,
-          "Emotional Impact": 8.1,
-          "Motivations": 8.7
-        },
-        "Story": {
-          "Action": 8.0,
-          "Ending": 7.5,
-          "Entertainment": 8.6,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.7,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 8.6,
-          "Originality": 8.3
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 40,
-      "series": "A Song of Ice and Fire",
-      "series_number": 1,
-      "tier": "B",
-      "title": "A Game of Thrones",
-      "wa": 8.493,
-      "words": 298000,
-      "year_read": 2026
     },
     {
       "author": "Terry Pratchett",
@@ -4941,6 +4941,44 @@
       "year_read": 2025
     },
     {
+      "author": "Suzanne Collins",
+      "components": {
+        "Aesthetics": {
+          "Narration": 5.0,
+          "Prose": 5.4
+        },
+        "Character": {
+          "Depth": 7.7,
+          "Emotional Impact": 8.4,
+          "Motivations": 6.4
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 6.8,
+          "Entertainment": 8.6,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 5.1,
+          "Thought-Provokingness": 5.6
+        },
+        "Worldbuilding": {
+          "Depth2": 5.6,
+          "Integration": 7.3,
+          "Originality": 4.4
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 131,
+      "series": "The Hunger Games",
+      "series_number": 1,
+      "tier": "D",
+      "title": "The Hunger Games",
+      "wa": 6.5727,
+      "words": 99000,
+      "year_read": 2026
+    },
+    {
       "author": "qntm",
       "components": {
         "Aesthetics": {
@@ -4969,7 +5007,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 131,
+      "rank": 132,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -5007,7 +5045,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 132,
+      "rank": 133,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -5045,7 +5083,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 133,
+      "rank": 134,
       "series": "The Burning",
       "series_number": 1,
       "tier": "D",
@@ -5083,7 +5121,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 134,
+      "rank": 135,
       "series": "Thrawn Trilogy",
       "series_number": 2,
       "tier": "D",
@@ -5121,7 +5159,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 135,
+      "rank": 136,
       "series": "Ender's Shadow",
       "series_number": 5,
       "tier": "D",
@@ -5159,7 +5197,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 136,
+      "rank": 137,
       "series": "The Broken Earth",
       "series_number": 3,
       "tier": "D",
@@ -5197,7 +5235,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 137,
+      "rank": 138,
       "series": "Dungeon Crawler Carl",
       "series_number": 1,
       "tier": "D",
@@ -5235,7 +5273,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 138,
+      "rank": 139,
       "series": "Gentleman Bastards",
       "series_number": 3,
       "tier": "D",
@@ -5273,7 +5311,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 139,
+      "rank": 140,
       "series": "Ender's Shadow",
       "series_number": 3,
       "tier": "D",
@@ -5311,7 +5349,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 140,
+      "rank": 141,
       "series": "Ender's Shadow",
       "series_number": 2,
       "tier": "D",
@@ -5349,7 +5387,7 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 141,
+      "rank": 142,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -5387,7 +5425,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 142,
+      "rank": 143,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5425,7 +5463,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 143,
+      "rank": 144,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5463,7 +5501,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 144,
+      "rank": 145,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 3,
       "tier": "F",
@@ -5501,7 +5539,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 145,
+      "rank": 146,
       "series": "Thrawn Trilogy",
       "series_number": 1,
       "tier": "F",
@@ -5539,7 +5577,7 @@
         }
       },
       "genre": "Speculative Literary Fiction",
-      "rank": 146,
+      "rank": 147,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5577,7 +5615,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 147,
+      "rank": 148,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5615,7 +5653,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 148,
+      "rank": 149,
       "series": "The Broken Earth",
       "series_number": 2,
       "tier": "F",
@@ -5653,7 +5691,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 149,
+      "rank": 150,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5691,7 +5729,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 150,
+      "rank": 151,
       "series": "Thrawn Trilogy",
       "series_number": 3,
       "tier": "F",
@@ -5729,7 +5767,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 151,
+      "rank": 152,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5767,7 +5805,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 152,
+      "rank": 153,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5805,7 +5843,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 153,
+      "rank": 154,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5843,7 +5881,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 154,
+      "rank": 155,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 2,
       "tier": "F",
@@ -5881,7 +5919,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 155,
+      "rank": 156,
       "series": "Ready Player One",
       "series_number": 1,
       "tier": "F",
@@ -5919,7 +5957,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 156,
+      "rank": 157,
       "series": "Standalone",
       "series_number": null,
       "tier": "F",
@@ -5957,7 +5995,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 157,
+      "rank": 158,
       "series": "Ready Player One",
       "series_number": 2,
       "tier": "F",
@@ -5995,7 +6033,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 158,
+      "rank": 159,
       "series": "Ender's Shadow",
       "series_number": 6,
       "tier": "F",
@@ -6013,10 +6051,10 @@
     "Worldbuilding"
   ],
   "tier_counts": {
-    "A": 25,
-    "B": 42,
+    "A": 26,
+    "B": 41,
     "C": 39,
-    "D": 21,
+    "D": 22,
     "F": 17,
     "S": 12,
     "S+": 2

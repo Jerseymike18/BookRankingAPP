@@ -7,7 +7,7 @@
     },
     {
       "author": "Robert Jordan",
-      "avg_wa": 8.15,
+      "avg_wa": 8.16,
       "books": 12
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "author": "George R.R. Martin",
-      "avg_wa": 8.37,
+      "avg_wa": 8.38,
       "books": 5
     },
     {
@@ -226,6 +226,11 @@
       "books": 1
     },
     {
+      "author": "Suzanne Collins",
+      "avg_wa": 6.57,
+      "books": 1
+    },
+    {
       "author": "qntm",
       "avg_wa": 6.57,
       "books": 1
@@ -312,18 +317,18 @@
       "genre": "Science Fiction (Hard)"
     },
     {
-      "avg_total_average": 7.32,
-      "avg_wa": 7.38,
-      "avg_words": 165382.0,
-      "books": 38,
-      "genre": "Science Fiction (Soft)"
-    },
-    {
       "avg_total_average": 5.99,
       "avg_wa": 7.38,
       "avg_words": 40500.0,
       "books": 2,
       "genre": "Classical Drama"
+    },
+    {
+      "avg_total_average": 7.29,
+      "avg_wa": 7.36,
+      "avg_words": 163680.0,
+      "books": 39,
+      "genre": "Science Fiction (Soft)"
     },
     {
       "avg_total_average": 6.81,
@@ -349,24 +354,24 @@
   ],
   "per_year": [
     {
-      "avg_total_average": 7.27,
+      "avg_total_average": 7.28,
       "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
       "year": 2025
     },
     {
-      "avg_total_average": 7.61,
-      "avg_wa": 7.74,
-      "avg_words": 180533.0,
-      "books": 84,
+      "avg_total_average": 7.59,
+      "avg_wa": 7.73,
+      "avg_words": 179574.0,
+      "books": 85,
       "year": 2026
     }
   ],
   "summary": {
-    "avg_total_average": 7.45,
+    "avg_total_average": 7.44,
     "avg_wa": 7.62,
-    "avg_words": 191814.0,
-    "total_books": 158
+    "avg_words": 191230.0,
+    "total_books": 159
   }
 }

@@ -1,22 +1,22 @@
 {
   "currently_reading": null,
   "last_read": {
-    "author": "Frank Herbert",
+    "author": "Suzanne Collins",
     "category_avgs": {
-      "Aesthetics": 8.14,
-      "Character": 8.75,
-      "Story": 7.72,
-      "Theme": 9.35,
-      "Worldbuilding": 9.37
+      "Aesthetics": 5.25,
+      "Character": 7.39,
+      "Story": 7.2,
+      "Theme": 5.41,
+      "Worldbuilding": 5.94
     },
     "genre": "Science Fiction (Soft)",
     "has_prediction": false,
-    "rank": 38,
-    "series": "Dune",
-    "series_number": 3,
-    "title": "Children of Dune",
-    "total": 158,
-    "wa": 8.53
+    "rank": 131,
+    "series": "The Hunger Games",
+    "series_number": 1,
+    "title": "The Hunger Games",
+    "total": 159,
+    "wa": 6.57
   },
   "reading_next": {
     "author": "Frank Herbert",
@@ -35,7 +35,7 @@
     "series": "Dune",
     "series_number": 4,
     "title": "God Emperor of Dune",
-    "total": 158,
+    "total": 159,
     "wa": 7.35,
     "wa_high": 8.21,
     "wa_low": 6.48,

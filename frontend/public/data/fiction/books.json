@@ -421,7 +421,7 @@
       "category_avgs": {
         "Aesthetics": 8.6625,
         "Character": 9.3125,
-        "Story": 8.78,
+        "Story": 8.82,
         "Theme": 9.1769,
         "Worldbuilding": 9.3111
       },
@@ -439,7 +439,7 @@
           "Action": 7.2,
           "Ending": 8.8,
           "Entertainment": 9.1,
-          "Plot": 9.4
+          "Plot": 9.5
         },
         "Theme": {
           "Insights": 9.3,
@@ -463,7 +463,7 @@
       "slug": "dune",
       "started_on": "2026-12-12",
       "title": "Dune",
-      "wa": 9.0476,
+      "wa": 9.0596,
       "words": 188000,
       "year": 2026,
       "year_read": 2026
@@ -781,6 +781,58 @@
       "year_read": 2026
     },
     {
+      "author": "Robert Jordan",
+      "category_avgs": {
+        "Aesthetics": 8.86,
+        "Character": 8.9071,
+        "Story": 9.21,
+        "Theme": 8.1286,
+        "Worldbuilding": 8.7722
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 9.2,
+          "Ending": 9.8,
+          "Entertainment": 8.5,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.9,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.6
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-06-12",
+      "genre": "Epic Fantasy",
+      "pages": 921,
+      "rank": 16,
+      "read_month": 6,
+      "reading_days": 5,
+      "series": "The Wheel of Time",
+      "series_number": 6,
+      "slug": "lord-of-chaos",
+      "started_on": "2025-06-08",
+      "title": "Lord of Chaos",
+      "wa": 8.9128,
+      "words": 395000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
       "author": "Pierce Brown",
       "category_avgs": {
         "Aesthetics": 8.475,
@@ -819,7 +871,7 @@
       "finished_on": "2025-03-23",
       "genre": "Science Fiction (Soft)",
       "pages": 800,
-      "rank": 16,
+      "rank": 17,
       "read_month": 3,
       "reading_days": 5,
       "series": "Red Rising",
@@ -871,7 +923,7 @@
       "finished_on": "2026-06-18",
       "genre": "Science Fiction (Soft)",
       "pages": 561,
-      "rank": 17,
+      "rank": 18,
       "read_month": 6,
       "reading_days": 3,
       "series": "Hyperion Cantos",
@@ -883,58 +935,6 @@
       "words": 235000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "Robert Jordan",
-      "category_avgs": {
-        "Aesthetics": 8.86,
-        "Character": 8.8571,
-        "Story": 9.01,
-        "Theme": 8.1286,
-        "Worldbuilding": 8.7722
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.7,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 9.2,
-          "Ending": 9.7,
-          "Entertainment": 8.5,
-          "Plot": 8.8
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.0,
-          "Originality": 8.6
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-06-12",
-      "genre": "Epic Fantasy",
-      "pages": 921,
-      "rank": 18,
-      "read_month": 6,
-      "reading_days": 5,
-      "series": "The Wheel of Time",
-      "series_number": 6,
-      "slug": "lord-of-chaos",
-      "started_on": "2025-06-08",
-      "title": "Lord of Chaos",
-      "wa": 8.819,
-      "words": 395000,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Robert Jordan",
@@ -1925,6 +1925,58 @@
       "year_read": 2025
     },
     {
+      "author": "George R.R. Martin",
+      "category_avgs": {
+        "Aesthetics": 8.04,
+        "Character": 8.7357,
+        "Story": 8.61,
+        "Theme": 8.1571,
+        "Worldbuilding": 8.75
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 8.4
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 8.1,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 7.9,
+          "Entertainment": 8.6,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.6,
+          "Originality": 8.3
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-08-04",
+      "genre": "Epic Fantasy",
+      "pages": 801,
+      "rank": 38,
+      "read_month": 8,
+      "reading_days": 3,
+      "series": "A Song of Ice and Fire",
+      "series_number": 1,
+      "slug": "a-game-of-thrones",
+      "started_on": "2026-08-02",
+      "title": "A Game of Thrones",
+      "wa": 8.545,
+      "words": 298000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Frank Herbert",
       "category_avgs": {
         "Aesthetics": 8.1375,
@@ -1963,7 +2015,7 @@
       "finished_on": "2026-12-19",
       "genre": "Science Fiction (Soft)",
       "pages": 504,
-      "rank": 38,
+      "rank": 39,
       "read_month": 12,
       "reading_days": 5,
       "series": "Dune",
@@ -2015,7 +2067,7 @@
       "finished_on": "2025-02-20",
       "genre": "Russian Literature",
       "pages": null,
-      "rank": 39,
+      "rank": 40,
       "read_month": 2,
       "reading_days": 18,
       "series": "Standalone",
@@ -2027,58 +2079,6 @@
       "words": 164000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "George R.R. Martin",
-      "category_avgs": {
-        "Aesthetics": 8.04,
-        "Character": 8.7357,
-        "Story": 8.48,
-        "Theme": 8.1571,
-        "Worldbuilding": 8.75
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.6,
-          "Prose": 8.4
-        },
-        "Character": {
-          "Depth": 9.2,
-          "Emotional Impact": 8.1,
-          "Motivations": 8.7
-        },
-        "Story": {
-          "Action": 8.0,
-          "Ending": 7.5,
-          "Entertainment": 8.6,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.7,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 8.6,
-          "Originality": 8.3
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-08-04",
-      "genre": "Epic Fantasy",
-      "pages": 801,
-      "rank": 40,
-      "read_month": 8,
-      "reading_days": 3,
-      "series": "A Song of Ice and Fire",
-      "series_number": 1,
-      "slug": "a-game-of-thrones",
-      "started_on": "2026-08-02",
-      "title": "A Game of Thrones",
-      "wa": 8.493,
-      "words": 298000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Terry Pratchett",
@@ -6761,6 +6761,58 @@
       "year_read": 2025
     },
     {
+      "author": "Suzanne Collins",
+      "category_avgs": {
+        "Aesthetics": 5.25,
+        "Character": 7.3875,
+        "Story": 7.2,
+        "Theme": 5.4077,
+        "Worldbuilding": 5.9389
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 5.0,
+          "Prose": 5.4
+        },
+        "Character": {
+          "Depth": 7.7,
+          "Emotional Impact": 8.4,
+          "Motivations": 6.4
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 6.8,
+          "Entertainment": 8.6,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 5.1,
+          "Thought-Provokingness": 5.6
+        },
+        "Worldbuilding": {
+          "Depth2": 5.6,
+          "Integration": 7.3,
+          "Originality": 4.4
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-12-21",
+      "genre": "Science Fiction (Soft)",
+      "pages": 397,
+      "rank": 131,
+      "read_month": 12,
+      "reading_days": 1,
+      "series": "The Hunger Games",
+      "series_number": 1,
+      "slug": "the-hunger-games",
+      "started_on": "2026-12-21",
+      "title": "The Hunger Games",
+      "wa": 6.5727,
+      "words": 99000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "qntm",
       "category_avgs": {
         "Aesthetics": 6.125,
@@ -6799,7 +6851,7 @@
       "finished_on": "2026-04-27",
       "genre": "Science Fiction (Soft)",
       "pages": 272,
-      "rank": 131,
+      "rank": 132,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -6851,7 +6903,7 @@
       "finished_on": "2025-01-09",
       "genre": "Literary Fiction",
       "pages": 450,
-      "rank": 132,
+      "rank": 133,
       "read_month": 1,
       "reading_days": 17,
       "series": "Standalone",
@@ -6903,7 +6955,7 @@
       "finished_on": "2026-04-09",
       "genre": "Epic Fantasy",
       "pages": 438,
-      "rank": 133,
+      "rank": 134,
       "read_month": 4,
       "reading_days": 1,
       "series": "The Burning",
@@ -6955,7 +7007,7 @@
       "finished_on": "2025-07-19",
       "genre": "Science Fantasy",
       "pages": 439,
-      "rank": 134,
+      "rank": 135,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7007,7 +7059,7 @@
       "finished_on": "2025-08-07",
       "genre": "Science Fiction (Soft)",
       "pages": 224,
-      "rank": 135,
+      "rank": 136,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -7059,7 +7111,7 @@
       "finished_on": "2026-07-10",
       "genre": "Science Fantasy",
       "pages": 456,
-      "rank": 136,
+      "rank": 137,
       "read_month": 7,
       "reading_days": 3,
       "series": "The Broken Earth",
@@ -7111,7 +7163,7 @@
       "finished_on": "2026-04-21",
       "genre": "Science Fantasy",
       "pages": 465,
-      "rank": 137,
+      "rank": 138,
       "read_month": 4,
       "reading_days": 1,
       "series": "Dungeon Crawler Carl",
@@ -7163,7 +7215,7 @@
       "finished_on": "2026-06-30",
       "genre": "Epic Fantasy",
       "pages": 720,
-      "rank": 138,
+      "rank": 139,
       "read_month": 6,
       "reading_days": 2,
       "series": "Gentleman Bastards",
@@ -7215,7 +7267,7 @@
       "finished_on": "2026-08-01",
       "genre": "Science Fiction (Soft)",
       "pages": 352,
-      "rank": 139,
+      "rank": 140,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -7267,7 +7319,7 @@
       "finished_on": "2026-07-30",
       "genre": "Science Fiction (Soft)",
       "pages": 444,
-      "rank": 140,
+      "rank": 141,
       "read_month": 7,
       "reading_days": 2,
       "series": "Ender's Shadow",
@@ -7319,7 +7371,7 @@
       "finished_on": "2025-02-15",
       "genre": "Science Fiction (Hard)",
       "pages": 406,
-      "rank": 141,
+      "rank": 142,
       "read_month": 2,
       "reading_days": 2,
       "series": "Standalone",
@@ -7371,7 +7423,7 @@
       "finished_on": "2025-05-13",
       "genre": "Literary Fantasy",
       "pages": 180,
-      "rank": 142,
+      "rank": 143,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7423,7 +7475,7 @@
       "finished_on": "2025-04-23",
       "genre": "Literary Fantasy",
       "pages": 249,
-      "rank": 143,
+      "rank": 144,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -7475,7 +7527,7 @@
       "finished_on": "2026-01-01",
       "genre": "Epic Fantasy",
       "pages": 1083,
-      "rank": 144,
+      "rank": 145,
       "read_month": 1,
       "reading_days": 3,
       "series": "Memory, Sorrow, Thorn",
@@ -7527,7 +7579,7 @@
       "finished_on": "2025-07-18",
       "genre": "Science Fantasy",
       "pages": 410,
-      "rank": 145,
+      "rank": 146,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7579,7 +7631,7 @@
       "finished_on": "2026-01-02",
       "genre": "Speculative Literary Fiction",
       "pages": 179,
-      "rank": 146,
+      "rank": 147,
       "read_month": 1,
       "reading_days": 1,
       "series": "Standalone",
@@ -7631,7 +7683,7 @@
       "finished_on": "2025-05-18",
       "genre": "Literary Fantasy",
       "pages": 227,
-      "rank": 147,
+      "rank": 148,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7683,7 +7735,7 @@
       "finished_on": "2026-07-07",
       "genre": "Science Fantasy",
       "pages": 448,
-      "rank": 148,
+      "rank": 149,
       "read_month": 7,
       "reading_days": 2,
       "series": "The Broken Earth",
@@ -7735,7 +7787,7 @@
       "finished_on": "2025-01-28",
       "genre": "Literary Fiction",
       "pages": 411,
-      "rank": 149,
+      "rank": 150,
       "read_month": 1,
       "reading_days": 19,
       "series": "Standalone",
@@ -7787,7 +7839,7 @@
       "finished_on": "2025-07-20",
       "genre": "Science Fantasy",
       "pages": 432,
-      "rank": 150,
+      "rank": 151,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7839,7 +7891,7 @@
       "finished_on": "2025-08-16",
       "genre": "Science Fiction (Soft)",
       "pages": null,
-      "rank": 151,
+      "rank": 152,
       "read_month": 8,
       "reading_days": 2,
       "series": "Standalone",
@@ -7891,7 +7943,7 @@
       "finished_on": "2025-05-13",
       "genre": "Literary Fantasy",
       "pages": null,
-      "rank": 152,
+      "rank": 153,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7943,7 +7995,7 @@
       "finished_on": "2025-02-01",
       "genre": "Literary Fiction",
       "pages": 240,
-      "rank": 153,
+      "rank": 154,
       "read_month": 2,
       "reading_days": 15,
       "series": "Standalone",
@@ -7995,7 +8047,7 @@
       "finished_on": "2025-07-30",
       "genre": "Epic Fantasy",
       "pages": 733,
-      "rank": 154,
+      "rank": 155,
       "read_month": 7,
       "reading_days": 3,
       "series": "Memory, Sorrow, Thorn",
@@ -8047,7 +8099,7 @@
       "finished_on": "2026-03-09",
       "genre": "Science Fiction (Soft)",
       "pages": 462,
-      "rank": 155,
+      "rank": 156,
       "read_month": 3,
       "reading_days": 1,
       "series": "Ready Player One",
@@ -8099,7 +8151,7 @@
       "finished_on": "2025-05-09",
       "genre": "Literary Fantasy",
       "pages": 1712,
-      "rank": 156,
+      "rank": 157,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -8151,7 +8203,7 @@
       "finished_on": "2026-06-09",
       "genre": "Science Fiction (Soft)",
       "pages": 464,
-      "rank": 157,
+      "rank": 158,
       "read_month": 6,
       "reading_days": 1,
       "series": "Ready Player One",
@@ -8203,7 +8255,7 @@
       "finished_on": null,
       "genre": "Science Fiction (Soft)",
       "pages": 288,
-      "rank": 158,
+      "rank": 159,
       "read_month": 1,
       "reading_days": null,
       "series": "Ender's Shadow",

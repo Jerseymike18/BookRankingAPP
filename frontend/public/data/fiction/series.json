@@ -1,13 +1,13 @@
 {
   "series": [
     {
-      "adjusted_wa": 9.575,
+      "adjusted_wa": 9.576,
       "author": "Steven Erikson",
       "avg_total_average": 9.04,
       "avg_wa": 9.01,
       "books": 10,
       "complete": true,
-      "consistency": 0.179,
+      "consistency": 0.181,
       "evidence": 0.0,
       "finale": 0.108,
       "finale_lift": 0.72,
@@ -19,58 +19,58 @@
       "trajectory": 0.071,
       "trajectory_rise": 0.565,
       "unfinished": 0.0,
-      "weakest_pct": 0.7152
+      "weakest_pct": 0.717
     },
     {
-      "adjusted_wa": 8.714,
+      "adjusted_wa": 8.721,
       "author": "Robert Jordan",
       "avg_total_average": 8.22,
       "avg_wa": 8.29,
       "books": 15,
       "complete": true,
-      "consistency": -0.106,
+      "consistency": -0.103,
       "evidence": 0.0,
-      "finale": 0.155,
-      "finale_lift": 1.033,
+      "finale": 0.154,
+      "finale_lift": 1.027,
       "genre": "Epic Fantasy",
-      "peak": 0.291,
-      "peak_lift": 0.971,
+      "peak": 0.29,
+      "peak_lift": 0.965,
       "rank": 2,
       "series": "The Wheel of Time",
       "trajectory": 0.088,
-      "trajectory_rise": 0.669,
+      "trajectory_rise": 0.664,
       "unfinished": 0.0,
-      "weakest_pct": 0.3797
+      "weakest_pct": 0.3836
     },
     {
-      "adjusted_wa": 8.635,
+      "adjusted_wa": 8.642,
       "author": "Frank Herbert",
       "avg_total_average": 8.53,
       "avg_wa": 8.56,
       "books": 3,
       "complete": false,
-      "consistency": 0.076,
+      "consistency": 0.077,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
       "genre": "Science Fiction (Soft)",
-      "peak": 0.146,
-      "peak_lift": 0.488,
+      "peak": 0.149,
+      "peak_lift": 0.496,
       "rank": 3,
       "series": "Dune",
-      "trajectory": -0.046,
-      "trajectory_rise": -0.517,
+      "trajectory": -0.048,
+      "trajectory_rise": -0.529,
       "unfinished": -0.1,
-      "weakest_pct": 0.6266
+      "weakest_pct": 0.6289
     },
     {
-      "adjusted_wa": 8.613,
+      "adjusted_wa": 8.614,
       "author": "J.R.R. Tolkien",
       "avg_total_average": 8.62,
       "avg_wa": 8.43,
       "books": 3,
       "complete": true,
-      "consistency": 0.053,
+      "consistency": 0.055,
       "evidence": 0.0,
       "finale": 0.01,
       "finale_lift": 0.067,
@@ -82,37 +82,37 @@
       "trajectory": 0.056,
       "trajectory_rise": 0.618,
       "unfinished": 0.0,
-      "weakest_pct": 0.5886
+      "weakest_pct": 0.5912
     },
     {
-      "adjusted_wa": 8.361,
+      "adjusted_wa": 8.366,
       "author": "George R.R. Martin",
-      "avg_total_average": 8.27,
-      "avg_wa": 8.37,
+      "avg_total_average": 8.28,
+      "avg_wa": 8.38,
       "books": 5,
       "complete": false,
-      "consistency": -0.054,
+      "consistency": -0.052,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
       "genre": "Epic Fantasy",
-      "peak": 0.204,
-      "peak_lift": 0.679,
+      "peak": 0.2,
+      "peak_lift": 0.668,
       "rank": 5,
       "series": "A Song of Ice and Fire",
-      "trajectory": -0.055,
-      "trajectory_rise": -0.516,
+      "trajectory": -0.06,
+      "trajectory_rise": -0.558,
       "unfinished": -0.1,
-      "weakest_pct": 0.4241
+      "weakest_pct": 0.4277
     },
     {
-      "adjusted_wa": 8.358,
+      "adjusted_wa": 8.361,
       "author": "Pierce Brown",
       "avg_total_average": 8.13,
       "avg_wa": 8.23,
       "books": 6,
       "complete": false,
-      "consistency": -0.052,
+      "consistency": -0.05,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -124,16 +124,16 @@
       "trajectory": 0.082,
       "trajectory_rise": 0.729,
       "unfinished": -0.1,
-      "weakest_pct": 0.4304
+      "weakest_pct": 0.434
     },
     {
-      "adjusted_wa": 8.358,
+      "adjusted_wa": 8.361,
       "author": "Terry Pratchett",
       "avg_total_average": 8.43,
       "avg_wa": 8.4,
       "books": 8,
       "complete": true,
-      "consistency": -0.02,
+      "consistency": -0.018,
       "evidence": 0.0,
       "finale": -0.156,
       "finale_lift": -1.038,
@@ -145,16 +145,16 @@
       "trajectory": -0.061,
       "trajectory_rise": -0.505,
       "unfinished": 0.0,
-      "weakest_pct": 0.4747
+      "weakest_pct": 0.478
     },
     {
-      "adjusted_wa": 8.231,
+      "adjusted_wa": 8.234,
       "author": "Dan Simmons",
       "avg_total_average": 8.29,
       "avg_wa": 8.25,
       "books": 4,
       "complete": true,
-      "consistency": -0.118,
+      "consistency": -0.115,
       "evidence": 0.0,
       "finale": 0.011,
       "finale_lift": 0.075,
@@ -166,16 +166,16 @@
       "trajectory": -0.177,
       "trajectory_rise": -1.772,
       "unfinished": 0.0,
-      "weakest_pct": 0.3228
+      "weakest_pct": 0.327
     },
     {
-      "adjusted_wa": 8.14,
+      "adjusted_wa": 8.143,
       "author": "Brandon Sanderson",
       "avg_total_average": 8.23,
       "avg_wa": 8.32,
       "books": 5,
       "complete": false,
-      "consistency": -0.118,
+      "consistency": -0.115,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -187,16 +187,16 @@
       "trajectory": -0.097,
       "trajectory_rise": -0.904,
       "unfinished": -0.1,
-      "weakest_pct": 0.3354
+      "weakest_pct": 0.3396
     },
     {
-      "adjusted_wa": 8.098,
+      "adjusted_wa": 8.1,
       "author": "James Islington",
       "avg_total_average": 7.96,
       "avg_wa": 8.11,
       "books": 2,
       "complete": false,
-      "consistency": 0.0,
+      "consistency": 0.002,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -208,16 +208,16 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": -0.1,
-      "weakest_pct": 0.5
+      "weakest_pct": 0.5031
     },
     {
-      "adjusted_wa": 8.028,
+      "adjusted_wa": 8.03,
       "author": "Joe Abercrombie",
       "avg_total_average": 7.78,
       "avg_wa": 7.95,
       "books": 3,
       "complete": true,
-      "consistency": 0.023,
+      "consistency": 0.025,
       "evidence": 0.0,
       "finale": 0.015,
       "finale_lift": 0.1,
@@ -229,16 +229,16 @@
       "trajectory": 0.009,
       "trajectory_rise": 0.099,
       "unfinished": 0.0,
-      "weakest_pct": 0.538
+      "weakest_pct": 0.5409
     },
     {
-      "adjusted_wa": 8.013,
+      "adjusted_wa": 8.015,
       "author": "Guy Gavriel Kay",
       "avg_total_average": 7.84,
       "avg_wa": 7.98,
       "books": 2,
       "complete": true,
-      "consistency": -0.044,
+      "consistency": -0.042,
       "evidence": 0.0,
       "finale": -0.037,
       "finale_lift": -0.25,
@@ -250,16 +250,16 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": 0.0,
-      "weakest_pct": 0.4114
+      "weakest_pct": 0.4151
     },
     {
-      "adjusted_wa": 7.925,
+      "adjusted_wa": 7.927,
       "author": "Liu Cixin",
       "avg_total_average": 7.8,
       "avg_wa": 8.11,
       "books": 3,
       "complete": true,
-      "consistency": -0.027,
+      "consistency": -0.025,
       "evidence": 0.0,
       "finale": -0.355,
       "finale_lift": -2.367,
@@ -271,16 +271,16 @@
       "trajectory": 0.034,
       "trajectory_rise": 0.382,
       "unfinished": 0.0,
-      "weakest_pct": 0.4557
+      "weakest_pct": 0.4591
     },
     {
-      "adjusted_wa": 7.851,
+      "adjusted_wa": 7.853,
       "author": "Glen Cook",
       "avg_total_average": 7.81,
       "avg_wa": 7.88,
       "books": 2,
       "complete": false,
-      "consistency": -0.066,
+      "consistency": -0.064,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -292,16 +292,16 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": -0.1,
-      "weakest_pct": 0.3671
+      "weakest_pct": 0.3711
     },
     {
-      "adjusted_wa": 7.769,
+      "adjusted_wa": 7.772,
       "author": "Orson Scott Card",
       "avg_total_average": 7.77,
       "avg_wa": 7.88,
       "books": 5,
       "complete": true,
-      "consistency": -0.208,
+      "consistency": -0.204,
       "evidence": 0.0,
       "finale": -0.015,
       "finale_lift": -0.1,
@@ -313,16 +313,16 @@
       "trajectory": -0.242,
       "trajectory_rise": -2.262,
       "unfinished": 0.0,
-      "weakest_pct": 0.2089
+      "weakest_pct": 0.2138
     },
     {
-      "adjusted_wa": 7.724,
+      "adjusted_wa": 7.727,
       "author": "Christopher Ruocchio",
       "avg_total_average": 7.72,
       "avg_wa": 7.7,
       "books": 7,
       "complete": true,
-      "consistency": -0.192,
+      "consistency": -0.188,
       "evidence": 0.0,
       "finale": -0.03,
       "finale_lift": -0.2,
@@ -334,16 +334,16 @@
       "trajectory": 0.046,
       "trajectory_rise": 0.393,
       "unfinished": 0.0,
-      "weakest_pct": 0.2532
+      "weakest_pct": 0.2579
     },
     {
-      "adjusted_wa": 7.683,
+      "adjusted_wa": 7.685,
       "author": "Patrick Rothfuss",
       "avg_total_average": 7.84,
       "avg_wa": 7.75,
       "books": 2,
       "complete": false,
-      "consistency": -0.07,
+      "consistency": -0.068,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -355,16 +355,16 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": -0.1,
-      "weakest_pct": 0.3608
+      "weakest_pct": 0.3648
     },
     {
-      "adjusted_wa": 7.366,
+      "adjusted_wa": 7.369,
       "author": "Brandon Sanderson",
       "avg_total_average": 7.35,
       "avg_wa": 7.38,
       "books": 3,
       "complete": true,
-      "consistency": -0.144,
+      "consistency": -0.142,
       "evidence": 0.0,
       "finale": 0.075,
       "finale_lift": 0.5,
@@ -376,7 +376,7 @@
       "trajectory": -0.024,
       "trajectory_rise": -0.272,
       "unfinished": 0.0,
-      "weakest_pct": 0.2595
+      "weakest_pct": 0.2642
     },
     {
       "adjusted_wa": 7.158,
@@ -397,7 +397,7 @@
       "trajectory": 0.12,
       "trajectory_rise": 0.999,
       "unfinished": -0.1,
-      "weakest_pct": 0.1329
+      "weakest_pct": 0.1321
     },
     {
       "adjusted_wa": 6.802,
@@ -427,7 +427,7 @@
       "avg_wa": 6.9,
       "books": 3,
       "complete": false,
-      "consistency": -0.224,
+      "consistency": -0.225,
       "evidence": 0.0,
       "finale": 0.0,
       "finale_lift": 0.0,
@@ -439,7 +439,7 @@
       "trajectory": -0.095,
       "trajectory_rise": -1.058,
       "unfinished": -0.1,
-      "weakest_pct": 0.1266
+      "weakest_pct": 0.1258
     },
     {
       "adjusted_wa": 6.396,
@@ -460,7 +460,7 @@
       "trajectory": 0.0,
       "trajectory_rise": 0.0,
       "unfinished": -0.1,
-      "weakest_pct": 0.1582
+      "weakest_pct": 0.1572
     },
     {
       "adjusted_wa": 6.179,
@@ -481,7 +481,28 @@
       "trajectory": -0.031,
       "trajectory_rise": -0.346,
       "unfinished": 0.0,
-      "weakest_pct": 0.0633
+      "weakest_pct": 0.0629
+    },
+    {
+      "adjusted_wa": 6.073,
+      "author": "Suzanne Collins",
+      "avg_total_average": 6.25,
+      "avg_wa": 6.57,
+      "books": 1,
+      "complete": false,
+      "consistency": 0.0,
+      "evidence": -0.4,
+      "finale": 0.0,
+      "finale_lift": 0.0,
+      "genre": "Science Fiction (Soft)",
+      "peak": 0.0,
+      "peak_lift": 0.0,
+      "rank": 24,
+      "series": "The Hunger Games",
+      "trajectory": 0.0,
+      "trajectory_rise": 0.0,
+      "unfinished": -0.1,
+      "weakest_pct": null
     },
     {
       "adjusted_wa": 5.65,
@@ -497,12 +518,12 @@
       "genre": "Epic Fantasy",
       "peak": 0.284,
       "peak_lift": 0.947,
-      "rank": 24,
+      "rank": 25,
       "series": "Memory, Sorrow, Thorn",
       "trajectory": -0.06,
       "trajectory_rise": -0.669,
       "unfinished": 0.0,
-      "weakest_pct": 0.0253
+      "weakest_pct": 0.0252
     },
     {
       "adjusted_wa": 5.534,
@@ -518,7 +539,7 @@
       "genre": "Science Fiction (Soft)",
       "peak": 0.35,
       "peak_lift": 1.17,
-      "rank": 25,
+      "rank": 26,
       "series": "Ender's Shadow",
       "trajectory": -0.276,
       "trajectory_rise": -2.452,
@@ -539,12 +560,12 @@
       "genre": "Science Fantasy",
       "peak": 0.174,
       "peak_lift": 0.58,
-      "rank": 26,
+      "rank": 27,
       "series": "Thrawn Trilogy",
       "trajectory": -0.054,
       "trajectory_rise": -0.595,
       "unfinished": 0.0,
-      "weakest_pct": 0.0506
+      "weakest_pct": 0.0503
     },
     {
       "adjusted_wa": 3.976,
@@ -560,7 +581,7 @@
       "genre": "Science Fiction (Soft)",
       "peak": 0.083,
       "peak_lift": 0.278,
-      "rank": 27,
+      "rank": 28,
       "series": "Ready Player One",
       "trajectory": 0.0,
       "trajectory_rise": 0.0,

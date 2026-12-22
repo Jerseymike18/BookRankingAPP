@@ -1,10 +1,10 @@
 {
   "by_type": {
     "fiction": {
-      "avg_total_average": 7.64,
+      "avg_total_average": 7.63,
       "avg_wa": 7.62,
-      "books": 158,
-      "total_words": 30306553
+      "books": 159,
+      "total_words": 30405553
     },
     "nonfiction": {
       "avg_total_average": 7.32,
@@ -78,22 +78,22 @@
       "wa": 9.257
     },
     {
-      "author": "Orson Scott Card",
+      "author": "Frank Herbert",
       "genre": "Science Fiction (Soft)",
       "rank": 8,
+      "title": "Dune",
+      "total_average": 9.0333,
+      "type": "fiction",
+      "wa": 9.0596
+    },
+    {
+      "author": "Orson Scott Card",
+      "genre": "Science Fiction (Soft)",
+      "rank": 9,
       "title": "Speaker For The Dead",
       "total_average": 9.0317,
       "type": "fiction",
       "wa": 9.1976
-    },
-    {
-      "author": "Frank Herbert",
-      "genre": "Science Fiction (Soft)",
-      "rank": 9,
-      "title": "Dune",
-      "total_average": 9.0283,
-      "type": "fiction",
-      "wa": 9.0476
     },
     {
       "author": "Steven Erikson",
@@ -195,9 +195,18 @@
       "wa": 8.6229
     },
     {
-      "author": "J.R.R. Tolkien",
+      "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "rank": 21,
+      "title": "Lord of Chaos",
+      "total_average": 8.7733,
+      "type": "fiction",
+      "wa": 8.9128
+    },
+    {
+      "author": "J.R.R. Tolkien",
+      "genre": "Epic Fantasy",
+      "rank": 22,
       "title": "The Return of the King",
       "total_average": 8.7667,
       "type": "fiction",
@@ -206,20 +215,11 @@
     {
       "author": "Terry Pratchett",
       "genre": "Literary Fantasy",
-      "rank": 22,
+      "rank": 23,
       "title": "Men at Arms",
       "total_average": 8.7483,
       "type": "fiction",
       "wa": 8.7602
-    },
-    {
-      "author": "Robert Jordan",
-      "genre": "Epic Fantasy",
-      "rank": 23,
-      "title": "Lord of Chaos",
-      "total_average": 8.7367,
-      "type": "fiction",
-      "wa": 8.819
     },
     {
       "author": "George R.R. Martin",
@@ -387,6 +387,15 @@
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "rank": 42,
+      "title": "A Game of Thrones",
+      "total_average": 8.3733,
+      "type": "fiction",
+      "wa": 8.545
+    },
+    {
+      "author": "George R.R. Martin",
+      "genre": "Epic Fantasy",
+      "rank": 43,
       "title": "A Dance with Dragons",
       "total_average": 8.3583,
       "type": "fiction",
@@ -395,20 +404,11 @@
     {
       "author": "Fyodor Dostoevsky",
       "genre": "Russian Literature",
-      "rank": 43,
+      "rank": 44,
       "title": "The Idiot",
       "total_average": 8.3458,
       "type": "fiction",
       "wa": 8.5242
-    },
-    {
-      "author": "George R.R. Martin",
-      "genre": "Epic Fantasy",
-      "rank": 44,
-      "title": "A Game of Thrones",
-      "total_average": 8.3433,
-      "type": "fiction",
-      "wa": 8.493
     },
     {
       "author": "Terry Pratchett",
@@ -1338,9 +1338,18 @@
       "wa": 6.3878
     },
     {
+      "author": "Suzanne Collins",
+      "genre": "Science Fiction (Soft)",
+      "rank": 148,
+      "title": "The Hunger Games",
+      "total_average": 6.2533,
+      "type": "fiction",
+      "wa": 6.5727
+    },
+    {
       "author": "Theodore Dreiser",
       "genre": "Literary Fiction",
-      "rank": 148,
+      "rank": 149,
       "title": "Sister Carrie",
       "total_average": 6.2292,
       "type": "fiction",
@@ -1349,7 +1358,7 @@
     {
       "author": "Brandon Sanderson",
       "genre": "Literary Fantasy",
-      "rank": 149,
+      "rank": 150,
       "title": "Dawnshard",
       "total_average": 6.1467,
       "type": "fiction",
@@ -1358,7 +1367,7 @@
     {
       "author": "N.K. Jemisin",
       "genre": "Science Fantasy",
-      "rank": 150,
+      "rank": 151,
       "title": "The Obelisk Gate",
       "total_average": 6.0917,
       "type": "fiction",
@@ -1367,7 +1376,7 @@
     {
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Soft)",
-      "rank": 151,
+      "rank": 152,
       "title": "Shadow of the Hegemon",
       "total_average": 6.0317,
       "type": "fiction",
@@ -1376,7 +1385,7 @@
     {
       "author": "Timothy Zahn",
       "genre": "Science Fantasy",
-      "rank": 152,
+      "rank": 153,
       "title": "Heir to the Empire",
       "total_average": 5.9033,
       "type": "fiction",
@@ -1385,7 +1394,7 @@
     {
       "author": "Alan Lightman",
       "genre": "Speculative Literary Fiction",
-      "rank": 153,
+      "rank": 154,
       "title": "Einstein's Dreams",
       "total_average": 5.8667,
       "type": "fiction",
@@ -1394,7 +1403,7 @@
     {
       "author": "Timothy Zahn",
       "genre": "Science Fantasy",
-      "rank": 154,
+      "rank": 155,
       "title": "The Last Command",
       "total_average": 5.555,
       "type": "fiction",
@@ -1403,7 +1412,7 @@
     {
       "author": "Jack London",
       "genre": "Literary Fiction",
-      "rank": 155,
+      "rank": 156,
       "title": "Martin Eden",
       "total_average": 5.5146,
       "type": "fiction",
@@ -1412,7 +1421,7 @@
     {
       "author": "Emily St. John Mandel",
       "genre": "Science Fiction (Soft)",
-      "rank": 156,
+      "rank": 157,
       "title": "Station 11",
       "total_average": 5.485,
       "type": "fiction",
@@ -1421,7 +1430,7 @@
     {
       "author": "Brandon Sanderson",
       "genre": "Literary Fantasy",
-      "rank": 157,
+      "rank": 158,
       "title": "Shadows for Silence",
       "total_average": 5.3667,
       "type": "fiction",
@@ -1430,7 +1439,7 @@
     {
       "author": "Friedrich Nietzsche",
       "genre": "Nonfiction",
-      "rank": 158,
+      "rank": 159,
       "title": "Twilight of the Idols",
       "total_average": 5.1633,
       "type": "nonfiction",
@@ -1439,7 +1448,7 @@
     {
       "author": "Brandon Sanderson",
       "genre": "Literary Fantasy",
-      "rank": 159,
+      "rank": 160,
       "title": "Mistborn: Secret History",
       "total_average": 5.1233,
       "type": "fiction",
@@ -1448,7 +1457,7 @@
     {
       "author": "Tad Williams",
       "genre": "Epic Fantasy",
-      "rank": 160,
+      "rank": 161,
       "title": "The Stone of Farewell",
       "total_average": 4.9817,
       "type": "fiction",
@@ -1457,7 +1466,7 @@
     {
       "author": "William Kennedy",
       "genre": "Literary Fiction",
-      "rank": 161,
+      "rank": 162,
       "title": "Ironweed",
       "total_average": 4.6083,
       "type": "fiction",
@@ -1466,7 +1475,7 @@
     {
       "author": "Ernest Cline",
       "genre": "Science Fiction (Soft)",
-      "rank": 162,
+      "rank": 163,
       "title": "Ready Player One",
       "total_average": 4.5533,
       "type": "fiction",
@@ -1475,7 +1484,7 @@
     {
       "author": "Ernest Cline",
       "genre": "Science Fiction (Soft)",
-      "rank": 163,
+      "rank": 164,
       "title": "Ready Player Two",
       "total_average": 4.06,
       "type": "fiction",
@@ -1484,7 +1493,7 @@
     {
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Soft)",
-      "rank": 164,
+      "rank": 165,
       "title": "The Last Shadow",
       "total_average": 3.6467,
       "type": "fiction",
@@ -1499,18 +1508,18 @@
       "year": 2025
     },
     {
-      "books": 87,
-      "fiction": 84,
+      "books": 88,
+      "fiction": 85,
       "nonfiction": 3,
       "year": 2026
     }
   ],
   "tier_distribution": {
     "fiction": {
-      "A": 25,
-      "B": 42,
+      "A": 26,
+      "B": 41,
       "C": 39,
-      "D": 21,
+      "D": 22,
       "F": 17,
       "S": 12,
       "S+": 2
@@ -1535,10 +1544,10 @@
     ]
   },
   "totals": {
-    "avg_total_average": 7.63,
-    "fiction_books": 158,
+    "avg_total_average": 7.62,
+    "fiction_books": 159,
     "nonfiction_books": 6,
-    "total_books": 164,
-    "total_words": 30306553
+    "total_books": 165,
+    "total_words": 30405553
   }
 }

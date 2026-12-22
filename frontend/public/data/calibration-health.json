@@ -1,29 +1,29 @@
 {
   "coeffs": {
-    "aesthetics": 0.112,
-    "character": 0.2346,
-    "intercept": 0.0856,
-    "story": 0.3962,
-    "theme": 0.2506
+    "aesthetics": 0.1126,
+    "character": 0.2337,
+    "intercept": 0.0818,
+    "story": 0.3963,
+    "theme": 0.2512
   },
   "genre_info": {
     "Classical Drama": {
-      "bias": 0.0154,
+      "bias": 0.015,
       "n": 2,
       "trust": 0.2
     },
     "Classical Epic": {
-      "bias": -0.1476,
+      "bias": -0.1487,
       "n": 3,
       "trust": 0.2727
     },
     "Cyberpunk": {
-      "bias": 0.0023,
+      "bias": 0.0017,
       "n": 1,
       "trust": 0.1111
     },
     "Epic Fantasy": {
-      "bias": 0.0437,
+      "bias": 0.0439,
       "n": 62,
       "trust": 0.8857
     },
@@ -33,42 +33,42 @@
       "trust": 0.2
     },
     "Literary Fantasy": {
-      "bias": -0.0306,
+      "bias": -0.0305,
       "n": 22,
       "trust": 0.7333
     },
     "Literary Fiction": {
-      "bias": -0.0134,
+      "bias": -0.013,
       "n": 4,
       "trust": 0.3333
     },
     "Russian Literature": {
-      "bias": 0.0311,
+      "bias": 0.031,
       "n": 3,
       "trust": 0.2727
     },
     "Science Fantasy": {
-      "bias": -0.0004,
+      "bias": 0.0005,
       "n": 13,
       "trust": 0.619
     },
     "Science Fiction (Hard)": {
-      "bias": 0.184,
+      "bias": 0.1838,
       "n": 6,
       "trust": 0.4286
     },
     "Science Fiction (Soft)": {
-      "bias": -0.0731,
-      "n": 38,
-      "trust": 0.8261
+      "bias": -0.072,
+      "n": 39,
+      "trust": 0.8298
     },
     "Speculative Literary Fiction": {
-      "bias": -0.0066,
+      "bias": -0.0065,
       "n": 2,
       "trust": 0.2
     }
   },
-  "n_books": 158,
-  "r2": 0.9749,
-  "resid_sd": 0.1841
+  "n_books": 159,
+  "r2": 0.975,
+  "resid_sd": 0.1835
 }

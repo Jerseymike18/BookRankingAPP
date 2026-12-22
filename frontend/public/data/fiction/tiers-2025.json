@@ -191,6 +191,44 @@
       "year_read": 2025
     },
     {
+      "author": "Robert Jordan",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 9.2,
+          "Ending": 9.8,
+          "Entertainment": 8.5,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.9,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 6,
+      "series": "The Wheel of Time",
+      "series_number": 6,
+      "tier": "A",
+      "title": "Lord of Chaos",
+      "wa": 8.9128,
+      "words": 395000,
+      "year_read": 2025
+    },
+    {
       "author": "Pierce Brown",
       "components": {
         "Aesthetics": {
@@ -219,51 +257,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 6,
+      "rank": 7,
       "series": "Red Rising",
       "series_number": 5,
       "tier": "A",
       "title": "Dark Age",
       "wa": 8.8887,
       "words": 295510,
-      "year_read": 2025
-    },
-    {
-      "author": "Robert Jordan",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.7,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 9.2,
-          "Ending": 9.7,
-          "Entertainment": 8.5,
-          "Plot": 8.8
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.0,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 7,
-      "series": "The Wheel of Time",
-      "series_number": 6,
-      "tier": "A",
-      "title": "Lord of Chaos",
-      "wa": 8.819,
-      "words": 395000,
       "year_read": 2025
     },
     {

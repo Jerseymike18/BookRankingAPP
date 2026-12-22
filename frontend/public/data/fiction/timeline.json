@@ -358,7 +358,7 @@
         "pages": 921,
         "reading_days": 5,
         "title": "Lord of Chaos",
-        "wa": 8.82
+        "wa": 8.91
       },
       {
         "author": "Robert Jordan",
@@ -665,7 +665,7 @@
         "pages": 605,
         "reading_days": 2,
         "title": "Dune",
-        "wa": 9.05
+        "wa": 9.06
       },
       {
         "author": "Frank Herbert",
@@ -693,6 +693,13 @@
         "pages": 319,
         "title": "The Black Company",
         "wa": 7.44
+      },
+      {
+        "author": "Suzanne Collins",
+        "pages": 397,
+        "reading_days": 1,
+        "title": "The Hunger Games",
+        "wa": 6.57
       }
     ],
     "2026-2": [
@@ -1105,7 +1112,7 @@
         "pages": 801,
         "reading_days": 3,
         "title": "A Game of Thrones",
-        "wa": 8.49
+        "wa": 8.54
       },
       {
         "author": "George R.R. Martin",
@@ -1255,13 +1262,13 @@
       "aesthetics": 7.77,
       "authors": 5,
       "avg_total_average": 7.94,
-      "avg_wa": 7.96,
+      "avg_wa": 7.97,
       "avg_words": 240917.0,
       "books": 15,
-      "character": 8.22,
+      "character": 8.23,
       "genres": 3,
       "month": 6,
-      "story": 7.8,
+      "story": 7.81,
       "theme": 7.79,
       "top_book": "The Neverending Story",
       "top_wa": 9.32,
@@ -1507,13 +1514,13 @@
       "aesthetics": 7.31,
       "authors": 3,
       "avg_total_average": 7.74,
-      "avg_wa": 7.88,
+      "avg_wa": 7.89,
       "avg_words": 260000.0,
       "books": 8,
       "character": 8.14,
       "genres": 3,
       "month": 8,
-      "story": 7.58,
+      "story": 7.6,
       "theme": 7.86,
       "top_book": "A Storm of Swords",
       "top_wa": 9.05,
@@ -1576,21 +1583,21 @@
       "year": 2026
     },
     {
-      "aesthetics": 7.89,
-      "authors": 2,
-      "avg_total_average": 8.25,
-      "avg_wa": 8.29,
-      "avg_words": 123000.0,
-      "books": 5,
-      "character": 8.32,
+      "aesthetics": 7.44,
+      "authors": 3,
+      "avg_total_average": 7.91,
+      "avg_wa": 8.01,
+      "avg_words": 119000.0,
+      "books": 6,
+      "character": 8.18,
       "genres": 2,
       "month": 12,
-      "story": 7.94,
-      "theme": 8.53,
+      "story": 7.86,
+      "theme": 8.0,
       "top_book": "Dune",
-      "top_wa": 9.05,
-      "total_words": 615000,
-      "worldbuilding": 8.55,
+      "top_wa": 9.06,
+      "total_words": 714000,
+      "worldbuilding": 8.08,
       "year": 2026
     }
   ],
@@ -1607,14 +1614,14 @@
       "year": 2025
     },
     {
-      "aesthetics": 7.7,
-      "avg_wa": 7.74,
-      "avg_words": 180533.0,
-      "books": 84,
+      "aesthetics": 7.67,
+      "avg_wa": 7.73,
+      "avg_words": 179574.0,
+      "books": 85,
       "character": 7.68,
       "story": 7.57,
-      "theme": 7.78,
-      "worldbuilding": 7.3,
+      "theme": 7.75,
+      "worldbuilding": 7.29,
       "year": 2026
     }
   ]

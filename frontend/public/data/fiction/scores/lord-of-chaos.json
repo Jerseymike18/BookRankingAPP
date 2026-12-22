@@ -6,15 +6,15 @@
       "Prose": 8.5
     },
     "Character": {
-      "Depth": 8.7,
+      "Depth": 8.8,
       "Emotional Impact": 9.1,
       "Motivations": 8.8
     },
     "Story": {
       "Action": 9.2,
-      "Ending": 9.7,
+      "Ending": 9.8,
       "Entertainment": 8.5,
-      "Plot": 8.8
+      "Plot": 9.3
     },
     "Theme": {
       "Insights": 7.9,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "Lord of Chaos",
-  "wa": 8.819
+  "wa": 8.9128
 }

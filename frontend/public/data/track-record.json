@@ -525,8 +525,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.7794,
-      "actual_wa": 8.819,
+      "abs_error": 0.8731,
+      "actual_wa": 8.9128,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 38,
@@ -534,7 +534,7 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 6,
-      "signed_error": -0.7794,
+      "signed_error": -0.8731,
       "title": "Lord of Chaos",
       "year_read": 2025
     },
@@ -1897,8 +1897,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.0799,
-      "actual_wa": 8.493,
+      "abs_error": 0.1319,
+      "actual_wa": 8.545,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 136,
@@ -1906,7 +1906,7 @@
       "predicted_wa": 8.413,
       "series": "A Song of Ice and Fire",
       "series_number": 1,
-      "signed_error": -0.0799,
+      "signed_error": -0.1319,
       "title": "A Game of Thrones",
       "year_read": 2026
     },
@@ -2135,8 +2135,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 1.2828,
-      "actual_wa": 9.0476,
+      "abs_error": 1.2948,
+      "actual_wa": 9.0596,
       "author": "Frank Herbert",
       "genre": "Science Fiction (Soft)",
       "pool_size": 153,
@@ -2144,7 +2144,7 @@
       "predicted_wa": 7.7648,
       "series": "Dune",
       "series_number": 1,
-      "signed_error": -1.2828,
+      "signed_error": -1.2948,
       "title": "Dune",
       "year_read": 2026
     },
@@ -2175,19 +2175,33 @@
       "signed_error": -0.7543,
       "title": "Children of Dune",
       "year_read": 2026
+    },
+    {
+      "abs_error": 0.7523,
+      "actual_wa": 6.5727,
+      "author": "Suzanne Collins",
+      "genre": "Science Fiction (Soft)",
+      "pool_size": 156,
+      "position": 156,
+      "predicted_wa": 7.325,
+      "series": "The Hunger Games",
+      "series_number": 1,
+      "signed_error": 0.7523,
+      "title": "The Hunger Games",
+      "year_read": 2026
     }
   ],
   "headline": {
-    "n_books": 155,
-    "naive_wa_mae": 0.8889,
-    "raw_wa_mae": 0.6443,
-    "wa_mae": 0.5224
+    "n_books": 156,
+    "naive_wa_mae": 0.8917,
+    "raw_wa_mae": 0.6462,
+    "wa_mae": 0.5249
   },
   "interval_coverage": {
     "served_conformal": {
       "label": "density-bucketed conformal band (served on Predict / Read-queue)",
-      "measured": 0.8774,
-      "n": 155,
+      "measured": 0.8782,
+      "n": 156,
       "nominal": 0.8
     }
   },
@@ -2206,9 +2220,9 @@
     },
     {
       "genre": "Science Fiction (Soft)",
-      "honest_mae": 0.6114,
-      "n": 22,
-      "raw_mae": 0.6811
+      "honest_mae": 0.6181,
+      "n": 23,
+      "raw_mae": 0.6861
     },
     {
       "genre": "Literary Fantasy",
@@ -2224,9 +2238,9 @@
     },
     {
       "genre": "Epic Fantasy",
-      "honest_mae": 0.4814,
+      "honest_mae": 0.4838,
       "n": 61,
-      "raw_mae": 0.633
+      "raw_mae": 0.6354
     },
     {
       "genre": "Science Fantasy",
@@ -3354,6 +3368,13 @@
         "pool_size": 155,
         "position": 155,
         "title": "Children of Dune",
+        "window_n": 12
+      },
+      {
+        "honest_rolling_mae": 0.343,
+        "pool_size": 156,
+        "position": 156,
+        "title": "The Hunger Games",
         "window_n": 12
       }
     ],
