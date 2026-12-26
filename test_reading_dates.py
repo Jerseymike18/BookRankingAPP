@@ -63,6 +63,9 @@ def main():
         db_write.DB = tmpdb
         db_write._backed_up_this_session = True
         con = sqlite3.connect(tmpdb)
+        # Start with nothing being read, whatever the owner has on the go.
+        con.execute("DELETE FROM reading_dates WHERE finished_on IS NULL")
+        con.commit()
         recs = [r[0] for r in con.execute(
             "SELECT title FROM recommendations WHERE user_id=? AND done=0 ORDER BY id LIMIT 3", (SEED,))]
         con.close()

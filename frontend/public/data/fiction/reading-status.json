@@ -1,22 +1,46 @@
 {
-  "currently_reading": null,
-  "last_read": {
-    "author": "Suzanne Collins",
+  "currently_reading": {
+    "author": "Fyodor Dostoevsky",
     "category_avgs": {
-      "Aesthetics": 5.25,
-      "Character": 7.39,
-      "Story": 7.2,
-      "Theme": 5.41,
-      "Worldbuilding": 5.94
+      "Aesthetics": 8.3,
+      "Character": 8.45,
+      "Story": 8.45,
+      "Theme": 9.07,
+      "Worldbuilding": 0.0
     },
-    "genre": "Science Fiction (Soft)",
+    "days_reading": 1,
+    "genre": "Russian Literature",
+    "has_prediction": true,
+    "interval_label": "some author data",
+    "interval_stale": false,
+    "rank": 38,
+    "series": "Standalone",
+    "series_number": null,
+    "started_on": "2026-12-26",
+    "title": "Demons",
+    "total": 161,
+    "wa": 8.55,
+    "wa_high": 9.42,
+    "wa_low": 7.69,
+    "words": 268000
+  },
+  "last_read": {
+    "author": "Terry Pratchett",
+    "category_avgs": {
+      "Aesthetics": 8.7,
+      "Character": 7.46,
+      "Story": 6.7,
+      "Theme": 7.3,
+      "Worldbuilding": 7.78
+    },
+    "genre": "Literary Fantasy",
     "has_prediction": false,
-    "rank": 131,
-    "series": "The Hunger Games",
+    "rank": 106,
+    "series": "Discworld: Death",
     "series_number": 1,
-    "title": "The Hunger Games",
-    "total": 159,
-    "wa": 6.57
+    "title": "Mort",
+    "total": 161,
+    "wa": 7.33
   },
   "reading_next": {
     "author": "Frank Herbert",
@@ -35,11 +59,62 @@
     "series": "Dune",
     "series_number": 4,
     "title": "God Emperor of Dune",
-    "total": 159,
+    "total": 161,
     "wa": 7.35,
     "wa_high": 8.21,
     "wa_low": 6.48,
     "words": 250000
   },
-  "reading_now": []
+  "reading_now": [
+    {
+      "author": "Fyodor Dostoevsky",
+      "category_avgs": {
+        "Aesthetics": 8.3,
+        "Character": 8.45,
+        "Story": 8.45,
+        "Theme": 9.07,
+        "Worldbuilding": 0.0
+      },
+      "days_reading": 1,
+      "genre": "Russian Literature",
+      "has_prediction": true,
+      "interval_label": "some author data",
+      "interval_stale": false,
+      "rank": 38,
+      "series": "Standalone",
+      "series_number": null,
+      "started_on": "2026-12-26",
+      "title": "Demons",
+      "total": 161,
+      "wa": 8.55,
+      "wa_high": 9.42,
+      "wa_low": 7.69,
+      "words": 268000
+    },
+    {
+      "author": "Terry Pratchett",
+      "category_avgs": {
+        "Aesthetics": 8.61,
+        "Character": 8.9,
+        "Story": 7.8,
+        "Theme": 8.63,
+        "Worldbuilding": 6.77
+      },
+      "days_reading": 1,
+      "genre": "Literary Fantasy",
+      "has_prediction": true,
+      "interval_label": "author-rich",
+      "interval_stale": false,
+      "rank": 50,
+      "series": "Discworld: Death",
+      "series_number": 2,
+      "started_on": "2026-12-26",
+      "title": "Reaper Man",
+      "total": 161,
+      "wa": 8.36,
+      "wa_high": 9.29,
+      "wa_low": 7.44,
+      "words": 90000
+    }
+  ]
 }

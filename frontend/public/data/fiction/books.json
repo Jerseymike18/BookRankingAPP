@@ -3,11 +3,11 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 9.78,
+        "Aesthetics": 9.8,
         "Character": 9.7571,
-        "Story": 9.7,
-        "Theme": 9.6857,
-        "Worldbuilding": 9.4556
+        "Story": 9.705,
+        "Theme": 9.6143,
+        "Worldbuilding": 9.5333
       },
       "components": {
         "Aesthetics": {
@@ -20,19 +20,19 @@
           "Motivations": 9.6
         },
         "Story": {
-          "Action": 9.2,
+          "Action": 9.0,
           "Ending": 9.9,
           "Entertainment": 9.8,
-          "Plot": 9.7
+          "Plot": 9.8
         },
         "Theme": {
-          "Insights": 9.4,
-          "Thought-Provokingness": 9.9
+          "Insights": 9.1,
+          "Thought-Provokingness": 10.0
         },
         "Worldbuilding": {
           "Depth2": 9.5,
-          "Integration": 9.3,
-          "Originality": 9.6
+          "Integration": 9.5,
+          "Originality": 9.8
         }
       },
       "earlier_reads": [],
@@ -47,7 +47,7 @@
       "slug": "toll-the-hounds",
       "started_on": "2026-03-25",
       "title": "Toll the Hounds",
-      "wa": 9.6975,
+      "wa": 9.7003,
       "words": 389000,
       "year": 2026,
       "year_read": 2026
@@ -55,10 +55,10 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 9.57,
+        "Aesthetics": 9.6,
         "Character": 9.6,
         "Story": 9.495,
-        "Theme": 9.5714,
+        "Theme": 9.3571,
         "Worldbuilding": 9.5111
       },
       "components": {
@@ -78,7 +78,7 @@
           "Plot": 9.5
         },
         "Theme": {
-          "Insights": 9.4,
+          "Insights": 8.9,
           "Thought-Provokingness": 9.7
         },
         "Worldbuilding": {
@@ -99,7 +99,7 @@
       "slug": "the-crippled-god",
       "started_on": "2026-05-21",
       "title": "The Crippled God",
-      "wa": 9.5425,
+      "wa": 9.5188,
       "words": 385000,
       "year": 2026,
       "year_read": 2026
@@ -110,7 +110,7 @@
         "Aesthetics": 9.015,
         "Character": 9.5875,
         "Story": 9.045,
-        "Theme": 9.4,
+        "Theme": 9.2,
         "Worldbuilding": 9.5333
       },
       "components": {
@@ -130,7 +130,7 @@
           "Plot": 9.4
         },
         "Theme": {
-          "Insights": 9.0,
+          "Insights": 8.6,
           "Thought-Provokingness": 9.8
         },
         "Worldbuilding": {
@@ -151,7 +151,7 @@
       "slug": "the-neverending-story",
       "started_on": "2025-06-29",
       "title": "The Neverending Story",
-      "wa": 9.3179,
+      "wa": 9.2679,
       "words": 111000,
       "year": 2025,
       "year_read": 2025
@@ -159,10 +159,10 @@
     {
       "author": "Robert Jordan & Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 8.245,
+        "Aesthetics": 8.25,
         "Character": 9.4286,
         "Story": 9.535,
-        "Theme": 8.8714,
+        "Theme": 8.5286,
         "Worldbuilding": 9.1667
       },
       "components": {
@@ -182,7 +182,7 @@
           "Plot": 9.3
         },
         "Theme": {
-          "Insights": 8.3,
+          "Insights": 7.5,
           "Thought-Provokingness": 9.3
         },
         "Worldbuilding": {
@@ -203,7 +203,7 @@
       "slug": "a-memory-of-light",
       "started_on": "2025-07-20",
       "title": "A Memory of Light",
-      "wa": 9.257,
+      "wa": 9.2146,
       "words": 350000,
       "year": 2025,
       "year_read": 2025
@@ -214,7 +214,7 @@
         "Aesthetics": 8.6625,
         "Character": 9.8375,
         "Story": 8.74,
-        "Theme": 9.7231,
+        "Theme": 9.5692,
         "Worldbuilding": 8.4
       },
       "components": {
@@ -234,7 +234,7 @@
           "Plot": 9.0
         },
         "Theme": {
-          "Insights": 9.6,
+          "Insights": 9.2,
           "Thought-Provokingness": 9.8
         },
         "Worldbuilding": {
@@ -255,7 +255,7 @@
       "slug": "speaker-for-the-dead",
       "started_on": "2025-06-14",
       "title": "Speaker For The Dead",
-      "wa": 9.1976,
+      "wa": 9.1707,
       "words": 150000,
       "year": 2025,
       "year_read": 2025
@@ -263,10 +263,10 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.955,
+        "Aesthetics": 8.95,
         "Character": 9.1714,
         "Story": 9.32,
-        "Theme": 9.0429,
+        "Theme": 8.8286,
         "Worldbuilding": 9.2
       },
       "components": {
@@ -286,7 +286,7 @@
           "Plot": 9.1
         },
         "Theme": {
-          "Insights": 8.7,
+          "Insights": 8.2,
           "Thought-Provokingness": 9.3
         },
         "Worldbuilding": {
@@ -307,7 +307,7 @@
       "slug": "deadhouse-gates",
       "started_on": "2026-01-12",
       "title": "Deadhouse Gates",
-      "wa": 9.196,
+      "wa": 9.1687,
       "words": 267000,
       "year": 2026,
       "year_read": 2026
@@ -367,10 +367,10 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.61,
+        "Aesthetics": 8.6,
         "Character": 9.1286,
         "Story": 9.19,
-        "Theme": 9.1571,
+        "Theme": 9.0714,
         "Worldbuilding": 9.4722
       },
       "components": {
@@ -390,7 +390,7 @@
           "Plot": 9.1
         },
         "Theme": {
-          "Insights": 9.1,
+          "Insights": 8.9,
           "Thought-Provokingness": 9.2
         },
         "Worldbuilding": {
@@ -411,7 +411,7 @@
       "slug": "memories-of-ice",
       "started_on": "2026-02-03",
       "title": "Memories of Ice",
-      "wa": 9.1392,
+      "wa": 9.1275,
       "words": 355000,
       "year": 2026,
       "year_read": 2026
@@ -469,58 +469,6 @@
       "year_read": 2026
     },
     {
-      "author": "George R.R. Martin",
-      "category_avgs": {
-        "Aesthetics": 8.28,
-        "Character": 9.4429,
-        "Story": 9.3,
-        "Theme": 7.9143,
-        "Worldbuilding": 9.1111
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.5,
-          "Prose": 8.1
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.1,
-          "Motivations": 9.4
-        },
-        "Story": {
-          "Action": 8.9,
-          "Ending": 9.3,
-          "Entertainment": 9.4,
-          "Plot": 9.4
-        },
-        "Theme": {
-          "Insights": 7.8,
-          "Thought-Provokingness": 8.0
-        },
-        "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 8.8,
-          "Originality": 8.3
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-08-08",
-      "genre": "Epic Fantasy",
-      "pages": 992,
-      "rank": 10,
-      "read_month": 8,
-      "reading_days": 3,
-      "series": "A Song of Ice and Fire",
-      "series_number": 3,
-      "slug": "a-storm-of-swords",
-      "started_on": "2026-08-06",
-      "title": "A Storm of Swords",
-      "wa": 9.0452,
-      "words": 424000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
       "author": "Terry Pratchett",
       "category_avgs": {
         "Aesthetics": 8.87,
@@ -559,7 +507,7 @@
       "finished_on": "2026-11-15",
       "genre": "Literary Fantasy",
       "pages": 400,
-      "rank": 11,
+      "rank": 10,
       "read_month": 11,
       "reading_days": 7,
       "series": "Discworld: City Watch",
@@ -573,12 +521,64 @@
       "year_read": 2026
     },
     {
+      "author": "George R.R. Martin",
+      "category_avgs": {
+        "Aesthetics": 8.3,
+        "Character": 9.4429,
+        "Story": 9.3,
+        "Theme": 7.6571,
+        "Worldbuilding": 9.1111
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.5,
+          "Prose": 8.1
+        },
+        "Character": {
+          "Depth": 9.7,
+          "Emotional Impact": 9.1,
+          "Motivations": 9.4
+        },
+        "Story": {
+          "Action": 8.9,
+          "Ending": 9.3,
+          "Entertainment": 9.4,
+          "Plot": 9.4
+        },
+        "Theme": {
+          "Insights": 7.2,
+          "Thought-Provokingness": 8.0
+        },
+        "Worldbuilding": {
+          "Depth2": 9.4,
+          "Integration": 8.8,
+          "Originality": 8.3
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-08-08",
+      "genre": "Epic Fantasy",
+      "pages": 992,
+      "rank": 11,
+      "read_month": 8,
+      "reading_days": 3,
+      "series": "A Song of Ice and Fire",
+      "series_number": 3,
+      "slug": "a-storm-of-swords",
+      "started_on": "2026-08-06",
+      "title": "A Storm of Swords",
+      "wa": 9.015,
+      "words": 424000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Robert Jordan & Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 8.115,
+        "Aesthetics": 8.15,
         "Character": 9.5429,
         "Story": 8.985,
-        "Theme": 9.3714,
+        "Theme": 9.0714,
         "Worldbuilding": 8.3778
       },
       "components": {
@@ -598,7 +598,7 @@
           "Plot": 8.7
         },
         "Theme": {
-          "Insights": 9.2,
+          "Insights": 8.5,
           "Thought-Provokingness": 9.5
         },
         "Worldbuilding": {
@@ -619,7 +619,7 @@
       "slug": "the-gathering-storm",
       "started_on": "2025-07-08",
       "title": "The Gathering Storm",
-      "wa": 9.039,
+      "wa": 9.005,
       "words": 300000,
       "year": 2025,
       "year_read": 2025
@@ -630,7 +630,7 @@
         "Aesthetics": 8.1125,
         "Character": 9.6375,
         "Story": 8.92,
-        "Theme": 9.2385,
+        "Theme": 9.0846,
         "Worldbuilding": 8.2944
       },
       "components": {
@@ -650,7 +650,7 @@
           "Plot": 9.3
         },
         "Theme": {
-          "Insights": 9.3,
+          "Insights": 8.9,
           "Thought-Provokingness": 9.2
         },
         "Worldbuilding": {
@@ -671,7 +671,7 @@
       "slug": "ender-s-game",
       "started_on": "2025-06-12",
       "title": "Ender's Game",
-      "wa": 9.0275,
+      "wa": 9.0006,
       "words": 100000,
       "year": 2025,
       "year_read": 2025
@@ -679,10 +679,10 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.955,
+        "Aesthetics": 8.95,
         "Character": 9.1,
         "Story": 9.065,
-        "Theme": 8.5286,
+        "Theme": 8.3143,
         "Worldbuilding": 9.2444
       },
       "components": {
@@ -702,7 +702,7 @@
           "Plot": 8.7
         },
         "Theme": {
-          "Insights": 8.7,
+          "Insights": 8.2,
           "Thought-Provokingness": 8.4
         },
         "Worldbuilding": {
@@ -723,7 +723,7 @@
       "slug": "the-bonehunters",
       "started_on": "2026-03-13",
       "title": "The Bonehunters",
-      "wa": 9.0145,
+      "wa": 8.9872,
       "words": 355000,
       "year": 2026,
       "year_read": 2026
@@ -731,10 +731,10 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.96,
+        "Aesthetics": 9.0,
         "Character": 8.7929,
         "Story": 9.05,
-        "Theme": 8.8286,
+        "Theme": 8.6143,
         "Worldbuilding": 9.3222
       },
       "components": {
@@ -754,7 +754,7 @@
           "Plot": 9.4
         },
         "Theme": {
-          "Insights": 9.0,
+          "Insights": 8.5,
           "Thought-Provokingness": 8.7
         },
         "Worldbuilding": {
@@ -775,62 +775,10 @@
       "slug": "midnight-tides",
       "started_on": "2026-03-02",
       "title": "Midnight Tides",
-      "wa": 8.9698,
+      "wa": 8.947,
       "words": 267000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "Robert Jordan",
-      "category_avgs": {
-        "Aesthetics": 8.86,
-        "Character": 8.9071,
-        "Story": 9.21,
-        "Theme": 8.1286,
-        "Worldbuilding": 8.7722
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 9.2,
-          "Ending": 9.8,
-          "Entertainment": 8.5,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.0,
-          "Originality": 8.6
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-06-12",
-      "genre": "Epic Fantasy",
-      "pages": 921,
-      "rank": 16,
-      "read_month": 6,
-      "reading_days": 5,
-      "series": "The Wheel of Time",
-      "series_number": 6,
-      "slug": "lord-of-chaos",
-      "started_on": "2025-06-08",
-      "title": "Lord of Chaos",
-      "wa": 8.9128,
-      "words": 395000,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Pierce Brown",
@@ -871,7 +819,7 @@
       "finished_on": "2025-03-23",
       "genre": "Science Fiction (Soft)",
       "pages": 800,
-      "rank": 17,
+      "rank": 16,
       "read_month": 3,
       "reading_days": 5,
       "series": "Red Rising",
@@ -885,12 +833,64 @@
       "year_read": 2025
     },
     {
+      "author": "Robert Jordan",
+      "category_avgs": {
+        "Aesthetics": 8.9,
+        "Character": 8.9071,
+        "Story": 9.21,
+        "Theme": 7.8286,
+        "Worldbuilding": 8.7722
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 9.2,
+          "Ending": 9.8,
+          "Entertainment": 8.5,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.2,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.6
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-06-12",
+      "genre": "Epic Fantasy",
+      "pages": 921,
+      "rank": 17,
+      "read_month": 6,
+      "reading_days": 5,
+      "series": "The Wheel of Time",
+      "series_number": 6,
+      "slug": "lord-of-chaos",
+      "started_on": "2025-06-08",
+      "title": "Lord of Chaos",
+      "wa": 8.8793,
+      "words": 395000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
       "author": "Dan Simmons",
       "category_avgs": {
         "Aesthetics": 9.1875,
         "Character": 8.9125,
         "Story": 8.62,
-        "Theme": 8.7923,
+        "Theme": 8.9077,
         "Worldbuilding": 9.0889
       },
       "components": {
@@ -910,7 +910,7 @@
           "Plot": 8.8
         },
         "Theme": {
-          "Insights": 8.3,
+          "Insights": 8.6,
           "Thought-Provokingness": 9.1
         },
         "Worldbuilding": {
@@ -931,70 +931,18 @@
       "slug": "the-fall-of-hyperion",
       "started_on": "2026-06-16",
       "title": "The Fall of Hyperion",
-      "wa": 8.8557,
+      "wa": 8.8759,
       "words": 235000,
       "year": 2026,
       "year_read": 2026
     },
     {
-      "author": "Robert Jordan",
-      "category_avgs": {
-        "Aesthetics": 8.29,
-        "Character": 8.8143,
-        "Story": 9.075,
-        "Theme": 8.1714,
-        "Worldbuilding": 9.0667
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.4,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.7
-        },
-        "Story": {
-          "Action": 9.3,
-          "Ending": 9.5,
-          "Entertainment": 8.9,
-          "Plot": 8.8
-        },
-        "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.0,
-          "Integration": 9.2,
-          "Originality": 9.1
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-05-27",
-      "genre": "Epic Fantasy",
-      "pages": 664,
-      "rank": 19,
-      "read_month": 5,
-      "reading_days": 5,
-      "series": "The Wheel of Time",
-      "series_number": 2,
-      "slug": "the-great-hunt",
-      "started_on": "2025-05-23",
-      "title": "The Great Hunt",
-      "wa": 8.811,
-      "words": 261000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.98,
+        "Aesthetics": 9.0,
         "Character": 9.3929,
         "Story": 8.15,
-        "Theme": 8.9714,
+        "Theme": 8.8857,
         "Worldbuilding": 9.1389
       },
       "components": {
@@ -1014,7 +962,7 @@
           "Plot": 7.4
         },
         "Theme": {
-          "Insights": 9.2,
+          "Insights": 9.0,
           "Thought-Provokingness": 8.8
         },
         "Worldbuilding": {
@@ -1027,7 +975,7 @@
       "finished_on": "2026-03-22",
       "genre": "Epic Fantasy",
       "pages": 928,
-      "rank": 20,
+      "rank": 19,
       "read_month": 3,
       "reading_days": 5,
       "series": "Malazan: Book of the Fallen",
@@ -1035,7 +983,59 @@
       "slug": "reaper-s-gale",
       "started_on": "2026-03-18",
       "title": "Reaper's Gale",
-      "wa": 8.7764,
+      "wa": 8.7676,
+      "words": 382000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Steven Erikson",
+      "category_avgs": {
+        "Aesthetics": 9.2,
+        "Character": 9.1286,
+        "Story": 8.07,
+        "Theme": 9.4143,
+        "Worldbuilding": 9.2889
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.0,
+          "Prose": 9.4
+        },
+        "Character": {
+          "Depth": 9.1,
+          "Emotional Impact": 9.3,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 8.3,
+          "Ending": 9.3,
+          "Entertainment": 8.2,
+          "Plot": 7.0
+        },
+        "Theme": {
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.5
+        },
+        "Worldbuilding": {
+          "Depth2": 9.5,
+          "Integration": 9.1,
+          "Originality": 8.6
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-05-21",
+      "genre": "Epic Fantasy",
+      "pages": 1083,
+      "rank": 20,
+      "read_month": 5,
+      "reading_days": 4,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 9,
+      "slug": "dust-of-dreams",
+      "started_on": "2026-05-18",
+      "title": "Dust of Dreams",
+      "wa": 8.764,
       "words": 382000,
       "year": 2026,
       "year_read": 2026
@@ -1095,7 +1095,7 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 7.78,
+        "Aesthetics": 7.8,
         "Character": 8.6214,
         "Story": 9.08,
         "Theme": 8.2143,
@@ -1139,7 +1139,7 @@
       "slug": "words-of-radiance",
       "started_on": "2025-04-16",
       "title": "Words of Radiance",
-      "wa": 8.7566,
+      "wa": 8.7586,
       "words": 400000,
       "year": 2025,
       "year_read": 2025
@@ -1147,111 +1147,59 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.545,
-        "Character": 9.1714,
-        "Story": 8.78,
-        "Theme": 7.9857,
-        "Worldbuilding": 8.6278
+        "Aesthetics": 8.3,
+        "Character": 8.8143,
+        "Story": 9.075,
+        "Theme": 7.7429,
+        "Worldbuilding": 9.0667
       },
       "components": {
         "Aesthetics": {
-          "Narration": 8.6,
-          "Prose": 8.5
+          "Narration": 8.4,
+          "Prose": 8.2
         },
         "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 9.4,
-          "Motivations": 9.2
+          "Depth": 8.5,
+          "Emotional Impact": 9.3,
+          "Motivations": 8.7
         },
         "Story": {
-          "Action": 8.7,
-          "Ending": 9.2,
-          "Entertainment": 8.8,
-          "Plot": 8.5
+          "Action": 9.3,
+          "Ending": 9.5,
+          "Entertainment": 8.9,
+          "Plot": 8.8
         },
         "Theme": {
-          "Insights": 8.1,
-          "Thought-Provokingness": 7.9
+          "Insights": 7.0,
+          "Thought-Provokingness": 8.3
         },
         "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 9.0,
-          "Originality": 8.4
+          "Depth2": 9.0,
+          "Integration": 9.2,
+          "Originality": 9.1
         }
       },
       "earlier_reads": [],
-      "finished_on": "2025-07-06",
+      "finished_on": "2025-05-27",
       "genre": "Epic Fantasy",
-      "pages": 832,
+      "pages": 664,
       "rank": 23,
-      "read_month": 7,
-      "reading_days": 4,
+      "read_month": 5,
+      "reading_days": 5,
       "series": "The Wheel of Time",
-      "series_number": 11,
-      "slug": "knife-of-dreams",
-      "started_on": "2025-07-03",
-      "title": "Knife of Dreams",
-      "wa": 8.7496,
-      "words": 314000,
+      "series_number": 2,
+      "slug": "the-great-hunt",
+      "started_on": "2025-05-23",
+      "title": "The Great Hunt",
+      "wa": 8.7585,
+      "words": 261000,
       "year": 2025,
       "year_read": 2025
     },
     {
-      "author": "Steven Erikson",
-      "category_avgs": {
-        "Aesthetics": 9.22,
-        "Character": 9.1286,
-        "Story": 8.07,
-        "Theme": 9.2429,
-        "Worldbuilding": 9.2889
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.0,
-          "Prose": 9.4
-        },
-        "Character": {
-          "Depth": 9.1,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 8.3,
-          "Ending": 9.3,
-          "Entertainment": 8.2,
-          "Plot": 7.0
-        },
-        "Theme": {
-          "Insights": 8.9,
-          "Thought-Provokingness": 9.5
-        },
-        "Worldbuilding": {
-          "Depth2": 9.5,
-          "Integration": 9.1,
-          "Originality": 8.6
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-05-21",
-      "genre": "Epic Fantasy",
-      "pages": 1083,
-      "rank": 24,
-      "read_month": 5,
-      "reading_days": 4,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 9,
-      "slug": "dust-of-dreams",
-      "started_on": "2026-05-18",
-      "title": "Dust of Dreams",
-      "wa": 8.7446,
-      "words": 382000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 8.74,
+        "Aesthetics": 8.8,
         "Character": 8.6143,
         "Story": 8.94,
         "Theme": 8.7143,
@@ -1287,7 +1235,7 @@
       "finished_on": "2026-04-20",
       "genre": "Epic Fantasy",
       "pages": 672,
-      "rank": 25,
+      "rank": 24,
       "read_month": 4,
       "reading_days": 3,
       "series": "Standalone",
@@ -1295,10 +1243,62 @@
       "slug": "the-heroes",
       "started_on": "2026-04-18",
       "title": "The Heroes",
-      "wa": 8.7427,
+      "wa": 8.7487,
       "words": 203000,
       "year": 2026,
       "year_read": 2026
+    },
+    {
+      "author": "Robert Jordan",
+      "category_avgs": {
+        "Aesthetics": 8.55,
+        "Character": 9.1714,
+        "Story": 8.78,
+        "Theme": 7.5143,
+        "Worldbuilding": 8.6278
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.0,
+          "Emotional Impact": 9.4,
+          "Motivations": 9.2
+        },
+        "Story": {
+          "Action": 8.7,
+          "Ending": 9.2,
+          "Entertainment": 8.8,
+          "Plot": 8.5
+        },
+        "Theme": {
+          "Insights": 7.0,
+          "Thought-Provokingness": 7.9
+        },
+        "Worldbuilding": {
+          "Depth2": 8.5,
+          "Integration": 9.0,
+          "Originality": 8.4
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-07-06",
+      "genre": "Epic Fantasy",
+      "pages": 832,
+      "rank": 25,
+      "read_month": 7,
+      "reading_days": 4,
+      "series": "The Wheel of Time",
+      "series_number": 11,
+      "slug": "knife-of-dreams",
+      "started_on": "2025-07-03",
+      "title": "Knife of Dreams",
+      "wa": 8.6912,
+      "words": 314000,
+      "year": 2025,
+      "year_read": 2025
     },
     {
       "author": "Terry Pratchett",
@@ -1353,6 +1353,58 @@
       "year_read": 2026
     },
     {
+      "author": "J.R.R. Tolkien",
+      "category_avgs": {
+        "Aesthetics": 8.95,
+        "Character": 9.0786,
+        "Story": 8.28,
+        "Theme": 7.6429,
+        "Worldbuilding": 9.8611
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.2,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.3,
+          "Motivations": 9.5
+        },
+        "Story": {
+          "Action": 8.0,
+          "Ending": 8.1,
+          "Entertainment": 8.6,
+          "Plot": 8.3
+        },
+        "Theme": {
+          "Insights": 7.3,
+          "Thought-Provokingness": 7.9
+        },
+        "Worldbuilding": {
+          "Depth2": 10.0,
+          "Integration": 9.5,
+          "Originality": 10.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-06-04",
+      "genre": "Epic Fantasy",
+      "pages": 502,
+      "rank": 27,
+      "read_month": 6,
+      "reading_days": 3,
+      "series": "Lord of the Rings",
+      "series_number": 3,
+      "slug": "the-return-of-the-king",
+      "started_on": "2026-06-02",
+      "title": "The Return of the King",
+      "wa": 8.6451,
+      "words": 137000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Liu Cixin",
       "category_avgs": {
         "Aesthetics": 6.9667,
@@ -1391,7 +1443,7 @@
       "finished_on": "2026-09-03",
       "genre": "Science Fiction (Hard)",
       "pages": null,
-      "rank": 27,
+      "rank": 28,
       "read_month": 9,
       "reading_days": 2,
       "series": "Remembrance of Earth's Past",
@@ -1403,110 +1455,6 @@
       "words": 120000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "J.R.R. Tolkien",
-      "category_avgs": {
-        "Aesthetics": 8.925,
-        "Character": 9.0786,
-        "Story": 8.28,
-        "Theme": 7.6429,
-        "Worldbuilding": 9.8611
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.2,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.3,
-          "Motivations": 9.5
-        },
-        "Story": {
-          "Action": 8.0,
-          "Ending": 8.1,
-          "Entertainment": 8.6,
-          "Plot": 8.3
-        },
-        "Theme": {
-          "Insights": 7.3,
-          "Thought-Provokingness": 7.9
-        },
-        "Worldbuilding": {
-          "Depth2": 10.0,
-          "Integration": 9.5,
-          "Originality": 10.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-06-04",
-      "genre": "Epic Fantasy",
-      "pages": 502,
-      "rank": 28,
-      "read_month": 6,
-      "reading_days": 3,
-      "series": "Lord of the Rings",
-      "series_number": 3,
-      "slug": "the-return-of-the-king",
-      "started_on": "2026-06-02",
-      "title": "The Return of the King",
-      "wa": 8.6426,
-      "words": 137000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Pierce Brown",
-      "category_avgs": {
-        "Aesthetics": 8.475,
-        "Character": 8.5375,
-        "Story": 9.3,
-        "Theme": 7.8154,
-        "Worldbuilding": 8.55
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.1,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 8.6,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.1
-        },
-        "Story": {
-          "Action": 9.5,
-          "Ending": 9.4,
-          "Entertainment": 9.6,
-          "Plot": 9.0
-        },
-        "Theme": {
-          "Insights": 7.2,
-          "Thought-Provokingness": 8.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 9.0,
-          "Originality": 7.7
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-03-08",
-      "genre": "Science Fiction (Soft)",
-      "pages": 464,
-      "rank": 29,
-      "read_month": 3,
-      "reading_days": 2,
-      "series": "Red Rising",
-      "series_number": 2,
-      "slug": "golden-son",
-      "started_on": "2025-03-07",
-      "title": "Golden Son",
-      "wa": 8.6333,
-      "words": 165735,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Pierce Brown",
@@ -1547,7 +1495,7 @@
       "finished_on": "2025-03-30",
       "genre": "Science Fiction (Soft)",
       "pages": 682,
-      "rank": 30,
+      "rank": 29,
       "read_month": 3,
       "reading_days": 4,
       "series": "Red Rising",
@@ -1561,9 +1509,61 @@
       "year_read": 2025
     },
     {
+      "author": "J.R.R. Tolkien",
+      "category_avgs": {
+        "Aesthetics": 9.05,
+        "Character": 8.4714,
+        "Story": 8.555,
+        "Theme": 7.9286,
+        "Worldbuilding": 9.7667
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.2,
+          "Prose": 8.9
+        },
+        "Character": {
+          "Depth": 8.3,
+          "Emotional Impact": 8.5,
+          "Motivations": 9.0
+        },
+        "Story": {
+          "Action": 8.3,
+          "Ending": 8.5,
+          "Entertainment": 8.7,
+          "Plot": 8.6
+        },
+        "Theme": {
+          "Insights": 8.1,
+          "Thought-Provokingness": 7.8
+        },
+        "Worldbuilding": {
+          "Depth2": 9.8,
+          "Integration": 9.6,
+          "Originality": 10.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-05-30",
+      "genre": "Epic Fantasy",
+      "pages": 435,
+      "rank": 30,
+      "read_month": 5,
+      "reading_days": 2,
+      "series": "Lord of the Rings",
+      "series_number": 2,
+      "slug": "the-two-towers",
+      "started_on": "2026-05-29",
+      "title": "The Two Towers",
+      "wa": 8.6244,
+      "words": 143000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.42,
+        "Aesthetics": 8.4,
         "Character": 8.6857,
         "Story": 8.56,
         "Theme": 8.3,
@@ -1607,60 +1607,8 @@
       "slug": "house-of-chains",
       "started_on": "2026-02-14",
       "title": "House of Chains",
-      "wa": 8.6237,
+      "wa": 8.6217,
       "words": 302000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "J.R.R. Tolkien",
-      "category_avgs": {
-        "Aesthetics": 9.035,
-        "Character": 8.4714,
-        "Story": 8.555,
-        "Theme": 7.9286,
-        "Worldbuilding": 9.7667
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.2,
-          "Prose": 8.9
-        },
-        "Character": {
-          "Depth": 8.3,
-          "Emotional Impact": 8.5,
-          "Motivations": 9.0
-        },
-        "Story": {
-          "Action": 8.3,
-          "Ending": 8.5,
-          "Entertainment": 8.7,
-          "Plot": 8.6
-        },
-        "Theme": {
-          "Insights": 8.1,
-          "Thought-Provokingness": 7.8
-        },
-        "Worldbuilding": {
-          "Depth2": 9.8,
-          "Integration": 9.6,
-          "Originality": 10.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-05-30",
-      "genre": "Epic Fantasy",
-      "pages": 435,
-      "rank": 32,
-      "read_month": 5,
-      "reading_days": 2,
-      "series": "Lord of the Rings",
-      "series_number": 2,
-      "slug": "the-two-towers",
-      "started_on": "2026-05-29",
-      "title": "The Two Towers",
-      "wa": 8.6229,
-      "words": 143000,
       "year": 2026,
       "year_read": 2026
     },
@@ -1703,7 +1651,7 @@
       "finished_on": "2025-07-17",
       "genre": "Literary Fantasy",
       "pages": 586,
-      "rank": 33,
+      "rank": 32,
       "read_month": 7,
       "reading_days": 3,
       "series": "Standalone",
@@ -1717,61 +1665,113 @@
       "year_read": 2025
     },
     {
-      "author": "Christopher Buehlman",
+      "author": "Pierce Brown",
       "category_avgs": {
-        "Aesthetics": 8.97,
-        "Character": 8.8125,
-        "Story": 8.305,
-        "Theme": 8.55,
-        "Worldbuilding": 8.3389
+        "Aesthetics": 8.475,
+        "Character": 8.5375,
+        "Story": 9.3,
+        "Theme": 7.6615,
+        "Worldbuilding": 8.55
       },
       "components": {
         "Aesthetics": {
-          "Narration": 9.3,
+          "Narration": 8.1,
           "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 8.7,
-          "Motivations": 8.4
+          "Depth": 8.6,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.1
         },
         "Story": {
-          "Action": 7.8,
-          "Ending": 8.3,
-          "Entertainment": 8.7,
-          "Plot": 8.3
+          "Action": 9.5,
+          "Ending": 9.4,
+          "Entertainment": 9.6,
+          "Plot": 9.0
         },
         "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 8.6
+          "Insights": 6.8,
+          "Thought-Provokingness": 8.2
         },
         "Worldbuilding": {
-          "Depth2": 8.3,
-          "Integration": 8.8,
-          "Originality": 7.4
+          "Depth2": 8.5,
+          "Integration": 9.0,
+          "Originality": 7.7
         }
       },
       "earlier_reads": [],
-      "finished_on": "2026-04-13",
-      "genre": "Literary Fantasy",
-      "pages": 456,
+      "finished_on": "2025-03-08",
+      "genre": "Science Fiction (Soft)",
+      "pages": 464,
+      "rank": 33,
+      "read_month": 3,
+      "reading_days": 2,
+      "series": "Red Rising",
+      "series_number": 2,
+      "slug": "golden-son",
+      "started_on": "2025-03-07",
+      "title": "Golden Son",
+      "wa": 8.6064,
+      "words": 165735,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Fyodor Dostoevsky",
+      "category_avgs": {
+        "Aesthetics": 8.5857,
+        "Character": 8.5267,
+        "Story": 8.14,
+        "Theme": 9.4,
+        "Worldbuilding": 0.0
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.7,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.7,
+          "Motivations": 7.2
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 8.1,
+          "Entertainment": 7.1,
+          "Plot": 8.7
+        },
+        "Theme": {
+          "Insights": 9.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-02-20",
+      "genre": "Russian Literature",
+      "pages": null,
       "rank": 34,
-      "read_month": 4,
-      "reading_days": 1,
+      "read_month": 2,
+      "reading_days": 18,
       "series": "Standalone",
       "series_number": null,
-      "slug": "between-two-fires",
-      "started_on": "2026-04-13",
-      "title": "Between Two Fires",
-      "wa": 8.5867,
-      "words": 120000,
-      "year": 2026,
-      "year_read": 2026
+      "slug": "the-idiot",
+      "started_on": "2025-02-03",
+      "title": "The Idiot",
+      "wa": 8.5942,
+      "words": 164000,
+      "year": 2025,
+      "year_read": 2025
     },
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 7.905,
+        "Aesthetics": 7.95,
         "Character": 9.0429,
         "Story": 8.3,
         "Theme": 8.9857,
@@ -1815,7 +1815,7 @@
       "slug": "rhythm-of-war",
       "started_on": "2025-05-14",
       "title": "Rhythm of War",
-      "wa": 8.5799,
+      "wa": 8.5844,
       "words": 453000,
       "year": 2025,
       "year_read": 2025
@@ -1823,7 +1823,7 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 7.815,
+        "Aesthetics": 7.85,
         "Character": 8.3929,
         "Story": 8.725,
         "Theme": 8.1714,
@@ -1867,7 +1867,7 @@
       "slug": "oathbringer",
       "started_on": "2025-05-02",
       "title": "Oathbringer",
-      "wa": 8.5771,
+      "wa": 8.5806,
       "words": 450000,
       "year": 2025,
       "year_read": 2025
@@ -1875,16 +1875,16 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.055,
+        "Aesthetics": 8.1,
         "Character": 8.8857,
         "Story": 8.72,
-        "Theme": 7.8,
+        "Theme": 7.6714,
         "Worldbuilding": 8.5944
       },
       "components": {
         "Aesthetics": {
           "Narration": 8.0,
-          "Prose": 8.1
+          "Prose": 8.2
         },
         "Character": {
           "Depth": 8.9,
@@ -1898,7 +1898,7 @@
           "Plot": 8.5
         },
         "Theme": {
-          "Insights": 7.8,
+          "Insights": 7.5,
           "Thought-Provokingness": 7.8
         },
         "Worldbuilding": {
@@ -1919,7 +1919,7 @@
       "slug": "the-shadow-rising",
       "started_on": "2025-06-05",
       "title": "The Shadow Rising",
-      "wa": 8.5715,
+      "wa": 8.5599,
       "words": 393000,
       "year": 2025,
       "year_read": 2025
@@ -1927,7 +1927,7 @@
     {
       "author": "George R.R. Martin",
       "category_avgs": {
-        "Aesthetics": 8.04,
+        "Aesthetics": 8.0,
         "Character": 8.7357,
         "Story": 8.61,
         "Theme": 8.1571,
@@ -1971,8 +1971,60 @@
       "slug": "a-game-of-thrones",
       "started_on": "2026-08-02",
       "title": "A Game of Thrones",
-      "wa": 8.545,
+      "wa": 8.541,
       "words": 298000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Michael Ende",
+      "category_avgs": {
+        "Aesthetics": 8.665,
+        "Character": 8.6375,
+        "Story": 8.23,
+        "Theme": 9.0,
+        "Worldbuilding": 7.1111
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.5,
+          "Prose": 8.8
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 9.4,
+          "Motivations": 8.5
+        },
+        "Story": {
+          "Action": 6.5,
+          "Ending": 8.7,
+          "Entertainment": 8.2,
+          "Plot": 8.6
+        },
+        "Theme": {
+          "Insights": 9.1,
+          "Thought-Provokingness": 8.9
+        },
+        "Worldbuilding": {
+          "Depth2": 7.0,
+          "Integration": 8.2,
+          "Originality": 5.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-04-07",
+      "genre": "Literary Fantasy",
+      "pages": 198,
+      "rank": 39,
+      "read_month": 4,
+      "reading_days": 1,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "momo",
+      "started_on": "2026-04-07",
+      "title": "Momo",
+      "wa": 8.5323,
+      "words": 100000,
       "year": 2026,
       "year_read": 2026
     },
@@ -2015,7 +2067,7 @@
       "finished_on": "2026-12-19",
       "genre": "Science Fiction (Soft)",
       "pages": 504,
-      "rank": 39,
+      "rank": 40,
       "read_month": 12,
       "reading_days": 5,
       "series": "Dune",
@@ -2029,56 +2081,56 @@
       "year_read": 2026
     },
     {
-      "author": "Fyodor Dostoevsky",
+      "author": "Christopher Buehlman",
       "category_avgs": {
-        "Aesthetics": 8.5857,
-        "Character": 8.5267,
-        "Story": 8.14,
-        "Theme": 9.05,
-        "Worldbuilding": 0.0
+        "Aesthetics": 8.97,
+        "Character": 8.8125,
+        "Story": 8.305,
+        "Theme": 8.2,
+        "Worldbuilding": 8.3389
       },
       "components": {
         "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.5
+          "Narration": 9.3,
+          "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.4,
+          "Depth": 9.0,
           "Emotional Impact": 8.7,
-          "Motivations": 7.2
+          "Motivations": 8.4
         },
         "Story": {
-          "Action": 5.3,
-          "Ending": 8.1,
-          "Entertainment": 7.1,
-          "Plot": 8.7
+          "Action": 7.8,
+          "Ending": 8.3,
+          "Entertainment": 8.7,
+          "Plot": 8.3
         },
         "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.3
+          "Insights": 7.8,
+          "Thought-Provokingness": 8.6
         },
         "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
+          "Depth2": 8.3,
+          "Integration": 8.8,
+          "Originality": 7.4
         }
       },
       "earlier_reads": [],
-      "finished_on": "2025-02-20",
-      "genre": "Russian Literature",
-      "pages": null,
-      "rank": 40,
-      "read_month": 2,
-      "reading_days": 18,
+      "finished_on": "2026-04-13",
+      "genre": "Literary Fantasy",
+      "pages": 456,
+      "rank": 41,
+      "read_month": 4,
+      "reading_days": 1,
       "series": "Standalone",
       "series_number": null,
-      "slug": "the-idiot",
-      "started_on": "2025-02-03",
-      "title": "The Idiot",
-      "wa": 8.5242,
-      "words": 164000,
-      "year": 2025,
-      "year_read": 2025
+      "slug": "between-two-fires",
+      "started_on": "2026-04-13",
+      "title": "Between Two Fires",
+      "wa": 8.4992,
+      "words": 120000,
+      "year": 2026,
+      "year_read": 2026
     },
     {
       "author": "Terry Pratchett",
@@ -2119,7 +2171,7 @@
       "finished_on": "2026-10-28",
       "genre": "Literary Fantasy",
       "pages": 415,
-      "rank": 41,
+      "rank": 42,
       "read_month": 10,
       "reading_days": 12,
       "series": "Discworld: City Watch",
@@ -2135,7 +2187,7 @@
     {
       "author": "George R.R. Martin",
       "category_avgs": {
-        "Aesthetics": 7.665,
+        "Aesthetics": 7.65,
         "Character": 8.8286,
         "Story": 8.485,
         "Theme": 7.6143,
@@ -2171,7 +2223,7 @@
       "finished_on": "2026-08-05",
       "genre": "Epic Fantasy",
       "pages": 761,
-      "rank": 42,
+      "rank": 43,
       "read_month": 8,
       "reading_days": 2,
       "series": "A Song of Ice and Fire",
@@ -2179,7 +2231,7 @@
       "slug": "a-clash-of-kings",
       "started_on": "2026-08-04",
       "title": "A Clash of Kings",
-      "wa": 8.4246,
+      "wa": 8.4231,
       "words": 326000,
       "year": 2026,
       "year_read": 2026
@@ -2187,7 +2239,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.01,
+        "Aesthetics": 8.0,
         "Character": 8.55,
         "Story": 8.75,
         "Theme": 7.2143,
@@ -2223,7 +2275,7 @@
       "finished_on": "2025-05-31",
       "genre": "Epic Fantasy",
       "pages": 670,
-      "rank": 43,
+      "rank": 44,
       "read_month": 5,
       "reading_days": 5,
       "series": "The Wheel of Time",
@@ -2231,7 +2283,7 @@
       "slug": "the-dragon-reborn",
       "started_on": "2025-05-27",
       "title": "The Dragon Reborn",
-      "wa": 8.4207,
+      "wa": 8.4197,
       "words": 244000,
       "year": 2025,
       "year_read": 2025
@@ -2239,7 +2291,7 @@
     {
       "author": "James Islington",
       "category_avgs": {
-        "Aesthetics": 8.355,
+        "Aesthetics": 8.35,
         "Character": 8.3643,
         "Story": 8.87,
         "Theme": 6.8429,
@@ -2275,7 +2327,7 @@
       "finished_on": "2025-11-21",
       "genre": "Epic Fantasy",
       "pages": 736,
-      "rank": 44,
+      "rank": 45,
       "read_month": 11,
       "reading_days": 3,
       "series": "The Hierarchy",
@@ -2283,7 +2335,7 @@
       "slug": "the-strength-of-the-few",
       "started_on": "2025-11-19",
       "title": "The Strength of the Few",
-      "wa": 8.4096,
+      "wa": 8.4091,
       "words": 350000,
       "year": 2025,
       "year_read": 2025
@@ -2291,7 +2343,7 @@
     {
       "author": "Steven Erikson",
       "category_avgs": {
-        "Aesthetics": 8.365,
+        "Aesthetics": 8.35,
         "Character": 8.2929,
         "Story": 8.47,
         "Theme": 7.5571,
@@ -2327,7 +2379,7 @@
       "finished_on": "2026-01-10",
       "genre": "Epic Fantasy",
       "pages": 635,
-      "rank": 45,
+      "rank": 46,
       "read_month": 1,
       "reading_days": 10,
       "series": "Malazan: Book of the Fallen",
@@ -2335,7 +2387,7 @@
       "slug": "gardens-of-the-moon",
       "started_on": "2026-01-01",
       "title": "Gardens of the Moon",
-      "wa": 8.4058,
+      "wa": 8.4043,
       "words": 209000,
       "year": 2026,
       "year_read": 2026
@@ -2379,7 +2431,7 @@
       "finished_on": "2026-03-11",
       "genre": "Gothic Fiction",
       "pages": 291,
-      "rank": 46,
+      "rank": 47,
       "read_month": 3,
       "reading_days": 2,
       "series": "Standalone",
@@ -2395,7 +2447,7 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 7.025,
+        "Aesthetics": 7.05,
         "Character": 8.1643,
         "Story": 8.705,
         "Theme": 8.2143,
@@ -2431,7 +2483,7 @@
       "finished_on": "2025-04-12",
       "genre": "Epic Fantasy",
       "pages": 1008,
-      "rank": 47,
+      "rank": 48,
       "read_month": 4,
       "reading_days": 5,
       "series": "The Stormlight Archive",
@@ -2439,7 +2491,7 @@
       "slug": "the-way-of-kings",
       "started_on": "2025-04-08",
       "title": "The Way of Kings",
-      "wa": 8.3754,
+      "wa": 8.3779,
       "words": 380000,
       "year": 2025,
       "year_read": 2025
@@ -2483,7 +2535,7 @@
       "finished_on": "2026-07-07",
       "genre": "Literary Fantasy",
       "pages": 531,
-      "rank": 48,
+      "rank": 49,
       "read_month": 7,
       "reading_days": 1,
       "series": "The Sarantine Mosaic",
@@ -2535,7 +2587,7 @@
       "finished_on": "2025-12-12",
       "genre": "Science Fiction (Soft)",
       "pages": 776,
-      "rank": 49,
+      "rank": 50,
       "read_month": 12,
       "reading_days": 6,
       "series": "Sun Eater",
@@ -2587,7 +2639,7 @@
       "finished_on": "2025-01-31",
       "genre": "Classical Epic",
       "pages": 668,
-      "rank": 50,
+      "rank": 51,
       "read_month": 1,
       "reading_days": 27,
       "series": "Standalone",
@@ -2603,7 +2655,7 @@
     {
       "author": "Glen Cook",
       "category_avgs": {
-        "Aesthetics": 8.105,
+        "Aesthetics": 8.15,
         "Character": 8.3857,
         "Story": 8.72,
         "Theme": 7.8714,
@@ -2639,7 +2691,7 @@
       "finished_on": "2026-12-12",
       "genre": "Epic Fantasy",
       "pages": 320,
-      "rank": 51,
+      "rank": 52,
       "read_month": 12,
       "reading_days": 3,
       "series": "The Chronicles of the Black Company",
@@ -2647,7 +2699,7 @@
       "slug": "shadows-linger",
       "started_on": "2026-12-10",
       "title": "Shadows Linger",
-      "wa": 8.3268,
+      "wa": 8.3313,
       "words": 115000,
       "year": 2026,
       "year_read": 2026
@@ -2655,7 +2707,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.31,
+        "Aesthetics": 8.3,
         "Character": 8.4357,
         "Story": 8.42,
         "Theme": 7.5429,
@@ -2691,7 +2743,7 @@
       "finished_on": "2025-06-08",
       "genre": "Epic Fantasy",
       "pages": 894,
-      "rank": 52,
+      "rank": 53,
       "read_month": 6,
       "reading_days": 3,
       "series": "The Wheel of Time",
@@ -2699,7 +2751,7 @@
       "slug": "the-fires-of-heaven",
       "started_on": "2025-06-06",
       "title": "The Fires of Heaven",
-      "wa": 8.3022,
+      "wa": 8.3012,
       "words": 346000,
       "year": 2025,
       "year_read": 2025
@@ -2743,7 +2795,7 @@
       "finished_on": "2026-11-19",
       "genre": "Literary Fantasy",
       "pages": 398,
-      "rank": 53,
+      "rank": 54,
       "read_month": 11,
       "reading_days": 3,
       "series": "Discworld: City Watch",
@@ -2757,61 +2809,9 @@
       "year_read": 2026
     },
     {
-      "author": "Michael Ende",
-      "category_avgs": {
-        "Aesthetics": 8.665,
-        "Character": 8.9375,
-        "Story": 8.23,
-        "Theme": 9.0,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.5,
-          "Prose": 8.8
-        },
-        "Character": {
-          "Depth": 8.7,
-          "Emotional Impact": 9.4,
-          "Motivations": 8.5
-        },
-        "Story": {
-          "Action": 6.5,
-          "Ending": 8.7,
-          "Entertainment": 8.2,
-          "Plot": 8.6
-        },
-        "Theme": {
-          "Insights": 9.1,
-          "Thought-Provokingness": 8.9
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-04-07",
-      "genre": "Literary Fantasy",
-      "pages": 198,
-      "rank": 54,
-      "read_month": 4,
-      "reading_days": 1,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "momo",
-      "started_on": "2026-04-07",
-      "title": "Momo",
-      "wa": 8.2668,
-      "words": 100000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
       "author": "George R.R. Martin",
       "category_avgs": {
-        "Aesthetics": 8.705,
+        "Aesthetics": 8.75,
         "Character": 8.4143,
         "Story": 7.845,
         "Theme": 7.9857,
@@ -2855,7 +2855,7 @@
       "slug": "a-dance-with-dragons",
       "started_on": "2026-08-22",
       "title": "A Dance with Dragons",
-      "wa": 8.2501,
+      "wa": 8.2546,
       "words": 422000,
       "year": 2026,
       "year_read": 2026
@@ -2913,58 +2913,6 @@
       "year_read": 2026
     },
     {
-      "author": "Robert Jordan & Brandon Sanderson",
-      "category_avgs": {
-        "Aesthetics": 7.055,
-        "Character": 8.8071,
-        "Story": 8.02,
-        "Theme": 8.2857,
-        "Worldbuilding": 8.25
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.0,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 8.6,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 7.8,
-          "Ending": 8.8,
-          "Entertainment": 7.4,
-          "Plot": 8.0
-        },
-        "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.0,
-          "Integration": 8.9,
-          "Originality": 8.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-07-13",
-      "genre": "Epic Fantasy",
-      "pages": 944,
-      "rank": 57,
-      "read_month": 7,
-      "reading_days": 4,
-      "series": "The Wheel of Time",
-      "series_number": 13,
-      "slug": "towers-of-midnight",
-      "started_on": "2025-07-10",
-      "title": "Towers of Midnight",
-      "wa": 8.1962,
-      "words": 325000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
       "author": "Terry Pratchett",
       "category_avgs": {
         "Aesthetics": 8.36,
@@ -3003,7 +2951,7 @@
       "finished_on": "2026-10-14",
       "genre": "Literary Fantasy",
       "pages": 379,
-      "rank": 58,
+      "rank": 57,
       "read_month": 10,
       "reading_days": 2,
       "series": "Discworld: City Watch",
@@ -3013,6 +2961,110 @@
       "title": "Feet of Clay",
       "wa": 8.1224,
       "words": 100000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "category_avgs": {
+        "Aesthetics": 7.05,
+        "Character": 8.8071,
+        "Story": 8.02,
+        "Theme": 7.6714,
+        "Worldbuilding": 8.25
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.0,
+          "Prose": 7.1
+        },
+        "Character": {
+          "Depth": 8.6,
+          "Emotional Impact": 9.3,
+          "Motivations": 8.3
+        },
+        "Story": {
+          "Action": 7.8,
+          "Ending": 8.8,
+          "Entertainment": 7.4,
+          "Plot": 8.0
+        },
+        "Theme": {
+          "Insights": 7.1,
+          "Thought-Provokingness": 8.1
+        },
+        "Worldbuilding": {
+          "Depth2": 8.0,
+          "Integration": 8.9,
+          "Originality": 8.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-07-13",
+      "genre": "Epic Fantasy",
+      "pages": 944,
+      "rank": 58,
+      "read_month": 7,
+      "reading_days": 4,
+      "series": "The Wheel of Time",
+      "series_number": 13,
+      "slug": "towers-of-midnight",
+      "started_on": "2025-07-10",
+      "title": "Towers of Midnight",
+      "wa": 8.1189,
+      "words": 325000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Cixin Liu",
+      "category_avgs": {
+        "Aesthetics": 6.6333,
+        "Character": 6.3,
+        "Story": 6.305,
+        "Theme": 9.6,
+        "Worldbuilding": 9.3944
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.4,
+          "Prose": 7.1
+        },
+        "Character": {
+          "Depth": 5.6,
+          "Emotional Impact": 7.8,
+          "Motivations": 6.5
+        },
+        "Story": {
+          "Action": 5.1,
+          "Ending": 5.5,
+          "Entertainment": 9.3,
+          "Plot": 6.2
+        },
+        "Theme": {
+          "Insights": 9.2,
+          "Thought-Provokingness": 9.8
+        },
+        "Worldbuilding": {
+          "Depth2": 9.3,
+          "Integration": 9.6,
+          "Originality": 9.4
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-10-31",
+      "genre": "Science Fiction (Hard)",
+      "pages": null,
+      "rank": 59,
+      "read_month": 10,
+      "reading_days": 20,
+      "series": "Remembrance of Earth's Past",
+      "series_number": 3,
+      "slug": "death-s-end",
+      "started_on": "2026-10-12",
+      "title": "Death’s End",
+      "wa": 8.1185,
+      "words": 200000,
       "year": 2026,
       "year_read": 2026
     },
@@ -3055,7 +3107,7 @@
       "finished_on": "2026-12-13",
       "genre": "Science Fiction (Soft)",
       "pages": 605,
-      "rank": 59,
+      "rank": 60,
       "read_month": 12,
       "reading_days": 1,
       "series": "Dune",
@@ -3069,61 +3121,9 @@
       "year_read": 2026
     },
     {
-      "author": "Christopher Ruocchio",
-      "category_avgs": {
-        "Aesthetics": 8.225,
-        "Character": 7.4375,
-        "Story": 8.58,
-        "Theme": 8.0231,
-        "Worldbuilding": 8.5556
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.1,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 8.2,
-          "Emotional Impact": 6.8,
-          "Motivations": 7.1
-        },
-        "Story": {
-          "Action": 8.8,
-          "Ending": 8.4,
-          "Entertainment": 8.7,
-          "Plot": 8.5
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.1
-        },
-        "Worldbuilding": {
-          "Depth2": 8.6,
-          "Integration": 8.4,
-          "Originality": 8.7
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-12-21",
-      "genre": "Science Fiction (Soft)",
-      "pages": 692,
-      "rank": 60,
-      "read_month": 12,
-      "reading_days": 4,
-      "series": "Sun Eater",
-      "series_number": 6,
-      "slug": "disquiet-gods",
-      "started_on": "2025-12-18",
-      "title": "Disquiet Gods",
-      "wa": 8.093,
-      "words": 282000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
       "author": "Patrick Rothfuss",
       "category_avgs": {
-        "Aesthetics": 9.32,
+        "Aesthetics": 9.3,
         "Character": 8.3643,
         "Story": 7.56,
         "Theme": 8.6714,
@@ -3167,7 +3167,7 @@
       "slug": "the-wise-man-s-fear",
       "started_on": "2026-07-11",
       "title": "The Wise Man's Fear",
-      "wa": 8.0829,
+      "wa": 8.0809,
       "words": 395000,
       "year": 2026,
       "year_read": 2026
@@ -3225,9 +3225,61 @@
       "year_read": 2025
     },
     {
+      "author": "Fyodor Dostoevsky",
+      "category_avgs": {
+        "Aesthetics": 8.6714,
+        "Character": 8.56,
+        "Story": 6.5,
+        "Theme": 9.1,
+        "Worldbuilding": 0.0
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 8.6,
+          "Motivations": 8.2
+        },
+        "Story": {
+          "Action": 5.0,
+          "Ending": 7.1,
+          "Entertainment": 8.2,
+          "Plot": 5.9
+        },
+        "Theme": {
+          "Insights": 9.6,
+          "Thought-Provokingness": 8.6
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-06-25",
+      "genre": "Russian Literature",
+      "pages": null,
+      "rank": 63,
+      "read_month": 6,
+      "reading_days": 2,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "notes-from-a-dead-house",
+      "started_on": "2026-06-24",
+      "title": "Notes From a Dead House",
+      "wa": 8.0667,
+      "words": 120000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 7.935,
+        "Aesthetics": 7.95,
         "Character": 8.3857,
         "Story": 8.2,
         "Theme": 7.4571,
@@ -3263,7 +3315,7 @@
       "finished_on": "2026-04-16",
       "genre": "Epic Fantasy",
       "pages": 663,
-      "rank": 63,
+      "rank": 64,
       "read_month": 4,
       "reading_days": 3,
       "series": "The First Law",
@@ -3271,67 +3323,15 @@
       "slug": "the-last-argument-of-kings",
       "started_on": "2026-04-14",
       "title": "The Last Argument of Kings",
-      "wa": 8.0573,
+      "wa": 8.0588,
       "words": 234100,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Cixin Liu",
-      "category_avgs": {
-        "Aesthetics": 6.6333,
-        "Character": 6.3,
-        "Story": 6.305,
-        "Theme": 9.4,
-        "Worldbuilding": 9.3944
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.4,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 5.6,
-          "Emotional Impact": 7.8,
-          "Motivations": 6.5
-        },
-        "Story": {
-          "Action": 5.1,
-          "Ending": 5.5,
-          "Entertainment": 9.3,
-          "Plot": 6.2
-        },
-        "Theme": {
-          "Insights": 8.6,
-          "Thought-Provokingness": 9.8
-        },
-        "Worldbuilding": {
-          "Depth2": 9.3,
-          "Integration": 9.6,
-          "Originality": 9.4
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-10-31",
-      "genre": "Science Fiction (Hard)",
-      "pages": null,
-      "rank": 64,
-      "read_month": 10,
-      "reading_days": 20,
-      "series": "Remembrance of Earth's Past",
-      "series_number": 3,
-      "slug": "death-s-end",
-      "started_on": "2026-10-12",
-      "title": "Death’s End",
-      "wa": 8.0385,
-      "words": 200000,
       "year": 2026,
       "year_read": 2026
     },
     {
       "author": "J.R.R. Tolkien",
       "category_avgs": {
-        "Aesthetics": 8.89,
+        "Aesthetics": 8.9,
         "Character": 7.4643,
         "Story": 7.905,
         "Theme": 7.6714,
@@ -3375,67 +3375,67 @@
       "slug": "the-fellowship-of-the-ring",
       "started_on": "2026-05-27",
       "title": "The Fellowship of the Ring",
-      "wa": 8.0243,
+      "wa": 8.0253,
       "words": 177000,
       "year": 2026,
       "year_read": 2026
     },
     {
-      "author": "Fyodor Dostoevsky",
+      "author": "Christopher Ruocchio",
       "category_avgs": {
-        "Aesthetics": 8.6714,
-        "Character": 8.56,
-        "Story": 6.5,
-        "Theme": 8.85,
-        "Worldbuilding": 0.0
+        "Aesthetics": 8.225,
+        "Character": 7.4375,
+        "Story": 8.58,
+        "Theme": 7.6,
+        "Worldbuilding": 8.5556
       },
       "components": {
         "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.2
+          "Narration": 8.1,
+          "Prose": 8.3
         },
         "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 8.6,
-          "Motivations": 8.2
+          "Depth": 8.2,
+          "Emotional Impact": 6.8,
+          "Motivations": 7.1
         },
         "Story": {
-          "Action": 5.0,
-          "Ending": 7.1,
-          "Entertainment": 8.2,
-          "Plot": 5.9
+          "Action": 8.8,
+          "Ending": 8.4,
+          "Entertainment": 8.7,
+          "Plot": 8.5
         },
         "Theme": {
-          "Insights": 9.1,
-          "Thought-Provokingness": 8.6
+          "Insights": 6.8,
+          "Thought-Provokingness": 8.1
         },
         "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
+          "Depth2": 8.6,
+          "Integration": 8.4,
+          "Originality": 8.7
         }
       },
       "earlier_reads": [],
-      "finished_on": "2026-06-25",
-      "genre": "Russian Literature",
-      "pages": null,
+      "finished_on": "2025-12-21",
+      "genre": "Science Fiction (Soft)",
+      "pages": 692,
       "rank": 66,
-      "read_month": 6,
-      "reading_days": 2,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "notes-from-a-dead-house",
-      "started_on": "2026-06-24",
-      "title": "Notes From a Dead House",
-      "wa": 8.0167,
-      "words": 120000,
-      "year": 2026,
-      "year_read": 2026
+      "read_month": 12,
+      "reading_days": 4,
+      "series": "Sun Eater",
+      "series_number": 6,
+      "slug": "disquiet-gods",
+      "started_on": "2025-12-18",
+      "title": "Disquiet Gods",
+      "wa": 8.0189,
+      "words": 282000,
+      "year": 2025,
+      "year_read": 2025
     },
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 7.61,
+        "Aesthetics": 7.6,
         "Character": 8.3786,
         "Story": 7.865,
         "Theme": 7.3571,
@@ -3479,7 +3479,7 @@
       "slug": "winter-s-heart",
       "started_on": "2025-06-22",
       "title": "Winter's Heart",
-      "wa": 8.0002,
+      "wa": 7.9992,
       "words": 239000,
       "year": 2025,
       "year_read": 2025
@@ -3487,7 +3487,7 @@
     {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 7.905,
+        "Aesthetics": 7.95,
         "Character": 7.9857,
         "Story": 8.445,
         "Theme": 7.1857,
@@ -3531,8 +3531,60 @@
       "slug": "the-blade-itself",
       "started_on": "2026-03-20",
       "title": "The Blade Itself",
-      "wa": 7.9578,
+      "wa": 7.9623,
       "words": 191200,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Glen Cook",
+      "category_avgs": {
+        "Aesthetics": 7.8,
+        "Character": 8.25,
+        "Story": 8.125,
+        "Theme": 6.9571,
+        "Worldbuilding": 7.4444
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.4,
+          "Prose": 7.2
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 8.4,
+          "Motivations": 7.0
+        },
+        "Story": {
+          "Action": 7.9,
+          "Ending": 8.4,
+          "Entertainment": 8.3,
+          "Plot": 7.9
+        },
+        "Theme": {
+          "Insights": 7.3,
+          "Thought-Provokingness": 6.7
+        },
+        "Worldbuilding": {
+          "Depth2": 7.5,
+          "Integration": 6.7,
+          "Originality": 9.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-12-25",
+      "genre": "Epic Fantasy",
+      "pages": 320,
+      "rank": 69,
+      "read_month": 12,
+      "reading_days": 4,
+      "series": "The Chronicles of the Black Company",
+      "series_number": 3,
+      "slug": "the-white-rose",
+      "started_on": "2026-12-22",
+      "title": "The White Rose",
+      "wa": 7.9128,
+      "words": 105000,
       "year": 2026,
       "year_read": 2026
     },
@@ -3575,7 +3627,7 @@
       "finished_on": "2025-03-09",
       "genre": "Science Fiction (Soft)",
       "pages": 672,
-      "rank": 69,
+      "rank": 70,
       "read_month": 3,
       "reading_days": 1,
       "series": "Red Rising",
@@ -3627,7 +3679,7 @@
       "finished_on": "2025-12-17",
       "genre": "Science Fiction (Soft)",
       "pages": 541,
-      "rank": 70,
+      "rank": 71,
       "read_month": 12,
       "reading_days": 2,
       "series": "Sun Eater",
@@ -3643,7 +3695,7 @@
     {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 7.78,
+        "Aesthetics": 7.8,
         "Character": 7.6929,
         "Story": 8.045,
         "Theme": 7.5,
@@ -3679,7 +3731,7 @@
       "finished_on": "2026-04-19",
       "genre": "Epic Fantasy",
       "pages": 632,
-      "rank": 71,
+      "rank": 72,
       "read_month": 4,
       "reading_days": 2,
       "series": "Standalone",
@@ -3687,67 +3739,15 @@
       "slug": "best-served-cold",
       "started_on": "2026-04-18",
       "title": "Best Served Cold",
-      "wa": 7.8329,
+      "wa": 7.8349,
       "words": 228000,
       "year": 2026,
       "year_read": 2026
     },
     {
-      "author": "William Gibson",
-      "category_avgs": {
-        "Aesthetics": 7.665,
-        "Character": 7.4933,
-        "Story": 7.36,
-        "Theme": 8.8267,
-        "Worldbuilding": 9.1842
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 8.0,
-          "Emotional Impact": 7.0,
-          "Motivations": 7.4
-        },
-        "Story": {
-          "Action": 6.8,
-          "Ending": 8.4,
-          "Entertainment": 7.2,
-          "Plot": 7.4
-        },
-        "Theme": {
-          "Insights": 8.4,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.4,
-          "Originality": 9.9
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-02-16",
-      "genre": "Cyberpunk",
-      "pages": 317,
-      "rank": 72,
-      "read_month": 2,
-      "reading_days": 1,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "neuromancer",
-      "started_on": "2025-02-16",
-      "title": "Neuromancer",
-      "wa": 7.8322,
-      "words": 80000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 7.97,
+        "Aesthetics": 8.0,
         "Character": 8.0357,
         "Story": 7.805,
         "Theme": 7.2714,
@@ -3791,7 +3791,7 @@
       "slug": "before-they-are-hanged",
       "started_on": "2026-04-03",
       "title": "Before They Are Hanged",
-      "wa": 7.8311,
+      "wa": 7.8341,
       "words": 198300,
       "year": 2026,
       "year_read": 2026
@@ -3851,7 +3851,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.815,
+        "Aesthetics": 8.85,
         "Character": 7.6571,
         "Story": 7.8665,
         "Theme": 6.9429,
@@ -3895,62 +3895,10 @@
       "slug": "a-crown-of-swords",
       "started_on": "2025-06-17",
       "title": "A Crown of Swords",
-      "wa": 7.8111,
+      "wa": 7.8146,
       "words": 289000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "J.R.R. Tolkien",
-      "category_avgs": {
-        "Aesthetics": 8.68,
-        "Character": 7.4714,
-        "Story": 7.705,
-        "Theme": 7.4143,
-        "Worldbuilding": 8.7889
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.9,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 7.2,
-          "Emotional Impact": 8.0,
-          "Motivations": 7.1
-        },
-        "Story": {
-          "Action": 7.3,
-          "Ending": 8.0,
-          "Entertainment": 7.8,
-          "Plot": 7.6
-        },
-        "Theme": {
-          "Insights": 7.3,
-          "Thought-Provokingness": 7.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 8.5,
-          "Originality": 10.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-05-26",
-      "genre": "Epic Fantasy",
-      "pages": 310,
-      "rank": 76,
-      "read_month": 5,
-      "reading_days": 1,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "the-hobbit",
-      "started_on": "2026-05-26",
-      "title": "The Hobbit",
-      "wa": 7.8103,
-      "words": 95000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Matt Dinniman",
@@ -3991,7 +3939,7 @@
       "finished_on": "2026-05-15",
       "genre": "Science Fantasy",
       "pages": 880,
-      "rank": 77,
+      "rank": 76,
       "read_month": 5,
       "reading_days": 2,
       "series": "Dungeon Crawler Carl",
@@ -4043,7 +3991,7 @@
       "finished_on": "2026-03-11",
       "genre": "Literary Fantasy",
       "pages": 272,
-      "rank": 78,
+      "rank": 77,
       "read_month": 3,
       "reading_days": 1,
       "series": "Standalone",
@@ -4059,7 +4007,7 @@
     {
       "author": "James Islington",
       "category_avgs": {
-        "Aesthetics": 8.155,
+        "Aesthetics": 8.15,
         "Character": 7.5786,
         "Story": 8.185,
         "Theme": 6.7,
@@ -4095,7 +4043,7 @@
       "finished_on": "2025-03-11",
       "genre": "Epic Fantasy",
       "pages": 720,
-      "rank": 79,
+      "rank": 78,
       "read_month": 3,
       "reading_days": 2,
       "series": "The Hierarchy",
@@ -4103,8 +4051,60 @@
       "slug": "the-will-of-the-many",
       "started_on": "2025-03-10",
       "title": "The Will of the Many",
-      "wa": 7.805,
+      "wa": 7.8045,
       "words": 375000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "William Gibson",
+      "category_avgs": {
+        "Aesthetics": 7.665,
+        "Character": 7.4933,
+        "Story": 7.36,
+        "Theme": 8.64,
+        "Worldbuilding": 9.1842
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 8.0,
+          "Emotional Impact": 7.0,
+          "Motivations": 7.4
+        },
+        "Story": {
+          "Action": 6.8,
+          "Ending": 8.4,
+          "Entertainment": 7.2,
+          "Plot": 7.4
+        },
+        "Theme": {
+          "Insights": 8.0,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.4,
+          "Originality": 9.9
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-02-16",
+      "genre": "Cyberpunk",
+      "pages": 317,
+      "rank": 79,
+      "read_month": 2,
+      "reading_days": 1,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "neuromancer",
+      "started_on": "2025-02-16",
+      "title": "Neuromancer",
+      "wa": 7.7949,
+      "words": 80000,
       "year": 2025,
       "year_read": 2025
     },
@@ -4161,13 +4161,65 @@
       "year_read": 2026
     },
     {
-      "author": "Matt Dinniman",
+      "author": "J.R.R. Tolkien",
       "category_avgs": {
-        "Aesthetics": 6.6,
-        "Character": 8.325,
-        "Story": 8.445,
-        "Theme": 6.55,
-        "Worldbuilding": 7.7889
+        "Aesthetics": 8.7,
+        "Character": 7.4714,
+        "Story": 7.705,
+        "Theme": 6.9429,
+        "Worldbuilding": 8.7889
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.9,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 7.2,
+          "Emotional Impact": 8.0,
+          "Motivations": 7.1
+        },
+        "Story": {
+          "Action": 7.3,
+          "Ending": 8.0,
+          "Entertainment": 7.8,
+          "Plot": 7.6
+        },
+        "Theme": {
+          "Insights": 6.2,
+          "Thought-Provokingness": 7.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 8.5,
+          "Originality": 10.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-05-26",
+      "genre": "Epic Fantasy",
+      "pages": 310,
+      "rank": 81,
+      "read_month": 5,
+      "reading_days": 1,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "the-hobbit",
+      "started_on": "2026-05-26",
+      "title": "The Hobbit",
+      "wa": 7.7534,
+      "words": 95000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Leo Tolstoy",
+      "category_avgs": {
+        "Aesthetics": 6.6714,
+        "Character": 7.9733,
+        "Story": 7.3,
+        "Theme": 8.85,
+        "Worldbuilding": 0.0
       },
       "components": {
         "Aesthetics": {
@@ -4175,40 +4227,40 @@
           "Prose": 6.5
         },
         "Character": {
-          "Depth": 8.4,
-          "Emotional Impact": 8.8,
-          "Motivations": 7.5
+          "Depth": 8.5,
+          "Emotional Impact": 7.2,
+          "Motivations": 7.7
         },
         "Story": {
-          "Action": 9.0,
-          "Ending": 9.3,
-          "Entertainment": 9.1,
-          "Plot": 7.4
+          "Action": 4.5,
+          "Ending": 8.2,
+          "Entertainment": 7.1,
+          "Plot": 7.2
         },
         "Theme": {
-          "Insights": 6.8,
-          "Thought-Provokingness": 6.3
+          "Insights": 8.9,
+          "Thought-Provokingness": 8.8
         },
         "Worldbuilding": {
-          "Depth2": 7.6,
-          "Integration": 8.7,
-          "Originality": 7.9
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
         }
       },
       "earlier_reads": [],
-      "finished_on": "2026-05-10",
-      "genre": "Science Fantasy",
-      "pages": 720,
-      "rank": 81,
-      "read_month": 5,
-      "reading_days": 2,
-      "series": "Dungeon Crawler Carl",
-      "series_number": 5,
-      "slug": "the-butcher-s-masquerade",
-      "started_on": "2026-05-09",
-      "title": "The Butcher's Masquerade",
-      "wa": 7.7646,
-      "words": 180000,
+      "finished_on": "2026-03-24",
+      "genre": "Russian Literature",
+      "pages": null,
+      "rank": 82,
+      "read_month": 3,
+      "reading_days": 1,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "the-death-of-ivan-ilyich",
+      "started_on": "2026-03-24",
+      "title": "The Death of Ivan Ilyich",
+      "wa": 7.7514,
+      "words": 34000,
       "year": 2026,
       "year_read": 2026
     },
@@ -4251,7 +4303,7 @@
       "finished_on": "2025-02-28",
       "genre": "Science Fiction (Soft)",
       "pages": 442,
-      "rank": 82,
+      "rank": 83,
       "read_month": 2,
       "reading_days": 1,
       "series": "Red Rising",
@@ -4303,7 +4355,7 @@
       "finished_on": "2026-11-21",
       "genre": "Literary Fantasy",
       "pages": 461,
-      "rank": 83,
+      "rank": 84,
       "read_month": 11,
       "reading_days": 2,
       "series": "Discworld: City Watch",
@@ -4313,58 +4365,6 @@
       "title": "Snuff",
       "wa": 7.7118,
       "words": 100000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Leo Tolstoy",
-      "category_avgs": {
-        "Aesthetics": 6.6714,
-        "Character": 7.9733,
-        "Story": 7.3,
-        "Theme": 8.6,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.9,
-          "Prose": 6.5
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 7.2,
-          "Motivations": 7.7
-        },
-        "Story": {
-          "Action": 4.5,
-          "Ending": 8.2,
-          "Entertainment": 7.1,
-          "Plot": 7.2
-        },
-        "Theme": {
-          "Insights": 8.4,
-          "Thought-Provokingness": 8.8
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-03-24",
-      "genre": "Russian Literature",
-      "pages": null,
-      "rank": 84,
-      "read_month": 3,
-      "reading_days": 1,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "the-death-of-ivan-ilyich",
-      "started_on": "2026-03-24",
-      "title": "The Death of Ivan Ilyich",
-      "wa": 7.7014,
-      "words": 34000,
       "year": 2026,
       "year_read": 2026
     },
@@ -4421,6 +4421,58 @@
       "year_read": 2026
     },
     {
+      "author": "Matt Dinniman",
+      "category_avgs": {
+        "Aesthetics": 6.6,
+        "Character": 8.325,
+        "Story": 8.445,
+        "Theme": 5.95,
+        "Worldbuilding": 7.7889
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.9,
+          "Prose": 6.5
+        },
+        "Character": {
+          "Depth": 8.4,
+          "Emotional Impact": 8.8,
+          "Motivations": 7.5
+        },
+        "Story": {
+          "Action": 9.0,
+          "Ending": 9.3,
+          "Entertainment": 9.1,
+          "Plot": 7.4
+        },
+        "Theme": {
+          "Insights": 5.6,
+          "Thought-Provokingness": 6.3
+        },
+        "Worldbuilding": {
+          "Depth2": 7.6,
+          "Integration": 8.7,
+          "Originality": 7.9
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-05-10",
+      "genre": "Science Fantasy",
+      "pages": 720,
+      "rank": 86,
+      "read_month": 5,
+      "reading_days": 2,
+      "series": "Dungeon Crawler Carl",
+      "series_number": 5,
+      "slug": "the-butcher-s-masquerade",
+      "started_on": "2026-05-09",
+      "title": "The Butcher's Masquerade",
+      "wa": 7.6746,
+      "words": 180000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Liu Cixin",
       "category_avgs": {
         "Aesthetics": 5.5,
@@ -4459,7 +4511,7 @@
       "finished_on": "2026-08-14",
       "genre": "Science Fiction (Hard)",
       "pages": null,
-      "rank": 86,
+      "rank": 87,
       "read_month": 8,
       "reading_days": 3,
       "series": "Remembrance of Earth's Past",
@@ -4475,7 +4527,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 7.48,
+        "Aesthetics": 7.5,
         "Character": 7.2643,
         "Story": 8.11,
         "Theme": 6.8857,
@@ -4511,7 +4563,7 @@
       "finished_on": "2025-05-23",
       "genre": "Epic Fantasy",
       "pages": 782,
-      "rank": 87,
+      "rank": 88,
       "read_month": 5,
       "reading_days": 4,
       "series": "The Wheel of Time",
@@ -4519,7 +4571,7 @@
       "slug": "the-eye-of-the-world",
       "started_on": "2025-05-20",
       "title": "The Eye of the World",
-      "wa": 7.6509,
+      "wa": 7.6529,
       "words": 301000,
       "year": 2025,
       "year_read": 2025
@@ -4527,7 +4579,7 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 6.365,
+        "Aesthetics": 6.35,
         "Character": 7.8214,
         "Story": 7.68,
         "Theme": 7.5,
@@ -4563,7 +4615,7 @@
       "finished_on": "2025-03-31",
       "genre": "Epic Fantasy",
       "pages": 669,
-      "rank": 88,
+      "rank": 89,
       "read_month": 3,
       "reading_days": 2,
       "series": "Mistborn Era 1",
@@ -4571,7 +4623,7 @@
       "slug": "the-final-empire",
       "started_on": "2025-03-30",
       "title": "The Final Empire",
-      "wa": 7.6419,
+      "wa": 7.6404,
       "words": 180000,
       "year": 2025,
       "year_read": 2025
@@ -4579,7 +4631,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 7.81,
+        "Aesthetics": 7.8,
         "Character": 8.1571,
         "Story": 7.1595,
         "Theme": 7.4,
@@ -4615,7 +4667,7 @@
       "finished_on": "2025-06-22",
       "genre": "Epic Fantasy",
       "pages": 608,
-      "rank": 89,
+      "rank": 90,
       "read_month": 6,
       "reading_days": 3,
       "series": "The Wheel of Time",
@@ -4623,7 +4675,7 @@
       "slug": "the-path-of-daggers",
       "started_on": "2025-06-20",
       "title": "The Path of Daggers",
-      "wa": 7.6391,
+      "wa": 7.6381,
       "words": 223000,
       "year": 2025,
       "year_read": 2025
@@ -4667,7 +4719,7 @@
       "finished_on": "2025-03-18",
       "genre": "Science Fiction (Soft)",
       "pages": 672,
-      "rank": 90,
+      "rank": 91,
       "read_month": 3,
       "reading_days": 3,
       "series": "Red Rising",
@@ -4679,58 +4731,6 @@
       "words": 203435,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "George R.R. Martin",
-      "category_avgs": {
-        "Aesthetics": 7.665,
-        "Character": 7.8929,
-        "Story": 7.135,
-        "Theme": 7.3857,
-        "Worldbuilding": 9.0556
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 7.2,
-          "Motivations": 7.5
-        },
-        "Story": {
-          "Action": 6.3,
-          "Ending": 6.9,
-          "Entertainment": 6.8,
-          "Plot": 7.9
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 7.0
-        },
-        "Worldbuilding": {
-          "Depth2": 9.2,
-          "Integration": 9.0,
-          "Originality": 8.4
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-08-21",
-      "genre": "Epic Fantasy",
-      "pages": 800,
-      "rank": 91,
-      "read_month": 8,
-      "reading_days": 5,
-      "series": "A Song of Ice and Fire",
-      "series_number": 4,
-      "slug": "a-feast-for-crows",
-      "started_on": "2026-08-17",
-      "title": "A Feast for Crows",
-      "wa": 7.6198,
-      "words": 300000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Peter Watts",
@@ -4785,6 +4785,110 @@
       "year_read": 2026
     },
     {
+      "author": "Jules Verne",
+      "category_avgs": {
+        "Aesthetics": 7.1333,
+        "Character": 7.2,
+        "Story": 7.485,
+        "Theme": 7.7667,
+        "Worldbuilding": 8.0611
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.3,
+          "Prose": 6.8
+        },
+        "Character": {
+          "Depth": 7.3,
+          "Emotional Impact": 7.8,
+          "Motivations": 6.9
+        },
+        "Story": {
+          "Action": 6.0,
+          "Ending": 8.7,
+          "Entertainment": 7.2,
+          "Plot": 7.7
+        },
+        "Theme": {
+          "Insights": 8.5,
+          "Thought-Provokingness": 7.4
+        },
+        "Worldbuilding": {
+          "Depth2": 7.7,
+          "Integration": 8.4,
+          "Originality": 9.2
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-02-15",
+      "genre": "Science Fiction (Hard)",
+      "pages": 406,
+      "rank": 93,
+      "read_month": 2,
+      "reading_days": 2,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "twenty-thousand-leagues-under-the-sea",
+      "started_on": "2025-02-14",
+      "title": "Twenty Thousand Leagues Under the Sea",
+      "wa": 7.6062,
+      "words": 87000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Glen Cook",
+      "category_avgs": {
+        "Aesthetics": 7.5,
+        "Character": 7.2857,
+        "Story": 8.015,
+        "Theme": 7.6,
+        "Worldbuilding": 6.9389
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.8,
+          "Prose": 6.2
+        },
+        "Character": {
+          "Depth": 8.3,
+          "Emotional Impact": 6.5,
+          "Motivations": 5.7
+        },
+        "Story": {
+          "Action": 8.5,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 7.9
+        },
+        "Theme": {
+          "Insights": 6.8,
+          "Thought-Provokingness": 8.2
+        },
+        "Worldbuilding": {
+          "Depth2": 6.4,
+          "Integration": 7.3,
+          "Originality": 9.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": null,
+      "genre": "Epic Fantasy",
+      "pages": 319,
+      "rank": 94,
+      "read_month": 12,
+      "reading_days": null,
+      "series": "The Chronicles of the Black Company",
+      "series_number": 1,
+      "slug": "the-black-company",
+      "started_on": null,
+      "title": "The Black Company",
+      "wa": 7.6035,
+      "words": 107000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Guy Gavriel Kay",
       "category_avgs": {
         "Aesthetics": 8.295,
@@ -4823,7 +4927,7 @@
       "finished_on": "2025-11-21",
       "genre": "Literary Fantasy",
       "pages": 498,
-      "rank": 93,
+      "rank": 95,
       "read_month": 11,
       "reading_days": 2,
       "series": "The Sarantine Mosaic",
@@ -4837,9 +4941,61 @@
       "year_read": 2025
     },
     {
+      "author": "George R.R. Martin",
+      "category_avgs": {
+        "Aesthetics": 7.65,
+        "Character": 7.8929,
+        "Story": 7.135,
+        "Theme": 7.1286,
+        "Worldbuilding": 9.0556
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 7.2,
+          "Motivations": 7.5
+        },
+        "Story": {
+          "Action": 6.3,
+          "Ending": 6.9,
+          "Entertainment": 6.8,
+          "Plot": 7.9
+        },
+        "Theme": {
+          "Insights": 7.3,
+          "Thought-Provokingness": 7.0
+        },
+        "Worldbuilding": {
+          "Depth2": 9.2,
+          "Integration": 9.0,
+          "Originality": 8.4
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-08-21",
+      "genre": "Epic Fantasy",
+      "pages": 800,
+      "rank": 96,
+      "read_month": 8,
+      "reading_days": 5,
+      "series": "A Song of Ice and Fire",
+      "series_number": 4,
+      "slug": "a-feast-for-crows",
+      "started_on": "2026-08-17",
+      "title": "A Feast for Crows",
+      "wa": 7.5862,
+      "words": 300000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 8.035,
+        "Aesthetics": 8.05,
         "Character": 8.2857,
         "Story": 6.71,
         "Theme": 7.5143,
@@ -4875,7 +5031,7 @@
       "finished_on": "2025-06-29",
       "genre": "Epic Fantasy",
       "pages": 704,
-      "rank": 94,
+      "rank": 97,
       "read_month": 6,
       "reading_days": 4,
       "series": "The Wheel of Time",
@@ -4883,7 +5039,7 @@
       "slug": "crossroads-of-twilight",
       "started_on": "2025-06-26",
       "title": "Crossroads of Twilight",
-      "wa": 7.5465,
+      "wa": 7.548,
       "words": 265000,
       "year": 2025,
       "year_read": 2025
@@ -4927,7 +5083,7 @@
       "finished_on": "2025-10-19",
       "genre": "Classical Drama",
       "pages": 187,
-      "rank": 95,
+      "rank": 98,
       "read_month": 10,
       "reading_days": 8,
       "series": "Standalone",
@@ -4979,7 +5135,7 @@
       "finished_on": "2026-06-14",
       "genre": "Epic Fantasy",
       "pages": 544,
-      "rank": 96,
+      "rank": 99,
       "read_month": 6,
       "reading_days": 3,
       "series": "Gentleman Bastards",
@@ -5031,7 +5187,7 @@
       "finished_on": "2026-05-25",
       "genre": "Science Fantasy",
       "pages": 704,
-      "rank": 97,
+      "rank": 100,
       "read_month": 5,
       "reading_days": 1,
       "series": "Dungeon Crawler Carl",
@@ -5047,7 +5203,7 @@
     {
       "author": "Robert Jordan",
       "category_avgs": {
-        "Aesthetics": 7.72,
+        "Aesthetics": 7.7,
         "Character": 7.2571,
         "Story": 7.52,
         "Theme": 6.9429,
@@ -5083,7 +5239,7 @@
       "finished_on": "2025-05-19",
       "genre": "Epic Fantasy",
       "pages": 336,
-      "rank": 98,
+      "rank": 101,
       "read_month": 5,
       "reading_days": 1,
       "series": "The Wheel of Time",
@@ -5091,7 +5247,7 @@
       "slug": "new-spring",
       "started_on": "2025-05-19",
       "title": "New Spring",
-      "wa": 7.4708,
+      "wa": 7.4688,
       "words": 101000,
       "year": 2025,
       "year_read": 2025
@@ -5135,7 +5291,7 @@
       "finished_on": "2025-08-05",
       "genre": "Science Fiction (Soft)",
       "pages": 454,
-      "rank": 99,
+      "rank": 102,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -5149,61 +5305,9 @@
       "year_read": 2025
     },
     {
-      "author": "Glen Cook",
-      "category_avgs": {
-        "Aesthetics": 7.37,
-        "Character": 7.2857,
-        "Story": 7.645,
-        "Theme": 7.6,
-        "Worldbuilding": 6.9389
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.8,
-          "Prose": 6.2
-        },
-        "Character": {
-          "Depth": 8.3,
-          "Emotional Impact": 6.5,
-          "Motivations": 5.7
-        },
-        "Story": {
-          "Action": 7.9,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 7.1
-        },
-        "Theme": {
-          "Insights": 6.8,
-          "Thought-Provokingness": 8.2
-        },
-        "Worldbuilding": {
-          "Depth2": 6.4,
-          "Integration": 7.3,
-          "Originality": 9.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": null,
-      "genre": "Epic Fantasy",
-      "pages": 319,
-      "rank": 100,
-      "read_month": 12,
-      "reading_days": null,
-      "series": "The Chronicles of the Black Company",
-      "series_number": 1,
-      "slug": "the-black-company",
-      "started_on": null,
-      "title": "The Black Company",
-      "wa": 7.4425,
-      "words": 107000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
       "author": "Patrick Rothfuss",
       "category_avgs": {
-        "Aesthetics": 9.49,
+        "Aesthetics": 9.5,
         "Character": 6.7929,
         "Story": 7.49,
         "Theme": 7.6857,
@@ -5239,7 +5343,7 @@
       "finished_on": "2026-04-25",
       "genre": "Epic Fantasy",
       "pages": 744,
-      "rank": 101,
+      "rank": 103,
       "read_month": 4,
       "reading_days": 2,
       "series": "The Kingkiller Chronicle",
@@ -5247,114 +5351,10 @@
       "slug": "the-name-of-the-wind",
       "started_on": "2026-04-24",
       "title": "The Name of the Wind",
-      "wa": 7.4249,
+      "wa": 7.4259,
       "words": 259000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "Brandon Sanderson",
-      "category_avgs": {
-        "Aesthetics": 6.535,
-        "Character": 7.45,
-        "Story": 7.37,
-        "Theme": 7.0571,
-        "Worldbuilding": 8.3778
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.7,
-          "Prose": 6.4
-        },
-        "Character": {
-          "Depth": 7.1,
-          "Emotional Impact": 8.2,
-          "Motivations": 6.8
-        },
-        "Story": {
-          "Action": 7.7,
-          "Ending": 8.5,
-          "Entertainment": 6.7,
-          "Plot": 6.9
-        },
-        "Theme": {
-          "Insights": 6.6,
-          "Thought-Provokingness": 7.4
-        },
-        "Worldbuilding": {
-          "Depth2": 8.2,
-          "Integration": 8.6,
-          "Originality": 8.8
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-04-07",
-      "genre": "Epic Fantasy",
-      "pages": 759,
-      "rank": 102,
-      "read_month": 4,
-      "reading_days": 2,
-      "series": "Mistborn Era 1",
-      "series_number": 3,
-      "slug": "the-hero-of-ages",
-      "started_on": "2025-04-06",
-      "title": "The Hero of Ages",
-      "wa": 7.3702,
-      "words": 310000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "category_avgs": {
-        "Aesthetics": 7.25,
-        "Character": 8.05,
-        "Story": 6.98,
-        "Theme": 6.8923,
-        "Worldbuilding": 7.2833
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 7.1,
-          "Emotional Impact": 10.0,
-          "Motivations": 7.7
-        },
-        "Story": {
-          "Action": 5.8,
-          "Ending": 8.5,
-          "Entertainment": 6.2,
-          "Plot": 7.2
-        },
-        "Theme": {
-          "Insights": 6.4,
-          "Thought-Provokingness": 7.2
-        },
-        "Worldbuilding": {
-          "Depth2": 7.5,
-          "Integration": 7.0,
-          "Originality": 6.8
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-06-16",
-      "genre": "Science Fiction (Soft)",
-      "pages": 384,
-      "rank": 103,
-      "read_month": 6,
-      "reading_days": 1,
-      "series": "Ender's Game",
-      "series_number": 4,
-      "slug": "children-of-the-mind",
-      "started_on": "2025-06-16",
-      "title": "Children of the Mind",
-      "wa": 7.3497,
-      "words": 140000,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Christopher Ruocchio",
@@ -5411,7 +5411,111 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 5.64,
+        "Aesthetics": 6.55,
+        "Character": 7.45,
+        "Story": 7.37,
+        "Theme": 6.8,
+        "Worldbuilding": 8.3778
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.7,
+          "Prose": 6.4
+        },
+        "Character": {
+          "Depth": 7.1,
+          "Emotional Impact": 8.2,
+          "Motivations": 6.8
+        },
+        "Story": {
+          "Action": 7.7,
+          "Ending": 8.5,
+          "Entertainment": 6.7,
+          "Plot": 6.9
+        },
+        "Theme": {
+          "Insights": 6.0,
+          "Thought-Provokingness": 7.4
+        },
+        "Worldbuilding": {
+          "Depth2": 8.2,
+          "Integration": 8.6,
+          "Originality": 8.8
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-04-07",
+      "genre": "Epic Fantasy",
+      "pages": 759,
+      "rank": 105,
+      "read_month": 4,
+      "reading_days": 2,
+      "series": "Mistborn Era 1",
+      "series_number": 3,
+      "slug": "the-hero-of-ages",
+      "started_on": "2025-04-06",
+      "title": "The Hero of Ages",
+      "wa": 7.3395,
+      "words": 310000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Terry Pratchett",
+      "category_avgs": {
+        "Aesthetics": 8.695,
+        "Character": 7.4625,
+        "Story": 6.695,
+        "Theme": 7.3,
+        "Worldbuilding": 7.7778
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.1,
+          "Emotional Impact": 6.6,
+          "Motivations": 7.5
+        },
+        "Story": {
+          "Action": 6.0,
+          "Ending": 6.3,
+          "Entertainment": 7.3,
+          "Plot": 6.9
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 6.9
+        },
+        "Worldbuilding": {
+          "Depth2": 7.4,
+          "Integration": 8.2,
+          "Originality": 8.8
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-12-26",
+      "genre": "Literary Fantasy",
+      "pages": 297,
+      "rank": 106,
+      "read_month": 12,
+      "reading_days": 2,
+      "series": "Discworld: Death",
+      "series_number": 1,
+      "slug": "mort",
+      "started_on": "2026-12-25",
+      "title": "Mort",
+      "wa": 7.3306,
+      "words": 70000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Brandon Sanderson",
+      "category_avgs": {
+        "Aesthetics": 5.6,
         "Character": 7.0643,
         "Story": 7.66,
         "Theme": 7.3429,
@@ -5447,7 +5551,7 @@
       "finished_on": "2025-06-05",
       "genre": "Epic Fantasy",
       "pages": 1376,
-      "rank": 105,
+      "rank": 107,
       "read_month": 6,
       "reading_days": 3,
       "series": "The Stormlight Archive",
@@ -5455,10 +5559,62 @@
       "slug": "wind-and-truth",
       "started_on": "2025-06-03",
       "title": "Wind and Truth",
-      "wa": 7.3335,
+      "wa": 7.3295,
       "words": 487000,
       "year": 2025,
       "year_read": 2025
+    },
+    {
+      "author": "Douglas Adams",
+      "category_avgs": {
+        "Aesthetics": 8.425,
+        "Character": 6.3,
+        "Story": 7.06,
+        "Theme": 8.0231,
+        "Worldbuilding": 8.5056
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.3,
+          "Prose": 7.9
+        },
+        "Character": {
+          "Depth": 6.2,
+          "Emotional Impact": 7.2,
+          "Motivations": 5.8
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 7.4,
+          "Entertainment": 7.9,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 8.7,
+          "Thought-Provokingness": 7.6
+        },
+        "Worldbuilding": {
+          "Depth2": 8.2,
+          "Integration": 8.7,
+          "Originality": 9.7
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-10-19",
+      "genre": "Science Fiction (Soft)",
+      "pages": 216,
+      "rank": 108,
+      "read_month": 10,
+      "reading_days": 1,
+      "series": "The Hitchhiker's Guide to the Galaxy",
+      "series_number": 1,
+      "slug": "the-hitchhiker-s-guide-to-the-galaxy",
+      "started_on": "2026-10-19",
+      "title": "The Hitchhiker’s Guide to the Galaxy",
+      "wa": 7.3157,
+      "words": 46000,
+      "year": 2026,
+      "year_read": 2026
     },
     {
       "author": "Matt Dinniman",
@@ -5499,7 +5655,7 @@
       "finished_on": "2026-05-14",
       "genre": "Science Fantasy",
       "pages": 832,
-      "rank": 106,
+      "rank": 109,
       "read_month": 5,
       "reading_days": 3,
       "series": "Dungeon Crawler Carl",
@@ -5551,7 +5707,7 @@
       "finished_on": "2026-06-29",
       "genre": "Science Fiction (Soft)",
       "pages": 588,
-      "rank": 107,
+      "rank": 110,
       "read_month": 6,
       "reading_days": 2,
       "series": "Hyperion Cantos",
@@ -5561,58 +5717,6 @@
       "title": "Endymion",
       "wa": 7.3085,
       "words": 180000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Douglas Adams",
-      "category_avgs": {
-        "Aesthetics": 8.425,
-        "Character": 6.3,
-        "Story": 7.06,
-        "Theme": 7.9462,
-        "Worldbuilding": 8.5056
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 7.9
-        },
-        "Character": {
-          "Depth": 6.2,
-          "Emotional Impact": 7.2,
-          "Motivations": 5.8
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 7.4,
-          "Entertainment": 7.9,
-          "Plot": 6.4
-        },
-        "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 7.6
-        },
-        "Worldbuilding": {
-          "Depth2": 8.2,
-          "Integration": 8.7,
-          "Originality": 9.7
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-10-19",
-      "genre": "Science Fiction (Soft)",
-      "pages": 216,
-      "rank": 108,
-      "read_month": 10,
-      "reading_days": 1,
-      "series": "The Hitchhiker's Guide to the Galaxy",
-      "series_number": 1,
-      "slug": "the-hitchhiker-s-guide-to-the-galaxy",
-      "started_on": "2026-10-19",
-      "title": "The Hitchhiker’s Guide to the Galaxy",
-      "wa": 7.3023,
-      "words": 46000,
       "year": 2026,
       "year_read": 2026
     },
@@ -5655,7 +5759,7 @@
       "finished_on": "2025-11-13",
       "genre": "Science Fiction (Soft)",
       "pages": 688,
-      "rank": 109,
+      "rank": 111,
       "read_month": 11,
       "reading_days": 4,
       "series": "Sun Eater",
@@ -5671,7 +5775,7 @@
     {
       "author": "Joe Abercrombie",
       "category_avgs": {
-        "Aesthetics": 8.01,
+        "Aesthetics": 8.0,
         "Character": 7.1214,
         "Story": 7.33,
         "Theme": 6.5143,
@@ -5707,7 +5811,7 @@
       "finished_on": "2026-04-22",
       "genre": "Epic Fantasy",
       "pages": 464,
-      "rank": 110,
+      "rank": 112,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -5715,7 +5819,7 @@
       "slug": "red-country",
       "started_on": "2026-04-22",
       "title": "Red Country",
-      "wa": 7.2712,
+      "wa": 7.2702,
       "words": 172000,
       "year": 2026,
       "year_read": 2026
@@ -5759,7 +5863,7 @@
       "finished_on": "2025-08-03",
       "genre": "Classical Drama",
       "pages": 92,
-      "rank": 111,
+      "rank": 113,
       "read_month": 8,
       "reading_days": 1,
       "series": "Standalone",
@@ -5811,7 +5915,7 @@
       "finished_on": "2026-05-03",
       "genre": "Science Fantasy",
       "pages": 544,
-      "rank": 112,
+      "rank": 114,
       "read_month": 5,
       "reading_days": 2,
       "series": "Dungeon Crawler Carl",
@@ -5863,7 +5967,7 @@
       "finished_on": "2025-04-23",
       "genre": "Literary Fantasy",
       "pages": 611,
-      "rank": 113,
+      "rank": 115,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -5875,6 +5979,58 @@
       "words": 175000,
       "year": 2025,
       "year_read": 2025
+    },
+    {
+      "author": "Ray Bradbury",
+      "category_avgs": {
+        "Aesthetics": 7.7625,
+        "Character": 6.8824,
+        "Story": 6.345,
+        "Theme": 7.95,
+        "Worldbuilding": 0.0
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.7,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 7.2,
+          "Emotional Impact": 6.8,
+          "Motivations": 5.9
+        },
+        "Story": {
+          "Action": 5.5,
+          "Ending": 6.8,
+          "Entertainment": 6.6,
+          "Plot": 5.9
+        },
+        "Theme": {
+          "Insights": 8.1,
+          "Thought-Provokingness": 7.8
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-06-27",
+      "genre": "Speculative Literary Fiction",
+      "pages": 262,
+      "rank": 116,
+      "read_month": 6,
+      "reading_days": 1,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "the-martian-chronicles",
+      "started_on": "2026-06-27",
+      "title": "The Martian Chronicles",
+      "wa": 7.191,
+      "words": 64198,
+      "year": 2026,
+      "year_read": 2026
     },
     {
       "author": "Orson Scott Card",
@@ -5915,7 +6071,7 @@
       "finished_on": "2026-08-02",
       "genre": "Science Fiction (Soft)",
       "pages": 368,
-      "rank": 114,
+      "rank": 117,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -5967,7 +6123,7 @@
       "finished_on": "2026-05-08",
       "genre": "Science Fantasy",
       "pages": 600,
-      "rank": 115,
+      "rank": 118,
       "read_month": 5,
       "reading_days": 2,
       "series": "Dungeon Crawler Carl",
@@ -6019,7 +6175,7 @@
       "finished_on": "2025-05-13",
       "genre": "Literary Fantasy",
       "pages": 638,
-      "rank": 116,
+      "rank": 119,
       "read_month": 5,
       "reading_days": 2,
       "series": "Standalone",
@@ -6035,7 +6191,7 @@
     {
       "author": "Brandon Sanderson",
       "category_avgs": {
-        "Aesthetics": 6.39,
+        "Aesthetics": 6.4,
         "Character": 7.1643,
         "Story": 7.195,
         "Theme": 6.2857,
@@ -6071,7 +6227,7 @@
       "finished_on": "2025-04-05",
       "genre": "Epic Fantasy",
       "pages": 784,
-      "rank": 117,
+      "rank": 120,
       "read_month": 4,
       "reading_days": 3,
       "series": "Mistborn Era 1",
@@ -6079,7 +6235,7 @@
       "slug": "the-well-of-ascension",
       "started_on": "2025-04-03",
       "title": "The Well of Ascension",
-      "wa": 7.1329,
+      "wa": 7.1339,
       "words": 250000,
       "year": 2025,
       "year_read": 2025
@@ -6123,7 +6279,7 @@
       "finished_on": "2025-04-26",
       "genre": "Science Fiction (Soft)",
       "pages": 612,
-      "rank": 118,
+      "rank": 121,
       "read_month": 4,
       "reading_days": 3,
       "series": "Sun Eater",
@@ -6135,58 +6291,6 @@
       "words": 236000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "Ray Bradbury",
-      "category_avgs": {
-        "Aesthetics": 7.7625,
-        "Character": 6.8824,
-        "Story": 6.345,
-        "Theme": 7.6,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.7,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 7.2,
-          "Emotional Impact": 6.8,
-          "Motivations": 5.9
-        },
-        "Story": {
-          "Action": 5.5,
-          "Ending": 6.8,
-          "Entertainment": 6.6,
-          "Plot": 5.9
-        },
-        "Theme": {
-          "Insights": 7.4,
-          "Thought-Provokingness": 7.8
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-06-27",
-      "genre": "Speculative Literary Fiction",
-      "pages": 262,
-      "rank": 119,
-      "read_month": 6,
-      "reading_days": 1,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "the-martian-chronicles",
-      "started_on": "2026-06-27",
-      "title": "The Martian Chronicles",
-      "wa": 7.1035,
-      "words": 64198,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Dante Alighieri",
@@ -6227,7 +6331,7 @@
       "finished_on": "2025-12-07",
       "genre": "Classical Epic",
       "pages": 307,
-      "rank": 120,
+      "rank": 122,
       "read_month": 12,
       "reading_days": 6,
       "series": "Standalone",
@@ -6279,7 +6383,7 @@
       "finished_on": "2025-08-22",
       "genre": "Literary Fiction",
       "pages": 306,
-      "rank": 121,
+      "rank": 123,
       "read_month": 8,
       "reading_days": 1,
       "series": "Standalone",
@@ -6289,6 +6393,58 @@
       "title": "Silence",
       "wa": 7.0602,
       "words": 67000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Orson Scott Card",
+      "category_avgs": {
+        "Aesthetics": 6.9375,
+        "Character": 7.8,
+        "Story": 6.74,
+        "Theme": 6.7385,
+        "Worldbuilding": 6.1222
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 6.6
+        },
+        "Character": {
+          "Depth": 7.1,
+          "Emotional Impact": 9.0,
+          "Motivations": 7.7
+        },
+        "Story": {
+          "Action": 5.8,
+          "Ending": 8.5,
+          "Entertainment": 6.2,
+          "Plot": 6.6
+        },
+        "Theme": {
+          "Insights": 6.0,
+          "Thought-Provokingness": 7.2
+        },
+        "Worldbuilding": {
+          "Depth2": 5.6,
+          "Integration": 7.0,
+          "Originality": 6.8
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-06-16",
+      "genre": "Science Fiction (Soft)",
+      "pages": 384,
+      "rank": 124,
+      "read_month": 6,
+      "reading_days": 1,
+      "series": "Ender's Game",
+      "series_number": 4,
+      "slug": "children-of-the-mind",
+      "started_on": "2025-06-16",
+      "title": "Children of the Mind",
+      "wa": 7.0206,
+      "words": 140000,
       "year": 2025,
       "year_read": 2025
     },
@@ -6331,7 +6487,7 @@
       "finished_on": "2025-12-31",
       "genre": "Science Fiction (Soft)",
       "pages": 496,
-      "rank": 122,
+      "rank": 125,
       "read_month": 12,
       "reading_days": 2,
       "series": "Standalone",
@@ -6383,7 +6539,7 @@
       "finished_on": "2026-04-29",
       "genre": "Science Fantasy",
       "pages": 384,
-      "rank": 123,
+      "rank": 126,
       "read_month": 4,
       "reading_days": 1,
       "series": "Dungeon Crawler Carl",
@@ -6435,7 +6591,7 @@
       "finished_on": "2025-06-13",
       "genre": "Science Fiction (Soft)",
       "pages": 400,
-      "rank": 124,
+      "rank": 127,
       "read_month": 6,
       "reading_days": 1,
       "series": "Ender's Game",
@@ -6487,7 +6643,7 @@
       "finished_on": "2025-06-15",
       "genre": "Science Fiction (Soft)",
       "pages": 569,
-      "rank": 125,
+      "rank": 128,
       "read_month": 6,
       "reading_days": 1,
       "series": "Ender's Game",
@@ -6539,7 +6695,7 @@
       "finished_on": "2026-05-05",
       "genre": "Science Fiction (Soft)",
       "pages": 494,
-      "rank": 126,
+      "rank": 129,
       "read_month": 5,
       "reading_days": 1,
       "series": "The Broken Earth",
@@ -6549,58 +6705,6 @@
       "title": "The Fifth Season",
       "wa": 6.8731,
       "words": 105000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Scott Lynch",
-      "category_avgs": {
-        "Aesthetics": 8.035,
-        "Character": 7.1643,
-        "Story": 6.565,
-        "Theme": 6.2714,
-        "Worldbuilding": 5.8944
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.2,
-          "Prose": 7.9
-        },
-        "Character": {
-          "Depth": 6.8,
-          "Emotional Impact": 7.9,
-          "Motivations": 6.6
-        },
-        "Story": {
-          "Action": 6.5,
-          "Ending": 7.1,
-          "Entertainment": 7.0,
-          "Plot": 5.9
-        },
-        "Theme": {
-          "Insights": 6.1,
-          "Thought-Provokingness": 6.4
-        },
-        "Worldbuilding": {
-          "Depth2": 6.0,
-          "Integration": 5.7,
-          "Originality": 5.8
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-06-22",
-      "genre": "Epic Fantasy",
-      "pages": 588,
-      "rank": 127,
-      "read_month": 6,
-      "reading_days": 3,
-      "series": "Gentleman Bastards",
-      "series_number": 2,
-      "slug": "red-seas-under-red-skies",
-      "started_on": "2026-06-20",
-      "title": "Red Seas Under Red Skies",
-      "wa": 6.7731,
-      "words": 210000,
       "year": 2026,
       "year_read": 2026
     },
@@ -6643,7 +6747,7 @@
       "finished_on": "2026-02-10",
       "genre": "Science Fiction (Hard)",
       "pages": 256,
-      "rank": 128,
+      "rank": 130,
       "read_month": 2,
       "reading_days": 1,
       "series": "Standalone",
@@ -6657,12 +6761,64 @@
       "year_read": 2026
     },
     {
+      "author": "Scott Lynch",
+      "category_avgs": {
+        "Aesthetics": 8.05,
+        "Character": 7.1643,
+        "Story": 6.565,
+        "Theme": 6.0571,
+        "Worldbuilding": 5.8944
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.2,
+          "Prose": 7.9
+        },
+        "Character": {
+          "Depth": 6.8,
+          "Emotional Impact": 7.9,
+          "Motivations": 6.6
+        },
+        "Story": {
+          "Action": 6.5,
+          "Ending": 7.1,
+          "Entertainment": 7.0,
+          "Plot": 5.9
+        },
+        "Theme": {
+          "Insights": 5.6,
+          "Thought-Provokingness": 6.4
+        },
+        "Worldbuilding": {
+          "Depth2": 6.0,
+          "Integration": 5.7,
+          "Originality": 5.8
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-06-22",
+      "genre": "Epic Fantasy",
+      "pages": 588,
+      "rank": 131,
+      "read_month": 6,
+      "reading_days": 3,
+      "series": "Gentleman Bastards",
+      "series_number": 2,
+      "slug": "red-seas-under-red-skies",
+      "started_on": "2026-06-20",
+      "title": "Red Seas Under Red Skies",
+      "wa": 6.7478,
+      "words": 210000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Evan Winter",
       "category_avgs": {
-        "Aesthetics": 7.05,
+        "Aesthetics": 7.1,
         "Character": 5.6214,
         "Story": 7.58,
-        "Theme": 6.2429,
+        "Theme": 5.9857,
         "Worldbuilding": 6.7278
       },
       "components": {
@@ -6682,7 +6838,7 @@
           "Plot": 6.0
         },
         "Theme": {
-          "Insights": 5.9,
+          "Insights": 5.3,
           "Thought-Provokingness": 6.5
         },
         "Worldbuilding": {
@@ -6695,7 +6851,7 @@
       "finished_on": "2026-04-10",
       "genre": "Epic Fantasy",
       "pages": 544,
-      "rank": 129,
+      "rank": 132,
       "read_month": 4,
       "reading_days": 1,
       "series": "The Burning",
@@ -6703,7 +6859,7 @@
       "slug": "the-fires-of-vengeance",
       "started_on": "2026-04-10",
       "title": "The Fires of Vengeance",
-      "wa": 6.736,
+      "wa": 6.7089,
       "words": 130000,
       "year": 2026,
       "year_read": 2026
@@ -6711,7 +6867,7 @@
     {
       "author": "Tad Williams",
       "category_avgs": {
-        "Aesthetics": 7.28,
+        "Aesthetics": 7.3,
         "Character": 6.1786,
         "Story": 6.615,
         "Theme": 6.8429,
@@ -6747,7 +6903,7 @@
       "finished_on": "2025-06-03",
       "genre": "Epic Fantasy",
       "pages": 783,
-      "rank": 130,
+      "rank": 133,
       "read_month": 6,
       "reading_days": 3,
       "series": "Memory, Sorrow, Thorn",
@@ -6755,7 +6911,7 @@
       "slug": "the-dragonbone-chair",
       "started_on": "2025-06-01",
       "title": "The Dragonbone Chair",
-      "wa": 6.6979,
+      "wa": 6.6999,
       "words": 195750,
       "year": 2025,
       "year_read": 2025
@@ -6799,7 +6955,7 @@
       "finished_on": "2026-12-21",
       "genre": "Science Fiction (Soft)",
       "pages": 397,
-      "rank": 131,
+      "rank": 134,
       "read_month": 12,
       "reading_days": 1,
       "series": "The Hunger Games",
@@ -6851,7 +7007,7 @@
       "finished_on": "2026-04-27",
       "genre": "Science Fiction (Soft)",
       "pages": 272,
-      "rank": 132,
+      "rank": 135,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -6903,7 +7059,7 @@
       "finished_on": "2025-01-09",
       "genre": "Literary Fiction",
       "pages": 450,
-      "rank": 133,
+      "rank": 136,
       "read_month": 1,
       "reading_days": 17,
       "series": "Standalone",
@@ -6915,58 +7071,6 @@
       "words": 156000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "Evan Winter",
-      "category_avgs": {
-        "Aesthetics": 7.145,
-        "Character": 5.3214,
-        "Story": 7.34,
-        "Theme": 6.5714,
-        "Worldbuilding": 6.0444
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.2,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 5.5,
-          "Emotional Impact": 5.4,
-          "Motivations": 4.5
-        },
-        "Story": {
-          "Action": 9.0,
-          "Ending": 7.2,
-          "Entertainment": 7.8,
-          "Plot": 6.4
-        },
-        "Theme": {
-          "Insights": 6.8,
-          "Thought-Provokingness": 6.4
-        },
-        "Worldbuilding": {
-          "Depth2": 5.8,
-          "Integration": 6.2,
-          "Originality": 7.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-04-09",
-      "genre": "Epic Fantasy",
-      "pages": 438,
-      "rank": 134,
-      "read_month": 4,
-      "reading_days": 1,
-      "series": "The Burning",
-      "series_number": 1,
-      "slug": "the-rage-of-dragons",
-      "started_on": "2026-04-09",
-      "title": "The Rage of Dragons",
-      "wa": 6.5398,
-      "words": 130000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Timothy Zahn",
@@ -7007,7 +7111,7 @@
       "finished_on": "2025-07-19",
       "genre": "Science Fantasy",
       "pages": 439,
-      "rank": 135,
+      "rank": 137,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7059,7 +7163,7 @@
       "finished_on": "2025-08-07",
       "genre": "Science Fiction (Soft)",
       "pages": 224,
-      "rank": 136,
+      "rank": 138,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -7111,7 +7215,7 @@
       "finished_on": "2026-07-10",
       "genre": "Science Fantasy",
       "pages": 456,
-      "rank": 137,
+      "rank": 139,
       "read_month": 7,
       "reading_days": 3,
       "series": "The Broken Earth",
@@ -7163,7 +7267,7 @@
       "finished_on": "2026-04-21",
       "genre": "Science Fantasy",
       "pages": 465,
-      "rank": 138,
+      "rank": 140,
       "read_month": 4,
       "reading_days": 1,
       "series": "Dungeon Crawler Carl",
@@ -7177,9 +7281,61 @@
       "year_read": 2026
     },
     {
+      "author": "Evan Winter",
+      "category_avgs": {
+        "Aesthetics": 7.15,
+        "Character": 5.3214,
+        "Story": 7.34,
+        "Theme": 6.0571,
+        "Worldbuilding": 6.0444
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.2,
+          "Prose": 7.1
+        },
+        "Character": {
+          "Depth": 5.5,
+          "Emotional Impact": 5.4,
+          "Motivations": 4.5
+        },
+        "Story": {
+          "Action": 9.0,
+          "Ending": 7.2,
+          "Entertainment": 7.8,
+          "Plot": 6.4
+        },
+        "Theme": {
+          "Insights": 5.6,
+          "Thought-Provokingness": 6.4
+        },
+        "Worldbuilding": {
+          "Depth2": 5.8,
+          "Integration": 6.2,
+          "Originality": 7.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-04-09",
+      "genre": "Epic Fantasy",
+      "pages": 438,
+      "rank": 141,
+      "read_month": 4,
+      "reading_days": 1,
+      "series": "The Burning",
+      "series_number": 1,
+      "slug": "the-rage-of-dragons",
+      "started_on": "2026-04-09",
+      "title": "The Rage of Dragons",
+      "wa": 6.476,
+      "words": 130000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Scott Lynch",
       "category_avgs": {
-        "Aesthetics": 8.205,
+        "Aesthetics": 8.15,
         "Character": 6.45,
         "Story": 6.275,
         "Theme": 5.6857,
@@ -7215,7 +7371,7 @@
       "finished_on": "2026-06-30",
       "genre": "Epic Fantasy",
       "pages": 720,
-      "rank": 139,
+      "rank": 142,
       "read_month": 6,
       "reading_days": 2,
       "series": "Gentleman Bastards",
@@ -7223,7 +7379,7 @@
       "slug": "the-republic-of-thieves",
       "started_on": "2026-06-29",
       "title": "The Republic of Thieves",
-      "wa": 6.4416,
+      "wa": 6.4361,
       "words": 215000,
       "year": 2026,
       "year_read": 2026
@@ -7267,7 +7423,7 @@
       "finished_on": "2026-08-01",
       "genre": "Science Fiction (Soft)",
       "pages": 352,
-      "rank": 140,
+      "rank": 143,
       "read_month": 8,
       "reading_days": 1,
       "series": "Ender's Shadow",
@@ -7319,7 +7475,7 @@
       "finished_on": "2026-07-30",
       "genre": "Science Fiction (Soft)",
       "pages": 444,
-      "rank": 141,
+      "rank": 144,
       "read_month": 7,
       "reading_days": 2,
       "series": "Ender's Shadow",
@@ -7331,58 +7487,6 @@
       "words": 95000,
       "year": 2026,
       "year_read": 2026
-    },
-    {
-      "author": "Jules Verne",
-      "category_avgs": {
-        "Aesthetics": 7.1333,
-        "Character": 7.2,
-        "Story": 7.485,
-        "Theme": 7.4,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.3,
-          "Prose": 6.8
-        },
-        "Character": {
-          "Depth": 7.3,
-          "Emotional Impact": 7.8,
-          "Motivations": 6.9
-        },
-        "Story": {
-          "Action": 6.0,
-          "Ending": 8.7,
-          "Entertainment": 7.2,
-          "Plot": 7.7
-        },
-        "Theme": {
-          "Insights": 7.4,
-          "Thought-Provokingness": 7.4
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-02-15",
-      "genre": "Science Fiction (Hard)",
-      "pages": 406,
-      "rank": 142,
-      "read_month": 2,
-      "reading_days": 2,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "twenty-thousand-leagues-under-the-sea",
-      "started_on": "2025-02-14",
-      "title": "Twenty Thousand Leagues Under the Sea",
-      "wa": 6.2503,
-      "words": 87000,
-      "year": 2025,
-      "year_read": 2025
     },
     {
       "author": "Brandon Sanderson",
@@ -7423,7 +7527,7 @@
       "finished_on": "2025-05-13",
       "genre": "Literary Fantasy",
       "pages": 180,
-      "rank": 143,
+      "rank": 145,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7475,7 +7579,7 @@
       "finished_on": "2025-04-23",
       "genre": "Literary Fantasy",
       "pages": 249,
-      "rank": 144,
+      "rank": 146,
       "read_month": 4,
       "reading_days": 1,
       "series": "Standalone",
@@ -7491,7 +7595,7 @@
     {
       "author": "Tad Williams",
       "category_avgs": {
-        "Aesthetics": 7.21,
+        "Aesthetics": 7.2,
         "Character": 5.1,
         "Story": 5.8,
         "Theme": 6.3429,
@@ -7527,7 +7631,7 @@
       "finished_on": "2026-01-01",
       "genre": "Epic Fantasy",
       "pages": 1083,
-      "rank": 145,
+      "rank": 147,
       "read_month": 1,
       "reading_days": 3,
       "series": "Memory, Sorrow, Thorn",
@@ -7535,7 +7639,7 @@
       "slug": "to-green-angel-tower",
       "started_on": "2025-12-30",
       "title": "To Green Angel Tower",
-      "wa": 6.0286,
+      "wa": 6.0276,
       "words": 520000,
       "year": 2026,
       "year_read": 2026
@@ -7579,7 +7683,7 @@
       "finished_on": "2025-07-18",
       "genre": "Science Fantasy",
       "pages": 410,
-      "rank": 146,
+      "rank": 148,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7631,7 +7735,7 @@
       "finished_on": "2026-01-02",
       "genre": "Speculative Literary Fiction",
       "pages": 179,
-      "rank": 147,
+      "rank": 149,
       "read_month": 1,
       "reading_days": 1,
       "series": "Standalone",
@@ -7683,7 +7787,7 @@
       "finished_on": "2025-05-18",
       "genre": "Literary Fantasy",
       "pages": 227,
-      "rank": 148,
+      "rank": 150,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7735,7 +7839,7 @@
       "finished_on": "2026-07-07",
       "genre": "Science Fantasy",
       "pages": 448,
-      "rank": 149,
+      "rank": 151,
       "read_month": 7,
       "reading_days": 2,
       "series": "The Broken Earth",
@@ -7787,7 +7891,7 @@
       "finished_on": "2025-01-28",
       "genre": "Literary Fiction",
       "pages": 411,
-      "rank": 150,
+      "rank": 152,
       "read_month": 1,
       "reading_days": 19,
       "series": "Standalone",
@@ -7839,7 +7943,7 @@
       "finished_on": "2025-07-20",
       "genre": "Science Fantasy",
       "pages": 432,
-      "rank": 151,
+      "rank": 153,
       "read_month": 7,
       "reading_days": 1,
       "series": "Thrawn Trilogy",
@@ -7891,7 +7995,7 @@
       "finished_on": "2025-08-16",
       "genre": "Science Fiction (Soft)",
       "pages": null,
-      "rank": 152,
+      "rank": 154,
       "read_month": 8,
       "reading_days": 2,
       "series": "Standalone",
@@ -7943,7 +8047,7 @@
       "finished_on": "2025-05-13",
       "genre": "Literary Fantasy",
       "pages": null,
-      "rank": 153,
+      "rank": 155,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -7995,7 +8099,7 @@
       "finished_on": "2025-02-01",
       "genre": "Literary Fiction",
       "pages": 240,
-      "rank": 154,
+      "rank": 156,
       "read_month": 2,
       "reading_days": 15,
       "series": "Standalone",
@@ -8011,7 +8115,7 @@
     {
       "author": "Tad Williams",
       "category_avgs": {
-        "Aesthetics": 6.225,
+        "Aesthetics": 6.15,
         "Character": 4.9143,
         "Story": 3.255,
         "Theme": 6.0571,
@@ -8047,7 +8151,7 @@
       "finished_on": "2025-07-30",
       "genre": "Epic Fantasy",
       "pages": 733,
-      "rank": 155,
+      "rank": 157,
       "read_month": 7,
       "reading_days": 3,
       "series": "Memory, Sorrow, Thorn",
@@ -8055,7 +8159,7 @@
       "slug": "the-stone-of-farewell",
       "started_on": "2025-07-28",
       "title": "The Stone of Farewell",
-      "wa": 4.5275,
+      "wa": 4.52,
       "words": 175000,
       "year": 2025,
       "year_read": 2025
@@ -8099,7 +8203,7 @@
       "finished_on": "2026-03-09",
       "genre": "Science Fiction (Soft)",
       "pages": 462,
-      "rank": 156,
+      "rank": 158,
       "read_month": 3,
       "reading_days": 1,
       "series": "Ready Player One",
@@ -8151,7 +8255,7 @@
       "finished_on": "2025-05-09",
       "genre": "Literary Fantasy",
       "pages": 1712,
-      "rank": 157,
+      "rank": 159,
       "read_month": 5,
       "reading_days": 1,
       "series": "Standalone",
@@ -8203,7 +8307,7 @@
       "finished_on": "2026-06-09",
       "genre": "Science Fiction (Soft)",
       "pages": 464,
-      "rank": 158,
+      "rank": 160,
       "read_month": 6,
       "reading_days": 1,
       "series": "Ready Player One",
@@ -8252,16 +8356,16 @@
         }
       },
       "earlier_reads": [],
-      "finished_on": null,
+      "finished_on": "2026-01-06",
       "genre": "Science Fiction (Soft)",
       "pages": 288,
-      "rank": 159,
+      "rank": 161,
       "read_month": 1,
-      "reading_days": null,
+      "reading_days": 1,
       "series": "Ender's Shadow",
       "series_number": 6,
       "slug": "the-last-shadow",
-      "started_on": null,
+      "started_on": "2026-01-06",
       "title": "The Last Shadow",
       "wa": 3.7716,
       "words": 100000,

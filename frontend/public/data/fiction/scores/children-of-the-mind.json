@@ -3,30 +3,30 @@
   "components": {
     "Aesthetics": {
       "Narration": 7.5,
-      "Prose": 7.1
+      "Prose": 6.6
     },
     "Character": {
       "Depth": 7.1,
-      "Emotional Impact": 10.0,
+      "Emotional Impact": 9.0,
       "Motivations": 7.7
     },
     "Story": {
       "Action": 5.8,
       "Ending": 8.5,
       "Entertainment": 6.2,
-      "Plot": 7.2
+      "Plot": 6.6
     },
     "Theme": {
-      "Insights": 6.4,
+      "Insights": 6.0,
       "Thought-Provokingness": 7.2
     },
     "Worldbuilding": {
-      "Depth2": 7.5,
+      "Depth2": 5.6,
       "Integration": 7.0,
       "Originality": 6.8
     }
   },
   "genre": "Science Fiction (Soft)",
   "title": "Children of the Mind",
-  "wa": 7.3497
+  "wa": 7.0206
 }

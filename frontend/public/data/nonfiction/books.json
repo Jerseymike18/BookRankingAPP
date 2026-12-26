@@ -1,6 +1,57 @@
 {
   "books": [
     {
+      "author": "Niccolò Machiavelli",
+      "category_avgs": {
+        "Aesthetics": 8.11,
+        "Exposition": 8.105,
+        "Impact": 9.01,
+        "Reasoning": 8.275,
+        "Substance": 8.05
+      },
+      "components": {
+        "Aesthetics": {
+          "Prose": 7.9,
+          "Voice": 8.5
+        },
+        "Exposition": {
+          "Clarity": 7.7,
+          "Structure": 8.6
+        },
+        "Impact": {
+          "Entertainment": 8.0,
+          "Insights": 9.3,
+          "Thought-Provokingness": 9.4
+        },
+        "Reasoning": {
+          "Argumentation": 8.5,
+          "Evidence": 8.0
+        },
+        "Substance": {
+          "Accuracy": 7.7,
+          "Informativeness": 7.3,
+          "Originality": 9.4
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-01-23",
+      "genre": "Nonfiction",
+      "pages": 156,
+      "rank": 1,
+      "read_month": 1,
+      "reading_days": 7,
+      "series": "",
+      "series_number": null,
+      "slug": "the-prince",
+      "started_on": "2026-01-17",
+      "title": "The Prince",
+      "total_average": 8.3267,
+      "wa": 8.341,
+      "words": null,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Jonathan Haidt",
       "category_avgs": {
         "Aesthetics": 7.05,
@@ -37,7 +88,7 @@
       "finished_on": "2025-08-10",
       "genre": "Nonfiction",
       "pages": 395,
-      "rank": 1,
+      "rank": 2,
       "read_month": 8,
       "reading_days": 1,
       "series": "",
@@ -52,62 +103,11 @@
       "year_read": 2025
     },
     {
-      "author": "Niccolò Machiavelli",
-      "category_avgs": {
-        "Aesthetics": 8.11,
-        "Exposition": 8.105,
-        "Impact": 8.16,
-        "Reasoning": 8.275,
-        "Substance": 8.05
-      },
-      "components": {
-        "Aesthetics": {
-          "Prose": 7.9,
-          "Voice": 8.5
-        },
-        "Exposition": {
-          "Clarity": 7.7,
-          "Structure": 8.6
-        },
-        "Impact": {
-          "Entertainment": 5.4,
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.4
-        },
-        "Reasoning": {
-          "Argumentation": 8.5,
-          "Evidence": 8.0
-        },
-        "Substance": {
-          "Accuracy": 7.7,
-          "Informativeness": 7.3,
-          "Originality": 9.4
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-01-23",
-      "genre": "Nonfiction",
-      "pages": 156,
-      "rank": 2,
-      "read_month": 1,
-      "reading_days": 7,
-      "series": "",
-      "series_number": null,
-      "slug": "the-prince",
-      "started_on": "2026-01-17",
-      "title": "The Prince",
-      "total_average": 8.12,
-      "wa": 8.1285,
-      "words": null,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
       "author": "Augustine",
       "category_avgs": {
         "Aesthetics": 8.24,
         "Exposition": 8.045,
-        "Impact": 8.32,
+        "Impact": 9.02,
         "Reasoning": 6.965,
         "Substance": 7.55
       },
@@ -121,7 +121,7 @@
           "Structure": 8.1
         },
         "Impact": {
-          "Entertainment": 4.8,
+          "Entertainment": 7.6,
           "Insights": 9.4,
           "Thought-Provokingness": 9.6
         },
@@ -147,8 +147,8 @@
       "slug": "confessions",
       "started_on": null,
       "title": "Confessions",
-      "total_average": 7.7933,
-      "wa": 7.8325,
+      "total_average": 7.98,
+      "wa": 8.0075,
       "words": null,
       "year": 2025,
       "year_read": 2025

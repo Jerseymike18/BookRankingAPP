@@ -1,0 +1,32 @@
+{
+  "author": "Glen Cook",
+  "components": {
+    "Aesthetics": {
+      "Narration": 8.4,
+      "Prose": 7.2
+    },
+    "Character": {
+      "Depth": 8.5,
+      "Emotional Impact": 8.4,
+      "Motivations": 7.0
+    },
+    "Story": {
+      "Action": 7.9,
+      "Ending": 8.4,
+      "Entertainment": 8.3,
+      "Plot": 7.9
+    },
+    "Theme": {
+      "Insights": 7.3,
+      "Thought-Provokingness": 6.7
+    },
+    "Worldbuilding": {
+      "Depth2": 7.5,
+      "Integration": 6.7,
+      "Originality": 9.0
+    }
+  },
+  "genre": "Epic Fantasy",
+  "title": "The White Rose",
+  "wa": 7.9128
+}

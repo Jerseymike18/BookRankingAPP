@@ -1,18 +1,18 @@
 {
   "by_author": [
     {
+      "author": "Niccolò Machiavelli",
+      "avg_wa": 8.34,
+      "books": 1
+    },
+    {
       "author": "Jonathan Haidt",
       "avg_wa": 8.49,
       "books": 1
     },
     {
-      "author": "Niccolò Machiavelli",
-      "avg_wa": 8.13,
-      "books": 1
-    },
-    {
       "author": "Augustine",
-      "avg_wa": 7.83,
+      "avg_wa": 8.01,
       "books": 1
     },
     {
@@ -34,23 +34,23 @@
   "by_genre": [],
   "per_year": [
     {
-      "avg_total_average": 7.73,
-      "avg_wa": 7.78,
+      "avg_total_average": 7.79,
+      "avg_wa": 7.84,
       "avg_words": null,
       "books": 3,
       "year": 2025
     },
     {
-      "avg_total_average": 6.91,
-      "avg_wa": 6.98,
+      "avg_total_average": 6.98,
+      "avg_wa": 7.05,
       "avg_words": null,
       "books": 3,
       "year": 2026
     }
   ],
   "summary": {
-    "avg_total_average": 7.32,
-    "avg_wa": 7.38,
+    "avg_total_average": 7.39,
+    "avg_wa": 7.44,
     "avg_words": null,
     "total_books": 6
   }

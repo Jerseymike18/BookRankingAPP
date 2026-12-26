@@ -7,32 +7,32 @@
     },
     {
       "author": "Robert Jordan",
-      "avg_wa": 8.16,
+      "avg_wa": 8.14,
       "books": 12
     },
     {
       "author": "Orson Scott Card",
-      "avg_wa": 7.01,
+      "avg_wa": 6.98,
       "books": 11
     },
     {
       "author": "Steven Erikson",
-      "avg_wa": 9.01,
+      "avg_wa": 9.0,
       "books": 10
     },
     {
       "author": "Terry Pratchett",
-      "avg_wa": 8.4,
-      "books": 8
+      "avg_wa": 8.28,
+      "books": 9
     },
     {
       "author": "Matt Dinniman",
-      "avg_wa": 7.27,
+      "avg_wa": 7.26,
       "books": 8
     },
     {
       "author": "Christopher Ruocchio",
-      "avg_wa": 7.7,
+      "avg_wa": 7.69,
       "books": 7
     },
     {
@@ -47,12 +47,12 @@
     },
     {
       "author": "George R.R. Martin",
-      "avg_wa": 8.38,
+      "avg_wa": 8.36,
       "books": 5
     },
     {
       "author": "J.R.R. Tolkien",
-      "avg_wa": 8.28,
+      "avg_wa": 8.26,
       "books": 4
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "author": "Robert Jordan & Brandon Sanderson",
-      "avg_wa": 8.83,
+      "avg_wa": 8.78,
       "books": 3
     },
     {
@@ -76,8 +76,13 @@
       "books": 3
     },
     {
+      "author": "Glen Cook",
+      "avg_wa": 7.95,
+      "books": 3
+    },
+    {
       "author": "Scott Lynch",
-      "avg_wa": 6.9,
+      "avg_wa": 6.89,
       "books": 3
     },
     {
@@ -97,12 +102,12 @@
     },
     {
       "author": "Michael Ende",
-      "avg_wa": 8.79,
+      "avg_wa": 8.9,
       "books": 2
     },
     {
       "author": "Fyodor Dostoevsky",
-      "avg_wa": 8.27,
+      "avg_wa": 8.33,
       "books": 2
     },
     {
@@ -116,18 +121,13 @@
       "books": 2
     },
     {
-      "author": "Glen Cook",
-      "avg_wa": 7.88,
-      "books": 2
-    },
-    {
       "author": "Patrick Rothfuss",
       "avg_wa": 7.75,
       "books": 2
     },
     {
       "author": "Evan Winter",
-      "avg_wa": 6.64,
+      "avg_wa": 6.59,
       "books": 2
     },
     {
@@ -137,7 +137,7 @@
     },
     {
       "author": "Christopher Buehlman",
-      "avg_wa": 8.59,
+      "avg_wa": 8.5,
       "books": 1
     },
     {
@@ -151,23 +151,23 @@
       "books": 1
     },
     {
+      "author": "Cixin Liu",
+      "avg_wa": 8.12,
+      "books": 1
+    },
+    {
       "author": "Homer",
       "avg_wa": 8.08,
       "books": 1
     },
     {
-      "author": "Cixin Liu",
-      "avg_wa": 8.04,
+      "author": "Susanna Clarke",
+      "avg_wa": 7.81,
       "books": 1
     },
     {
       "author": "William Gibson",
-      "avg_wa": 7.83,
-      "books": 1
-    },
-    {
-      "author": "Susanna Clarke",
-      "avg_wa": 7.81,
+      "avg_wa": 7.79,
       "books": 1
     },
     {
@@ -177,12 +177,17 @@
     },
     {
       "author": "Leo Tolstoy",
-      "avg_wa": 7.7,
+      "avg_wa": 7.75,
       "books": 1
     },
     {
       "author": "Peter Watts",
       "avg_wa": 7.62,
+      "books": 1
+    },
+    {
+      "author": "Jules Verne",
+      "avg_wa": 7.61,
       "books": 1
     },
     {
@@ -192,7 +197,7 @@
     },
     {
       "author": "Douglas Adams",
-      "avg_wa": 7.3,
+      "avg_wa": 7.32,
       "books": 1
     },
     {
@@ -202,7 +207,7 @@
     },
     {
       "author": "Ray Bradbury",
-      "avg_wa": 7.1,
+      "avg_wa": 7.19,
       "books": 1
     },
     {
@@ -241,11 +246,6 @@
       "books": 1
     },
     {
-      "author": "Jules Verne",
-      "avg_wa": 6.25,
-      "books": 1
-    },
-    {
       "author": "Alan Lightman",
       "avg_wa": 5.91,
       "books": 1
@@ -268,6 +268,13 @@
   ],
   "by_genre": [
     {
+      "avg_total_average": 6.45,
+      "avg_wa": 8.14,
+      "avg_words": 106000.0,
+      "books": 3,
+      "genre": "Russian Literature"
+    },
+    {
       "avg_total_average": 6.42,
       "avg_wa": 8.09,
       "avg_words": 63500.0,
@@ -275,17 +282,10 @@
       "genre": "Gothic Fiction"
     },
     {
-      "avg_total_average": 6.39,
-      "avg_wa": 8.08,
-      "avg_words": 106000.0,
-      "books": 3,
-      "genre": "Russian Literature"
-    },
-    {
-      "avg_total_average": 8.05,
-      "avg_wa": 8.06,
-      "avg_words": 281530.0,
-      "books": 62,
+      "avg_total_average": 8.02,
+      "avg_wa": 8.05,
+      "avg_words": 278728.0,
+      "books": 63,
       "genre": "Epic Fantasy"
     },
     {
@@ -296,25 +296,25 @@
       "genre": "Classical Epic"
     },
     {
-      "avg_total_average": 8.14,
-      "avg_wa": 7.83,
+      "avg_total_average": 8.1,
+      "avg_wa": 7.79,
       "avg_words": 80000.0,
       "books": 1,
       "genre": "Cyberpunk"
     },
     {
-      "avg_total_average": 7.64,
-      "avg_wa": 7.63,
-      "avg_words": 104045.0,
-      "books": 22,
-      "genre": "Literary Fantasy"
-    },
-    {
-      "avg_total_average": 7.22,
-      "avg_wa": 7.5,
+      "avg_total_average": 7.53,
+      "avg_wa": 7.73,
       "avg_words": 113500.0,
       "books": 6,
       "genre": "Science Fiction (Hard)"
+    },
+    {
+      "avg_total_average": 7.69,
+      "avg_wa": 7.62,
+      "avg_words": 102565.0,
+      "books": 23,
+      "genre": "Literary Fantasy"
     },
     {
       "avg_total_average": 5.99,
@@ -324,22 +324,22 @@
       "genre": "Classical Drama"
     },
     {
-      "avg_total_average": 7.29,
-      "avg_wa": 7.36,
+      "avg_total_average": 7.28,
+      "avg_wa": 7.35,
       "avg_words": 163680.0,
       "books": 39,
       "genre": "Science Fiction (Soft)"
     },
     {
-      "avg_total_average": 6.81,
-      "avg_wa": 6.8,
+      "avg_total_average": 6.8,
+      "avg_wa": 6.79,
       "avg_words": 151923.0,
       "books": 13,
       "genre": "Science Fantasy"
     },
     {
-      "avg_total_average": 5.16,
-      "avg_wa": 6.51,
+      "avg_total_average": 5.2,
+      "avg_wa": 6.55,
       "avg_words": 54099.0,
       "books": 2,
       "genre": "Speculative Literary Fiction"
@@ -361,17 +361,17 @@
       "year": 2025
     },
     {
-      "avg_total_average": 7.59,
+      "avg_total_average": 7.6,
       "avg_wa": 7.73,
-      "avg_words": 179574.0,
-      "books": 85,
+      "avg_words": 177457.0,
+      "books": 87,
       "year": 2026
     }
   ],
   "summary": {
-    "avg_total_average": 7.44,
+    "avg_total_average": 7.46,
     "avg_wa": 7.62,
-    "avg_words": 191230.0,
-    "total_books": 159
+    "avg_words": 189941.0,
+    "total_books": 161
   }
 }

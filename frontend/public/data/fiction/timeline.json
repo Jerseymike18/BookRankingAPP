@@ -75,7 +75,7 @@
         "pages": 692,
         "reading_days": 4,
         "title": "Disquiet Gods",
-        "wa": 8.09
+        "wa": 8.02
       },
       {
         "author": "Christopher Ruocchio",
@@ -119,14 +119,14 @@
         "pages": null,
         "reading_days": 18,
         "title": "The Idiot",
-        "wa": 8.52
+        "wa": 8.59
       },
       {
         "author": "William Gibson",
         "pages": 317,
         "reading_days": 1,
         "title": "Neuromancer",
-        "wa": 7.83
+        "wa": 7.79
       },
       {
         "author": "Pierce Brown",
@@ -140,7 +140,7 @@
         "pages": 406,
         "reading_days": 2,
         "title": "Twenty Thousand Leagues Under the Sea",
-        "wa": 6.25
+        "wa": 7.61
       },
       {
         "author": "William Kennedy",
@@ -160,17 +160,17 @@
       },
       {
         "author": "Pierce Brown",
-        "pages": 464,
-        "reading_days": 2,
-        "title": "Golden Son",
-        "wa": 8.63
-      },
-      {
-        "author": "Pierce Brown",
         "pages": 682,
         "reading_days": 4,
         "title": "Lightbringer",
         "wa": 8.63
+      },
+      {
+        "author": "Pierce Brown",
+        "pages": 464,
+        "reading_days": 2,
+        "title": "Golden Son",
+        "wa": 8.61
       },
       {
         "author": "Pierce Brown",
@@ -221,7 +221,7 @@
         "pages": 759,
         "reading_days": 2,
         "title": "The Hero of Ages",
-        "wa": 7.37
+        "wa": 7.34
       },
       {
         "author": "Brandon Sanderson",
@@ -258,7 +258,7 @@
         "pages": 664,
         "reading_days": 5,
         "title": "The Great Hunt",
-        "wa": 8.81
+        "wa": 8.76
       },
       {
         "author": "Brandon Sanderson",
@@ -337,35 +337,35 @@
         "pages": 406,
         "reading_days": 2,
         "title": "The Neverending Story",
-        "wa": 9.32
+        "wa": 9.27
       },
       {
         "author": "Orson Scott Card",
         "pages": 415,
         "reading_days": 1,
         "title": "Speaker For The Dead",
-        "wa": 9.2
+        "wa": 9.17
       },
       {
         "author": "Orson Scott Card",
         "pages": 349,
         "reading_days": 1,
         "title": "Ender's Game",
-        "wa": 9.03
+        "wa": 9.0
       },
       {
         "author": "Robert Jordan",
         "pages": 921,
         "reading_days": 5,
         "title": "Lord of Chaos",
-        "wa": 8.91
+        "wa": 8.88
       },
       {
         "author": "Robert Jordan",
         "pages": 984,
         "reading_days": 2,
         "title": "The Shadow Rising",
-        "wa": 8.57
+        "wa": 8.56
       },
       {
         "author": "Robert Jordan",
@@ -403,18 +403,18 @@
         "wa": 7.55
       },
       {
-        "author": "Orson Scott Card",
-        "pages": 384,
-        "reading_days": 1,
-        "title": "Children of the Mind",
-        "wa": 7.35
-      },
-      {
         "author": "Brandon Sanderson",
         "pages": 1376,
         "reading_days": 3,
         "title": "Wind and Truth",
         "wa": 7.33
+      },
+      {
+        "author": "Orson Scott Card",
+        "pages": 384,
+        "reading_days": 1,
+        "title": "Children of the Mind",
+        "wa": 7.02
       },
       {
         "author": "Orson Scott Card",
@@ -444,21 +444,21 @@
         "pages": 920,
         "reading_days": 7,
         "title": "A Memory of Light",
-        "wa": 9.26
+        "wa": 9.21
       },
       {
         "author": "Robert Jordan & Brandon Sanderson",
         "pages": 824,
         "reading_days": 2,
         "title": "The Gathering Storm",
-        "wa": 9.04
+        "wa": 9.0
       },
       {
         "author": "Robert Jordan",
         "pages": 832,
         "reading_days": 4,
         "title": "Knife of Dreams",
-        "wa": 8.75
+        "wa": 8.69
       },
       {
         "author": "Guy Gavriel Kay",
@@ -472,7 +472,7 @@
         "pages": 944,
         "reading_days": 4,
         "title": "Towers of Midnight",
-        "wa": 8.2
+        "wa": 8.12
       },
       {
         "author": "Timothy Zahn",
@@ -500,7 +500,7 @@
         "pages": 733,
         "reading_days": 3,
         "title": "The Stone of Farewell",
-        "wa": 4.53
+        "wa": 4.52
       }
     ],
     "2025-8": [
@@ -555,14 +555,14 @@
         "pages": 619,
         "reading_days": 4,
         "title": "Deadhouse Gates",
-        "wa": 9.2
+        "wa": 9.17
       },
       {
         "author": "Steven Erikson",
         "pages": 635,
         "reading_days": 10,
         "title": "Gardens of the Moon",
-        "wa": 8.41
+        "wa": 8.4
       },
       {
         "author": "Tad Williams",
@@ -581,6 +581,7 @@
       {
         "author": "Orson Scott Card",
         "pages": 288,
+        "reading_days": 1,
         "title": "The Last Shadow",
         "wa": 3.77
       }
@@ -626,14 +627,14 @@
         "pages": null,
         "reading_days": 20,
         "title": "Death’s End",
-        "wa": 8.04
+        "wa": 8.12
       },
       {
         "author": "Douglas Adams",
         "pages": 216,
         "reading_days": 1,
         "title": "The Hitchhiker’s Guide to the Galaxy",
-        "wa": 7.3
+        "wa": 7.32
       }
     ],
     "2026-11": [
@@ -690,9 +691,23 @@
       },
       {
         "author": "Glen Cook",
+        "pages": 320,
+        "reading_days": 4,
+        "title": "The White Rose",
+        "wa": 7.91
+      },
+      {
+        "author": "Glen Cook",
         "pages": 319,
         "title": "The Black Company",
-        "wa": 7.44
+        "wa": 7.6
+      },
+      {
+        "author": "Terry Pratchett",
+        "pages": 297,
+        "reading_days": 2,
+        "title": "Mort",
+        "wa": 7.33
       },
       {
         "author": "Suzanne Collins",
@@ -708,7 +723,7 @@
         "pages": 898,
         "reading_days": 7,
         "title": "Memories of Ice",
-        "wa": 9.14
+        "wa": 9.13
       },
       {
         "author": "Steven Erikson",
@@ -738,21 +753,21 @@
         "pages": 906,
         "reading_days": 5,
         "title": "The Bonehunters",
-        "wa": 9.01
+        "wa": 8.99
       },
       {
         "author": "Steven Erikson",
         "pages": 631,
         "reading_days": 6,
         "title": "Midnight Tides",
-        "wa": 8.97
+        "wa": 8.95
       },
       {
         "author": "Steven Erikson",
         "pages": 928,
         "reading_days": 5,
         "title": "Reaper's Gale",
-        "wa": 8.78
+        "wa": 8.77
       },
       {
         "author": "Mary Shelley",
@@ -787,7 +802,7 @@
         "pages": null,
         "reading_days": 1,
         "title": "The Death of Ivan Ilyich",
-        "wa": 7.7
+        "wa": 7.75
       },
       {
         "author": "Ernest Cline",
@@ -803,21 +818,21 @@
         "pages": 672,
         "reading_days": 3,
         "title": "The Heroes",
-        "wa": 8.74
-      },
-      {
-        "author": "Christopher Buehlman",
-        "pages": 456,
-        "reading_days": 1,
-        "title": "Between Two Fires",
-        "wa": 8.59
+        "wa": 8.75
       },
       {
         "author": "Michael Ende",
         "pages": 198,
         "reading_days": 1,
         "title": "Momo",
-        "wa": 8.27
+        "wa": 8.53
+      },
+      {
+        "author": "Christopher Buehlman",
+        "pages": 456,
+        "reading_days": 1,
+        "title": "Between Two Fires",
+        "wa": 8.5
       },
       {
         "author": "Joe Abercrombie",
@@ -852,7 +867,7 @@
         "pages": 744,
         "reading_days": 2,
         "title": "The Name of the Wind",
-        "wa": 7.42
+        "wa": 7.43
       },
       {
         "author": "Joe Abercrombie",
@@ -873,7 +888,7 @@
         "pages": 544,
         "reading_days": 1,
         "title": "The Fires of Vengeance",
-        "wa": 6.74
+        "wa": 6.71
       },
       {
         "author": "qntm",
@@ -883,17 +898,17 @@
         "wa": 6.57
       },
       {
-        "author": "Evan Winter",
-        "pages": 438,
-        "reading_days": 1,
-        "title": "The Rage of Dragons",
-        "wa": 6.54
-      },
-      {
         "author": "Matt Dinniman",
         "pages": 465,
         "reading_days": 1,
         "title": "Dungeon Crawler Carl",
+        "wa": 6.48
+      },
+      {
+        "author": "Evan Winter",
+        "pages": 438,
+        "reading_days": 1,
+        "title": "The Rage of Dragons",
         "wa": 6.48
       }
     ],
@@ -903,14 +918,14 @@
         "pages": 930,
         "reading_days": 5,
         "title": "The Crippled God",
-        "wa": 9.54
+        "wa": 9.52
       },
       {
         "author": "Steven Erikson",
         "pages": 1083,
         "reading_days": 4,
         "title": "Dust of Dreams",
-        "wa": 8.74
+        "wa": 8.76
       },
       {
         "author": "J.R.R. Tolkien",
@@ -924,14 +939,7 @@
         "pages": 492,
         "reading_days": 2,
         "title": "The Fellowship of the Ring",
-        "wa": 8.02
-      },
-      {
-        "author": "J.R.R. Tolkien",
-        "pages": 310,
-        "reading_days": 1,
-        "title": "The Hobbit",
-        "wa": 7.81
+        "wa": 8.03
       },
       {
         "author": "Matt Dinniman",
@@ -941,11 +949,18 @@
         "wa": 7.81
       },
       {
+        "author": "J.R.R. Tolkien",
+        "pages": 310,
+        "reading_days": 1,
+        "title": "The Hobbit",
+        "wa": 7.75
+      },
+      {
         "author": "Matt Dinniman",
         "pages": 720,
         "reading_days": 2,
         "title": "The Butcher's Masquerade",
-        "wa": 7.76
+        "wa": 7.67
       },
       {
         "author": "Matt Dinniman",
@@ -996,21 +1011,21 @@
         "pages": 561,
         "reading_days": 3,
         "title": "The Fall of Hyperion",
-        "wa": 8.86
+        "wa": 8.88
       },
       {
         "author": "J.R.R. Tolkien",
         "pages": 502,
         "reading_days": 3,
         "title": "The Return of the King",
-        "wa": 8.64
+        "wa": 8.65
       },
       {
         "author": "Fyodor Dostoevsky",
         "pages": null,
         "reading_days": 2,
         "title": "Notes From a Dead House",
-        "wa": 8.02
+        "wa": 8.07
       },
       {
         "author": "Scott Lynch",
@@ -1031,14 +1046,14 @@
         "pages": 262,
         "reading_days": 1,
         "title": "The Martian Chronicles",
-        "wa": 7.1
+        "wa": 7.19
       },
       {
         "author": "Scott Lynch",
         "pages": 588,
         "reading_days": 3,
         "title": "Red Seas Under Red Skies",
-        "wa": 6.77
+        "wa": 6.75
       },
       {
         "author": "Scott Lynch",
@@ -1105,7 +1120,7 @@
         "pages": 992,
         "reading_days": 3,
         "title": "A Storm of Swords",
-        "wa": 9.05
+        "wa": 9.02
       },
       {
         "author": "George R.R. Martin",
@@ -1140,7 +1155,7 @@
         "pages": 800,
         "reading_days": 5,
         "title": "A Feast for Crows",
-        "wa": 7.62
+        "wa": 7.59
       },
       {
         "author": "Orson Scott Card",
@@ -1189,19 +1204,19 @@
     {
       "aesthetics": 6.94,
       "authors": 5,
-      "avg_total_average": 6.39,
-      "avg_wa": 7.02,
+      "avg_total_average": 6.76,
+      "avg_wa": 7.29,
       "avg_words": 105788.0,
       "books": 5,
       "character": 7.08,
       "genres": 5,
       "month": 2,
       "story": 6.91,
-      "theme": 7.72,
+      "theme": 7.86,
       "top_book": "The Idiot",
-      "top_wa": 8.52,
+      "top_wa": 8.59,
       "total_words": 528940,
-      "worldbuilding": 3.31,
+      "worldbuilding": 4.99,
       "year": 2025
     },
     {
@@ -1215,7 +1230,7 @@
       "genres": 2,
       "month": 3,
       "story": 8.56,
-      "theme": 7.41,
+      "theme": 7.38,
       "top_book": "Dark Age",
       "top_wa": 8.89,
       "total_words": 1613065,
@@ -1225,15 +1240,15 @@
     {
       "aesthetics": 6.91,
       "authors": 2,
-      "avg_total_average": 7.41,
-      "avg_wa": 7.44,
+      "avg_total_average": 7.4,
+      "avg_wa": 7.43,
       "avg_words": 255857.0,
       "books": 7,
       "character": 7.49,
       "genres": 3,
       "month": 4,
       "story": 7.6,
-      "theme": 6.86,
+      "theme": 6.81,
       "top_book": "Words of Radiance",
       "top_wa": 8.76,
       "total_words": 1791000,
@@ -1243,7 +1258,7 @@
     {
       "aesthetics": 7.16,
       "authors": 2,
-      "avg_total_average": 7.23,
+      "avg_total_average": 7.22,
       "avg_wa": 7.11,
       "avg_words": 195727.0,
       "books": 11,
@@ -1251,45 +1266,45 @@
       "genres": 2,
       "month": 5,
       "story": 7.28,
-      "theme": 6.48,
+      "theme": 6.44,
       "top_book": "The Great Hunt",
-      "top_wa": 8.81,
+      "top_wa": 8.76,
       "total_words": 2153000,
       "worldbuilding": 8.14,
       "year": 2025
     },
     {
-      "aesthetics": 7.77,
+      "aesthetics": 7.75,
       "authors": 5,
-      "avg_total_average": 7.94,
-      "avg_wa": 7.97,
+      "avg_total_average": 7.9,
+      "avg_wa": 7.94,
       "avg_words": 240917.0,
       "books": 15,
-      "character": 8.23,
+      "character": 8.2,
       "genres": 3,
       "month": 6,
-      "story": 7.81,
-      "theme": 7.79,
+      "story": 7.8,
+      "theme": 7.71,
       "top_book": "The Neverending Story",
-      "top_wa": 9.32,
+      "top_wa": 9.27,
       "total_words": 3613750,
-      "worldbuilding": 8.09,
+      "worldbuilding": 8.05,
       "year": 2025
     },
     {
       "aesthetics": 7.19,
       "authors": 5,
-      "avg_total_average": 7.32,
-      "avg_wa": 7.36,
+      "avg_total_average": 7.28,
+      "avg_wa": 7.34,
       "avg_words": 219333.0,
       "books": 9,
       "character": 7.34,
       "genres": 3,
       "month": 7,
       "story": 7.29,
-      "theme": 7.6,
+      "theme": 7.38,
       "top_book": "A Memory of Light",
-      "top_wa": 9.26,
+      "top_wa": 9.21,
       "total_words": 1974000,
       "worldbuilding": 7.17,
       "year": 2025
@@ -1369,15 +1384,15 @@
     {
       "aesthetics": 7.97,
       "authors": 3,
-      "avg_total_average": 7.43,
-      "avg_wa": 7.66,
+      "avg_total_average": 7.42,
+      "avg_wa": 7.65,
       "avg_words": 210714.0,
       "books": 7,
       "character": 7.45,
       "genres": 2,
       "month": 12,
       "story": 8.12,
-      "theme": 7.75,
+      "theme": 7.67,
       "top_book": "Demon in White",
       "top_wa": 8.36,
       "total_words": 1475000,
@@ -1387,7 +1402,7 @@
     {
       "aesthetics": 6.13,
       "authors": 4,
-      "avg_total_average": 6.47,
+      "avg_total_average": 6.46,
       "avg_wa": 6.66,
       "avg_words": 228000.0,
       "books": 5,
@@ -1395,9 +1410,9 @@
       "genres": 3,
       "month": 1,
       "story": 6.3,
-      "theme": 7.25,
+      "theme": 7.2,
       "top_book": "Deadhouse Gates",
-      "top_wa": 9.2,
+      "top_wa": 9.17,
       "total_words": 1140000,
       "worldbuilding": 6.07,
       "year": 2026
@@ -1406,16 +1421,16 @@
       "aesthetics": 7.45,
       "authors": 2,
       "avg_total_average": 8.13,
-      "avg_wa": 8.18,
+      "avg_wa": 8.17,
       "avg_words": 245667.0,
       "books": 3,
       "character": 7.86,
       "genres": 2,
       "month": 2,
       "story": 8.1,
-      "theme": 8.07,
+      "theme": 8.03,
       "top_book": "Memories of Ice",
-      "top_wa": 9.14,
+      "top_wa": 9.13,
       "total_words": 737000,
       "worldbuilding": 9.19,
       "year": 2026
@@ -1431,45 +1446,45 @@
       "genres": 5,
       "month": 3,
       "story": 7.73,
-      "theme": 8.06,
+      "theme": 8.02,
       "top_book": "Toll the Hounds",
       "top_wa": 9.7,
       "total_words": 1971700,
-      "worldbuilding": 5.8,
+      "worldbuilding": 5.81,
       "year": 2026
     },
     {
       "aesthetics": 7.81,
       "authors": 8,
-      "avg_total_average": 7.37,
-      "avg_wa": 7.49,
+      "avg_total_average": 7.45,
+      "avg_wa": 7.5,
       "avg_words": 154243.0,
       "books": 14,
-      "character": 7.13,
+      "character": 7.12,
       "genres": 5,
       "month": 4,
       "story": 7.68,
-      "theme": 7.44,
+      "theme": 7.35,
       "top_book": "The Heroes",
-      "top_wa": 8.74,
+      "top_wa": 8.75,
       "total_words": 2159400,
-      "worldbuilding": 6.8,
+      "worldbuilding": 7.28,
       "year": 2026
     },
     {
       "aesthetics": 7.66,
       "authors": 4,
-      "avg_total_average": 7.9,
-      "avg_wa": 7.86,
+      "avg_total_average": 7.88,
+      "avg_wa": 7.85,
       "avg_words": 202667.0,
       "books": 12,
       "character": 7.79,
       "genres": 3,
       "month": 5,
       "story": 8.22,
-      "theme": 7.4,
+      "theme": 7.3,
       "top_book": "The Crippled God",
-      "top_wa": 9.54,
+      "top_wa": 9.52,
       "total_words": 2432000,
       "worldbuilding": 8.45,
       "year": 2026
@@ -1477,15 +1492,15 @@
     {
       "aesthetics": 7.88,
       "authors": 6,
-      "avg_total_average": 7.12,
-      "avg_wa": 7.37,
+      "avg_total_average": 7.13,
+      "avg_wa": 7.38,
       "avg_words": 169370.0,
       "books": 10,
       "character": 7.39,
       "genres": 4,
       "month": 6,
       "story": 6.96,
-      "theme": 7.27,
+      "theme": 7.32,
       "top_book": "Hyperion",
       "top_wa": 9.14,
       "total_words": 1693698,
@@ -1513,17 +1528,17 @@
     {
       "aesthetics": 7.31,
       "authors": 3,
-      "avg_total_average": 7.74,
-      "avg_wa": 7.89,
+      "avg_total_average": 7.73,
+      "avg_wa": 7.88,
       "avg_words": 260000.0,
       "books": 8,
       "character": 8.14,
       "genres": 3,
       "month": 8,
       "story": 7.6,
-      "theme": 7.86,
+      "theme": 7.78,
       "top_book": "A Storm of Swords",
-      "top_wa": 9.05,
+      "top_wa": 9.02,
       "total_words": 2080000,
       "worldbuilding": 7.81,
       "year": 2026
@@ -1549,15 +1564,15 @@
     {
       "aesthetics": 8.45,
       "authors": 3,
-      "avg_total_average": 8.3,
-      "avg_wa": 8.22,
+      "avg_total_average": 8.31,
+      "avg_wa": 8.23,
       "avg_words": 106571.0,
       "books": 7,
       "character": 7.83,
       "genres": 3,
       "month": 10,
       "story": 7.82,
-      "theme": 8.59,
+      "theme": 8.65,
       "top_book": "Men at Arms",
       "top_wa": 8.76,
       "total_words": 746000,
@@ -1583,21 +1598,21 @@
       "year": 2026
     },
     {
-      "aesthetics": 7.44,
-      "authors": 3,
-      "avg_total_average": 7.91,
-      "avg_wa": 8.01,
-      "avg_words": 119000.0,
-      "books": 6,
-      "character": 8.18,
-      "genres": 2,
+      "aesthetics": 7.65,
+      "authors": 4,
+      "avg_total_average": 7.87,
+      "avg_wa": 7.93,
+      "avg_words": 111125.0,
+      "books": 8,
+      "character": 8.06,
+      "genres": 3,
       "month": 12,
-      "story": 7.86,
-      "theme": 8.0,
+      "story": 7.78,
+      "theme": 7.79,
       "top_book": "Dune",
       "top_wa": 9.06,
-      "total_words": 714000,
-      "worldbuilding": 8.08,
+      "total_words": 889000,
+      "worldbuilding": 8.05,
       "year": 2026
     }
   ],
@@ -1609,19 +1624,19 @@
       "books": 74,
       "character": 7.53,
       "story": 7.48,
-      "theme": 7.43,
-      "worldbuilding": 6.51,
+      "theme": 7.37,
+      "worldbuilding": 6.61,
       "year": 2025
     },
     {
-      "aesthetics": 7.67,
+      "aesthetics": 7.69,
       "avg_wa": 7.73,
-      "avg_words": 179574.0,
-      "books": 85,
+      "avg_words": 177457.0,
+      "books": 87,
       "character": 7.68,
       "story": 7.57,
-      "theme": 7.75,
-      "worldbuilding": 7.29,
+      "theme": 7.7,
+      "worldbuilding": 7.38,
       "year": 2026
     }
   ]

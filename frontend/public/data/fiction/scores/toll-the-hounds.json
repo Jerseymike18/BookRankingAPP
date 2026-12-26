@@ -11,22 +11,22 @@
       "Motivations": 9.6
     },
     "Story": {
-      "Action": 9.2,
+      "Action": 9.0,
       "Ending": 9.9,
       "Entertainment": 9.8,
-      "Plot": 9.7
+      "Plot": 9.8
     },
     "Theme": {
-      "Insights": 9.4,
-      "Thought-Provokingness": 9.9
+      "Insights": 9.1,
+      "Thought-Provokingness": 10.0
     },
     "Worldbuilding": {
       "Depth2": 9.5,
-      "Integration": 9.3,
-      "Originality": 9.6
+      "Integration": 9.5,
+      "Originality": 9.8
     }
   },
   "genre": "Epic Fantasy",
   "title": "Toll the Hounds",
-  "wa": 9.6975
+  "wa": 9.7003
 }

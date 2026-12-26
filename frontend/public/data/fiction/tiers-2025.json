@@ -19,7 +19,7 @@
           "Plot": 9.4
         },
         "Theme": {
-          "Insights": 9.0,
+          "Insights": 8.6,
           "Thought-Provokingness": 9.8
         },
         "Worldbuilding": {
@@ -34,7 +34,7 @@
       "series_number": null,
       "tier": "S",
       "title": "The Neverending Story",
-      "wa": 9.3179,
+      "wa": 9.2679,
       "words": 111000,
       "year_read": 2025
     },
@@ -57,7 +57,7 @@
           "Plot": 9.3
         },
         "Theme": {
-          "Insights": 8.3,
+          "Insights": 7.5,
           "Thought-Provokingness": 9.3
         },
         "Worldbuilding": {
@@ -72,7 +72,7 @@
       "series_number": 14,
       "tier": "S",
       "title": "A Memory of Light",
-      "wa": 9.257,
+      "wa": 9.2146,
       "words": 350000,
       "year_read": 2025
     },
@@ -95,7 +95,7 @@
           "Plot": 9.0
         },
         "Theme": {
-          "Insights": 9.6,
+          "Insights": 9.2,
           "Thought-Provokingness": 9.8
         },
         "Worldbuilding": {
@@ -110,7 +110,7 @@
       "series_number": 2,
       "tier": "S",
       "title": "Speaker For The Dead",
-      "wa": 9.1976,
+      "wa": 9.1707,
       "words": 150000,
       "year_read": 2025
     },
@@ -133,7 +133,7 @@
           "Plot": 8.7
         },
         "Theme": {
-          "Insights": 9.2,
+          "Insights": 8.5,
           "Thought-Provokingness": 9.5
         },
         "Worldbuilding": {
@@ -148,7 +148,7 @@
       "series_number": 12,
       "tier": "S",
       "title": "The Gathering Storm",
-      "wa": 9.039,
+      "wa": 9.005,
       "words": 300000,
       "year_read": 2025
     },
@@ -171,7 +171,7 @@
           "Plot": 9.3
         },
         "Theme": {
-          "Insights": 9.3,
+          "Insights": 8.9,
           "Thought-Provokingness": 9.2
         },
         "Worldbuilding": {
@@ -186,46 +186,8 @@
       "series_number": 1,
       "tier": "S",
       "title": "Ender's Game",
-      "wa": 9.0275,
+      "wa": 9.0006,
       "words": 100000,
-      "year_read": 2025
-    },
-    {
-      "author": "Robert Jordan",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.3,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 9.2,
-          "Ending": 9.8,
-          "Entertainment": 8.5,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.3
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.0,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 6,
-      "series": "The Wheel of Time",
-      "series_number": 6,
-      "tier": "A",
-      "title": "Lord of Chaos",
-      "wa": 8.9128,
-      "words": 395000,
       "year_read": 2025
     },
     {
@@ -257,7 +219,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 7,
+      "rank": 6,
       "series": "Red Rising",
       "series_number": 5,
       "tier": "A",
@@ -270,38 +232,38 @@
       "author": "Robert Jordan",
       "components": {
         "Aesthetics": {
-          "Narration": 8.4,
-          "Prose": 8.2
+          "Narration": 9.3,
+          "Prose": 8.5
         },
         "Character": {
-          "Depth": 8.5,
-          "Emotional Impact": 9.3,
-          "Motivations": 8.7
+          "Depth": 8.8,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.8
         },
         "Story": {
-          "Action": 9.3,
-          "Ending": 9.5,
-          "Entertainment": 8.9,
-          "Plot": 8.8
+          "Action": 9.2,
+          "Ending": 9.8,
+          "Entertainment": 8.5,
+          "Plot": 9.3
         },
         "Theme": {
-          "Insights": 8.0,
+          "Insights": 7.2,
           "Thought-Provokingness": 8.3
         },
         "Worldbuilding": {
-          "Depth2": 9.0,
-          "Integration": 9.2,
-          "Originality": 9.1
+          "Depth2": 8.7,
+          "Integration": 9.0,
+          "Originality": 8.6
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 8,
+      "rank": 7,
       "series": "The Wheel of Time",
-      "series_number": 2,
+      "series_number": 6,
       "tier": "A",
-      "title": "The Great Hunt",
-      "wa": 8.811,
-      "words": 261000,
+      "title": "Lord of Chaos",
+      "wa": 8.8793,
+      "words": 395000,
       "year_read": 2025
     },
     {
@@ -333,13 +295,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 9,
+      "rank": 8,
       "series": "The Stormlight Archive",
       "series_number": 2,
       "tier": "A",
       "title": "Words of Radiance",
-      "wa": 8.7566,
+      "wa": 8.7586,
       "words": 400000,
+      "year_read": 2025
+    },
+    {
+      "author": "Robert Jordan",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.4,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 9.3,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 9.3,
+          "Ending": 9.5,
+          "Entertainment": 8.9,
+          "Plot": 8.8
+        },
+        "Theme": {
+          "Insights": 7.0,
+          "Thought-Provokingness": 8.3
+        },
+        "Worldbuilding": {
+          "Depth2": 9.0,
+          "Integration": 9.2,
+          "Originality": 9.1
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 9,
+      "series": "The Wheel of Time",
+      "series_number": 2,
+      "tier": "A",
+      "title": "The Great Hunt",
+      "wa": 8.7585,
+      "words": 261000,
       "year_read": 2025
     },
     {
@@ -361,7 +361,7 @@
           "Plot": 8.5
         },
         "Theme": {
-          "Insights": 8.1,
+          "Insights": 7.0,
           "Thought-Provokingness": 7.9
         },
         "Worldbuilding": {
@@ -376,46 +376,8 @@
       "series_number": 11,
       "tier": "A",
       "title": "Knife of Dreams",
-      "wa": 8.7496,
+      "wa": 8.6912,
       "words": 314000,
-      "year_read": 2025
-    },
-    {
-      "author": "Pierce Brown",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.1,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 8.6,
-          "Emotional Impact": 9.1,
-          "Motivations": 8.1
-        },
-        "Story": {
-          "Action": 9.5,
-          "Ending": 9.4,
-          "Entertainment": 9.6,
-          "Plot": 9.0
-        },
-        "Theme": {
-          "Insights": 7.2,
-          "Thought-Provokingness": 8.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.5,
-          "Integration": 9.0,
-          "Originality": 7.7
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 11,
-      "series": "Red Rising",
-      "series_number": 2,
-      "tier": "A",
-      "title": "Golden Son",
-      "wa": 8.6333,
-      "words": 165735,
       "year_read": 2025
     },
     {
@@ -447,7 +409,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 12,
+      "rank": 11,
       "series": "Red Rising",
       "series_number": 6,
       "tier": "A",
@@ -485,13 +447,89 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 13,
+      "rank": 12,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
       "title": "The Lions of Al-Rassan",
       "wa": 8.6098,
       "words": 150000,
+      "year_read": 2025
+    },
+    {
+      "author": "Pierce Brown",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.1,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 8.6,
+          "Emotional Impact": 9.1,
+          "Motivations": 8.1
+        },
+        "Story": {
+          "Action": 9.5,
+          "Ending": 9.4,
+          "Entertainment": 9.6,
+          "Plot": 9.0
+        },
+        "Theme": {
+          "Insights": 6.8,
+          "Thought-Provokingness": 8.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.5,
+          "Integration": 9.0,
+          "Originality": 7.7
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 13,
+      "series": "Red Rising",
+      "series_number": 2,
+      "tier": "A",
+      "title": "Golden Son",
+      "wa": 8.6064,
+      "words": 165735,
+      "year_read": 2025
+    },
+    {
+      "author": "Fyodor Dostoevsky",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.7,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.7,
+          "Motivations": 7.2
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 8.1,
+          "Entertainment": 7.1,
+          "Plot": 8.7
+        },
+        "Theme": {
+          "Insights": 9.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Russian Literature",
+      "rank": 14,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "A",
+      "title": "The Idiot",
+      "wa": 8.5942,
+      "words": 164000,
       "year_read": 2025
     },
     {
@@ -523,12 +561,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 14,
+      "rank": 15,
       "series": "The Stormlight Archive",
       "series_number": 4,
       "tier": "A",
       "title": "Rhythm of War",
-      "wa": 8.5799,
+      "wa": 8.5844,
       "words": 453000,
       "year_read": 2025
     },
@@ -561,12 +599,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 15,
+      "rank": 16,
       "series": "The Stormlight Archive",
       "series_number": 3,
       "tier": "A",
       "title": "Oathbringer",
-      "wa": 8.5771,
+      "wa": 8.5806,
       "words": 450000,
       "year_read": 2025
     },
@@ -575,7 +613,7 @@
       "components": {
         "Aesthetics": {
           "Narration": 8.0,
-          "Prose": 8.1
+          "Prose": 8.2
         },
         "Character": {
           "Depth": 8.9,
@@ -589,7 +627,7 @@
           "Plot": 8.5
         },
         "Theme": {
-          "Insights": 7.8,
+          "Insights": 7.5,
           "Thought-Provokingness": 7.8
         },
         "Worldbuilding": {
@@ -599,51 +637,13 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 16,
+      "rank": 17,
       "series": "The Wheel of Time",
       "series_number": 4,
       "tier": "A",
       "title": "The Shadow Rising",
-      "wa": 8.5715,
+      "wa": 8.5599,
       "words": 393000,
-      "year_read": 2025
-    },
-    {
-      "author": "Fyodor Dostoevsky",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.7,
-          "Motivations": 7.2
-        },
-        "Story": {
-          "Action": 5.3,
-          "Ending": 8.1,
-          "Entertainment": 7.1,
-          "Plot": 8.7
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Russian Literature",
-      "rank": 17,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "A",
-      "title": "The Idiot",
-      "wa": 8.5242,
-      "words": 164000,
       "year_read": 2025
     },
     {
@@ -680,7 +680,7 @@
       "series_number": 3,
       "tier": "B",
       "title": "The Dragon Reborn",
-      "wa": 8.4207,
+      "wa": 8.4197,
       "words": 244000,
       "year_read": 2025
     },
@@ -718,7 +718,7 @@
       "series_number": 2,
       "tier": "B",
       "title": "The Strength of the Few",
-      "wa": 8.4096,
+      "wa": 8.4091,
       "words": 350000,
       "year_read": 2025
     },
@@ -756,7 +756,7 @@
       "series_number": 1,
       "tier": "B",
       "title": "The Way of Kings",
-      "wa": 8.3754,
+      "wa": 8.3779,
       "words": 380000,
       "year_read": 2025
     },
@@ -870,7 +870,7 @@
       "series_number": 5,
       "tier": "B",
       "title": "The Fires of Heaven",
-      "wa": 8.3022,
+      "wa": 8.3012,
       "words": 346000,
       "year_read": 2025
     },
@@ -893,8 +893,8 @@
           "Plot": 8.0
         },
         "Theme": {
-          "Insights": 8.0,
-          "Thought-Provokingness": 8.5
+          "Insights": 7.1,
+          "Thought-Provokingness": 8.1
         },
         "Worldbuilding": {
           "Depth2": 8.0,
@@ -908,46 +908,8 @@
       "series_number": 13,
       "tier": "B",
       "title": "Towers of Midnight",
-      "wa": 8.1962,
+      "wa": 8.1189,
       "words": 325000,
-      "year_read": 2025
-    },
-    {
-      "author": "Christopher Ruocchio",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.1,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 8.2,
-          "Emotional Impact": 6.8,
-          "Motivations": 7.1
-        },
-        "Story": {
-          "Action": 8.8,
-          "Ending": 8.4,
-          "Entertainment": 8.7,
-          "Plot": 8.5
-        },
-        "Theme": {
-          "Insights": 7.9,
-          "Thought-Provokingness": 8.1
-        },
-        "Worldbuilding": {
-          "Depth2": 8.6,
-          "Integration": 8.4,
-          "Originality": 8.7
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 25,
-      "series": "Sun Eater",
-      "series_number": 6,
-      "tier": "B",
-      "title": "Disquiet Gods",
-      "wa": 8.093,
-      "words": 282000,
       "year_read": 2025
     },
     {
@@ -979,13 +941,51 @@
         }
       },
       "genre": "Classical Epic",
-      "rank": 26,
+      "rank": 25,
       "series": "Standalone",
       "series_number": null,
       "tier": "B",
       "title": "The Odyssey",
       "wa": 8.079,
       "words": 130000,
+      "year_read": 2025
+    },
+    {
+      "author": "Christopher Ruocchio",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.1,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.2,
+          "Emotional Impact": 6.8,
+          "Motivations": 7.1
+        },
+        "Story": {
+          "Action": 8.8,
+          "Ending": 8.4,
+          "Entertainment": 8.7,
+          "Plot": 8.5
+        },
+        "Theme": {
+          "Insights": 6.8,
+          "Thought-Provokingness": 8.1
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.4,
+          "Originality": 8.7
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 26,
+      "series": "Sun Eater",
+      "series_number": 6,
+      "tier": "B",
+      "title": "Disquiet Gods",
+      "wa": 8.0189,
+      "words": 282000,
       "year_read": 2025
     },
     {
@@ -1022,7 +1022,7 @@
       "series_number": 9,
       "tier": "B",
       "title": "Winter's Heart",
-      "wa": 8.0002,
+      "wa": 7.9992,
       "words": 239000,
       "year_read": 2025
     },
@@ -1103,44 +1103,6 @@
       "year_read": 2025
     },
     {
-      "author": "William Gibson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 8.0,
-          "Emotional Impact": 7.0,
-          "Motivations": 7.4
-        },
-        "Story": {
-          "Action": 6.8,
-          "Ending": 8.4,
-          "Entertainment": 7.2,
-          "Plot": 7.4
-        },
-        "Theme": {
-          "Insights": 8.4,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.7,
-          "Integration": 9.4,
-          "Originality": 9.9
-        }
-      },
-      "genre": "Cyberpunk",
-      "rank": 30,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "B",
-      "title": "Neuromancer",
-      "wa": 7.8322,
-      "words": 80000,
-      "year_read": 2025
-    },
-    {
       "author": "Christopher Ruocchio",
       "components": {
         "Aesthetics": {
@@ -1169,7 +1131,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 31,
+      "rank": 30,
       "series": "Sun Eater",
       "series_number": 4,
       "tier": "B",
@@ -1207,12 +1169,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 32,
+      "rank": 31,
       "series": "The Wheel of Time",
       "series_number": 7,
       "tier": "B",
       "title": "A Crown of Swords",
-      "wa": 7.8111,
+      "wa": 7.8146,
       "words": 289000,
       "year_read": 2025
     },
@@ -1245,13 +1207,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 33,
+      "rank": 32,
       "series": "The Hierarchy",
       "series_number": 1,
       "tier": "B",
       "title": "The Will of the Many",
-      "wa": 7.805,
+      "wa": 7.8045,
       "words": 375000,
+      "year_read": 2025
+    },
+    {
+      "author": "William Gibson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 8.0,
+          "Emotional Impact": 7.0,
+          "Motivations": 7.4
+        },
+        "Story": {
+          "Action": 6.8,
+          "Ending": 8.4,
+          "Entertainment": 7.2,
+          "Plot": 7.4
+        },
+        "Theme": {
+          "Insights": 8.0,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.7,
+          "Integration": 9.4,
+          "Originality": 9.9
+        }
+      },
+      "genre": "Cyberpunk",
+      "rank": 33,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "B",
+      "title": "Neuromancer",
+      "wa": 7.7949,
+      "words": 80000,
       "year_read": 2025
     },
     {
@@ -1326,7 +1326,7 @@
       "series_number": 1,
       "tier": "C",
       "title": "The Eye of the World",
-      "wa": 7.6509,
+      "wa": 7.6529,
       "words": 301000,
       "year_read": 2025
     },
@@ -1364,7 +1364,7 @@
       "series_number": 1,
       "tier": "C",
       "title": "The Final Empire",
-      "wa": 7.6419,
+      "wa": 7.6404,
       "words": 180000,
       "year_read": 2025
     },
@@ -1402,7 +1402,7 @@
       "series_number": 8,
       "tier": "C",
       "title": "The Path of Daggers",
-      "wa": 7.6391,
+      "wa": 7.6381,
       "words": 223000,
       "year_read": 2025
     },
@@ -1445,6 +1445,44 @@
       "year_read": 2025
     },
     {
+      "author": "Jules Verne",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.3,
+          "Prose": 6.8
+        },
+        "Character": {
+          "Depth": 7.3,
+          "Emotional Impact": 7.8,
+          "Motivations": 6.9
+        },
+        "Story": {
+          "Action": 6.0,
+          "Ending": 8.7,
+          "Entertainment": 7.2,
+          "Plot": 7.7
+        },
+        "Theme": {
+          "Insights": 8.5,
+          "Thought-Provokingness": 7.4
+        },
+        "Worldbuilding": {
+          "Depth2": 7.7,
+          "Integration": 8.4,
+          "Originality": 9.2
+        }
+      },
+      "genre": "Science Fiction (Hard)",
+      "rank": 39,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "C",
+      "title": "Twenty Thousand Leagues Under the Sea",
+      "wa": 7.6062,
+      "words": 87000,
+      "year_read": 2025
+    },
+    {
       "author": "Guy Gavriel Kay",
       "components": {
         "Aesthetics": {
@@ -1473,7 +1511,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 39,
+      "rank": 40,
       "series": "The Sarantine Mosaic",
       "series_number": 1,
       "tier": "C",
@@ -1511,12 +1549,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 40,
+      "rank": 41,
       "series": "The Wheel of Time",
       "series_number": 10,
       "tier": "C",
       "title": "Crossroads of Twilight",
-      "wa": 7.5465,
+      "wa": 7.548,
       "words": 265000,
       "year_read": 2025
     },
@@ -1549,7 +1587,7 @@
         }
       },
       "genre": "Classical Drama",
-      "rank": 41,
+      "rank": 42,
       "series": "Standalone",
       "series_number": null,
       "tier": "C",
@@ -1587,12 +1625,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 42,
+      "rank": 43,
       "series": "The Wheel of Time",
       "series_number": 0,
       "tier": "C",
       "title": "New Spring",
-      "wa": 7.4708,
+      "wa": 7.4688,
       "words": 101000,
       "year_read": 2025
     },
@@ -1625,89 +1663,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 43,
+      "rank": 44,
       "series": "Ender's Shadow",
       "series_number": 1,
       "tier": "C",
       "title": "Ender's Shadow",
       "wa": 7.454,
       "words": 170000,
-      "year_read": 2025
-    },
-    {
-      "author": "Brandon Sanderson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 6.7,
-          "Prose": 6.4
-        },
-        "Character": {
-          "Depth": 7.1,
-          "Emotional Impact": 8.2,
-          "Motivations": 6.8
-        },
-        "Story": {
-          "Action": 7.7,
-          "Ending": 8.5,
-          "Entertainment": 6.7,
-          "Plot": 6.9
-        },
-        "Theme": {
-          "Insights": 6.6,
-          "Thought-Provokingness": 7.4
-        },
-        "Worldbuilding": {
-          "Depth2": 8.2,
-          "Integration": 8.6,
-          "Originality": 8.8
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 44,
-      "series": "Mistborn Era 1",
-      "series_number": 3,
-      "tier": "C",
-      "title": "The Hero of Ages",
-      "wa": 7.3702,
-      "words": 310000,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.1
-        },
-        "Character": {
-          "Depth": 7.1,
-          "Emotional Impact": 10.0,
-          "Motivations": 7.7
-        },
-        "Story": {
-          "Action": 5.8,
-          "Ending": 8.5,
-          "Entertainment": 6.2,
-          "Plot": 7.2
-        },
-        "Theme": {
-          "Insights": 6.4,
-          "Thought-Provokingness": 7.2
-        },
-        "Worldbuilding": {
-          "Depth2": 7.5,
-          "Integration": 7.0,
-          "Originality": 6.8
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 45,
-      "series": "Ender's Game",
-      "series_number": 4,
-      "tier": "C",
-      "title": "Children of the Mind",
-      "wa": 7.3497,
-      "words": 140000,
       "year_read": 2025
     },
     {
@@ -1739,13 +1701,51 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 46,
+      "rank": 45,
       "series": "Sun Eater",
       "series_number": 7,
       "tier": "C",
       "title": "Shadows Upon Time",
       "wa": 7.3454,
       "words": 370000,
+      "year_read": 2025
+    },
+    {
+      "author": "Brandon Sanderson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 6.7,
+          "Prose": 6.4
+        },
+        "Character": {
+          "Depth": 7.1,
+          "Emotional Impact": 8.2,
+          "Motivations": 6.8
+        },
+        "Story": {
+          "Action": 7.7,
+          "Ending": 8.5,
+          "Entertainment": 6.7,
+          "Plot": 6.9
+        },
+        "Theme": {
+          "Insights": 6.0,
+          "Thought-Provokingness": 7.4
+        },
+        "Worldbuilding": {
+          "Depth2": 8.2,
+          "Integration": 8.6,
+          "Originality": 8.8
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 46,
+      "series": "Mistborn Era 1",
+      "series_number": 3,
+      "tier": "C",
+      "title": "The Hero of Ages",
+      "wa": 7.3395,
+      "words": 310000,
       "year_read": 2025
     },
     {
@@ -1782,7 +1782,7 @@
       "series_number": 5,
       "tier": "C",
       "title": "Wind and Truth",
-      "wa": 7.3335,
+      "wa": 7.3295,
       "words": 487000,
       "year_read": 2025
     },
@@ -1972,7 +1972,7 @@
       "series_number": 2,
       "tier": "C",
       "title": "The Well of Ascension",
-      "wa": 7.1329,
+      "wa": 7.1339,
       "words": 250000,
       "year_read": 2025
     },
@@ -2091,6 +2091,44 @@
       "year_read": 2025
     },
     {
+      "author": "Orson Scott Card",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 6.6
+        },
+        "Character": {
+          "Depth": 7.1,
+          "Emotional Impact": 9.0,
+          "Motivations": 7.7
+        },
+        "Story": {
+          "Action": 5.8,
+          "Ending": 8.5,
+          "Entertainment": 6.2,
+          "Plot": 6.6
+        },
+        "Theme": {
+          "Insights": 6.0,
+          "Thought-Provokingness": 7.2
+        },
+        "Worldbuilding": {
+          "Depth2": 5.6,
+          "Integration": 7.0,
+          "Originality": 6.8
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 56,
+      "series": "Ender's Game",
+      "series_number": 4,
+      "tier": "D",
+      "title": "Children of the Mind",
+      "wa": 7.0206,
+      "words": 140000,
+      "year_read": 2025
+    },
+    {
       "author": "Andy Weir",
       "components": {
         "Aesthetics": {
@@ -2119,7 +2157,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 56,
+      "rank": 57,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -2157,7 +2195,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 57,
+      "rank": 58,
       "series": "Ender's Game",
       "series_number": 2,
       "tier": "D",
@@ -2195,7 +2233,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 58,
+      "rank": 59,
       "series": "Ender's Game",
       "series_number": 3,
       "tier": "D",
@@ -2233,12 +2271,12 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 59,
+      "rank": 60,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 1,
       "tier": "D",
       "title": "The Dragonbone Chair",
-      "wa": 6.6979,
+      "wa": 6.6999,
       "words": 195750,
       "year_read": 2025
     },
@@ -2271,7 +2309,7 @@
         }
       },
       "genre": "Literary Fiction",
-      "rank": 60,
+      "rank": 61,
       "series": "Standalone",
       "series_number": null,
       "tier": "D",
@@ -2309,7 +2347,7 @@
         }
       },
       "genre": "Science Fantasy",
-      "rank": 61,
+      "rank": 62,
       "series": "Thrawn Trilogy",
       "series_number": 2,
       "tier": "D",
@@ -2347,51 +2385,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 62,
+      "rank": 63,
       "series": "Ender's Shadow",
       "series_number": 5,
       "tier": "D",
       "title": "Shadows in Flight",
       "wa": 6.5276,
       "words": 43000,
-      "year_read": 2025
-    },
-    {
-      "author": "Jules Verne",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.3,
-          "Prose": 6.8
-        },
-        "Character": {
-          "Depth": 7.3,
-          "Emotional Impact": 7.8,
-          "Motivations": 6.9
-        },
-        "Story": {
-          "Action": 6.0,
-          "Ending": 8.7,
-          "Entertainment": 7.2,
-          "Plot": 7.7
-        },
-        "Theme": {
-          "Insights": 7.4,
-          "Thought-Provokingness": 7.4
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Science Fiction (Hard)",
-      "rank": 63,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "D",
-      "title": "Twenty Thousand Leagues Under the Sea",
-      "wa": 6.2503,
-      "words": 87000,
       "year_read": 2025
     },
     {
@@ -2770,7 +2770,7 @@
       "series_number": 2,
       "tier": "F",
       "title": "The Stone of Farewell",
-      "wa": 4.5275,
+      "wa": 4.52,
       "words": 175000,
       "year_read": 2025
     },

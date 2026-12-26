@@ -31,7 +31,7 @@
         "pages": 156,
         "reading_days": 7,
         "title": "The Prince",
-        "wa": 8.13
+        "wa": 8.34
       }
     ],
     "2026-3": [
@@ -93,18 +93,18 @@
     {
       "aesthetics": 8.2,
       "authors": 1,
-      "avg_total_average": 8.12,
-      "avg_wa": 8.13,
+      "avg_total_average": 8.33,
+      "avg_wa": 8.34,
       "avg_words": null,
       "books": 1,
       "exposition": 8.15,
       "genres": 1,
-      "impact": 7.87,
+      "impact": 8.9,
       "month": 1,
       "reasoning": 8.25,
       "substance": 8.13,
       "top_book": "The Prince",
-      "top_wa": 8.13,
+      "top_wa": 8.34,
       "total_words": null,
       "year": 2026
     },
@@ -148,22 +148,22 @@
   "rows": [
     {
       "aesthetics": 7.57,
-      "avg_wa": 7.78,
+      "avg_wa": 7.84,
       "avg_words": null,
       "books": 3,
       "exposition": 7.98,
-      "impact": 7.56,
+      "impact": 7.87,
       "reasoning": 7.4,
       "substance": 8.14,
       "year": 2025
     },
     {
       "aesthetics": 7.28,
-      "avg_wa": 6.98,
+      "avg_wa": 7.05,
       "avg_words": null,
       "books": 3,
       "exposition": 6.27,
-      "impact": 7.23,
+      "impact": 7.58,
       "reasoning": 6.9,
       "substance": 6.88,
       "year": 2026

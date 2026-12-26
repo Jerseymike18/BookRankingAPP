@@ -1,0 +1,32 @@
+{
+  "author": "Terry Pratchett",
+  "components": {
+    "Aesthetics": {
+      "Narration": 9.3,
+      "Prose": 8.2
+    },
+    "Character": {
+      "Depth": 8.1,
+      "Emotional Impact": 6.6,
+      "Motivations": 7.5
+    },
+    "Story": {
+      "Action": 6.0,
+      "Ending": 6.3,
+      "Entertainment": 7.3,
+      "Plot": 6.9
+    },
+    "Theme": {
+      "Insights": 7.7,
+      "Thought-Provokingness": 6.9
+    },
+    "Worldbuilding": {
+      "Depth2": 7.4,
+      "Integration": 8.2,
+      "Originality": 8.8
+    }
+  },
+  "genre": "Literary Fantasy",
+  "title": "Mort",
+  "wa": 7.3306
+}

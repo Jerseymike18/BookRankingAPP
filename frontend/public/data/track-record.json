@@ -63,8 +63,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 1.0014,
-      "actual_wa": 6.2503,
+      "abs_error": 0.3544,
+      "actual_wa": 7.6062,
       "author": "Jules Verne",
       "genre": "Science Fiction (Hard)",
       "pool_size": 5,
@@ -72,13 +72,13 @@
       "predicted_wa": 7.2518,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 1.0014,
+      "signed_error": -0.3544,
       "title": "Twenty Thousand Leagues Under the Sea",
       "year_read": 2025
     },
     {
-      "abs_error": 0.0472,
-      "actual_wa": 7.8322,
+      "abs_error": 0.0099,
+      "actual_wa": 7.7949,
       "author": "William Gibson",
       "genre": "Cyberpunk",
       "pool_size": 6,
@@ -86,13 +86,13 @@
       "predicted_wa": 7.785,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.0472,
+      "signed_error": -0.0099,
       "title": "Neuromancer",
       "year_read": 2025
     },
     {
-      "abs_error": 0.475,
-      "actual_wa": 8.5242,
+      "abs_error": 0.545,
+      "actual_wa": 8.5942,
       "author": "Fyodor Dostoevsky",
       "genre": "Russian Literature",
       "pool_size": 7,
@@ -100,7 +100,7 @@
       "predicted_wa": 8.0492,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.475,
+      "signed_error": -0.545,
       "title": "The Idiot",
       "year_read": 2025
     },
@@ -119,8 +119,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.5299,
-      "actual_wa": 8.6333,
+      "abs_error": 0.503,
+      "actual_wa": 8.6064,
       "author": "Pierce Brown",
       "genre": "Science Fiction (Soft)",
       "pool_size": 9,
@@ -128,7 +128,7 @@
       "predicted_wa": 8.1034,
       "series": "Red Rising",
       "series_number": 2,
-      "signed_error": -0.5299,
+      "signed_error": -0.503,
       "title": "Golden Son",
       "year_read": 2025
     },
@@ -147,8 +147,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.1556,
-      "actual_wa": 7.805,
+      "abs_error": 0.1561,
+      "actual_wa": 7.8045,
       "author": "James Islington",
       "genre": "Epic Fantasy",
       "pool_size": 11,
@@ -156,7 +156,7 @@
       "predicted_wa": 7.9606,
       "series": "The Hierarchy",
       "series_number": 1,
-      "signed_error": 0.1556,
+      "signed_error": 0.1561,
       "title": "The Will of the Many",
       "year_read": 2025
     },
@@ -203,8 +203,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.1312,
-      "actual_wa": 7.6419,
+      "abs_error": 0.1327,
+      "actual_wa": 7.6404,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 15,
@@ -212,13 +212,13 @@
       "predicted_wa": 7.7731,
       "series": "Mistborn Era 1",
       "series_number": 1,
-      "signed_error": 0.1312,
+      "signed_error": 0.1327,
       "title": "The Final Empire",
       "year_read": 2025
     },
     {
-      "abs_error": 0.6402,
-      "actual_wa": 7.1329,
+      "abs_error": 0.6392,
+      "actual_wa": 7.1339,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 16,
@@ -226,13 +226,13 @@
       "predicted_wa": 7.7731,
       "series": "Mistborn Era 1",
       "series_number": 2,
-      "signed_error": 0.6402,
+      "signed_error": 0.6392,
       "title": "The Well of Ascension",
       "year_read": 2025
     },
     {
-      "abs_error": 0.4029,
-      "actual_wa": 7.3702,
+      "abs_error": 0.4336,
+      "actual_wa": 7.3395,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 17,
@@ -240,13 +240,13 @@
       "predicted_wa": 7.7731,
       "series": "Mistborn Era 1",
       "series_number": 3,
-      "signed_error": 0.4029,
+      "signed_error": 0.4336,
       "title": "The Hero of Ages",
       "year_read": 2025
     },
     {
-      "abs_error": 0.6023,
-      "actual_wa": 8.3754,
+      "abs_error": 0.6048,
+      "actual_wa": 8.3779,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 18,
@@ -254,13 +254,13 @@
       "predicted_wa": 7.7731,
       "series": "The Stormlight Archive",
       "series_number": 1,
-      "signed_error": -0.6023,
+      "signed_error": -0.6048,
       "title": "The Way of Kings",
       "year_read": 2025
     },
     {
-      "abs_error": 0.9835,
-      "actual_wa": 8.7566,
+      "abs_error": 0.9855,
+      "actual_wa": 8.7586,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 19,
@@ -268,7 +268,7 @@
       "predicted_wa": 7.7731,
       "series": "The Stormlight Archive",
       "series_number": 2,
-      "signed_error": -0.9835,
+      "signed_error": -0.9855,
       "title": "Words of Radiance",
       "year_read": 2025
     },
@@ -315,8 +315,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.804,
-      "actual_wa": 8.5771,
+      "abs_error": 0.8075,
+      "actual_wa": 8.5806,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 23,
@@ -324,7 +324,7 @@
       "predicted_wa": 7.7731,
       "series": "The Stormlight Archive",
       "series_number": 3,
-      "signed_error": -0.804,
+      "signed_error": -0.8075,
       "title": "Oathbringer",
       "year_read": 2025
     },
@@ -385,8 +385,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.8069,
-      "actual_wa": 8.5799,
+      "abs_error": 0.8114,
+      "actual_wa": 8.5844,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 28,
@@ -394,7 +394,7 @@
       "predicted_wa": 7.7731,
       "series": "The Stormlight Archive",
       "series_number": 4,
-      "signed_error": -0.8069,
+      "signed_error": -0.8114,
       "title": "Rhythm of War",
       "year_read": 2025
     },
@@ -413,8 +413,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.5688,
-      "actual_wa": 7.4708,
+      "abs_error": 0.5708,
+      "actual_wa": 7.4688,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 30,
@@ -422,13 +422,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 0,
-      "signed_error": 0.5688,
+      "signed_error": 0.5708,
       "title": "New Spring",
       "year_read": 2025
     },
     {
-      "abs_error": 0.3887,
-      "actual_wa": 7.6509,
+      "abs_error": 0.3867,
+      "actual_wa": 7.6529,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 31,
@@ -436,13 +436,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 1,
-      "signed_error": 0.3887,
+      "signed_error": 0.3867,
       "title": "The Eye of the World",
       "year_read": 2025
     },
     {
-      "abs_error": 0.7714,
-      "actual_wa": 8.811,
+      "abs_error": 0.7188,
+      "actual_wa": 8.7585,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 32,
@@ -450,13 +450,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 2,
-      "signed_error": -0.7714,
+      "signed_error": -0.7188,
       "title": "The Great Hunt",
       "year_read": 2025
     },
     {
-      "abs_error": 0.3811,
-      "actual_wa": 8.4207,
+      "abs_error": 0.3801,
+      "actual_wa": 8.4197,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 33,
@@ -464,13 +464,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 3,
-      "signed_error": -0.3811,
+      "signed_error": -0.3801,
       "title": "The Dragon Reborn",
       "year_read": 2025
     },
     {
-      "abs_error": 0.9852,
-      "actual_wa": 6.6979,
+      "abs_error": 0.9872,
+      "actual_wa": 6.6999,
       "author": "Tad Williams",
       "genre": "Epic Fantasy",
       "pool_size": 34,
@@ -478,13 +478,13 @@
       "predicted_wa": 5.7128,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 1,
-      "signed_error": -0.9852,
+      "signed_error": -0.9872,
       "title": "The Dragonbone Chair",
       "year_read": 2025
     },
     {
-      "abs_error": 0.4395,
-      "actual_wa": 7.3335,
+      "abs_error": 0.4435,
+      "actual_wa": 7.3295,
       "author": "Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 35,
@@ -492,13 +492,13 @@
       "predicted_wa": 7.7731,
       "series": "The Stormlight Archive",
       "series_number": 5,
-      "signed_error": 0.4395,
+      "signed_error": 0.4435,
       "title": "Wind and Truth",
       "year_read": 2025
     },
     {
-      "abs_error": 0.5319,
-      "actual_wa": 8.5715,
+      "abs_error": 0.5203,
+      "actual_wa": 8.5599,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 36,
@@ -506,13 +506,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 4,
-      "signed_error": -0.5319,
+      "signed_error": -0.5203,
       "title": "The Shadow Rising",
       "year_read": 2025
     },
     {
-      "abs_error": 0.2626,
-      "actual_wa": 8.3022,
+      "abs_error": 0.2616,
+      "actual_wa": 8.3012,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 37,
@@ -520,13 +520,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 5,
-      "signed_error": -0.2626,
+      "signed_error": -0.2616,
       "title": "The Fires of Heaven",
       "year_read": 2025
     },
     {
-      "abs_error": 0.8731,
-      "actual_wa": 8.9128,
+      "abs_error": 0.8396,
+      "actual_wa": 8.8793,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 38,
@@ -534,13 +534,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 6,
-      "signed_error": -0.8731,
+      "signed_error": -0.8396,
       "title": "Lord of Chaos",
       "year_read": 2025
     },
     {
-      "abs_error": 0.4091,
-      "actual_wa": 9.0275,
+      "abs_error": 0.3822,
+      "actual_wa": 9.0006,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 39,
@@ -548,13 +548,13 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 1,
-      "signed_error": -0.4091,
+      "signed_error": -0.3822,
       "title": "Ender's Game",
       "year_read": 2025
     },
     {
-      "abs_error": 0.5792,
-      "actual_wa": 9.1976,
+      "abs_error": 0.5523,
+      "actual_wa": 9.1707,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 40,
@@ -562,7 +562,7 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 2,
-      "signed_error": -0.5792,
+      "signed_error": -0.5523,
       "title": "Speaker For The Dead",
       "year_read": 2025
     },
@@ -581,8 +581,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 1.6044,
-      "actual_wa": 7.3497,
+      "abs_error": 1.2753,
+      "actual_wa": 7.0206,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 42,
@@ -590,13 +590,13 @@
       "predicted_wa": 5.7453,
       "series": "Ender's Game",
       "series_number": 4,
-      "signed_error": -1.6044,
+      "signed_error": -1.2753,
       "title": "Children of the Mind",
       "year_read": 2025
     },
     {
-      "abs_error": 0.4005,
-      "actual_wa": 7.6391,
+      "abs_error": 0.4015,
+      "actual_wa": 7.6381,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 43,
@@ -604,13 +604,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 8,
-      "signed_error": 0.4005,
+      "signed_error": 0.4015,
       "title": "The Path of Daggers",
       "year_read": 2025
     },
     {
-      "abs_error": 0.0394,
-      "actual_wa": 8.0002,
+      "abs_error": 0.0404,
+      "actual_wa": 7.9992,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 44,
@@ -618,13 +618,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 9,
-      "signed_error": 0.0394,
+      "signed_error": 0.0404,
       "title": "Winter's Heart",
       "year_read": 2025
     },
     {
-      "abs_error": 0.4932,
-      "actual_wa": 7.5465,
+      "abs_error": 0.4917,
+      "actual_wa": 7.548,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 45,
@@ -632,13 +632,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 10,
-      "signed_error": 0.4932,
+      "signed_error": 0.4917,
       "title": "Crossroads of Twilight",
       "year_read": 2025
     },
     {
-      "abs_error": 0.618,
-      "actual_wa": 9.3179,
+      "abs_error": 0.568,
+      "actual_wa": 9.2679,
       "author": "Michael Ende",
       "genre": "Literary Fantasy",
       "pool_size": 46,
@@ -646,7 +646,7 @@
       "predicted_wa": 8.6999,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.618,
+      "signed_error": -0.568,
       "title": "The Neverending Story",
       "year_read": 2025
     },
@@ -665,8 +665,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.71,
-      "actual_wa": 8.7496,
+      "abs_error": 0.6516,
+      "actual_wa": 8.6912,
       "author": "Robert Jordan",
       "genre": "Epic Fantasy",
       "pool_size": 48,
@@ -674,13 +674,13 @@
       "predicted_wa": 8.0396,
       "series": "The Wheel of Time",
       "series_number": 11,
-      "signed_error": -0.71,
+      "signed_error": -0.6516,
       "title": "Knife of Dreams",
       "year_read": 2025
     },
     {
-      "abs_error": 0.2505,
-      "actual_wa": 9.039,
+      "abs_error": 0.2165,
+      "actual_wa": 9.005,
       "author": "Robert Jordan & Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 49,
@@ -688,13 +688,13 @@
       "predicted_wa": 8.7885,
       "series": "The Wheel of Time",
       "series_number": 12,
-      "signed_error": -0.2505,
+      "signed_error": -0.2165,
       "title": "The Gathering Storm",
       "year_read": 2025
     },
     {
-      "abs_error": 0.5923,
-      "actual_wa": 8.1962,
+      "abs_error": 0.6696,
+      "actual_wa": 8.1189,
       "author": "Robert Jordan & Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 50,
@@ -702,7 +702,7 @@
       "predicted_wa": 8.7885,
       "series": "The Wheel of Time",
       "series_number": 13,
-      "signed_error": 0.5923,
+      "signed_error": 0.6696,
       "title": "Towers of Midnight",
       "year_read": 2025
     },
@@ -763,8 +763,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.4684,
-      "actual_wa": 9.257,
+      "abs_error": 0.4261,
+      "actual_wa": 9.2146,
       "author": "Robert Jordan & Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 55,
@@ -772,13 +772,13 @@
       "predicted_wa": 8.7885,
       "series": "The Wheel of Time",
       "series_number": 14,
-      "signed_error": -0.4684,
+      "signed_error": -0.4261,
       "title": "A Memory of Light",
       "year_read": 2025
     },
     {
-      "abs_error": 1.1852,
-      "actual_wa": 4.5275,
+      "abs_error": 1.1927,
+      "actual_wa": 4.52,
       "author": "Tad Williams",
       "genre": "Epic Fantasy",
       "pool_size": 56,
@@ -786,7 +786,7 @@
       "predicted_wa": 5.7128,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 2,
-      "signed_error": 1.1852,
+      "signed_error": 1.1927,
       "title": "The Stone of Farewell",
       "year_read": 2025
     },
@@ -903,8 +903,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.449,
-      "actual_wa": 8.4096,
+      "abs_error": 0.4485,
+      "actual_wa": 8.4091,
       "author": "James Islington",
       "genre": "Epic Fantasy",
       "pool_size": 65,
@@ -912,7 +912,7 @@
       "predicted_wa": 7.9606,
       "series": "The Hierarchy",
       "series_number": 2,
-      "signed_error": -0.449,
+      "signed_error": -0.4485,
       "title": "The Strength of the Few",
       "year_read": 2025
     },
@@ -987,8 +987,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.3587,
-      "actual_wa": 8.093,
+      "abs_error": 0.2847,
+      "actual_wa": 8.0189,
       "author": "Christopher Ruocchio",
       "genre": "Science Fiction (Soft)",
       "pool_size": 71,
@@ -996,7 +996,7 @@
       "predicted_wa": 7.7342,
       "series": "Sun Eater",
       "series_number": 6,
-      "signed_error": -0.3587,
+      "signed_error": -0.2847,
       "title": "Disquiet Gods",
       "year_read": 2025
     },
@@ -1043,8 +1043,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.3158,
-      "actual_wa": 6.0286,
+      "abs_error": 0.3148,
+      "actual_wa": 6.0276,
       "author": "Tad Williams",
       "genre": "Epic Fantasy",
       "pool_size": 75,
@@ -1052,7 +1052,7 @@
       "predicted_wa": 5.7128,
       "series": "Memory, Sorrow, Thorn",
       "series_number": 3,
-      "signed_error": -0.3158,
+      "signed_error": -0.3148,
       "title": "To Green Angel Tower",
       "year_read": 2026
     },
@@ -1071,8 +1071,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.4914,
-      "actual_wa": 8.4058,
+      "abs_error": 0.4929,
+      "actual_wa": 8.4043,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 77,
@@ -1080,13 +1080,13 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 1,
-      "signed_error": 0.4914,
+      "signed_error": 0.4929,
       "title": "Gardens of the Moon",
       "year_read": 2026
     },
     {
-      "abs_error": 0.2989,
-      "actual_wa": 9.196,
+      "abs_error": 0.2716,
+      "actual_wa": 9.1687,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 78,
@@ -1094,13 +1094,13 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 2,
-      "signed_error": -0.2989,
+      "signed_error": -0.2716,
       "title": "Deadhouse Gates",
       "year_read": 2026
     },
     {
-      "abs_error": 0.2421,
-      "actual_wa": 9.1392,
+      "abs_error": 0.2304,
+      "actual_wa": 9.1275,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 79,
@@ -1108,7 +1108,7 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 3,
-      "signed_error": -0.2421,
+      "signed_error": -0.2304,
       "title": "Memories of Ice",
       "year_read": 2026
     },
@@ -1127,8 +1127,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.2734,
-      "actual_wa": 8.6237,
+      "abs_error": 0.2754,
+      "actual_wa": 8.6217,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 81,
@@ -1136,13 +1136,13 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 4,
-      "signed_error": 0.2734,
+      "signed_error": 0.2754,
       "title": "House of Chains",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0727,
-      "actual_wa": 8.9698,
+      "abs_error": 0.0499,
+      "actual_wa": 8.947,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 82,
@@ -1150,7 +1150,7 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 5,
-      "signed_error": -0.0727,
+      "signed_error": -0.0499,
       "title": "Midnight Tides",
       "year_read": 2026
     },
@@ -1197,8 +1197,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1174,
-      "actual_wa": 9.0145,
+      "abs_error": 0.0901,
+      "actual_wa": 8.9872,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 86,
@@ -1206,7 +1206,7 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 6,
-      "signed_error": -0.1174,
+      "signed_error": -0.0901,
       "title": "The Bonehunters",
       "year_read": 2026
     },
@@ -1225,8 +1225,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1208,
-      "actual_wa": 8.7764,
+      "abs_error": 0.1295,
+      "actual_wa": 8.7676,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 88,
@@ -1234,13 +1234,13 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 7,
-      "signed_error": 0.1208,
+      "signed_error": 0.1295,
       "title": "Reaper's Gale",
       "year_read": 2026
     },
     {
-      "abs_error": 0.1842,
-      "actual_wa": 7.9578,
+      "abs_error": 0.1797,
+      "actual_wa": 7.9623,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 89,
@@ -1248,13 +1248,13 @@
       "predicted_wa": 8.1419,
       "series": "The First Law",
       "series_number": 1,
-      "signed_error": 0.1842,
+      "signed_error": 0.1797,
       "title": "The Blade Itself",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3478,
-      "actual_wa": 7.7014,
+      "abs_error": 0.2978,
+      "actual_wa": 7.7514,
       "author": "Leo Tolstoy",
       "genre": "Russian Literature",
       "pool_size": 90,
@@ -1262,13 +1262,13 @@
       "predicted_wa": 8.0492,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.3478,
+      "signed_error": 0.2978,
       "title": "The Death of Ivan Ilyich",
       "year_read": 2026
     },
     {
-      "abs_error": 0.8003,
-      "actual_wa": 9.6975,
+      "abs_error": 0.8032,
+      "actual_wa": 9.7003,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 91,
@@ -1276,13 +1276,13 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 8,
-      "signed_error": -0.8003,
+      "signed_error": -0.8032,
       "title": "Toll the Hounds",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3109,
-      "actual_wa": 7.8311,
+      "abs_error": 0.3079,
+      "actual_wa": 7.8341,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 92,
@@ -1290,13 +1290,13 @@
       "predicted_wa": 8.1419,
       "series": "The First Law",
       "series_number": 2,
-      "signed_error": 0.3109,
+      "signed_error": 0.3079,
       "title": "Before They Are Hanged",
       "year_read": 2026
     },
     {
-      "abs_error": 0.4332,
-      "actual_wa": 8.2668,
+      "abs_error": 0.1676,
+      "actual_wa": 8.5323,
       "author": "Michael Ende",
       "genre": "Literary Fantasy",
       "pool_size": 93,
@@ -1304,13 +1304,13 @@
       "predicted_wa": 8.6999,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.4332,
+      "signed_error": 0.1676,
       "title": "Momo",
       "year_read": 2026
     },
     {
-      "abs_error": 1.5202,
-      "actual_wa": 6.5398,
+      "abs_error": 1.584,
+      "actual_wa": 6.476,
       "author": "Evan Winter",
       "genre": "Epic Fantasy",
       "pool_size": 94,
@@ -1318,13 +1318,13 @@
       "predicted_wa": 8.06,
       "series": "The Burning",
       "series_number": 1,
-      "signed_error": 1.5202,
+      "signed_error": 1.584,
       "title": "The Rage of Dragons",
       "year_read": 2026
     },
     {
-      "abs_error": 1.1512,
-      "actual_wa": 6.736,
+      "abs_error": 1.1783,
+      "actual_wa": 6.7089,
       "author": "Evan Winter",
       "genre": "Epic Fantasy",
       "pool_size": 95,
@@ -1332,7 +1332,7 @@
       "predicted_wa": 7.8872,
       "series": "The Burning",
       "series_number": 2,
-      "signed_error": 1.1512,
+      "signed_error": 1.1783,
       "title": "The Fires of Vengeance",
       "year_read": 2026
     },
@@ -1351,8 +1351,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.4708,
-      "actual_wa": 8.5867,
+      "abs_error": 0.3833,
+      "actual_wa": 8.4992,
       "author": "Christopher Buehlman",
       "genre": "Literary Fantasy",
       "pool_size": 97,
@@ -1360,13 +1360,13 @@
       "predicted_wa": 8.1159,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.4708,
+      "signed_error": -0.3833,
       "title": "Between Two Fires",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0847,
-      "actual_wa": 8.0573,
+      "abs_error": 0.0832,
+      "actual_wa": 8.0588,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 98,
@@ -1374,13 +1374,13 @@
       "predicted_wa": 8.1419,
       "series": "The First Law",
       "series_number": 3,
-      "signed_error": 0.0847,
+      "signed_error": 0.0832,
       "title": "The Last Argument of Kings",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0781,
-      "actual_wa": 7.8329,
+      "abs_error": 0.0761,
+      "actual_wa": 7.8349,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 99,
@@ -1388,13 +1388,13 @@
       "predicted_wa": 7.911,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.0781,
+      "signed_error": 0.0761,
       "title": "Best Served Cold",
       "year_read": 2026
     },
     {
-      "abs_error": 0.8613,
-      "actual_wa": 8.7427,
+      "abs_error": 0.8673,
+      "actual_wa": 8.7487,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 100,
@@ -1402,7 +1402,7 @@
       "predicted_wa": 7.8814,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.8613,
+      "signed_error": -0.8673,
       "title": "The Heroes",
       "year_read": 2026
     },
@@ -1421,8 +1421,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.6881,
-      "actual_wa": 7.2712,
+      "abs_error": 0.6891,
+      "actual_wa": 7.2702,
       "author": "Joe Abercrombie",
       "genre": "Epic Fantasy",
       "pool_size": 102,
@@ -1430,13 +1430,13 @@
       "predicted_wa": 7.9594,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.6881,
+      "signed_error": 0.6891,
       "title": "Red Country",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3365,
-      "actual_wa": 7.4249,
+      "abs_error": 0.3355,
+      "actual_wa": 7.4259,
       "author": "Patrick Rothfuss",
       "genre": "Epic Fantasy",
       "pool_size": 103,
@@ -1444,7 +1444,7 @@
       "predicted_wa": 7.7614,
       "series": "The Kingkiller Chronicle",
       "series_number": 1,
-      "signed_error": 0.3365,
+      "signed_error": 0.3355,
       "title": "The Name of the Wind",
       "year_read": 2026
     },
@@ -1519,8 +1519,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1828,
-      "actual_wa": 7.7646,
+      "abs_error": 0.2728,
+      "actual_wa": 7.6746,
       "author": "Matt Dinniman",
       "genre": "Science Fantasy",
       "pool_size": 109,
@@ -1528,7 +1528,7 @@
       "predicted_wa": 7.9473,
       "series": "Dungeon Crawler Carl",
       "series_number": 5,
-      "signed_error": 0.1828,
+      "signed_error": 0.2728,
       "title": "The Butcher's Masquerade",
       "year_read": 2026
     },
@@ -1561,8 +1561,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.3706,
-      "actual_wa": 8.7446,
+      "abs_error": 0.39,
+      "actual_wa": 8.764,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 112,
@@ -1570,13 +1570,13 @@
       "predicted_wa": 8.374,
       "series": "Malazan: Book of the Fallen",
       "series_number": 9,
-      "signed_error": -0.3706,
+      "signed_error": -0.39,
       "title": "Dust of Dreams",
       "year_read": 2026
     },
     {
-      "abs_error": 0.1127,
-      "actual_wa": 9.5425,
+      "abs_error": 0.0889,
+      "actual_wa": 9.5188,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 113,
@@ -1584,7 +1584,7 @@
       "predicted_wa": 9.4298,
       "series": "Malazan: Book of the Fallen",
       "series_number": 10,
-      "signed_error": -0.1127,
+      "signed_error": -0.0889,
       "title": "The Crippled God",
       "year_read": 2026
     },
@@ -1603,8 +1603,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.6143,
-      "actual_wa": 7.8103,
+      "abs_error": 0.6712,
+      "actual_wa": 7.7534,
       "author": "J.R.R. Tolkien",
       "genre": "Epic Fantasy",
       "pool_size": 115,
@@ -1612,13 +1612,13 @@
       "predicted_wa": 8.4246,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.6143,
+      "signed_error": 0.6712,
       "title": "The Hobbit",
       "year_read": 2026
     },
     {
-      "abs_error": 0.4036,
-      "actual_wa": 8.0243,
+      "abs_error": 0.4026,
+      "actual_wa": 8.0253,
       "author": "J.R.R. Tolkien",
       "genre": "Epic Fantasy",
       "pool_size": 116,
@@ -1626,13 +1626,13 @@
       "predicted_wa": 8.4279,
       "series": "Lord of the Rings",
       "series_number": 1,
-      "signed_error": 0.4036,
+      "signed_error": 0.4026,
       "title": "The Fellowship of the Ring",
       "year_read": 2026
     },
     {
-      "abs_error": 0.0196,
-      "actual_wa": 8.6229,
+      "abs_error": 0.0181,
+      "actual_wa": 8.6244,
       "author": "J.R.R. Tolkien",
       "genre": "Epic Fantasy",
       "pool_size": 117,
@@ -1640,13 +1640,13 @@
       "predicted_wa": 8.6425,
       "series": "Lord of the Rings",
       "series_number": 2,
-      "signed_error": 0.0196,
+      "signed_error": 0.0181,
       "title": "The Two Towers",
       "year_read": 2026
     },
     {
-      "abs_error": 0.1843,
-      "actual_wa": 8.6426,
+      "abs_error": 0.1818,
+      "actual_wa": 8.6451,
       "author": "J.R.R. Tolkien",
       "genre": "Epic Fantasy",
       "pool_size": 118,
@@ -1654,7 +1654,7 @@
       "predicted_wa": 8.8269,
       "series": "Lord of the Rings",
       "series_number": 3,
-      "signed_error": 0.1843,
+      "signed_error": 0.1818,
       "title": "The Return of the King",
       "year_read": 2026
     },
@@ -1701,8 +1701,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.3433,
-      "actual_wa": 8.8557,
+      "abs_error": 0.3231,
+      "actual_wa": 8.8759,
       "author": "Dan Simmons",
       "genre": "Science Fiction (Hard)",
       "pool_size": 122,
@@ -1710,13 +1710,13 @@
       "predicted_wa": 9.199,
       "series": "Hyperion Cantos",
       "series_number": 2,
-      "signed_error": 0.3433,
+      "signed_error": 0.3231,
       "title": "The Fall of Hyperion",
       "year_read": 2026
     },
     {
-      "abs_error": 0.7297,
-      "actual_wa": 6.7731,
+      "abs_error": 0.755,
+      "actual_wa": 6.7478,
       "author": "Scott Lynch",
       "genre": "Epic Fantasy",
       "pool_size": 123,
@@ -1724,13 +1724,13 @@
       "predicted_wa": 7.5027,
       "series": "Gentleman Bastards",
       "series_number": 2,
-      "signed_error": 0.7297,
+      "signed_error": 0.755,
       "title": "Red Seas Under Red Skies",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3677,
-      "actual_wa": 8.0167,
+      "abs_error": 0.4177,
+      "actual_wa": 8.0667,
       "author": "Fyodor Dostoevsky",
       "genre": "Russian Literature",
       "pool_size": 124,
@@ -1738,13 +1738,13 @@
       "predicted_wa": 7.649,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.3677,
+      "signed_error": -0.4177,
       "title": "Notes From a Dead House",
       "year_read": 2026
     },
     {
-      "abs_error": 0.2028,
-      "actual_wa": 7.1035,
+      "abs_error": 0.1153,
+      "actual_wa": 7.191,
       "author": "Ray Bradbury",
       "genre": "Speculative Literary Fiction",
       "pool_size": 125,
@@ -1752,7 +1752,7 @@
       "predicted_wa": 7.3062,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": 0.2028,
+      "signed_error": 0.1153,
       "title": "The Martian Chronicles",
       "year_read": 2026
     },
@@ -1771,8 +1771,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 1.0637,
-      "actual_wa": 6.4416,
+      "abs_error": 1.0692,
+      "actual_wa": 6.4361,
       "author": "Scott Lynch",
       "genre": "Epic Fantasy",
       "pool_size": 127,
@@ -1780,7 +1780,7 @@
       "predicted_wa": 7.5053,
       "series": "Gentleman Bastards",
       "series_number": 3,
-      "signed_error": 1.0637,
+      "signed_error": 1.0692,
       "title": "The Republic of Thieves",
       "year_read": 2026
     },
@@ -1841,8 +1841,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 1.3885,
-      "actual_wa": 8.0829,
+      "abs_error": 1.3865,
+      "actual_wa": 8.0809,
       "author": "Patrick Rothfuss",
       "genre": "Epic Fantasy",
       "pool_size": 132,
@@ -1850,7 +1850,7 @@
       "predicted_wa": 6.6944,
       "series": "The Kingkiller Chronicle",
       "series_number": 2,
-      "signed_error": -1.3885,
+      "signed_error": -1.3865,
       "title": "The Wise Man's Fear",
       "year_read": 2026
     },
@@ -1897,8 +1897,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1319,
-      "actual_wa": 8.545,
+      "abs_error": 0.1279,
+      "actual_wa": 8.541,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 136,
@@ -1906,13 +1906,13 @@
       "predicted_wa": 8.413,
       "series": "A Song of Ice and Fire",
       "series_number": 1,
-      "signed_error": -0.1319,
+      "signed_error": -0.1279,
       "title": "A Game of Thrones",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3063,
-      "actual_wa": 8.4246,
+      "abs_error": 0.3048,
+      "actual_wa": 8.4231,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 137,
@@ -1920,13 +1920,13 @@
       "predicted_wa": 8.1182,
       "series": "A Song of Ice and Fire",
       "series_number": 2,
-      "signed_error": -0.3063,
+      "signed_error": -0.3048,
       "title": "A Clash of Kings",
       "year_read": 2026
     },
     {
-      "abs_error": 0.019,
-      "actual_wa": 9.0452,
+      "abs_error": 0.0111,
+      "actual_wa": 9.015,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 138,
@@ -1934,7 +1934,7 @@
       "predicted_wa": 9.0261,
       "series": "A Song of Ice and Fire",
       "series_number": 3,
-      "signed_error": -0.019,
+      "signed_error": 0.0111,
       "title": "A Storm of Swords",
       "year_read": 2026
     },
@@ -1953,8 +1953,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.3932,
-      "actual_wa": 7.6198,
+      "abs_error": 0.3595,
+      "actual_wa": 7.5862,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 140,
@@ -1962,13 +1962,13 @@
       "predicted_wa": 7.2266,
       "series": "A Song of Ice and Fire",
       "series_number": 4,
-      "signed_error": -0.3932,
+      "signed_error": -0.3595,
       "title": "A Feast for Crows",
       "year_read": 2026
     },
     {
-      "abs_error": 0.7465,
-      "actual_wa": 8.2501,
+      "abs_error": 0.751,
+      "actual_wa": 8.2546,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 141,
@@ -1976,7 +1976,7 @@
       "predicted_wa": 7.5036,
       "series": "A Song of Ice and Fire",
       "series_number": 5,
-      "signed_error": -0.7465,
+      "signed_error": -0.751,
       "title": "A Dance with Dragons",
       "year_read": 2026
     },
@@ -2107,8 +2107,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1006,
-      "actual_wa": 7.4425,
+      "abs_error": 0.2616,
+      "actual_wa": 7.6035,
       "author": "Glen Cook",
       "genre": "Epic Fantasy",
       "pool_size": 151,
@@ -2116,13 +2116,13 @@
       "predicted_wa": 7.3419,
       "series": "The Chronicles of the Black Company",
       "series_number": 1,
-      "signed_error": -0.1006,
+      "signed_error": -0.2616,
       "title": "The Black Company",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3664,
-      "actual_wa": 8.3268,
+      "abs_error": 0.3709,
+      "actual_wa": 8.3313,
       "author": "Glen Cook",
       "genre": "Epic Fantasy",
       "pool_size": 152,
@@ -2130,7 +2130,7 @@
       "predicted_wa": 7.9604,
       "series": "The Chronicles of the Black Company",
       "series_number": 2,
-      "signed_error": -0.3664,
+      "signed_error": -0.3709,
       "title": "Shadows Linger",
       "year_read": 2026
     },
@@ -2189,19 +2189,47 @@
       "signed_error": 0.7523,
       "title": "The Hunger Games",
       "year_read": 2026
+    },
+    {
+      "abs_error": 0.0644,
+      "actual_wa": 7.9128,
+      "author": "Glen Cook",
+      "genre": "Epic Fantasy",
+      "pool_size": 157,
+      "position": 157,
+      "predicted_wa": 7.9772,
+      "series": "The Chronicles of the Black Company",
+      "series_number": 3,
+      "signed_error": 0.0644,
+      "title": "The White Rose",
+      "year_read": 2026
+    },
+    {
+      "abs_error": 0.396,
+      "actual_wa": 7.3306,
+      "author": "Terry Pratchett",
+      "genre": "Literary Fantasy",
+      "pool_size": 158,
+      "position": 158,
+      "predicted_wa": 7.7267,
+      "series": "Discworld: Death",
+      "series_number": 1,
+      "signed_error": 0.396,
+      "title": "Mort",
+      "year_read": 2026
     }
   ],
   "headline": {
-    "n_books": 156,
-    "naive_wa_mae": 0.8917,
-    "raw_wa_mae": 0.6462,
-    "wa_mae": 0.5249
+    "n_books": 158,
+    "naive_wa_mae": 0.874,
+    "raw_wa_mae": 0.6291,
+    "wa_mae": 0.5122
   },
   "interval_coverage": {
     "served_conformal": {
       "label": "density-bucketed conformal band (served on Predict / Read-queue)",
-      "measured": 0.8782,
-      "n": 156,
+      "measured": 0.8797,
+      "n": 158,
       "nominal": 0.8
     }
   },
@@ -2214,21 +2242,21 @@
     },
     {
       "genre": "Science Fiction (Hard)",
-      "honest_mae": 0.6954,
+      "honest_mae": 0.6429,
       "n": 20,
-      "raw_mae": 0.6327
+      "raw_mae": 0.5474
     },
     {
       "genre": "Science Fiction (Soft)",
-      "honest_mae": 0.6181,
+      "honest_mae": 0.6137,
       "n": 23,
-      "raw_mae": 0.6861
+      "raw_mae": 0.6817
     },
     {
       "genre": "Literary Fantasy",
-      "honest_mae": 0.5285,
-      "n": 22,
-      "raw_mae": 0.6319
+      "honest_mae": 0.5052,
+      "n": 23,
+      "raw_mae": 0.6015
     },
     {
       "genre": "Classical Epic",
@@ -2238,21 +2266,21 @@
     },
     {
       "genre": "Epic Fantasy",
-      "honest_mae": 0.4838,
-      "n": 61,
-      "raw_mae": 0.6354
-    },
-    {
-      "genre": "Science Fantasy",
-      "honest_mae": 0.4115,
-      "n": 12,
-      "raw_mae": 0.9501
+      "honest_mae": 0.4788,
+      "n": 62,
+      "raw_mae": 0.6311
     },
     {
       "genre": "Russian Literature",
-      "honest_mae": 0.3968,
+      "honest_mae": 0.4202,
       "n": 3,
-      "raw_mae": 0.3647
+      "raw_mae": 0.3881
+    },
+    {
+      "genre": "Science Fantasy",
+      "honest_mae": 0.419,
+      "n": 12,
+      "raw_mae": 0.9576
     },
     {
       "genre": "Gothic Fiction",
@@ -2262,9 +2290,9 @@
     },
     {
       "genre": "Speculative Literary Fiction",
-      "honest_mae": 0.2869,
+      "honest_mae": 0.2577,
       "n": 3,
-      "raw_mae": 0.6702
+      "raw_mae": 0.641
     },
     {
       "genre": "Classical Drama",
@@ -2274,9 +2302,9 @@
     },
     {
       "genre": "Cyberpunk",
-      "honest_mae": 0.0472,
+      "honest_mae": 0.0099,
       "n": 1,
-      "raw_mae": 0.1363
+      "raw_mae": 0.1736
     }
   ],
   "provenance": {
@@ -3375,6 +3403,20 @@
         "pool_size": 156,
         "position": 156,
         "title": "The Hunger Games",
+        "window_n": 12
+      },
+      {
+        "honest_rolling_mae": 0.3446,
+        "pool_size": 157,
+        "position": 157,
+        "title": "The White Rose",
+        "window_n": 12
+      },
+      {
+        "honest_rolling_mae": 0.3681,
+        "pool_size": 158,
+        "position": 158,
+        "title": "Mort",
         "window_n": 12
       }
     ],

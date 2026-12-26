@@ -6,7 +6,7 @@
       "Prose": 8.8
     },
     "Character": {
-      "Depth": 8.7,
+      "Depth": 8.1,
       "Emotional Impact": 9.4,
       "Motivations": 8.5
     },
@@ -21,12 +21,12 @@
       "Thought-Provokingness": 8.9
     },
     "Worldbuilding": {
-      "Depth2": 0.0,
-      "Integration": 0.0,
-      "Originality": 0.0
+      "Depth2": 7.0,
+      "Integration": 8.2,
+      "Originality": 5.0
     }
   },
   "genre": "Literary Fantasy",
   "title": "Momo",
-  "wa": 8.2668
+  "wa": 8.5323
 }

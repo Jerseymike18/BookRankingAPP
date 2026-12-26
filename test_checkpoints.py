@@ -74,6 +74,8 @@ def main():
         db_write._ensure_checkpoints()
         con = sqlite3.connect(tmpdb)
         con.execute("DELETE FROM reading_checkpoints")
+        # Start with nothing being read, whatever the owner has on the go.
+        con.execute("DELETE FROM reading_dates WHERE finished_on IS NULL")
         cur = con.execute("SELECT title FROM read_queue WHERE user_id=? ORDER BY position LIMIT 1",
                           (SEED,)).fetchone()
         second = con.execute("SELECT title FROM read_queue WHERE user_id=? ORDER BY position "

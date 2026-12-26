@@ -3,7 +3,7 @@
   "components": {
     "Aesthetics": {
       "Narration": 8.0,
-      "Prose": 8.1
+      "Prose": 8.2
     },
     "Character": {
       "Depth": 8.9,
@@ -17,7 +17,7 @@
       "Plot": 8.5
     },
     "Theme": {
-      "Insights": 7.8,
+      "Insights": 7.5,
       "Thought-Provokingness": 7.8
     },
     "Worldbuilding": {
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "The Shadow Rising",
-  "wa": 8.5715
+  "wa": 8.5599
 }
