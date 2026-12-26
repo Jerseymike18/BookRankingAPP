@@ -1,6 +1,7 @@
 /** Covers report, sign-up, guest link, public profiles, library export and library import.
  *  Part of lib/api — import from "@/lib/api", not this file. */
 import type {
+  TogetherPick,
   BooksResponse,
   ReadQueueResponse,
   NonfictionReadQueueResponse,
@@ -189,6 +190,14 @@ export async function fetchUserReadQueue(handle: string, token?: ServerToken): P
   if (res.status === 404) throw new Error(PROFILE_NOT_FOUND);
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
+}
+
+/** "What should we read?": books for you and one public reader (browser only; the
+ *  Match tab asks when it opens). */
+export async function fetchReadTogether(handle: string): Promise<TogetherPick[]> {
+  const res = await apiFetch(`${API}/api/users/${encodeURIComponent(handle)}/together`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  return (await res.json()).picks;
 }
 
 /** A public profile's nonfiction to-read queue. */

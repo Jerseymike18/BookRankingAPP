@@ -12,6 +12,8 @@ import db_backend
 from fastapi import APIRouter, HTTPException, Depends, Request
 from typing import Optional
 import db_write
+import read_together
+import score_anchors as sa
 import shelf_export
 import auth
 import guest_link
@@ -19,7 +21,7 @@ import guest_link
 from backend.routers.books import get_books, get_tiers
 from backend.routers.nonfiction import get_nf_books, get_nf_read_queue, get_nf_tiers
 from backend.routers.reading import get_combined_stats
-from backend.routers.to_read import get_read_queue
+from backend.routers.to_read import _read_queue, get_read_queue
 
 router = APIRouter()
 
@@ -138,6 +140,92 @@ def get_user_stats(handle: str, request: Request,
     'All' rankings toggle)."""
     tuid = _cross_user_target(handle, request, viewer_id)
     return get_combined_stats(user_id=tuid)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WHAT SHOULD WE READ?  —  picks for the viewer and one public reader
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _pair_reader(user_id: str, user_md: dict) -> read_together.Reader:
+    """One side of a pair. The To-Read scores are the ones that reader's list serves."""
+    books = core._get_engine(user_id)[0]
+    numbers = books["Series #"] if "Series #" in books else [None] * len(books)
+    return read_together.Reader(
+        read=[{"title": t, "author": a, "series": s, "series_number": n} for t, a, s, n in
+              zip(books["Book"], books["Author"], books["Series"], numbers)],
+        gave_up=db_write.dnf_titles("fiction", user_id=user_id),
+        to_read=_read_queue(user_id, user_md, blurbs=False, why=False)["recommendations"])
+
+
+def _pair_scorer(user_id: str, user_md: dict):
+    """score(row) -> this reader's predicted WA for a book on the OTHER reader's list, or
+    None. The same core every prediction uses (_predict_rec), on research already saved:
+    never a paid call, and nothing is written to either reader's list. A genre this reader
+    has no weights for (the other's private one) can't be scored."""
+    if core._rp is None or core._repred is None:
+        return lambda row: None
+    engine = core._get_engine(user_id)
+    books, gw, gcw, resid_sd = engine[0], engine[1], engine[2], engine[5]
+    pool = core._correction_pool(user_id, books)
+    pairs, corr_models = core._corr_statics(user_id, pool)
+    web = None
+    if core._hybrid is not None and core._hybrid.HYBRID_SOURCING_DEFAULT:
+        try:
+            web = core._hybrid._shared_web()
+        except Exception:
+            web = None
+    shared = dict(books=pool, gw=gw, gcw=gcw, resid_sd=resid_sd, cache=core._rp.load_cache(),
+                  web=web, corr_models=corr_models, pairs=pairs,
+                  anchors=sa.load_anchors(user_id), rank_pool=books,
+                  cold_term=core._user_cold_term(user_id, user_md),
+                  allow_research=False, web_cache_only=True)
+
+    def score(row):
+        if not any((gw.get(row["genre"]) or {}).values()):
+            return None
+        blank = dict.fromkeys(db_write.FICTION_COMPONENTS)
+        try:
+            out = core._repred._predict_rec({**blank, **{
+                k: row[k] for k in ("title", "author", "genre", "words", "series_number")}}, **shared)
+        except Exception:
+            core.log.exception("pair pick not scored")
+            return None
+        return None if "skipped" in out else round(float(out["new_wa"]), 4)
+    return score
+
+
+@router.get("/api/users/{handle}/together")
+def get_read_together(handle: str, request: Request,
+                      viewer_id: str = Depends(auth.get_current_user_id),
+                      viewer_md: dict = Depends(auth.get_current_user_metadata)):
+    """"What should we read?" for the viewer and one public reader (fiction). Books on
+    either To-Read list that neither has read, ranked by the lower of the two predicted
+    scores (read_together.py).
+
+    The same gate as every cross-user route. It adds no kind of data a profile doesn't
+    already show: the other reader's To-Read list and predictions are on their profile.
+    Their did-not-finish books are left out and never named. Empty until both have rated
+    a book: before that a prediction isn't about them."""
+    tuid = _cross_user_target(handle, request, viewer_id)
+    if tuid == viewer_id or not all(len(core._get_engine(u)[0]) for u in (viewer_id, tuid)):
+        return {"picks": []}
+    their_md = {"_public": True}    # as in get_user_read_queue
+    pool = read_together.candidates(_pair_reader(viewer_id, viewer_md),
+                                    _pair_reader(tuid, their_md))
+    # The books that may need a second score, in the order they will be asked for.
+    works = [((a or b)["title"], (a or b)["author"]) for _known, _key, a, b in pool
+             if not (a and b)][:read_together.MAX_SCORED]
+    if works and core._rp is not None:
+        core._warm_research(works)      # one query; before the scorers, which key on the cache
+    found = read_together.picks(pool, score_mine=_pair_scorer(viewer_id, viewer_md),
+                                score_theirs=_pair_scorer(tuid, their_md))
+    return {"picks": [{
+        "title": p["row"]["title"], "author": p["row"]["author"],
+        "series": p["row"]["series"], "series_number": p["row"]["series_number"],
+        "words": p["row"]["words"],
+        "yours": p["mine"], "theirs": p["theirs"],
+        "on": {"both": "both", "mine": "yours", "theirs": "theirs"}[p["on"]],
+    } for p in found]}
 
 
 # ─────────────────────────────────────────────────────────────────────────────

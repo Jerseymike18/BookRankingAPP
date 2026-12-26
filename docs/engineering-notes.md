@@ -1183,6 +1183,29 @@ WA), forced read-only via `ReadOnlyProvider` +
 global `READONLY`, so every existing (unwrapped) page stays byte-identical.
 Regression guard: `test_public_profiles.py` (the gate) + `test_tenant_scope.py`.
 
+### What should we read?
+
+The Match tab's picks for the viewer and one public reader (owner's three choices,
+2026-12-25): books from **either** To-Read list, ranked by the **lower** of the two
+predictions, **public profiles only**.
+
+- **Where each score comes from.** A reader's own list supplies its served score as is. The
+  other side is worked out by `_predict_rec`, the core Refresh prediction uses, from saved
+  research (`allow_research=False`, `web_cache_only=True`). A test pins the two to agree. A
+  book with no saved research, or in a genre the other reader has no weights for (someone's
+  private one), is left out rather than guessed.
+- **Early stop.** A pick ranks by the lower score, so it can never beat the score already
+  known for it. `candidates` sorts by that known score and `picks` stops once no later book
+  could make the list: the same answer as scoring everything, after about 30 of 266 books in
+  the trial (roughly half a second in all). `MAX_SCORED` is a backstop only.
+- **Privacy.** It shows no kind of data a public profile doesn't already show (the other
+  reader's To-Read list and predictions are on their profile). Did-not-finish books are not
+  on a profile, so they are dropped silently and never named.
+- **Series.** Volume n needs both readers to have read volume n − 1; an unnumbered volume of
+  a real series is skipped, because it could be the last one.
+- Private invites between two unlisted readers were offered and not chosen: they need a new
+  table for who is paired.
+
 ### StoryGraph import (`library_csv.py`)
 
 StoryGraph publishes no column reference for its export, so the 23 header names and the

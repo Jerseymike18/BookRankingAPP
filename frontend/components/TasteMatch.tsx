@@ -5,7 +5,8 @@
  * fiction ratings line up with theirs on books you've both read, where you
  * disagree most, and their best books you haven't read (your To-Read
  * prediction beside each, or a Predict button). Compares the WAs each reader's
- * own pages serve (lib/taste-match.ts); nothing here is predicted.
+ * own pages serve (lib/taste-match.ts); nothing here is predicted. "What should we
+ * read?" (ReadTogether) sits under the verdict.
  */
 
 import { useMemo } from "react";
@@ -13,16 +14,19 @@ import { tasteMatch, MIN_SHARED, type RatedBook, type PredictedBook } from "@/li
 import { usePredictHandoff } from "@/lib/predict-handoff";
 import { signed } from "@/lib/why-score";
 import BookCover from "@/components/BookCover";
+import ReadTogether from "@/components/ReadTogether";
 
 const card: React.CSSProperties = { background: "var(--color-surface)", boxShadow: "var(--shadow-card)" };
 const kicker = "text-xs font-semibold uppercase tracking-widest mb-2";
 
 export default function TasteMatch({
+  handle,
   name,
   mine,
   theirs,
   myToRead,
 }: {
+  handle: string;
   name: string;
   mine: RatedBook[];
   theirs: RatedBook[];
@@ -50,6 +54,8 @@ export default function TasteMatch({
           Each score is on its own reader’s weights, so this compares how you rank books, not the numbers themselves.
         </p>
       </section>
+
+      <ReadTogether handle={handle} name={name} />
 
       {m.disagreements.length > 0 && m.shared.length >= MIN_SHARED && (
         <section className="rounded-xl p-4" style={card}>

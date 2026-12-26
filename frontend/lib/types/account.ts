@@ -58,6 +58,20 @@ export interface LibraryExport {
   summary: LibraryExportSummary;
 }
 
+/** One "What should we read?" pick for the signed-in reader and one public reader
+ *  (read_together.py). Both scores are predictions; the list is ranked by the lower. */
+export interface TogetherPick {
+  title: string;
+  author: string;
+  series: string;
+  series_number: number | null;
+  words: number | null;
+  yours: number;
+  theirs: number;
+  /** Whose To-Read list it is on. */
+  on: "both" | "yours" | "theirs";
+}
+
 /* ── Library import (onboarding): Goodreads or StoryGraph ─────────────────── */
 
 /** One staged import row — enriched METADATA only, never scores. Mirrors

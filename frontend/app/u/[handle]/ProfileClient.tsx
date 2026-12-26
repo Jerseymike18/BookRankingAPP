@@ -113,6 +113,7 @@ export default function ProfileClient({
         {tab === "stats" && <StatsClient data={stats} />}
         {tab === "match" && viewer && (
           <TasteMatch
+            handle={header.handle}
             name={name}
             mine={viewer.books}
             theirs={fictionBooks.books.map((b) => ({ title: b.title, author: b.author, wa: b.wa }))}

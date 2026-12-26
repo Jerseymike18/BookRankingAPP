@@ -309,6 +309,12 @@ over the engine) [→ *Genre recommendation*]:
   returns 404 for missing **or** private handles, and the cross-user routes are thin
   delegations to tenant-scoped handlers. Guards: `test_public_profiles.py`,
   `test_tenant_scope.py`.
+- **"What should we read?"** (Match tab, owner 2026-12-25; `read_together.py`,
+  `GET /api/users/<handle>/together`) [→ *What should we read?*]: fiction from either
+  reader's To-Read list, ranked by the LOWER of the two predicted scores. Public profiles
+  only. Saved research only: never a paid call, never a write to either reader. A book
+  either gave up on is left out and never named; a series volume needs both to be up to it.
+  Guard: `test_read_together.py`.
 - **Share links** (`/share/<handle>/{book,year/<y>,top,tiers}`, owner 2026-12-14) are the
   one SIGNED-OUT read of a reader's data. `GET /api/share/<handle>/…` needs no token, is
   rate-limited per IP (`share` bucket), resolves through `_resolve_public_target` WITHOUT
