@@ -1434,6 +1434,25 @@ engine features must beat, and the raw dataset for a future public track-record 
   baseline fell too — so part of that gain is the library growing more predictable, not
   only the engine. Treat the *gap* to naive (0.8702 − 0.5860) as the honest read, not the
   absolute drop.
+- **Regenerated 2026-12-26** (engine `1bebe4cb`, 161 books, **142 folds**, burn-in 15,
+  determinism check PASS), after the own-level change bumped `backtest_engine_hash`:
+
+  | variant | 2026-12-18 (156 books, 138 folds) | 2026-12-26 (161 books, 142 folds) |
+  |---|---|---|
+  | raw | 0.7835 | **0.7785** |
+  | honest (the baseline to beat) | 0.6086 | **0.5993** |
+  | hybrid (the served headline) | 0.5771 | **0.5724** |
+  | leaky (today's config, not a baseline) | 0.5586 | **0.5418** |
+  | naive "predict the mean" | 0.8925 | **0.8828** |
+
+  **No part of this is the code change:** the new engine on the 2026-12-18 `books.db` writes a
+  byte-identical folds file (own level applies only below 15 books). Nor is it a real gain. On
+  the 138 books both runs score, 42 of them re-rated since, hybrid goes 0.577 → 0.579 and
+  honest stays at 0.608; the headline falls because the four new books (Dune: Messiah,
+  Children of Dune, The White Rose, Mort) were easy, averaging 0.35. The gap to naive is
+  unchanged (0.310, was 0.315). Served coverage: 83.1% on the honest errors, 86.6% on the
+  hybrid ones (were 82.6% and 87.0%). The Hunger Games joins the unscoreable books (no
+  local research), so `n_in_cache` is 157 of 161.
 - **Regenerated 2026-12-18** (engine `9265cce1`, 156 books, **138 folds**, burn-in 15,
   determinism check PASS), forced by the Codex `research_predict.py` update bumping
   `backtest_engine_hash`:

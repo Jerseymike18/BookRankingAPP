@@ -474,8 +474,8 @@ The public site is a static snapshot, so **a data commit IS a publish.** Hooks l
 
 `walkforward.py` is the chronological backtest: each fold trains only on books read before
 it, with cache-only, zero API spend. Variants: raw / honest / hybrid / leaky. The honest
-walk-forward WA MAE baseline to beat is **0.609** (2026-12-18, 138 folds; was 0.589 on
-the 2026-09-07 library — the move is data, not code). Hybrid is the
+walk-forward WA MAE baseline to beat is **0.599** (2026-12-26, 142 folds; was 0.609 on
+the 2026-12-18 library — the move is data, not code). Hybrid is the
 served headline, and leaky is labelled leaky everywhere. The retired DeltaTracker
 (`component_corrections`) layer enters no variant and must never be described as active.
 

@@ -27,9 +27,9 @@
     "decision": "retire",
     "version": "v2_opus_retired_2026-07-05"
   },
-  "engine_hash": "sha256:9265cce1b14232ce",
-  "generated_at": "2026-12-18T00:22:56-05:00",
-  "git_head": "99c93f7ce2766e66f155c1a50bca96e707f19089",
+  "engine_hash": "sha256:1bebe4cbf6e68f86",
+  "generated_at": "2026-12-26T00:35:32-05:00",
+  "git_head": "a7220e738a4b0c03bcd99fd6ddfbe6a5534ffa8c",
   "interval_note": "per-variant interval is the engine's +/-1.645*resid_sd, not the served conformal interval",
   "leakage_inventory": {
     "author_genre_correction_pairs": "neutralised in honest (pool), LEAKY in leaky (full library)",
@@ -40,15 +40,15 @@
     "research_cache_vector": "ACCEPTED hindsight caveat -- embeds post-publication reception",
     "resid_sd_for_interval": "neutralised in honest (pool), LEAKY in leaky (full library)"
   },
-  "n_books_total": 156,
-  "n_folds_evaluated": 138,
-  "n_in_cache": 153,
-  "n_skipped": 18,
+  "n_books_total": 161,
+  "n_folds_evaluated": 142,
+  "n_in_cache": 157,
+  "n_skipped": 19,
   "nominal_interval_coverage": 0.9,
   "order_source": "read_seq",
   "skip_reasons": {
     "POOL_LT_BURN_IN": 15,
-    "SKIPPED_NO_CACHE": 3
+    "SKIPPED_NO_CACHE": 4
   },
   "split_mode": "time",
   "variants": {
