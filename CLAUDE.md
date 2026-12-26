@@ -415,7 +415,17 @@ it, with cache-only, zero API spend. Variants: raw / honest / hybrid / leaky. Th
 walk-forward WA MAE baseline to beat is **0.609** (2026-12-18, 138 folds; was 0.589 on
 the 2026-09-07 library — the move is data, not code). Hybrid is the
 served headline, and leaky is labelled leaky everywhere. The retired DeltaTracker
-(`component_corrections`) layer enters no variant and must never be described as active.
+(`component_corrections`) layer enters no variant and must never be described as active
+(`scripts/lint_constraints.py` keeps it off the prediction path, and keeps the never-merged
+within-series signal off by default).
+
+**Walk-forward gate** (`.github/workflows/walkforward-gate.yml` → `ci/walkforward_gate.py`).
+A PR touching `walkforward.py`'s import closure runs the backtest twice on one data fixture
+(the base branch's `books.db`, caches and conformal table): once with the base code, once with
+the PR's. It fails when the honest or hybrid WA MAE rises by more than 0.002, and it reports
+conformal-band coverage, never the folds' `resid_sd` interval. It has a `paths:` filter, so it
+must never become a required check. Weights are data in `books.db`, so the gate doesn't
+measure a weight change; a `walkforward.py` re-run does.
 
 Pages fed from it:
 - **`/track-record`** — tenant-scoped `delta_log` via `delta_log_view.visible_rows`.
