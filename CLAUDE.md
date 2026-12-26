@@ -262,6 +262,17 @@ over the engine) [→ *Genre recommendation*]:
   `demo_live_global`, `signup`). The rule is the paid **call**, not the endpoint, so
   `_build_author_prior` is metered on `llm` and fails closed. Other buckets are in-memory,
   with the budget divided by worker count.
+- **AI spending cap** (`spend_cap.py`, owner 2026-12-25): every reader has a daily / monthly
+  dollar allowance, $3 / $15 (guest accounts $0.50 / $2, the owner $10 / $50; env
+  `AI_CAP_READER` / `AI_CAP_GUEST` / `AI_CAP_OWNER` as `day/month`). It wraps the SDK's
+  `Messages.create`, so every paid call is priced and charged, not just the `llm` routes.
+  - Work off the request must run inside `spend_cap.paid_by(user_id)`. An unclaimed call is
+    charged to one shared, capped account and logged.
+  - A new model needs a price in `RATES`; an unknown one is priced high. Never call the SDK
+    another way (`stream`, `batches`, `beta`) without metering it.
+  - Over the cap is `SpendCapReached` → 429. Let it through `except Exception`: never store
+    weaker scores, or mark an import row failed, because of it. Cached books stay free.
+  - Guard: `test_spend_cap.py`.
 - Local dev (SQLite) never writes `app_state` / `rate_limit_hits`, so it doesn't churn the
   tracked `books.db`.
 - Guards: `test_multiworker.py`, `test_author_prior_metering.py`.

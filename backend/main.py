@@ -37,6 +37,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import cache_sync
+import spend_cap
 import auth
 from backend.routers import (
     books, tuning, nonfiction, to_read, predict, system, account, reading,
@@ -126,6 +127,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Every AI call this process makes is priced and charged to the reader behind it.
+spend_cap.install()
+app.add_middleware(spend_cap.BillRequests)
+
+
+@app.exception_handler(spend_cap.SpendCapReached)
+async def _allowance_spent(request: Request, exc: spend_cap.SpendCapReached):
+    return JSONResponse(status_code=429, content={"detail": str(exc)},
+                        headers={"Retry-After": str(exc.retry_after)})
 
 
 if os.environ.get("LEDGER_TIMING") == "1":

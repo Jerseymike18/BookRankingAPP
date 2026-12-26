@@ -23,6 +23,8 @@ cap (default 500) whose overflow is REPORTED (deferred), never silently dropped.
 
 import os
 
+import spend_cap
+
 
 def _canonical_genre(raw, pool):
     """Map a model-returned genre to the exact taxonomy spelling (case-insensitive),
@@ -69,6 +71,8 @@ def classify_book(title, author, fiction_genres, nonfiction_genres, client, mode
             messages=[{"role": "user",
                        "content": _classify_prompt(title, author, fic, non)}])
         data = rl._extract_json(msg.content[0].text.strip())
+    except spend_cap.SpendCapReached:
+        raise                      # not a failed classification: it never ran
     except Exception:
         return {}
     if not isinstance(data, dict):
@@ -127,7 +131,8 @@ def enrich_pending(user_id, batch_id=None, key_path="apikey.txt", concurrency=No
 
     def _one(r):
         try:
-            res = classify_book(r["title"], r.get("author"), fic, non, client)
+            with spend_cap.paid_by(user_id):
+                res = classify_book(r["title"], r.get("author"), fic, non, client)
             if res.get("kind"):
                 db_write.set_staging_enrichment(
                     user_id, r["id"], kind=res["kind"], genre=res.get("genre"),
@@ -135,6 +140,8 @@ def enrich_pending(user_id, batch_id=None, key_path="apikey.txt", concurrency=No
                 return "classified"
             db_write.set_staging_enrichment(user_id, r["id"], enrich_state="error")
             return "errors"
+        except spend_cap.SpendCapReached:
+            return "deferred"      # stays pending, so the reader can finish it later
         except Exception:
             try:
                 db_write.set_staging_enrichment(user_id, r["id"], enrich_state="error")

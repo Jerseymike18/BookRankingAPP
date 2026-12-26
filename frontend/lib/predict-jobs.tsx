@@ -826,8 +826,15 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
             ...prev,
             scored: prev.scored.map((x) => (x.title === r.title ? { ...g, saveId: x.saveId } : x)),
           }));
-        } catch {
-          // keep the memory result if the grounded refine fails
+        } catch (e) {
+          // Keep the memory result if the grounded refine fails. Say why only when
+          // the reader's AI allowance is spent: that one won't fix itself on a retry.
+          if (e instanceof Error && e.message.includes("AI allowance")) {
+            patch(kind, (prev) => ({
+              ...prev,
+              repredictErrors: { ...prev.repredictErrors, [r.title]: e.message },
+            }));
+          }
         }
         inFlight.delete(r.title);
         patch(kind, (prev) => ({

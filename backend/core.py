@@ -40,6 +40,7 @@ import numpy as np
 import db_loader
 import db_write
 import cache_sync
+import spend_cap
 import goodreads_import
 import shelf_export
 import score_explain
@@ -302,6 +303,7 @@ def _uid(user_id):
 # read-only engine's fit functions are called unchanged and only their OUTPUTS are
 # combined, exactly as the v1 borrow already did.
 SEED_USER_ID = db_backend.DEFAULT_USER_ID
+spend_cap.OWNER_ID = SEED_USER_ID      # the owner's own, higher AI allowance
 # Retained as the CORRECTION-POOL threshold (_correction_pool) and as the figure
 # reported on /api/engine-parameters — no longer a model on/off switch.
 MIN_OWN_FIT = 15
@@ -691,7 +693,8 @@ def _build_author_prior(fav_authors, user_id=None):
     failed analog call already produces, so a throttled reader gets a slightly
     weaker cold-start nudge and never an error. That un-widened prior is
     deliberately NOT cached: caching it would freeze the weaker version in place
-    long after the window reopened."""
+    long after the window reopened. A reader over their daily or monthly AI
+    allowance (spend_cap) is treated the same way."""
     favs = tuple(str(a).strip() for a in (fav_authors or []) if str(a).strip())[:5]
     if not favs:
         return None
@@ -699,9 +702,12 @@ def _build_author_prior(fav_authors, user_id=None):
     if hit is not None:
         return hit
     # `request` is unused when a principal is supplied, and one always is here.
-    widen = _rate_limit(None, "llm", **_RL_LLM, user_id=_uid(user_id),
-                        raise_on_limit=False)
-    built = _expand_author_prior(favs, widen=widen)
+    uid = _uid(user_id)
+    widen = (_rate_limit(None, "llm", **_RL_LLM, user_id=uid, raise_on_limit=False)
+             and spend_cap.allowed(uid))
+    # Named here because a cold-term refit runs off the request.
+    with spend_cap.paid_by(uid):
+        built = _expand_author_prior(favs, widen=widen)
     if widen:
         _author_prior_cache[favs] = built
     return built
@@ -1128,7 +1134,12 @@ def _server_error(exc: Exception, context: str = "") -> HTTPException:
     One condition is surfaced honestly rather than as a generic 500: an Anthropic
     credit-balance 400 is a known, non-secret billing state (not a bug), so it
     becomes a clear 503 — like the missing-key 503 — telling the operator to top
-    up, and is logged as a concise warning instead of a full-traceback error."""
+    up, and is logged as a concise warning instead of a full-traceback error.
+
+    A reader who has used their AI allowance (spend_cap) gets a 429 saying so."""
+    if isinstance(exc, spend_cap.SpendCapReached):
+        return HTTPException(status_code=429, detail=str(exc),
+                             headers={"Retry-After": str(exc.retry_after)})
     if _rl is not None and _rl.is_out_of_credits(exc):
         log.warning("Anthropic credit balance exhausted%s",
                     f" in {context}" if context else "")

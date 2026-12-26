@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import spend_cap
 import os
 import io
 import contextlib
@@ -127,6 +128,7 @@ def rerun_import_enrichment(background_tasks: BackgroundTasks, request: Request,
     pending = sum(1 for r in rows if r.get("enrich_state") == "pending")
     if not pending:
         return {"ok": True, "pending": 0, "started": 0, "deferred": 0}
+    spend_cap.require(user_id)
     background_tasks.add_task(import_enrich.enrich_pending, user_id, batch_id=batch_id)
     started = min(pending, import_enrich.max_per_run())
     return {"ok": True, "pending": pending, "started": started,

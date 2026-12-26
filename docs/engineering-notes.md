@@ -691,6 +691,15 @@ Everything below existed because module globals are per PROCESS.
   multiple) — stated, not hidden. Every other bucket stays in memory with its budget
   **divided by the worker count** (`_local_budget`), because a DB write per list request
   would spend exactly the latency this release recovered.
+- **The spending cap meters the CALL** (`spend_cap.py`, 2026-12-25). The `llm` bucket only
+  limits speed: 40 calls a minute at about $0.12 a review lookup is roughly $288 an hour from
+  one account, and three paid paths never touched it at all (the background work after
+  finishing a book or saving a prediction, and adding a series to the queue). So the cap
+  wraps `Messages.create` once, prices each response from its reported token counts, and
+  charges the reader named on the request's bill. Each worker writes only its own `app_state`
+  row, so no increment can be lost and no new write function was needed. Calls in flight are
+  held at an estimate, because the price is known only afterwards; the ceiling can be passed
+  by a call or two per worker, never by a multiple.
 - **`_repred_lock` is a `db_write.CrossProcessLock`** — a local `threading.Lock` plus a
   Postgres session advisory lock, on a dedicated connection (an advisory lock outlives a
   transaction, so leaving one on a pooled connection would hand the next borrower a lock it

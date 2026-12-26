@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import spend_cap
 import prediction_trace as timing
 import io
 from backend import review_status as jobs
@@ -33,13 +34,14 @@ def review_status(token: str, user_id: str = Depends(auth.get_current_user_id)):
     return jobs.lookup((user_id, token))
 
 
-def _review_job(key, metadata, *args):
+def _review_job(key, metadata, title, author, genre, user_id, *args):
     try:
         # Preserve the series ordinal used by the personalized cold-start term.
         # Only the background worker waits for this, never the save response.
         if metadata is not None:
             metadata.result()
-        result = _run_background_ground(*args)
+        with spend_cap.paid_by(user_id):
+            result = _run_background_ground(title, author, genre, user_id, *args)
     except Exception:
         result = None
     jobs.record(key, result or {"status": "unavailable"})
@@ -757,6 +759,7 @@ def generate_recommendation_meta(req: GenerateMetaRequest, request: Request,
                                  user_id: str = Depends(auth.get_current_user_id)):
     """Generate blurb + keywords for a recommendation that was added without research."""
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
+    spend_cap.require(user_id)
     if core._rp is None:
         raise HTTPException(status_code=500, detail="research_predict not available")
     try:

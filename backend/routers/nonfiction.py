@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import spend_cap
 import io
 import contextlib
 import datetime
@@ -726,6 +727,7 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
             raise HTTPException(status_code=409, detail=str(exc))
         if match:
             return {"candidates": [match], "request": request, "note": "", "sources": []}
+    spend_cap.require(user_id)
     try:
         client = core._rp.get_client()
     except FileNotFoundError:
@@ -856,6 +858,7 @@ def repredict_nf_recommendation(title: str, request: Request,
     returned (nonfiction has no residual table). 404 if the title is not on this
     reader's active nonfiction TBR."""
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
+    spend_cap.require(user_id)
     if core._repred is None or core._nr is None or core._rp is None:
         raise HTTPException(status_code=503,
                             detail="Re-prediction is unavailable on this deployment.")

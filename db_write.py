@@ -5078,12 +5078,14 @@ _ensure_read_month()
 # for local dev, Postgres for the hosted app) and self-heal on first use, like
 # `research_cache` and `series_meta` before them.
 #
-#   app_state        small key/value with an optional expiry. Three prefixes today:
+#   app_state        small key/value with an optional expiry. Prefixes include:
 #                    'epoch:<scope>:<user_id>' (permanent; the invalidation
 #                    counter cache_sync reconciles against) and
 #                    'repredict:<user_id>:<token>' (expiring; one finished report).
 #                    'cover:<title>|<author>' (a cover-image URL; '' = none found,
 #                    expiring) — see book_covers.py.
+#                    'spend:<user_id>:<YYYYMMDD>:<worker>' (expiring; dollars of
+#                    AI calls) — see spend_cap.py.
 #   rate_limit_hits  one row per counted call, for the buckets that gate MONEY.
 #                    See rate_limit_try for why only those.
 _app_state_ensured = False

@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import spend_cap
 import io
 import contextlib
 import json
@@ -273,7 +274,7 @@ def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict
     built for user_id and only that tenant's recommendations are re-predicted."""
     report = None
     try:
-        with core._repred_lock:
+        with core._repred_lock, spend_cap.paid_by(user_id):
             report = core._repred.on_book_added(
                 title, author, genre, scores,
                 get_engine=lambda: core._get_engine(user_id), user_id=user_id,

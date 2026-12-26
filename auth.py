@@ -31,6 +31,7 @@ from fastapi import Header, HTTPException
 # snapshot export runs on a Python that only has the engine deps, not the auth deps.
 
 import db_backend
+import spend_cap
 
 AUTH_ENABLED = os.environ.get("AUTH_ENABLED", "0").strip() == "1"
 _JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "").strip()
@@ -82,6 +83,9 @@ def get_current_user_id(authorization: str = Header(default=None)) -> str:
     sub = claims.get("sub")
     if not sub:
         raise HTTPException(status_code=401, detail="Token has no subject (sub).")
+    # Whatever this request spends on AI is this reader's (spend_cap).
+    app_md = claims.get("app_metadata")
+    spend_cap.bill_to(sub, guest=isinstance(app_md, dict) and bool(app_md.get("guest_of")))
     return sub
 
 

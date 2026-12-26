@@ -70,6 +70,7 @@ import research_predict as rp
 import reresearch_and_measure as rm
 import hybrid_researcher as hybrid
 import score_anchors as sa
+import spend_cap
 
 LIVE = rp.LIVE  # canonical 14 components, reference order
 
@@ -268,6 +269,8 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
             mem = {c: float(sc[c]) for c in LIVE if c in sc}
             if len(mem) != len(LIVE):
                 return None, None, "research-incomplete"
+        except spend_cap.SpendCapReached:
+            raise
         except Exception as exc:
             return None, None, f"research-failed: {exc}"
     else:
@@ -282,6 +285,8 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
         if web_ok:
             try:
                 return hybrid.apply_grounded_overrides(title, author, genre, mem, web=web), conf, "hybrid"
+            except spend_cap.SpendCapReached:
+                raise    # never settle for (and store) memory scores over reviewed ones
             except Exception:
                 pass
     return dict(mem), conf, "memory"
@@ -775,6 +780,8 @@ def repredict_one(title, *, get_engine, cache=None, web="auto", corr_models="aut
                   f"WA {report['old_wa']}→{report['new_wa']} ({d}) "
                   f"rank {report['old_rank']}→{report['new_rank']}{note}")
         return report
+    except spend_cap.SpendCapReached:
+        raise            # the reader is waiting on this one: the route tells them
     except Exception as exc:
         if verbose:
             print(f"  (repredict-one skipped for '{title}': {exc})")
@@ -932,6 +939,8 @@ def repredict_nonfiction_one(title, *, get_data, cache=None, anchors=None,
                   f"WA {report['old_wa']}→{report['new_wa']} ({d}) "
                   f"rank {report['old_rank']}→{report['new_rank']}{note}")
         return report
+    except spend_cap.SpendCapReached:
+        raise
     except Exception as exc:
         if verbose:
             print(f"  (repredict-nf skipped for '{title}': {exc})")

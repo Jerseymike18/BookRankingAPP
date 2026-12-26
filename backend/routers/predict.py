@@ -6,6 +6,7 @@ Split out of backend/main.py. Shared state and helpers are read as
 """
 
 from backend import core  # first: runs the shared setup (sys.path, os.chdir)
+import spend_cap
 import os
 import logging
 import db_backend
@@ -83,6 +84,7 @@ def lookup_book(req: LookupRequest, request: Request,
     # Only the LLM path is metered — cached lookups above are free.
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
 
+    spend_cap.require(user_id)
     if core._rp is None:
         raise HTTPException(status_code=500, detail="research_predict not available")
 
@@ -376,6 +378,8 @@ def predict_research(req: ResearchRequest, request: Request,
             scores = core._hybrid.apply_grounded_overrides(
                 req.title, req.author, eff_genre, scores)
             applied_grounded = True
+        except spend_cap.SpendCapReached:
+            raise    # say so; the client keeps the quick estimate it already has
         except Exception:
             applied_grounded = False  # keep pure-memory scores if web fails
 
@@ -525,10 +529,12 @@ def demo_predict(req: DemoPredictRequest, request: Request):
     allowed_genres = sorted(r[0] for r in con.execute("SELECT genre FROM genre_weights"))
     con.close()
     try:
-        scores, conf, blurb, keywords, det_genre, words, from_cache = core._rp.research_book(
-            req.title, req.author, req.genre, client, cache,
-            allowed_genres=allowed_genres, force=False,
-        )
+        # Nobody is signed in, so the demo's own daily call cap (above) bounds this.
+        with spend_cap.paid_by(spend_cap.DEMO):
+            scores, conf, blurb, keywords, det_genre, words, from_cache = core._rp.research_book(
+                req.title, req.author, req.genre, client, cache,
+                allowed_genres=allowed_genres, force=False,
+            )
         core._rp.save_cache(cache)   # persist for the next visitor (global cache; read-only re: tenants)
     except Exception as e:
         raise core._server_error(e, "Research failed")
@@ -595,6 +601,7 @@ def discover_candidates(req: DiscoverRequest, request: Request,
             return {"candidates": [work], "request": req.request.strip(),
                     "note": "", "sources": []}
 
+    spend_cap.require(user_id)
     try:
         client = core._rp.get_client()
     except FileNotFoundError:
@@ -701,6 +708,7 @@ def discover_genres(req: GenreRecommendRequest, request: Request,
     core._rate_limit(request, "llm", **core._RL_LLM, user_id=user_id)
     if core._rp is None:
         raise HTTPException(status_code=500, detail="research_predict not available")
+    spend_cap.require(user_id)
     try:
         client = core._rp.get_client()
     except FileNotFoundError:
