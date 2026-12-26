@@ -366,6 +366,12 @@ over the engine) [→ *Genre recommendation*]:
   - Never flatten parts scored in Detailed unless the reader changes that category's scale.
   - Don't name or count a quick-rated book's parts as if judged apart (`isQuickRated`).
   - Guard: `test_quick_rating.py`, `frontend/tests/quick-rating.test.ts`.
+- **Barcode scanning** (`components/BarcodeScanner.tsx`, owner 2026-12-25) [→ *Barcode
+  scanning*]: Add a Book and Predict turn a book's barcode into a title and author. It only
+  fills the box: never start a paid look-up or prediction from a scan. Frames are read in the
+  page (`lib/ean13.ts`, no package) and never uploaded; only the ISBN goes out, to the
+  catalogues the covers use. `camera=(self)` is not set on the showcase. Guards:
+  `frontend/tests/ean13.test.ts`, `isbn.test.ts`.
 - **Setup** (`/welcome`, owner 2026-12-25) [→ *Setup saves as it goes*] is three screens:
   genres (authors and length optional), rate a few known books, a first prediction. Each book
   is saved when rated, with no date. Only `finish` sets `onboarded`; it shares `commitPrefs`

@@ -1206,6 +1206,28 @@ predictions, **public profiles only**.
 - Private invites between two unlisted readers were offered and not chosen: they need a new
   table for who is paired.
 
+### Barcode scanning
+
+"Would I like this?" in a bookshop, and less typing in Add a Book (2026-12-25).
+
+- **Our own reader.** Safari on iPhone has no `BarcodeDetector`, so relying on it would mean
+  two code paths and nothing on iPhones. `lib/ean13.ts` reads EAN-13 only. Measured against
+  Apple's Vision framework on rendered barcodes it was not tuned on (separate encoder; blur,
+  noise, shadow, low contrast, tilt): easy and typical 180/180 each for both, hard 88/180 vs
+  90/180, and neither could read the worst set. No barcode was ever read as a wrong number.
+  Up to about 30 ms a picture on a Mac.
+- **Blur is the limit, not size**, so a row that fails is tried again sharpened. Sharpening
+  can invent bars: such a read needs cleaner digits and a second row to agree. The scanner
+  then wants the same number in two frames running, starting 978 or 979. (Random full-height
+  stripes gave one false read in 360 pictures; it did not start 978.)
+- **Which name.** Open Library files a translation's *work* under its original title
+  ("Преступление и наказание"), while the *edition* carries the English one, sometimes with
+  the author still in the original script. `pickBook` prefers the edition, then the work,
+  then Apple Books, taking the first in Latin script for title and author separately.
+- **Old US paperbacks** carry a shop barcode (UPC) on the back and the ISBN one inside the
+  cover; the sheet says so instead of failing silently.
+- **No paid call.** A scan fills the box. Look up and Predict stay a tap of their own.
+
 ### StoryGraph import (`library_csv.py`)
 
 StoryGraph publishes no column reference for its export, so the 23 header names and the

@@ -12,6 +12,7 @@ import QuickScores from "@/components/QuickScores";
 import GenreSheet from "@/components/GenreSheet";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
+import ScanBarcodeButton from "@/components/BarcodeScanner";
 import type { LookupResult, BookKind, RepredictReport } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
 import { tierButtonStyle } from "@/lib/tier-tint";
@@ -511,6 +512,18 @@ export default function AddBookClient({
     setLookupResult(null);
   }
 
+  /** A scanned barcode names the book; anything filled in for another one goes. */
+  function applyScan(book: { title: string; author: string }) {
+    setTitle(book.title);
+    setAuthor(book.author);
+    setSeries("");
+    setSeriesNumber(null);
+    setWords(0);
+    setPrefilled(false);
+    setLookupResult(null);
+    setLookupError(null);
+  }
+
   function clearLookup() {
     setLookupResult(null);
     setLookupError(null);
@@ -754,6 +767,7 @@ export default function AddBookClient({
                 {lookupLoading ? "Looking up…" : "Look up"}
               </button>
             </div>
+            <ScanBarcodeButton onFound={applyScan} className="mt-2" />
             {lookupLoading && (
               <ProgressBar
                 className="mt-2"

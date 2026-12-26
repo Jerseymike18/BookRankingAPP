@@ -24,11 +24,15 @@ const connectSrc =
   "connect-src 'self' https://*.supabase.co https://*.up.railway.app https://openlibrary.org https://itunes.apple.com" +
   (isDev ? " http://localhost:* http://127.0.0.1:*" : "");
 
+// The camera is for our own pages only, to scan a book's barcode (BarcodeScanner). The
+// read-only showcase has nothing to scan into, so it stays off there.
+const camera = process.env.NEXT_PUBLIC_STATIC_DATA === "1" ? "camera=()" : "camera=(self)";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: `${camera}, microphone=(), geolocation=()` },
   {
     key: "Content-Security-Policy",
     value: [

@@ -12,7 +12,7 @@ export type GlyphName =
   | "close" | "plus" | "minus" | "arrow-up" | "arrow-down"
   | "chevron-down" | "chevron-up" | "chevron-right" | "search"
   | "list" | "tiers" | "bookmark" | "bars" | "check"
-  | "sun" | "moon" | "auto";
+  | "sun" | "moon" | "auto" | "barcode";
 
 const PATHS: Record<GlyphName, string> = {
   close: "M6 6l12 12M18 6L6 18",
@@ -31,6 +31,7 @@ const PATHS: Record<GlyphName, string> = {
   bookmark: "M7 4h10v16l-5-4-5 4z",
   bars: "M6 20v-6M12 20V5M18 20v-10",
   check: "M5 12.5l4.5 4.5L19 7.5",
+  barcode: "M4 6v12M8 6v12M11.5 6v12M16 6v12M20 6v12",
   // Theme choice (components/ThemeToggle.tsx).
   sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4",
   moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",

@@ -24,6 +24,7 @@ import IntervalBar from "@/components/IntervalBar";
 import { componentLabel } from "@/lib/format";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import BookCover from "@/components/BookCover";
+import ScanBarcodeButton from "@/components/BarcodeScanner";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { useFlip } from "@/lib/use-flip";
 
@@ -337,6 +338,13 @@ function PredictFlow({
             }
           }}
           placeholder={examples[0]}
+        />
+        <ScanBarcodeButton
+          className="mt-2"
+          onFound={(book) => {
+            jobs.setRequest(kind, book.author ? `${book.title} by ${book.author}` : book.title);
+            requestBoxRef?.current?.focus();
+          }}
         />
         <div className="predict-actions flex flex-wrap items-center gap-3 mt-3">
           <SageButton
