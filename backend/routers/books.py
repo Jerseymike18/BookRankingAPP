@@ -268,35 +268,80 @@ def preview_book_wa(req: core.PreviewWARequest, user_id: str = Depends(auth.get_
     return out
 
 
+def _current_rating(title: str, user_id: str) -> Optional[dict]:
+    """{author, genre, scores} of a rated book as stored right now, read before its
+    rating changes. None when it can't be read; the write then reports any real problem."""
+    try:
+        con = db_backend.connect(db_write.DB, readonly=True)
+        try:
+            row = con.execute(
+                "SELECT author, genre, "
+                + ", ".join(f'"{c}"' for c in db_write.FICTION_COMPONENTS)
+                + " FROM books WHERE user_id=? AND title=?", (user_id, title)).fetchone()
+        finally:
+            con.close()
+    except Exception:
+        return None
+    if row is None:
+        return None
+    return {"author": row[0], "genre": row[1],
+            "scores": dict(zip(db_write.FICTION_COMPONENTS, row[2:]))}
+
+
+def _repredict_after_rating(background_tasks: BackgroundTasks, title: str,
+                            before: Optional[dict], scores: dict, user_id: str,
+                            user_md: Optional[dict]) -> Optional[dict]:
+    """A read book's rating changed: re-predict the To-Read books that lean on it, in the
+    background, as an add does. Returns the poll handle, or None when nothing changed.
+    Call after the write and _invalidate_engine."""
+    if before is None or core._repred is None or core._rp is None:
+        return None
+    if all((v or 0) == (before["scores"].get(c) or 0) for c, v in scores.items()):
+        return None
+    token = uuid.uuid4().hex
+    background_tasks.add_task(_run_repredict, token, title, before["author"], before["genre"],
+                              scores, user_id, user_md, before["scores"])
+    return {"status": "running", "token": token, "trigger": title}
+
+
 def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict,
-                   user_id: str, user_md: Optional[dict] = None) -> None:
+                   user_id: str, user_md: Optional[dict] = None,
+                   prior_scores: Optional[dict] = None) -> None:
     """Background worker: run the scoped baseline re-prediction and stash the
     report under `token` for the client to poll. Serialized against other adds so
     the SQLite writer never contends. Always records a terminal report (even on
     failure) so the poller never hangs. Scoped to the adding tenant: the engine is
-    built for user_id and only that tenant's recommendations are re-predicted."""
+    built for user_id and only that tenant's recommendations are re-predicted.
+    `prior_scores` = the book was already in the library and its rating changed from
+    these: the same pass, but it never pays to research the book."""
     report = None
     try:
         with core._repred_lock, spend_cap.paid_by(user_id):
             books_e = core._get_engine(user_id)[0]
             # Up to and INCLUDING the add that makes the library big enough: that is
             # when every saved prediction moves onto the reader's own calibration.
-            small = user_id != core.SEED_USER_ID and len(books_e) <= core.MIN_OWN_FIT
+            small = (user_id != core.SEED_USER_ID
+                     and len(books_e) - (prior_scores is None) < core.MIN_OWN_FIT)
+
+            # A deploy resets the research files. Put back what this pass reads (no paid
+            # call), or books researched since would be skipped or scored without reviews.
+            con = db_backend.connect(db_write.DB, readonly=True)
+            saved = [tuple(r) for r in con.execute(
+                "SELECT title, author FROM recommendations WHERE user_id=? AND COALESCE(done,0)=0",
+                (user_id,))]
+            con.close()
+            core._warm_research(saved + list(zip(books_e["Book"], books_e["Author"])))
+            core._warm_reviews(saved)
 
             def small_library():
-                con = db_backend.connect(db_write.DB, readonly=True)
-                saved = [tuple(r) for r in con.execute(
-                    "SELECT title, author FROM recommendations WHERE user_id=? AND COALESCE(done,0)=0",
-                    (user_id,))]
-                con.close()
-                core._warm_research(saved)
                 return core._correction_pool(user_id, books_e), core._user_cold_term(user_id, user_md)
 
             report = core._repred.on_book_added(
                 title, author, genre, scores,
                 get_engine=lambda: core._get_engine(user_id), user_id=user_id,
                 cold_term=None if small else core._user_cold_term(user_id, user_md),
-                small_library=small_library if small else None)
+                small_library=small_library if small else None,
+                prior_scores=prior_scores, research_trigger=prior_scores is None)
     except Exception as exc:
         report = None
         print(f"  (background repredict failed for '{title}': {exc})")
@@ -407,9 +452,12 @@ class EditRatingRequest(BaseModel):
 
 
 @router.post("/api/books/{title}/scores")
-def edit_rating(title: str, req: EditRatingRequest,
-                user_id: str = Depends(auth.get_current_user_id)):
-    """Update component scores for an existing book via db_write.change_rating."""
+def edit_rating(title: str, req: EditRatingRequest, background_tasks: BackgroundTasks,
+                user_id: str = Depends(auth.get_current_user_id),
+                user_md: dict = Depends(auth.get_current_user_metadata)):
+    """Update component scores for an existing book via db_write.change_rating, then
+    re-predict the To-Read books that lean on it (background; poll like an add)."""
+    before = _current_rating(title, user_id)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -423,7 +471,9 @@ def edit_rating(title: str, req: EditRatingRequest,
         msg = out.replace("✗", "").strip()
         raise HTTPException(status_code=422, detail=msg or "Could not update rating.")
     core._invalidate_engine(user_id)
-    return {"ok": True, "message": out.replace("✓", "").strip()}
+    return {"ok": True, "message": out.replace("✓", "").strip(),
+            "repredict": _repredict_after_rating(background_tasks, title, before, req.scores,
+                                                 user_id, user_md)}
 
 
 @router.post("/api/books/{title}/metadata")
@@ -619,13 +669,20 @@ class RereadRequest(BaseModel):
 
 
 @router.post("/api/books/{title}/reread")
-def reread_book(title: str, req: RereadRequest, user_id: str = Depends(auth.get_current_user_id)):
+def reread_book(title: str, req: RereadRequest, background_tasks: BackgroundTasks,
+                user_id: str = Depends(auth.get_current_user_id),
+                user_md: dict = Depends(auth.get_current_user_metadata)):
     """Log a reread: the current scores, year and month become an earlier read
-    (book_reads) and the new ones become the book's own (db_write.log_reread)."""
+    (book_reads) and the new ones become the book's own (db_write.log_reread). The new
+    rating re-predicts To-Read books, like any other change of rating."""
+    before = _current_rating(title, user_id)
     _run_write(db_write.log_reread, "fiction", title, req.scores, req.year_read,
                req.read_month, user_id=user_id)
     core._invalidate_engine(user_id)
-    return {"ok": True}
+    # A reread replaces every score; one it leaves out is cleared.
+    scores = {c: req.scores.get(c) for c in db_write.FICTION_COMPONENTS}
+    return {"ok": True, "repredict": _repredict_after_rating(background_tasks, title, before,
+                                                             scores, user_id, user_md)}
 
 
 @router.get("/api/books/{title}/reads")

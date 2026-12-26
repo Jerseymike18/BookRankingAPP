@@ -298,6 +298,24 @@ capped). It writes through `db_write.update_recommendation_scores` + `log_delta`
 `baseline_repredict:*`) and supports a dry-run. It calls the read-only engine; it never
 reimplements or mutates prediction math.
 
+**A changed rating runs the same pass** (owner, 2026-12-26). `POST /api/books/{title}/scores`
+and `/reread` read the old scores before writing, then start `_run_repredict` with them as
+`prior_scores`. Three differences from an add:
+- **The genre gate compares old rating with new**, not the library with and without the book.
+- **A move under `RATING_MIN_MOVE` (0.005 WA) is not written.** It would show the same score,
+  and readers re-rate often (42 of 138 books in eight days), so every nudge would add audit rows.
+- **No paid call.** A rated book with no research moves nobody and is not researched.
+
+Measured on the owner's library, moving a book's whole rating by 0.5 to 2 points: the author's
+other books move by up to 0.27, same-genre books by at most 0.04, everything else by at most
+0.03. So the add's scope (author, plus genre past the 0.05 gate) already covers what matters.
+
+**Research is restored before the pass.** Railway starts from the committed research files, so
+after a deploy anything researched since that commit is missing from them. The pass would skip
+those books or, worse, find the memory scores but not the reviews and overwrite a reviewed
+prediction with a weaker one. `_warm_research` and `_warm_reviews` put both back from the
+database first (two queries, no paid call). This applies to adds as well.
+
 **Granular (one-book, on-demand) re-prediction.** `repredict_on_add.repredict_one` is the
 deliberate opposite of the cohort pass: the reader points at ONE unread recommendation and
 re-predicts just that book against the library as it stands now — no cohort, no gate, nothing

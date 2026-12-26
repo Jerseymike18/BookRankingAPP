@@ -11,6 +11,7 @@ import { genreChipLabel, genreRankIndex } from "@/lib/rank-breakdowns";
 import { useFmtScore, useSetting } from "@/lib/use-appearance";
 import { setSetting } from "@/lib/appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
+import { useRatingRepredict } from "@/lib/use-rating-repredict";
 import ScoreScale from "@/components/ScoreScale";
 import GenreSheet from "@/components/GenreSheet";
 import EmptyState from "@/components/EmptyState";
@@ -479,6 +480,8 @@ function BookExpandedPanel({
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  // A changed rating re-predicts To-Read books in the background (fiction).
+  const { note: repredictNote, follow: followRepredict } = useRatingRepredict();
   // While editing scores: the server's preview of the book with these edits
   // (WA, rank, tier — its saved row left out of the comparison), which also
   // colours the "Saved" notice. Blank boxes mean "leave unchanged", so the
@@ -573,7 +576,8 @@ function BookExpandedPanel({
     setSaving(true);
     setActionError(null);
     try {
-      await editRating(book.title, payload, kind);
+      const saved = await editRating(book.title, payload, kind);
+      void followRepredict(saved.repredict);
       setJustSaved(JSON.stringify(scores));
       setSavedStanding(preview);
       setSaveSuccess(true);
@@ -613,7 +617,8 @@ function BookExpandedPanel({
     setSaving(true);
     setActionError(null);
     try {
-      await logReread(kind, book.title, buildChangedScores(rereadScores), year, month);
+      const handle = await logReread(kind, book.title, buildChangedScores(rereadScores), year, month);
+      void followRepredict(handle);
       setSavedStanding(null);
       setSaveSuccess(true);
       setMode("view");
@@ -698,6 +703,7 @@ function BookExpandedPanel({
           {savedStanding
             ? `Saved — ${standingText(savedStanding)}${savedStanding.tier ? ` · ${savedStanding.tier} tier` : ""}. Rankings are refreshing…`
             : "Saved. Rankings are refreshing…"}
+          {repredictNote && <span className="block mt-0.5">{repredictNote}</span>}
         </div>
       )}
 

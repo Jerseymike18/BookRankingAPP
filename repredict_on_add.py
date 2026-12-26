@@ -100,6 +100,12 @@ MAX_GENRE_PEERS_PER_ADD = 25
 LEVEL_PEERS_PER_ADD = 80
 LEVEL_MIN_MOVE = 0.05
 
+# A changed rating (on_book_added with prior_scores) moves the same cohort by much less
+# than a new book, and readers re-rate often. A saved prediction that lands within half a
+# hundredth of where it was shows the same score, so it is left alone: no write and no
+# audit row.
+RATING_MIN_MOVE = 0.005
+
 
 # ---------------------------------------------------------------------------
 # Recent-report store. on-add re-prediction runs in the background (the add-book
@@ -195,8 +201,19 @@ def _genre_baseline_wa(df, probe_llm, genre, gw, gcw):
     return rp._wa_from_components(corrected, genre, gw, gcw)
 
 
-def _genre_baseline_shift(books, cache, gw, gcw, genre, trigger_title, pairs=None):
-    """How much the genre-tier baseline moved when the trigger entered the pool.
+def _with_scores(books, title, scores):
+    """A copy of the library with one book's component scores put back to `scores`."""
+    out = books.copy()
+    for c, v in scores.items():
+        if v is not None and c in out.columns:
+            out[c] = out[c].astype(float).mask(out["Book"] == title, float(v))
+    return out
+
+
+def _genre_baseline_shift(books, cache, gw, gcw, genre, trigger_title, pairs=None,
+                          prior_scores=None):
+    """How much the genre-tier baseline moved when the trigger entered the pool, or, with
+    `prior_scores`, when its rating changed from those scores to today's.
 
     Measured faithfully: the genre-layer corrected WA of a FIXED probe vector
     (the genre pool's mean LLM vector, global-mean fallback), computed with the
@@ -215,7 +232,9 @@ def _genre_baseline_shift(books, cache, gw, gcw, genre, trigger_title, pairs=Non
         if any(np.isnan(v) for v in probe_llm.values()):
             return 0.0, None, None
         wa_post = _genre_baseline_wa(df_post, probe_llm, genre, gw, gcw)
-        df_pre = rm.build_pairs(books[books["Book"] != trigger_title], cache)
+        before = (books[books["Book"] != trigger_title] if prior_scores is None
+                  else _with_scores(books, trigger_title, prior_scores))
+        df_pre = rm.build_pairs(before, cache)
         wa_pre = _genre_baseline_wa(df_pre, probe_llm, genre, gw, gcw)
         return abs(wa_post - wa_pre), wa_pre, wa_post
     except Exception:
@@ -306,7 +325,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                   *, get_engine, cache=None, web="auto", corr_models="auto",
                   research_trigger=True, web_cache_only=True, dry_run=False,
                   verbose=True, user_id=None, full=False, cold_term=None,
-                  small_library=None):
+                  small_library=None, prior_scores=None):
     """Re-predict the unread cohort whose baseline the finished book just moved.
 
     Call AFTER the finished book is committed and the engine invalidated, so the
@@ -335,6 +354,10 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
     small_library : callable -> (correction pool, cold term), for a reader predicted from
                   a borrowed library. Called after the finished book is researched, so
                   both include it. Ranks and counts stay on get_engine()'s own books.
+    prior_scores : the scores a book already in the library had before its rating was
+                  changed. Same cohort, but the genre gate measures old rating against
+                  new, and a prediction that moves less than RATING_MIN_MOVE is left as
+                  it is. None = the book was just added.
 
     Returns a JSON-serializable report dict (or None if the feature is inert).
     Never raises — callers keep add-book non-fatal.
@@ -372,7 +395,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
         # The author n the cohort's correction now sees, and what it saw before
         # this book entered (the only pool change is the trigger itself).
         n_author_after = n_after_incl
-        n_author_before = n_after_incl - (1 if trigger_cached else 0)
+        n_author_before = n_after_incl - (1 if trigger_cached and prior_scores is None else 0)
         author_is_new = trigger_cached and n_author_before == 0 and n_author_after >= 1
 
         if small_library is not None:
@@ -398,7 +421,8 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
         # --- 2) Genre gate ---------------------------------------------------
         gate = _genre_gate_threshold(resid_sd)
         shift, wa_pre, wa_post = _genre_baseline_shift(
-            books, cache, gw, gcw, trigger_genre, trigger_title, pairs=pairs)
+            books, cache, gw, gcw, trigger_genre, trigger_title, pairs=pairs,
+            prior_scores=prior_scores)
         gate_fires = shift > gate
 
         # --- 3) Affected set (author ∪ gated genre; --full = every rec) ------
@@ -515,7 +539,8 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 "drivers": [{"component": c, "delta": round(d, 2)} for c, d in drivers],
             }
 
-        rows = [x for x in map(refresh, affected) if x]
+        min_move = 0.0 if prior_scores is None else RATING_MIN_MOVE
+        rows = [x for x in (refresh(r, min_move) for r in affected) if x]
 
         # --- 5) A small library's own level moved: refresh the other predictions -----
         level = None
@@ -544,6 +569,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 "author_is_new": author_is_new,
                 "n_author_before": n_author_before, "n_author_after": n_author_after,
                 "trigger_cached": trigger_cached, "researched_now": researched_now,
+                "event": "added" if prior_scores is None else "rerated",
             },
             "genre_gate": {
                 "shift": round(shift, 4), "gate": round(gate, 4), "fired": gate_fires,

@@ -226,7 +226,7 @@ export async function editRating(
   title: string,
   scores: Record<string, number>,
   kind: BookKind = "fiction"
-): Promise<{ ok: boolean; message: string }> {
+): Promise<{ ok: boolean; message: string; repredict?: RepredictHandle | null }> {
   assertWritable();
   const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}/scores`, {
     method: "POST",
@@ -325,7 +325,7 @@ export async function logReread(
   scores: Record<string, number | null>,
   yearRead: number,
   readMonth: number | null,
-): Promise<void> {
+): Promise<RepredictHandle | null> {
   assertWritable();
   const res = await apiFetch(`${base(kind)}/books/${encodeURIComponent(title)}/reread`, {
     method: "POST",
@@ -336,6 +336,7 @@ export async function logReread(
     const data = await res.json().catch(() => ({}));
     throw new Error(typeof data.detail === "string" ? data.detail : `API error ${res.status}`);
   }
+  return (await res.json()).repredict ?? null;
 }
 
 /** A book's earlier reads, oldest first. The static showcase has none. */

@@ -193,6 +193,13 @@ raw research vector, applied before smoothing and correction.
 **Re-prediction** [→ *Auto re-prediction*]. `repredict_on_add.py` is the only automatic
 re-prediction path: same author always, same-genre peers past the noise gate, per-add cap
 with deferrals reported. It writes via `update_recommendation_scores` + `log_delta`.
+- **Changing a read book's rating runs the same pass** (owner, 2026-12-26): the scores and
+  reread routes pass the old scores as `prior_scores`. The genre gate then compares the old
+  rating with the new, a move under `RATING_MIN_MOVE` is not written, and it never makes a
+  paid call. Fiction only: nonfiction predictions don't depend on the library.
+- `_run_repredict` restores research and reviews a deploy dropped (`_warm_research`,
+  `_warm_reviews`) before any pass. Without that a reviewed book is re-scored from memory.
+  Guard for both: `test_repredict_on_rating.py`.
 - `repredict_one` and `ground_saved_rec` share `_predict_rec`. Keep one prediction core.
 - Audit rows are tagged `baseline_repredict:…`. That prefix is what
   `delta_log_view._REPREDICT_PREFIX` filters, so never retag without updating it.

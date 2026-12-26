@@ -1086,6 +1086,23 @@ def _warm_research(works) -> None:
         log.exception("durable research not restored to the file cache")
 
 
+def _warm_reviews(works) -> None:
+    """The same for the review-based scores, which the shared web researcher holds in
+    memory. A background re-prediction only uses the ones already there; without this, a
+    book reviewed since the last deploy would be re-scored from memory alone."""
+    try:
+        import hybrid_researcher
+        web = hybrid_researcher._shared_web()
+        missing = {_rp.rl.normalize_title(t): (t, a) for t, a in works
+                   if t and _rp.rl.cache_lookup(web.cache, t) is None}
+        for key, entry in db_write.get_research_cache_many(web.cache_path, list(missing)).items():
+            title, author = missing.get(key, (None, None))
+            if title and isinstance(entry, dict) and not _rp.author_mismatch(entry, author):
+                web.cache[title] = entry
+    except Exception:
+        log.exception("durable reviews not restored to memory")
+
+
 def _own_level(user_id):
     """How far a small-library reader scores above or below the borrowed calibration
     (research_predict.own_level), or None: no rated book with research yet, or a library

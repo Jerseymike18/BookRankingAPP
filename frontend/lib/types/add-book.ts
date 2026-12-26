@@ -27,7 +27,7 @@ export interface RepredictHandle {
 
 export interface RepredictMover {
   title: string;
-  reason: "author" | "genre";
+  reason: "author" | "genre" | "level" | "full";
   source: string;
   old_wa: number | null;
   new_wa: number;
@@ -83,6 +83,8 @@ export interface RepredictReport {
   suppressed_genre_peers: string[];
   capped_genre_peers: string[];
   cohort_mean_d_wa: number | null;
+  /** A small library's other saved predictions, refreshed as the reader's own level moves. */
+  level?: { checked: number; updated: number; deferred: number; mean_d_wa: number | null } | null;
   note?: string;
 }
 

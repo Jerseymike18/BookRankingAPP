@@ -4,6 +4,7 @@ import { rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { CoverScore } from "@/components/BookCover";
 import { useState, useEffect, useRef } from "react";
 import { fetchBookScores, editRating } from "@/lib/api";
+import { useRatingRepredict } from "@/lib/use-rating-repredict";
 import type { BooksResponse, CategoryComponents } from "@/lib/types";
 import { seriesLabel, componentLabel } from "@/lib/format";
 import { Skeleton } from "@/components/Skeleton";
@@ -123,6 +124,7 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const { note: repredictNote, follow: followRepredict } = useRatingRepredict();
 
   /** Pick a different book. Everything the previous selection put on screen is
    *  cleared HERE, in the handler, rather than in the effect below — clearing it
@@ -188,6 +190,7 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
     try {
       const result = await editRating(selectedTitle, payload);
       setSaveSuccess(result.message || `Saved changes to "${selectedTitle}".`);
+      void followRepredict(result.repredict);
     } catch (e: unknown) {
       setSaveError(e instanceof Error ? e.message : "Could not save changes.");
     } finally {
@@ -302,6 +305,7 @@ export default function EditRatingsClient({ data }: { data: BooksResponse }) {
         <div className="rounded-lg px-4 py-3 text-sm mb-4"
           style={{ background: "var(--color-sage-light)", color: "var(--color-sage)", border: "1px solid var(--color-sage)" }}>
           {saveSuccess}
+          {repredictNote && <span className="block mt-0.5">{repredictNote}</span>}
         </div>
       )}
 
