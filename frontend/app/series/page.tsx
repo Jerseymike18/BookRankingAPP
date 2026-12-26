@@ -27,7 +27,7 @@ export default async function SeriesPage({
     fetchBooks("fiction", token).catch(() => ({ books: [] as Book[] })),
     fetchBooks("nonfiction", token).catch(() => ({ books: [] as Book[] })),
     // The unread volumes on the shelf: books of the series on your To-Read list.
-    fetchReadQueue(token, false).then((r) => r.recommendations).catch(() => []),
+    fetchReadQueue(token).then((r) => r.recommendations).catch(() => []),
     fetchNonfictionReadQueue(token).then((r) => r.recommendations).catch(() => []),
   ]);
   return (

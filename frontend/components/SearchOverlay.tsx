@@ -40,7 +40,7 @@ function loadLibrary(): Promise<Hit[]> {
       }))).catch(() => [] as Hit[]);
     const toRead = (kind: BookKind) =>
       (kind === "fiction"
-        ? fetchReadQueue(undefined, false).then((r) => r.recommendations)
+        ? fetchReadQueue().then((r) => r.recommendations)
         : fetchNonfictionReadQueue().then((r) => r.recommendations)
       ).then((recs) => recs.map((r): Hit => ({
         type: "toread", kind, title: r.title, author: r.author, series: r.series || null,

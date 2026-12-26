@@ -11,10 +11,9 @@ export interface Recommendation {
   words: number | null;
   /** Page count — Open Library's median across editions, or the reader's own. Display only. */
   pages?: number | null;
-  /** Omitted when the list was fetched with `blurbs=0` (the read-queue page, which
-   *  lazy-loads one blurb per expanded card). `undefined` = not loaded yet;
-   *  `""` = loaded and there isn't one. The static snapshot and the public-profile
-   *  delegation both still carry it inline, so it is a string there. */
+  /** Omitted from the app's own lists, like `why` (an opened book loads both; see
+   *  RecommendationDetail). `undefined` = not loaded; `""` = loaded and there isn't one.
+   *  The public-profile list still carries both inline. */
   blurb?: string;
   keywords: string;
   components: Record<string, number | null>;
@@ -39,6 +38,9 @@ export interface Recommendation {
    *  split into one pull per category (score_explain.py). Display only. */
   why?: import("../why-score").WhyBlock;
 }
+
+/** What an opened To-Read book loads for itself. */
+export type RecommendationDetail = Pick<Recommendation, "why"> & { blurb: string };
 
 export interface ReadQueueResponse {
   recommendations: Recommendation[];

@@ -588,15 +588,24 @@ that undoing one silently re-slows the whole site.
   `test_cold_term_cache.py` (11 checks). Do NOT reintroduce a
   `_cold_term_cache.pop(...)` into `_invalidate_engine` — the epoch bump already marks
   the term stale.
-- **`/api/read-queue?blurbs=0` drops the blurb paragraphs** (221 KB of 262 KB of prose on
-  this TBR; 205 KB → 119 KB gzipped on the wire, paid twice — Railway→Vercel and
-  Vercel→browser). Only the read-queue *page* passes it; the default keeps blurbs inline,
-  so the static export and the public-profile delegation are unchanged. The card
-  lazy-loads one blurb on expand via `GET /api/recommendations/{title}/blurb`, keyed on
-  `blurb === undefined` — **not** on a mode flag, because the public-profile view renders
-  the same component against another reader's rows and must never fetch the viewer's own.
-  `keywords` is NOT droppable: the page's keyword filter searches it client-side across
-  the whole list.
+- **`/api/read-queue?lean=1` sends only what a list shows** (2026-12-25; it replaces
+  `blurbs=0`, kept for pages opened before it). Blurbs had been dropped, but the `why`
+  block added later was bigger. On the owner's 599 books the response went from 999 KB
+  (204 KB gzipped, 184 ms to build) to 511 KB (106 KB, 86 ms).
+  The payload is paid twice (Railway→Vercel and Vercel→browser), and Search, Up Next,
+  Series and the home screen's prediction sheet load the same list. `lean` drops `blurb`
+  and `why` and sends components to 4 decimals, like every other score there (14 digits of
+  noise do not compress).
+  An opened book loads both from `GET /api/recommendations/{title}/detail`, which runs the
+  same `_read_queue` narrowed to one title, so a detail can't disagree with its row. The
+  load is keyed on `blurb === undefined`, **not** on a mode flag, because the public-profile
+  view renders the same component against another reader's rows and must never fetch the
+  viewer's own. It reloads when the row's score changes and never shows an explanation
+  against a different score. `keywords` is NOT droppable: the page's keyword filter searches
+  it client-side across the whole list.
+  The read-only build has no server, so `lib/lean-recommendation.ts` trims the same fields
+  from the snapshot before the page is sent, and the first opened book reads the full
+  snapshot file.
 - **`proxy.ts` verifies the JWT locally (`getClaims`), not over the network
   (`getUser`).** The proxy runs before the render on every navigation, so a round trip
   there is added to every tab switch; this project signs with ES256, the asymmetric case

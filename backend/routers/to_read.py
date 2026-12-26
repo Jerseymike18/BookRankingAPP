@@ -587,18 +587,26 @@ def _why_how(ctx, title, author, genre, category_avgs, weights, gcw, wa_plain):
 
 
 @router.get("/api/read-queue")
-def get_read_queue(blurbs: bool = True,
+def get_read_queue(blurbs: bool = True, lean: bool = False,
                    user_id: str = Depends(auth.get_current_user_id),
                    user_md: dict = Depends(auth.get_current_user_metadata)):
     """Return all not-done recommendations with flat component scores and predicted rank.
 
-    `blurbs=0` OMITS the `blurb` field from every row. Blurbs are a paragraph each and
-    only render inside an expanded card, but they are ~40% of this response on a large
-    TBR (221 KB of 262 KB of prose here) — so the read-queue page asks for the list
-    without them and fetches one on expand (GET /api/recommendations/{title}/blurb).
-    `keywords` is NOT droppable: the page's keyword filter searches it client-side over
-    the whole list. Default True, so every other caller — the static export, the
-    public-profile delegation — keeps the response shape it already had."""
+    `lean=1` is what the app's own lists ask for. It OMITS `blurb` and `why`, which only
+    render inside an opened book (GET /api/recommendations/{title}/detail serves them
+    there), and sends components to 4 decimals like every other score here. Together
+    they are two thirds of this response on a large TBR, and `why` is a third of its
+    compute. `keywords` is NOT droppable: the page's keyword filter searches it
+    client-side over the whole list. The default keeps every field, so the static export
+    and the public-profile delegation are unchanged. `blurbs=0` drops only the blurbs:
+    an older open page still asks for that."""
+    return _read_queue(user_id, user_md, blurbs=blurbs and not lean, why=not lean,
+                       component_decimals=4 if lean else None)
+
+
+def _read_queue(user_id, user_md, *, blurbs, why, component_decimals=None, only=None):
+    """The read-queue payload. `only` narrows it to one title (case-insensitive): the
+    book's own detail is built by the same code as the list, so they cannot disagree."""
     core._ensure_cold_folded(user_id, user_md)
     books, gw, gcw = core._get_engine(user_id)[:3]
     rated_wa = books["WA"].values
@@ -623,14 +631,16 @@ def get_read_queue(blurbs: bool = True,
     con.close()
     dnf = db_write.dnf_titles("fiction", user_id=user_id)   # off To-Read while DNF
     rows = [r for r in rows if r[0] not in dnf]
+    if only is not None:
+        rows = [r for r in rows if (r[0] or "").strip().lower() == only.strip().lower()]
 
     # Where each predicted WA would land in the Tier List today (presentation of
     # the served `wa`; the banding is the engine's, see _tier_lookup).
     tier_of = core._tier_lookup(books, "WA", views_mod.tier_bands)
     # "Why this score": the reader's genre/author averages, to place each served WA
     # against (presentation only — see score_explain.py).
-    why_genre, why_author = score_explain.library_baselines(books)
-    how_ctx = _why_how_context(user_id, books)
+    why_genre, why_author = score_explain.library_baselines(books) if why else ({}, {})
+    how_ctx = _why_how_context(user_id, books) if why else None
 
     result = []
     for r in rows:
@@ -671,13 +681,18 @@ def get_read_queue(blurbs: bool = True,
             "wa": round(wa, 4),
             "predicted_rank": predicted_rank,
             "category_avgs": category_avgs,
-            "why": score_explain.explain(category_avgs, gw.get(genre_str, {}) or {}, wa_plain, wa,
-                                         genre_str, author, why_genre, why_author),
         }
-        how = _why_how(how_ctx, rec["title"], rec["author"], genre_str, category_avgs,
-                       gw.get(genre_str, {}) or {}, gcw, wa_plain)
-        if how is not None:
-            rec["why"]["how"] = how
+        if component_decimals is not None:
+            rec["components"] = {c: None if v is None else round(v, component_decimals)
+                                 for c, v in components.items()}
+        if why:
+            rec["why"] = score_explain.explain(
+                category_avgs, gw.get(genre_str, {}) or {}, wa_plain, wa,
+                genre_str, author, why_genre, why_author)
+            how = _why_how(how_ctx, rec["title"], rec["author"], genre_str, category_avgs,
+                           gw.get(genre_str, {}) or {}, gcw, wa_plain)
+            if how is not None:
+                rec["why"]["how"] = how
         rec.update(tier_of(wa) or {})
         if blurbs:
             rec["blurb"] = blurb or ""
@@ -732,10 +747,26 @@ class GenerateMetaRequest(BaseModel):
     genre: str
 
 
+@router.get("/api/recommendations/{title}/detail")
+def get_recommendation_detail(title: str,
+                              user_id: str = Depends(auth.get_current_user_id),
+                              user_md: dict = Depends(auth.get_current_user_metadata)):
+    """What an opened To-Read book shows beyond its list row: `blurb` and `why`.
+
+    The lazy half of `/api/read-queue?lean=1`. Read-only and tenant-scoped, so it can
+    never surface another reader's prose. `blurb` is "" (not a 404) when the book has
+    none yet, which is what lets the card offer to generate one. 404 only when the reader
+    has no such active recommendation."""
+    recs = _read_queue(user_id, user_md, blurbs=True, why=True, only=title)["recommendations"]
+    if not recs:
+        raise HTTPException(status_code=404, detail="No such recommendation.")
+    return {"blurb": recs[-1]["blurb"], "why": recs[-1]["why"]}
+
+
 @router.get("/api/recommendations/{title}/blurb")
 def get_recommendation_blurb(title: str,
                              user_id: str = Depends(auth.get_current_user_id)):
-    """One recommendation's stored blurb — the lazy half of `/api/read-queue?blurbs=0`.
+    """One recommendation's stored blurb, for pages opened before `/detail` existed.
 
     Read-only and tenant-scoped, so it can never surface another reader's prose. Returns
     an empty string (not 404) when the row exists but has no blurb yet, which is exactly

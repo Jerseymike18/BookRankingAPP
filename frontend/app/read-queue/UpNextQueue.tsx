@@ -13,7 +13,7 @@ import { CoverTintWash } from "@/lib/cover-tint";
 import ReadingNowButton from "@/components/ReadingNowButton";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { tierCircleStyle } from "@/lib/tier-tint";
-import { formatWords, formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, NonfictionComponentScores } from "./queue-parts";
+import { formatWords, formatInterval, useLazyDetail, BlurbBlock, ComponentScores, NonfictionComponentScores } from "./queue-parts";
 
 /**
  * UP NEXT — the ordered reading queue on /queue, for either library: drag to
@@ -25,7 +25,7 @@ import { formatWords, formatInterval, useLazyBlurb, BlurbBlock, ComponentScores,
 type QueueRecAny = Recommendation | NonfictionRecommendation;
 
 function QueueExpandedPanel({ rec }: { rec: Recommendation }) {
-  const { blurb, loading } = useLazyBlurb(rec.title, rec.blurb);
+  const { blurb, loading } = useLazyDetail(rec);
   return (
     <div
       className="px-5 py-4 space-y-4"

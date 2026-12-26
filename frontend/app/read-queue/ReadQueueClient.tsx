@@ -1,6 +1,6 @@
 "use client";
 
-import { formatInterval, useLazyBlurb, BlurbBlock, ComponentScores, WhyThisScore, BuyLink } from "./queue-parts";
+import { formatInterval, useLazyDetail, BlurbBlock, ComponentScores, WhyThisScore, BuyLink } from "./queue-parts";
 import UpNextQueue from "./UpNextQueue";
 import DnfButton from "@/components/DnfButton";
 import ReadingNowButton from "@/components/ReadingNowButton";
@@ -59,7 +59,7 @@ function RecExpandedPanel({
 }) {
   const ro = useReadOnly();
   const router = useRouter();
-  const { blurb, setBlurb, loading: blurbLoading } = useLazyBlurb(rec.title, rec.blurb);
+  const { blurb, why, setBlurb, loading: detailLoading } = useLazyDetail(rec);
   const [keywords, setKeywords] = useState(rec.keywords);
   const [genError, setGenError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -229,7 +229,7 @@ function RecExpandedPanel({
       {/* Generate blurb & keywords (LLM spend — hidden on a read-only deploy).
           Withheld while the blurb is still loading, so a book that HAS one never
           flashes an offer to generate a second. */}
-      {!ro && !blurbLoading && !blurb && !keywords && (
+      {!ro && !detailLoading && !blurb && !keywords && (
         <div>
           <button
             onClick={handleGenerate}
@@ -249,7 +249,7 @@ function RecExpandedPanel({
         </div>
       )}
 
-      <WhyThisScore why={rec.why} genre={rec.genre} wa={rec.wa} />
+      <WhyThisScore why={why} genre={rec.genre} wa={rec.wa} loading={detailLoading} />
 
       {/* Component scores */}
       <ComponentScores components={rec.components} genre={rec.genre} />

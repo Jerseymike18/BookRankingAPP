@@ -25,8 +25,6 @@ export default async function LedgerGlimpses({
   statuses: (ReadingStatusResponse | null)[];
 }) {
   const [queue, series, record] = await Promise.all([
-    // The full list (blurbs inline): blurbs=0 belongs to the read-queue page,
-    // and this stays on the server, so the blurbs never reach the browser.
     fetchReadQueue(token).catch(() => null),
     fetchSeries("fiction", token).catch(() => null),
     fetchTrackRecord(token).catch(() => null),

@@ -25,7 +25,7 @@ def check():
             core, "_ground_executor", None):
         assert to_read.save_recommendation(req, uid, {})["ok"]
     core._cold_folded.clear()
-    rows = to_read.get_read_queue(False, uid, {})["recommendations"]
+    rows = to_read.get_read_queue(blurbs=False, user_id=uid, user_md={})["recommendations"]
     row, = [r for r in rows if r["title"] == title]
     assert round(row["wa"], 2) == 6.5, row["wa"]
     with sqlite3.connect("books.db") as db:

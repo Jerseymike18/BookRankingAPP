@@ -3,6 +3,7 @@
 import type {
   DeltaLogResponse,
   ReadQueueResponse,
+  RecommendationDetail,
   NonfictionReadQueueResponse,
   TiersResponse,
   ReadingStatsResponse,
@@ -15,6 +16,7 @@ import type {
   CombinedStatsResponse,
   RepredictOneReport,
 } from "../types";
+import { leanRecommendation } from "../lean-recommendation";
 import { API, STATIC, type ServerToken, apiFetch, assertWritable, base, getJSON } from "./http";
 
 export async function fetchQueue(token?: ServerToken): Promise<string[]> {
@@ -64,34 +66,42 @@ export async function fetchTiers(
   return res.json();
 }
 
-/** The fiction TBR list. `withBlurbs: false` drops the per-row blurb paragraph —
- *  ~40% of the response on a large TBR, and only ever rendered inside an expanded
- *  card — so the read-queue page fetches the list lean and pulls one blurb on
- *  expand via fetchRecommendationBlurb(). Static mode always carries them inline
- *  (there is no backend to lazy-fetch from), which is why the card keys its lazy
+/** The fiction TBR list, always LEAN: no `blurb` or `why`, which only an opened book
+ *  shows and which were two thirds of this payload on a large TBR. An opened book pulls
+ *  its own through fetchRecommendationDetail(). The public-profile list
+ *  (fetchUserReadQueue) still carries both inline, which is why the card keys its lazy
  *  load on `blurb === undefined` rather than on a mode flag. */
-export async function fetchReadQueue(
-  token?: ServerToken,
-  withBlurbs = true,
-): Promise<ReadQueueResponse> {
-  if (STATIC) return getJSON<ReadQueueResponse>("fiction/read-queue.json");
-  const qs = withBlurbs ? "" : "?blurbs=0";
-  const res = await apiFetch(`${API}/api/read-queue${qs}`, { cache: "no-store" }, token);
+export async function fetchReadQueue(token?: ServerToken): Promise<ReadQueueResponse> {
+  if (STATIC) {
+    const full = await getJSON<ReadQueueResponse>(STATIC_READ_QUEUE);
+    return { ...full, recommendations: full.recommendations.map(leanRecommendation) };
+  }
+  const res = await apiFetch(`${API}/api/read-queue?lean=1`, { cache: "no-store" }, token);
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
 }
 
-/** One recommendation's stored blurb, fetched on card expand. Returns "" when the
- *  row has no blurb yet (so the card can offer to generate one) and throws only on
- *  a real failure. */
-export async function fetchRecommendationBlurb(title: string): Promise<string> {
+const STATIC_READ_QUEUE = "fiction/read-queue.json";
+
+/** The snapshot's full list, read once per page load: it never changes under a page. */
+let staticFull: Promise<ReadQueueResponse> | null = null;
+
+/** What an opened To-Read book shows beyond its list row. `blurb` is "" when the book has
+ *  none yet (so the card can offer to generate one). Throws only on a real failure. */
+export async function fetchRecommendationDetail(title: string): Promise<RecommendationDetail> {
+  if (STATIC) {
+    staticFull ??= getJSON<ReadQueueResponse>(STATIC_READ_QUEUE);
+    const full = await staticFull.catch((e) => { staticFull = null; throw e; });
+    const rec = full.recommendations.find((r) => r.title === title);
+    return { blurb: rec?.blurb ?? "", why: rec?.why };
+  }
   const res = await apiFetch(
-    `${API}/api/recommendations/${encodeURIComponent(title)}/blurb`,
+    `${API}/api/recommendations/${encodeURIComponent(title)}/detail`,
     { cache: "no-store" },
   );
   if (!res.ok) throw new Error(`API error ${res.status}`);
   const data = await res.json();
-  return typeof data.blurb === "string" ? data.blurb : "";
+  return { blurb: typeof data.blurb === "string" ? data.blurb : "", why: data.why ?? undefined };
 }
 
 // ── Nonfiction TBR (recommendations) ──

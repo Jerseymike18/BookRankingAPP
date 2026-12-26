@@ -62,7 +62,7 @@ async function loadViewer(token: Awaited<ReturnType<typeof getServerAccessToken>
     const [profile, books, queue] = await Promise.all([
       fetchMyProfile(token).catch(() => null),
       fetchBooks("fiction", token),
-      fetchReadQueue(token, false),
+      fetchReadQueue(token),
     ]);
     if (books.books.length === 0) return null;
     return {

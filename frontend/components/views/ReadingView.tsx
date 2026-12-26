@@ -13,7 +13,7 @@ import type { Book, ReadingStatusResponse, StatusSlot, BookKind, Recommendation,
 import { fetchReadQueue, fetchNonfictionReadQueue, stopReading } from "@/lib/api";
 import ReadingNowButton, { noteReadingNow } from "@/components/ReadingNowButton";
 import {
-  BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyBlurb,
+  BlurbBlock, BuyLink, ComponentScores, NonfictionComponentScores, WhyThisScore, useLazyDetail,
 } from "@/app/read-queue/queue-parts";
 import { pagesLabel, seriesLabel } from "@/lib/format";
 import { MidBookReviews } from "@/components/MidBookReviews";
@@ -280,7 +280,7 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
   useEffect(() => {
     let live = true;
     const load: Promise<AnyRec | undefined> = kind === "fiction"
-      ? fetchReadQueue(undefined, false).then((d) => {
+      ? fetchReadQueue().then((d) => {
           const r = d.recommendations.find((x) => x.title === slot.title);
           return r && { ...r, kind: "fiction" as const };
         })
@@ -344,11 +344,11 @@ function PredictionSheet({ slot, kind, lead, onClose }: {
 }
 
 function FictionPrediction({ rec }: { rec: Recommendation }) {
-  const { blurb } = useLazyBlurb(rec.title, rec.blurb);
+  const { blurb, why, loading } = useLazyDetail(rec);
   return (
     <>
       <BlurbBlock blurb={blurb} />
-      <WhyThisScore why={rec.why} genre={rec.genre} wa={rec.wa} />
+      <WhyThisScore why={why} genre={rec.genre} wa={rec.wa} loading={loading} />
       <ComponentScores components={rec.components} genre={rec.genre} />
     </>
   );

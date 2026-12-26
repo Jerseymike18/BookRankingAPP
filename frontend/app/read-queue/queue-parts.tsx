@@ -6,7 +6,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { fetchRecommendationBlurb } from "@/lib/api";
+import { fetchRecommendationDetail } from "@/lib/api";
+import type { Recommendation } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
 import { showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreTile, { SCORE_GRID_STYLE } from "@/components/ScoreTile";
@@ -31,31 +32,41 @@ export function formatInterval(rec: { wa_low?: number | null; wa_high?: number |
   return `${rec.wa_low.toFixed(2)}–${rec.wa_high.toFixed(2)}`;
 }
 
-/* ── Blurbs (fiction) ─────────────────────────────────────────────────── */
+/* ── An opened book's blurb and explanation (fiction) ─────────────────── */
 
-/** A recommendation's blurb, pulled on demand.
+type DetailRec = Pick<Recommendation, "title" | "author" | "genre" | "wa" | "blurb" | "why">;
+
+/** A recommendation's blurb and "why this score", pulled when its card opens: the lists
+ *  are sent without them. `blurb` undefined means "not loaded"; `""` means "loaded, there
+ *  isn't one", which keeps the Generate button from flashing before the real answer
+ *  arrives. The public-profile view ships both inline, so this never fires there (and
+ *  must not: it would read the VIEWER's own recommendations, not the profile owner's).
  *
- *  The list is fetched without blurbs (they are ~40% of that payload), so a card
- *  pulls its one blurb when it opens. `undefined` means "not loaded"; `""` means
- *  "loaded, there isn't one" — the distinction is what keeps the Generate button
- *  from flashing before the real answer arrives. Callers that DO ship blurbs
- *  inline — the static snapshot, the public-profile view — hand us a string, so
- *  this never fires for them (and must not: it would read the VIEWER's own
- *  recommendations, not the profile owner's). Shared by the Recommendations and
- *  Queue tabs so the two can't disagree about a book's blurb. */
-export function useLazyBlurb(title: string, initial: string | undefined) {
-  const [blurb, setBlurb] = useState(initial);
-  const [loading, setLoading] = useState(initial === undefined);
+ *  Reloaded when the row's prediction changes (a refresh, an edited genre), and never
+ *  shown against a score it wasn't written for. */
+export function useLazyDetail(rec: DetailRec) {
+  const inline = rec.blurb !== undefined;
+  const { title } = rec;
+  const key = [title, rec.author, rec.genre, rec.wa].join("\n");
+  const [loaded, setLoaded] = useState<{ title: string; key: string; blurb: string; why?: WhyBlock } | null>(null);
+  const [written, setWritten] = useState<string>();
   useEffect(() => {
-    if (initial !== undefined) return;
+    if (inline) return;
     let live = true;
-    fetchRecommendationBlurb(title)
-      .then((b) => { if (live) setBlurb(b); })
-      .catch(() => { if (live) setBlurb(""); })   // fall back to "no blurb yet"
-      .finally(() => { if (live) setLoading(false); });
+    fetchRecommendationDetail(title)
+      .catch(() => ({ blurb: "", why: undefined }))   // fall back to "no blurb yet"
+      .then((d) => { if (live) setLoaded({ title, key, ...d }); });
     return () => { live = false; };
-  }, [title, initial]);
-  return { blurb, setBlurb, loading };
+  }, [title, key, inline]);
+  const current = loaded?.key === key ? loaded : null;
+  return {
+    // The words outlast a changed score; only a different book drops them.
+    blurb: written ?? (inline ? rec.blurb : loaded?.title === title ? loaded.blurb : undefined),
+    why: inline ? rec.why : current?.why,
+    /** A blurb generated here, shown in place of the stored one. */
+    setBlurb: setWritten,
+    loading: !inline && !current,
+  };
 }
 
 export function BlurbBlock({ blurb }: { blurb: string | undefined }) {
@@ -180,7 +191,21 @@ export function NonfictionComponentScores({ components }: { components: Record<s
  *  category with the habits that tuning learns from — then how the result sits
  *  against the reader's usual for the genre. Every number comes from the server's
  *  `why` block (score_explain.py). */
-export function WhyThisScore({ why, genre, wa }: { why?: WhyBlock; genre: string; wa: number }) {
+export function WhyThisScore({ why, genre, wa, loading = false }: {
+  why?: WhyBlock; genre: string; wa: number;
+  /** Still on its way: hold its place, so the scores below don't jump. */
+  loading?: boolean;
+}) {
+  if (loading) {
+    return (
+      <div role="status">
+        <p className="text-xs font-semibold uppercase tracking-widest mb-1.5" style={{ color: "var(--color-muted)" }}>
+          Why this score
+        </p>
+        <p className="text-sm" style={{ color: "var(--color-faint)" }}>Loading…</p>
+      </div>
+    );
+  }
   const v = whyView(why, genre, wa);
   if (!v) return null;
   const rowGrid = { gridTemplateColumns: "minmax(0, 1fr) 5rem 3rem" };

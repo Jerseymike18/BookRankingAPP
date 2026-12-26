@@ -255,8 +255,12 @@ over the engine) [→ *Genre recommendation*]:
   - No previous fit → fit synchronously. A failed refit keeps the last good value. A `None`
     fit is cached as `None`.
   - Guard: `test_cold_term_cache.py`.
-- `/api/read-queue?blurbs=0` is for the read-queue page only. Blurbs lazy-load keyed on
-  `blurb === undefined`, never on a mode flag. `keywords` stays inline.
+- **To-Read lists are lean** (`/api/read-queue?lean=1`, always sent by `fetchReadQueue`): no
+  `blurb`, no `why`. An opened book loads its own from `/api/recommendations/{title}/detail`,
+  built by the same `_read_queue` code. Key the lazy load on `blurb === undefined`, never on
+  a mode flag. A new field only an opened book shows goes in the detail, not the list.
+  `keywords` stays inline. The default (full) shape is for the static export and public
+  profiles. Guard: `test_read_queue_lean.py`.
 - `proxy.ts` verifies JWTs locally (`getClaims`). Setup must `refreshSession()`
   after `updateUser()`.
 - **DB round trips are the unit of latency.**
