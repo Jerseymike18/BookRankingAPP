@@ -3,7 +3,7 @@
 import ScoreScale from "@/components/ScoreScale";
 import { fillCategory, quickValue } from "@/lib/quick-rating";
 import type { BookKind } from "@/lib/types";
-import { WB_CATEGORY, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
+import { rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 
 /** The Quick rating form: one scale per category, each filling all of that
  *  category's component scores (lib/quick-rating). Add a Book and the import. */
@@ -26,7 +26,6 @@ export default function QuickScores({ categories, scores, onScores, kind, genre 
             <ScoreScale
               label={cat}
               value={value}
-              optional={kind === "fiction" && cat === WB_CATEGORY}
               // Leaving the box re-sends the number it shows; for a category
               // scored in detail that would flatten the parts to their average.
               onChange={(raw) => { if (!mixed || raw !== value) onScores(fillCategory(comps, raw)); }}

@@ -8,12 +8,11 @@ import { useFmtScore } from "@/lib/use-appearance";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import { missingCategories } from "@/lib/quick-rating";
 import { ASKED_BOOKS, BOOK_SLOTS, type BookDraft, type RatedBook } from "@/lib/welcome-draft";
-import { WB_COMPONENTS, genreHasWorldbuilding, useWorldbuildingGenres } from "@/lib/worldbuilding";
+import { WB_COMPONENTS, genreHasWorldbuilding, requiredComponents, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import BookPicker from "./BookPicker";
 import { primaryStyle } from "./ui";
 
 const CATEGORIES = COMPONENT_CATEGORIES_BY_KIND.fiction;
-const REQUIRED = Object.values(CATEGORIES).flat().filter((c) => !(WB_COMPONENTS as readonly string[]).includes(c));
 
 /** Setup, screen 2: rate a few known books, one score per category. Each is saved to the
  *  library as it's rated, with no date ("not sure when"). */
@@ -44,7 +43,7 @@ export default function RateStep({ genres, favGenres, rated, book, onBook, onRat
       if (Number.isFinite(v)) scores[c] = Math.min(10, Math.max(0, v));
     }
     if (!genreHasWorldbuilding(book.genre, wb)) for (const c of WB_COMPONENTS) delete scores[c];
-    const missing = missingCategories(CATEGORIES, REQUIRED, scores);
+    const missing = missingCategories(CATEGORIES, requiredComponents(CATEGORIES, book.genre, wb), scores);
     if (missing.length) {
       setError(`Still to score: ${missing.join(", ")}.`);
       return;

@@ -5,7 +5,8 @@ import { fetchWorldbuildingGenres } from "@/lib/api";
 import type { BookKind } from "@/lib/types";
 
 /**
- * WORLDBUILDING — optional per genre. A fiction genre whose (effective)
+ * WORLDBUILDING — by genre: a category like any other where the genre has it, and not
+ * there at all where it doesn't. A fiction genre whose (effective)
  * Worldbuilding weight is 0 has no worldbuilding to score: the predictor masks the
  * three components to the 0 "not scored" sentinel (research_predict.
  * mask_worldbuilding), so the UI neither shows them on a book's card nor asks for
@@ -55,6 +56,20 @@ export function rateScoreCategory(
   kind: BookKind = "fiction",
 ): boolean {
   return kind !== "fiction" || cat !== WB_CATEGORY || genreHasWorldbuilding(genre, wb, kind);
+}
+
+/** The components a new book must have scored: everything the form shows. Worldbuilding
+ *  counts when the genre has it (a blank one is saved as "not scored" and drags the score
+ *  down); while the genre list is unknown it is shown but not insisted on. */
+export function requiredComponents(
+  categories: Record<string, string[]>,
+  genre: string | null | undefined,
+  wb: WorldbuildingGenres,
+  kind: BookKind = "fiction",
+): string[] {
+  return Object.entries(categories)
+    .filter(([cat]) => kind !== "fiction" || cat !== WB_CATEGORY || (wb !== null && genreHasWorldbuilding(genre, wb, kind)))
+    .flatMap(([, comps]) => comps);
 }
 
 let cached: Promise<ReadonlySet<string> | null> | null = null;

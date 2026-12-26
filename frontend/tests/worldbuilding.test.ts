@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { genreHasWorldbuilding, rateScoreCategory, showScoreCategory } from "@/lib/worldbuilding";
+import { genreHasWorldbuilding, rateScoreCategory, requiredComponents, showScoreCategory } from "@/lib/worldbuilding";
 
 const WB = new Set(["Epic Fantasy", "Science Fiction (Hard)"]);
 
@@ -19,6 +19,16 @@ describe("worldbuilding by genre", () => {
     expect(showScoreCategory("Worldbuilding", "Epic Fantasy", WB, scored)).toBe(true);
     expect(showScoreCategory("Worldbuilding", "Epic Fantasy", WB, { Depth2: 0, Integration: 0, Originality: null })).toBe(false);
     expect(showScoreCategory("Story", "Literary Fiction", WB, { Plot: 0 })).toBe(true);
+  });
+  it("a new book needs Worldbuilding exactly when its genre has it", () => {
+    const fiction = { Story: ["Plot"], Worldbuilding: ["Depth2", "Integration", "Originality"] };
+    expect(requiredComponents(fiction, "Epic Fantasy", WB)).toEqual(["Plot", "Depth2", "Integration", "Originality"]);
+    expect(requiredComponents(fiction, "Literary Fiction", WB)).toEqual(["Plot"]);
+    expect(requiredComponents(fiction, "", WB)).toEqual(["Plot"]);
+    // Genre list not loaded: shown, but nobody is stopped by it.
+    expect(requiredComponents(fiction, "Epic Fantasy", null)).toEqual(["Plot"]);
+    // Nonfiction's own "Originality" is always needed.
+    expect(requiredComponents({ Substance: ["Originality"] }, null, WB, "nonfiction")).toEqual(["Originality"]);
   });
   it("forms don't ask for Worldbuilding in a genre without it", () => {
     expect(rateScoreCategory("Worldbuilding", "Gothic Fiction", WB)).toBe(false);

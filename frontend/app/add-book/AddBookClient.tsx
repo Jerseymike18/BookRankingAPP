@@ -1,7 +1,7 @@
 "use client";
 
 import FinishedBook, { type SavedBook } from "./FinishedBook";
-import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
+import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, requiredComponents, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -167,14 +167,6 @@ function NumberInput({
 
 // The component schema lives in lib/component-schema (shared with To-Read sort).
 
-// Components a new book may leave blank — mirrors db_write._validate_scores /
-// _validate_nonfiction_scores: worldbuilding is optional for realist fiction
-// genres; nonfiction has no optional components.
-const OPTIONAL_COMPONENTS_BY_KIND: Record<BookKind, Set<string>> = {
-  fiction: new Set(["Depth2", "Integration", "Originality"]),
-  nonfiction: new Set(),
-};
-
 function defaultScores(kind: BookKind): Record<string, string> {
   return Object.fromEntries(
     Object.values(COMPONENT_CATEGORIES_BY_KIND[kind]).flat().map((c) => [c, ""])
@@ -185,7 +177,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 
 /* ── Score input helpers ── raw string state so a box can go empty without
-   snapping back to 0; empty is validated (required-vs-optional) at submit. ── */
+   snapping back to 0; empty is validated at submit. ── */
 
 
 function clampScoreInput(raw: string): string {
@@ -266,7 +258,6 @@ function ScoreGrid({
                 label={componentLabel(comp, kind)}
                 value={scores[comp] ?? ""}
                 onChange={(raw) => onChange(comp, clampScoreInput(raw))}
-                optional={OPTIONAL_COMPONENTS_BY_KIND[kind].has(comp)}
               />
             ))}
           </div>
@@ -547,8 +538,8 @@ export default function AddBookClient({
   );
   const buttonStyle = tierButtonStyle(Object.keys(previewScores).length > 0 ? liveStanding : null);
   const requiredComps = useMemo(
-    () => Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c)),
-    [categories, kind],
+    () => requiredComponents(categories, genre, wb, kind),
+    [categories, genre, wb, kind],
   );
 
   // Progress counts what the open form asks for: categories, or their parts.
@@ -567,15 +558,12 @@ export default function AddBookClient({
   async function handleSubmit() {
     if (saving) return;
     requestAnimationFrame(() => jump(finishRef.current));
-    // A new book must have every required rating (worldbuilding is optional
-    // for fiction; nonfiction has no optional components). Empty boxes are
+    // A new book must have every rating its form asks for. Empty boxes are
     // never silently saved as 0 — block and name what's missing.
     const parsedScores = withoutWb(parseScores(scores));
-    const required = Object.values(categories).flat()
-      .filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
-    const missing = required.filter((c) => parsedScores[c] === undefined);
+    const missing = requiredComps.filter((c) => parsedScores[c] === undefined);
     if (missing.length > 0) {
-      const names = mode === "quick" ? missingCategories(categories, required, parsedScores)
+      const names = mode === "quick" ? missingCategories(categories, requiredComps, parsedScores)
         : missing.map((c) => componentLabel(c, kind));
       setSaveError(`Missing required score(s): ${names.join(", ")}.`);
       return;

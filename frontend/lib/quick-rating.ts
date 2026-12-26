@@ -56,7 +56,7 @@ export const missingCategories = (
     .filter(([, comps]) => comps.some((c) => required.includes(c) && parsed[c] === undefined))
     .map(([cat]) => cat);
 
-/** The categories that need a score at all (worldbuilding never does). */
+/** The categories that need a score at all (worldbuilding only in a genre that has it). */
 export const requiredCategories = (categories: Categories, required: string[]): string[] =>
   missingCategories(categories, required, {});
 

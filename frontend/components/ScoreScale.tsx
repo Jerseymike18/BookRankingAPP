@@ -14,13 +14,11 @@ export default function ScoreScale({
   label,
   value,
   onChange,
-  optional = false,
   readOnly = false,
 }: {
   label: string;
   value: string;
   onChange: (raw: string) => void;
-  optional?: boolean;
   /** Display only: the scale and number show, nothing moves. */
   readOnly?: boolean;
 }) {
@@ -43,7 +41,6 @@ export default function ScoreScale({
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className="text-xs font-medium truncate" style={{ color: "var(--color-muted)" }}>
           {label}
-          {optional && <span style={{ color: "var(--color-faint)" }}> · optional</span>}
         </span>
         <input
           type="text"

@@ -149,7 +149,8 @@ Worldbuilding weight is 0 gets no worldbuilding score:
   that have worldbuilding, and `lib/worldbuilding.ts` hides the Worldbuilding category
   from cards, sheets, and every rating form (Add a Book, Import, Edit Ratings, the
   library card's scales) for any other genre. Forms drop typed worldbuilding scores on
-  save.
+  save. Where the genre has it, it is a category like any other: never tagged optional,
+  and required to save a new book (`requiredComponents`; owner, 2026-12-25).
 
 **Series score** (`views.series_quality_terms` / `series_aggregate`) [→ *Key formulas*]:
 `avg_WA + clamp(Consistency + Peak + Finale + Trajectory + Unfinished, ±0.75) + Evidence`.

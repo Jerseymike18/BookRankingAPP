@@ -80,7 +80,7 @@ pipeline — see **Publishing** below and `README.md`.
 
 ## Scoring model (reference)
 
-14 components in 5 categories, each scored 0–10. Worldbuilding is optional (0) for realist genres.
+14 components in 5 categories, each scored 0–10. Worldbuilding is not scored (0) in genres without it.
 
 - **Story:** Plot, Entertainment, Action, Ending
 - **Character:** Depth, Emotional Impact, Motivations

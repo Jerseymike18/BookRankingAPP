@@ -1,6 +1,6 @@
 "use client";
 
-import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
+import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, requiredComponents, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   importLibraryCsv,
@@ -82,10 +82,6 @@ const COMPONENT_CATEGORIES_BY_KIND: Record<BookKind, Record<string, string[]>> =
     Aesthetics: ["Prose", "Voice"],
     Impact: ["Insights", "Thought-Provokingness", "Entertainment"],
   },
-};
-const OPTIONAL_COMPONENTS_BY_KIND: Record<BookKind, Set<string>> = {
-  fiction: new Set(["Depth2", "Integration", "Originality"]),
-  nonfiction: new Set(),
 };
 const SCORE_INPUT_RE = /^-?\d*\.?\d*$/;
 
@@ -288,8 +284,8 @@ function RankCard({
   const [liveStanding, setLiveStanding] = useState<BookStanding | null>(null);
   const addButtonStyle = tierButtonStyle(Object.keys(parsedScores).length > 0 ? liveStanding : null);
   const requiredComps = useMemo(
-    () => Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c)),
-    [categories, kind],
+    () => requiredComponents(categories, genre, wb, kind),
+    [categories, genre, wb, kind],
   );
 
   function changeKind(k: Kind) {
@@ -306,10 +302,9 @@ function RankCard({
     if (kind === "fiction" && !genreHasWorldbuilding(genre, wb, kind)) {
       for (const c of WB_COMPONENTS) delete parsed[c];
     }
-    const required = Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
-    const missing = required.filter((c) => parsed[c] === undefined);
+    const missing = requiredComps.filter((c) => parsed[c] === undefined);
     if (missing.length > 0) {
-      const names = mode === "quick" ? missingCategories(categories, required, parsed)
+      const names = mode === "quick" ? missingCategories(categories, requiredComps, parsed)
         : missing.map((c) => componentLabel(c, kind));
       setError(`Missing required score(s): ${names.join(", ")}.`);
       return;
