@@ -3,7 +3,7 @@
 import { WB_COMPONENTS, genreHasWorldbuilding, rateScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  importGoodreads,
+  importLibraryCsv,
   fetchImportStaging,
   fetchImportStatus,
   rerunImportEnrichment,
@@ -22,6 +22,7 @@ import type {
   BookKind,
 } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
+import { commitLabel, committedText, importSourceName, isCommittable, uploadNotes } from "@/lib/import-source";
 import { RATING_MODES, missingCategories, type RatingMode } from "@/lib/quick-rating";
 import QuickScores from "@/components/QuickScores";
 import { ViewModeButtons } from "@/components/Switches";
@@ -34,15 +35,17 @@ import Glyph from "@/components/Glyph";
 type Phase = "loading" | "upload" | "review" | "committed" | "rank";
 type Kind = "fiction" | "nonfiction";
 
-const SHELF_ORDER: ImportStagingRow["shelf"][] = ["to-read", "currently-reading", "read"];
+const SHELF_ORDER: ImportStagingRow["shelf"][] = ["to-read", "currently-reading", "did-not-finish", "read"];
 const SHELF_LABEL: Record<ImportStagingRow["shelf"], string> = {
   "to-read": "To read",
   "currently-reading": "Currently reading",
+  "did-not-finish": "Did not finish",
   read: "Read",
 };
 const SHELF_NOTE: Record<ImportStagingRow["shelf"], string> = {
   "to-read": "Added to your predictions on commit.",
   "currently-reading": "Added to your predictions on commit.",
+  "did-not-finish": "Added to Did Not Finish on commit. Check the year you stopped.",
   read: "Score each to add it to your library.",
 };
 
@@ -161,13 +164,15 @@ function ScoreGrid({
 /* ── One reviewable row ───────────────────────────────────────────────────── */
 
 function RowCard({
-  row, fictionGenres, nonfictionGenres, onKind, onGenre, onDrop,
+  row, fictionGenres, nonfictionGenres, onKind, onGenre, onYear, onDrop,
 }: {
   row: ImportStagingRow;
   fictionGenres: string[];
   nonfictionGenres: string[];
   onKind: (id: string, kind: Kind) => void;
   onGenre: (id: string, genre: string | null) => void;
+  /** The year a did-not-finish book was abandoned. */
+  onYear: (id: string, year: number | null) => void;
   onDrop: (id: string) => void;
 }) {
   const genres = row.kind === "nonfiction" ? nonfictionGenres : fictionGenres;
@@ -221,6 +226,22 @@ function RowCard({
         {genres.map((g) => <option key={g} value={g}>{g}</option>)}
       </select>
 
+      {row.shelf === "did-not-finish" && (
+        <input
+          type="number" min={1900} max={2100} step={1}
+          defaultValue={row.year_read ?? ""}
+          placeholder="Year"
+          aria-label={`Year you stopped reading ${row.title}`}
+          onBlur={(e) => {
+            const y = parseInt(e.target.value, 10);
+            const year = Number.isNaN(y) ? null : y;
+            if (year !== row.year_read) onYear(row.id, year);
+          }}
+          className="px-2 py-1.5 rounded-lg text-xs tabular-nums border focus:outline-none focus:ring-2 shrink-0"
+          style={{ ...inputStyle, width: "5rem" }}
+        />
+      )}
+
       <button
         onClick={() => onDrop(row.id)}
         aria-label="Remove from import"
@@ -251,7 +272,9 @@ function RankCard({
   const [genre, setGenre] = useState<string>(row.genre ?? "");
   const wb = useWorldbuildingGenres();
   const [year, setYear] = useState<number>(row.year_read ?? new Date().getFullYear());
-  const [month, setMonth] = useState<number>(row.read_month ?? new Date().getMonth() + 1);
+  // A book dated only by year has no month to offer; this month would be a guess.
+  const [month, setMonth] = useState<number | null>(
+    row.read_month ?? (row.year_read ? null : new Date().getMonth() + 1));
   const [words, setWords] = useState<number>(row.words ?? 0);
   const [scores, setScores] = useState<Record<string, string>>(defaultScores(kind));
   const [saving, setSaving] = useState(false);
@@ -333,7 +356,7 @@ function RankCard({
         <h2 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>{row.title}</h2>
         {row.goodreads_rating != null && (
           <span className="shrink-0 text-xs tabular-nums" style={{ color: "var(--color-faint)" }}>
-            you rated it ★ {row.goodreads_rating}/5 on Goodreads
+            you rated it ★ {row.goodreads_rating}/5 on {importSourceName(row.source)}
           </span>
         )}
       </div>
@@ -372,8 +395,9 @@ function RankCard({
         </div>
         <div>
           <label className="block text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--color-muted)" }}>Month read</label>
-          <select value={month} onChange={(e) => setMonth(Number(e.target.value))}
+          <select value={month ?? ""} onChange={(e) => setMonth(e.target.value ? Number(e.target.value) : null)}
             className="w-full px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2" style={inputStyle}>
+            <option value="">Not sure</option>
             {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select>
         </div>
@@ -451,6 +475,9 @@ export default function ImportClient({
   const [ratingMode, setRatingMode] = useState<RatingMode>("quick");
 
   const pollRef = useRef(0);
+  // Row edits still on their way to the server. Commit waits for them: it reads the
+  // saved rows, so tapping it straight after an edit would otherwise use the old value.
+  const rowSaves = useRef(new Set<Promise<boolean>>());
 
   // Resume on load: if the reader has staging rows from an earlier session (an
   // in-progress review, or a read-shelf ranking backlog), pick up there.
@@ -553,7 +580,7 @@ export default function ImportClient({
     setUploadError(null);
     try {
       const text = await file.text();
-      const res = await importGoodreads(text, file.name);
+      const res = await importLibraryCsv(text, file.name);
       setSummary(res);
       setBatchId(res.batch_id);
       const data = await fetchImportStaging(res.batch_id);
@@ -579,47 +606,51 @@ export default function ImportClient({
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
 
-  async function onGenre(id: string, genre: string | null) {
-    const prev = rows.find((r) => r.id === id)?.genre ?? null;
-    patchLocal(id, { genre });
-    try {
-      await updateImportStagingRow(id, { genre });
-    } catch (e) {
-      patchLocal(id, { genre: prev });
-      setRowError(e instanceof Error ? e.message : "Could not save genre.");
-    }
+  /** Save one row edit; on failure put the row back and say why. */
+  function saveRow(request: Promise<unknown>, undo: () => void, message: string) {
+    const saving = request.then(() => true, (e) => {
+      undo();
+      setRowError(e instanceof Error ? e.message : message);
+      return false;
+    });
+    rowSaves.current.add(saving);
+    void saving.finally(() => rowSaves.current.delete(saving));
   }
 
-  async function onKind(id: string, kind: Kind) {
+  function onGenre(id: string, genre: string | null) {
+    const prev = rows.find((r) => r.id === id)?.genre ?? null;
+    patchLocal(id, { genre });
+    saveRow(updateImportStagingRow(id, { genre }), () => patchLocal(id, { genre: prev }), "Could not save genre.");
+  }
+
+  function onKind(id: string, kind: Kind) {
     const row = rows.find((r) => r.id === id);
     if (!row) return;
     const list = kind === "fiction" ? fictionGenres : nonfictionGenres;
     const genre = row.genre && list.includes(row.genre) ? row.genre : list.length === 1 ? list[0] : null;
     const prev = { kind: row.kind, genre: row.genre };
     patchLocal(id, { kind, genre });
-    try {
-      await updateImportStagingRow(id, { kind, genre });
-    } catch (e) {
-      patchLocal(id, prev);
-      setRowError(e instanceof Error ? e.message : "Could not save.");
-    }
+    saveRow(updateImportStagingRow(id, { kind, genre }), () => patchLocal(id, prev), "Could not save.");
   }
 
-  async function onDrop(id: string) {
+  function onYear(id: string, year: number | null) {
+    const prev = rows.find((r) => r.id === id)?.year_read ?? null;
+    patchLocal(id, { year_read: year });
+    saveRow(updateImportStagingRow(id, { year_read: year }), () => patchLocal(id, { year_read: prev }), "Could not save the year.");
+  }
+
+  function onDrop(id: string) {
     const prev = rows;
     setRows((rs) => rs.filter((r) => r.id !== id));
-    try {
-      await deleteImportStagingRow(id);
-    } catch (e) {
-      setRows(prev);
-      setRowError(e instanceof Error ? e.message : "Could not remove.");
-    }
+    saveRow(deleteImportStagingRow(id), () => setRows(prev), "Could not remove.");
   }
 
   async function commit() {
     setCommitting(true);
     setCommitError(null);
     try {
+      // An edit that failed to save is already explained above the list.
+      if ((await Promise.all(rowSaves.current)).includes(false)) return;
       const res = await commitImport(batchId ?? undefined);
       setCommitResult(res);
       const data = await fetchImportStaging(batchId ?? undefined);
@@ -658,17 +689,19 @@ export default function ImportClient({
     resetToUpload();
   }
 
-  const committable = rows.filter((r) => r.shelf !== "read" && r.kind && r.genre).length;
+  const ready = rows.filter(isCommittable);
+  const committable = ready.length;
+  const readyDnf = ready.filter((r) => r.shelf === "did-not-finish").length;
   const readCount = rows.filter((r) => r.shelf === "read").length;
 
   return (
     <div>
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Import from Goodreads
+          Import your library
         </h1>
         <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
-          Upload your Goodreads library export so you only have to rank your books —
+          Upload your Goodreads or StoryGraph export so you only have to rank your books —
           not re-enter every one&apos;s metadata.
         </p>
       </div>
@@ -687,8 +720,14 @@ export default function ImportClient({
         <section className="rounded-xl p-5" style={cardStyle}>
           <h2 className="font-display font-semibold text-base mb-2" style={{ color: "var(--color-ink)" }}>Upload your export</h2>
           <ol className="text-xs mb-4 space-y-1 list-decimal pl-4" style={{ color: "var(--color-muted)" }}>
-            <li>On Goodreads: <span style={{ color: "var(--color-ink)" }}>My Books → Import/Export → Export Library</span>.</li>
-            <li>Download the CSV it generates (this can take a minute).</li>
+            <li>
+              Ask for your export.
+              <ul className="mt-1 space-y-1">
+                <li>On Goodreads: <span style={{ color: "var(--color-ink)" }}>My Books → Import/Export → Export Library</span>.</li>
+                <li>On StoryGraph: <span style={{ color: "var(--color-ink)" }}>Manage Account → Export StoryGraph Library → Generate export</span>.</li>
+              </ul>
+            </li>
+            <li>Download the CSV it generates (this can take a few minutes).</li>
             <li>Upload it below — nothing is added to your library until you review and commit.</li>
           </ol>
           <label className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
@@ -700,7 +739,7 @@ export default function ImportClient({
             <ProgressBar
               className="mt-4"
               label="Parsing your export and staging the books…"
-              hint="A large Goodreads library can take a few seconds."
+              hint="A large library can take a few seconds."
             />
           )}
           {uploadError && <div className="rounded-lg px-4 py-3 text-sm mt-4" style={errorBox}>{uploadError}</div>}
@@ -711,11 +750,9 @@ export default function ImportClient({
       {phase === "review" && (
         <div>
           {summary && (
-            <p className="text-xs mb-4" style={{ color: "var(--color-muted)" }}>
-              Parsed {summary.parse.kept} book{summary.parse.kept === 1 ? "" : "s"}
-              {summary.skipped_existing > 0 && `, skipped ${summary.skipped_existing} already in your library`}
-              {summary.parse.dropped_dupe_in_csv > 0 && `, ${summary.parse.dropped_dupe_in_csv} duplicate(s) in the file`}.
-            </p>
+            <div className="text-xs mb-4 space-y-1" style={{ color: "var(--color-muted)" }}>
+              {uploadNotes(summary).map((note) => <p key={note}>{note}</p>)}
+            </div>
           )}
           {enriching && (
             <div className="rounded-xl px-4 py-3 mb-4"
@@ -781,7 +818,7 @@ export default function ImportClient({
                 <div className="space-y-2">
                   {group.map((row) => (
                     <RowCard key={row.id} row={row} fictionGenres={fictionGenres} nonfictionGenres={nonfictionGenres}
-                      onKind={onKind} onGenre={onGenre} onDrop={onDrop} />
+                      onKind={onKind} onGenre={onGenre} onYear={onYear} onDrop={onDrop} />
                   ))}
                 </div>
               </section>
@@ -794,7 +831,7 @@ export default function ImportClient({
             <button onClick={commit} disabled={committing || committable === 0}
               className="px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
               style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}>
-              {committing ? "Committing…" : `Commit — add ${committable} to your predictions`}
+              {committing ? "Committing…" : commitLabel(committable - readyDnf, readyDnf)}
             </button>
             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
               {readCount > 0 && `${readCount} read book${readCount === 1 ? "" : "s"} to rank. `}
@@ -811,7 +848,7 @@ export default function ImportClient({
             // client sees no intermediate count — indeterminate is the truth.
             <ProgressBar
               className="mt-3"
-              label={`Adding ${committable} book${committable === 1 ? "" : "s"} to your predictions…`}
+              label={`Adding ${committable} book${committable === 1 ? "" : "s"}…`}
               hint="Don't close this tab — the rows are written in one pass."
             />
           )}
@@ -823,7 +860,7 @@ export default function ImportClient({
         <div>
           <div className="rounded-lg px-4 py-3 text-sm mb-4"
             style={{ background: "var(--color-sage-light)", color: "var(--color-sage)", border: "1px solid var(--color-sage)" }}>
-            Added {commitResult.committed} book{commitResult.committed === 1 ? "" : "s"} to your predictions.
+            {committedText(commitResult.committed, commitResult.dnf)}
           </div>
 
           {commitResult.backlog > 0 && (

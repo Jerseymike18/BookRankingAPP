@@ -434,14 +434,15 @@ class NonfictionAddRequest(BaseModel):
     series_number: Optional[float] = None
     words: Optional[int] = None
     year_read: Optional[int] = None
-    read_month: Optional[int] = None  # 1-12; defaults to the current month
+    read_month: Optional[int] = None  # 1-12; left out = this month, null = not known
 
 
 @router.post("/api/nonfiction/books")
 def add_nf_book(req: NonfictionAddRequest,
                 user_id: str = Depends(auth.get_current_user_id)):
     """Add a rated nonfiction book via db_write.add_nonfiction_book."""
-    read_month = req.read_month if req.read_month is not None else datetime.date.today().month
+    read_month = (req.read_month if "read_month" in req.model_fields_set
+                  else datetime.date.today().month)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):

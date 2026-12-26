@@ -366,7 +366,13 @@ over the engine) [→ *Genre recommendation*]:
     (`frontend/tests/starter-books.test.ts`).
   - Genre weights and the rating scale live on `/weights` (`components/RatingScale.tsx`), not
     in setup.
-- **Goodreads import:** classification is capped (`IMPORT_ENRICH_MAX`). The deferred count
+- **Library import** takes a Goodreads or a StoryGraph export (`library_csv.py` tells which
+  by the header row and refuses anything else) [→ *StoryGraph import*]. Both become the
+  same staging rows; the Goodreads parser stays untouched. A did-not-finish book needs a
+  year and is committed to the DNF shelf, never To-Read. The repo is public: **never
+  commit anyone's real export** — `testdata/*.csv` are invented. Guard:
+  `test_library_import.py`.
+- **Import classification:** it is capped (`IMPORT_ENRICH_MAX`). The deferred count
   is surfaced, and `POST /api/import/enrich` re-runs it on the `llm` bucket. Never make the
   re-run automatic.
 - **Library export** (`shelf_export.py`) [→ *Library export*]:

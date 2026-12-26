@@ -57,9 +57,9 @@ export default async function Home() {
       {total === 0 && (
         <EmptyState
           title="Your library is empty"
-          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+          body={READONLY ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads or StoryGraph history to start with everything at once."}
           action={READONLY ? undefined : { label: "Add a book", href: "/add-book" }}
-          secondary={READONLY ? undefined : { label: "Import from Goodreads", href: "/import" }}
+          secondary={READONLY ? undefined : { label: "Import your library", href: "/import" }}
         />
       )}
       {!READONLY && total < 3 && (

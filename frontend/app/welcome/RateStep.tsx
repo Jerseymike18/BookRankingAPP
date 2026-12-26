@@ -132,7 +132,7 @@ export default function RateStep({ genres, favGenres, rated, book, onBook, onRat
 
       {!book && (
         <p className="text-sm mb-4" style={{ color: "var(--color-muted)" }}>
-          Keep your books somewhere else?{" "}
+          Already on Goodreads or StoryGraph?{" "}
           <button type="button" onClick={onImport} disabled={leaving} className="underline disabled:opacity-40" style={{ color: "var(--color-sage)" }}>
             Import your library instead
           </button>

@@ -304,7 +304,7 @@ export default function AddBookClient({
   initialKind?: BookKind;
   /** Books read per shelf, for the title menu. */
   shelfCounts?: Partial<Record<BookKind, number>>;
-  /** The "Import your Goodreads library" nudge — only for a reader who hasn't
+  /** The "Import your library" nudge — only for a reader who hasn't
    *  ranked anything yet; the server decides from their library size. */
   showImportHint?: boolean;
 }) {
@@ -703,7 +703,7 @@ export default function AddBookClient({
           style={{ background: "var(--color-sage-light)", color: "var(--color-sage)", border: "1px solid var(--color-sage)" }}
         >
           New here?{" "}
-          <span className="font-semibold">Import your Goodreads library</span>{" "}
+          <span className="font-semibold">Import your Goodreads or StoryGraph library</span>{" "}
           to rank many books at once instead of adding them one by one →
         </Link>
       )}

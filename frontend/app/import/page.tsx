@@ -11,7 +11,7 @@ export default async function ImportPage() {
   if (READONLY) {
     return (
       <ComingSoon
-        title="Import from Goodreads"
+        title="Import your library"
         subtitle="Not available on the read-only public site."
       />
     );

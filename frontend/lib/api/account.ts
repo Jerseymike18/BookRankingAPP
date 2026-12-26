@@ -1,4 +1,4 @@
-/** Covers report, sign-up, guest link, public profiles, library export and Goodreads import.
+/** Covers report, sign-up, guest link, public profiles, library export and library import.
  *  Part of lib/api — import from "@/lib/api", not this file. */
 import type {
   BooksResponse,
@@ -243,11 +243,12 @@ export async function fetchUserLibraryExport(
   return res.json();
 }
 
-/* ── Goodreads import (onboarding) ────────────────────────────────────────── */
+/* ── Library import (onboarding): Goodreads or StoryGraph ─────────────────── */
 
-/** Upload a Goodreads library-export CSV (read client-side as text). Parses +
- * stages the rows and kicks the background kind/genre classifier. */
-export async function importGoodreads(
+/** Upload a Goodreads or StoryGraph library-export CSV (read client-side as text).
+ * The server tells which from the header row, parses + stages the rows and kicks the
+ * background kind/genre classifier. (The path predates StoryGraph support.) */
+export async function importLibraryCsv(
   csvText: string,
   filename?: string,
 ): Promise<ImportUploadResult> {
@@ -323,7 +324,8 @@ export async function deleteImportStagingRow(id: string): Promise<{ ok: boolean 
 }
 
 /** Fan reviewed rows into the library: to-read + currently-reading become
- * recommendations; read rows stay as the ranking backlog. */
+ * recommendations; did-not-finish go to the DNF shelf; read rows stay as the
+ * ranking backlog. */
 export async function commitImport(
   batchId?: string,
   ids?: string[],

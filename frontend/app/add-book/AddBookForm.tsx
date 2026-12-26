@@ -40,7 +40,7 @@ export default async function AddBookForm({
     fetchBooks("nonfiction", token),
     fetchValidGenres("fiction", token),
   ]);
-  // The Goodreads-import nudge is for a reader who hasn't ranked anything yet.
+  // The library-import nudge is for a reader who hasn't ranked anything yet.
   const hasRanked = data.books.length + nonfiction.books.length > 0;
   return (
     <AddBookClient

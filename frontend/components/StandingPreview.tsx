@@ -13,7 +13,7 @@ import type { BookKind } from "@/lib/types";
  * skipped, as a save rolls them up; until every required score is in, a note
  * says so. Debounced 300 ms; each change aborts the previous request.
  *
- * Shared by Add a Book and the Goodreads-import ranking card.
+ * Shared by Add a Book and the library-import ranking card.
  */
 export function StandingPreview({
   kind,

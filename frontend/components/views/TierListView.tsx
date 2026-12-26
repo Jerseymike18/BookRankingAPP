@@ -143,7 +143,7 @@ function TierListSingle({
           title={ro ? "No books here yet" : "Your tier list is empty"}
           body="Every rated book lands in a tier, from S+ down to F, as soon as it's saved."
           action={ro ? undefined : { label: "Add a book", href: "/add-book" }}
-          secondary={ro ? undefined : { label: "Import from Goodreads", href: "/import" }}
+          secondary={ro ? undefined : { label: "Import your library", href: "/import" }}
         />
       ) : (
         <TierLadder tierOrder={tier_order} itemsByTier={itemsByTier} covers onOpen={openItem} />

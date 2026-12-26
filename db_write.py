@@ -1786,20 +1786,22 @@ def get_active_corrections():
 
 
 # ---------------------------------------------------------------------------
-# Goodreads import staging (onboarding: import the metadata, then just rank)
+# Library import staging (onboarding: import the metadata, then just rank)
 # ---------------------------------------------------------------------------
-# A per-user buffer for books pulled from a Goodreads export, holding enriched
+# A per-user buffer for books pulled from a Goodreads or StoryGraph export
+# (`source` says which; library_csv.py parses both), holding enriched
 # METADATA ONLY (never component scores) between "uploaded a CSV" and "committed
 # into the library". It is BOTH the review buffer AND the read-shelf ranking
 # backlog: a to-read / currently-reading row drains to `recommendations` on
-# commit and is deleted here; a `read` row stays as the awaiting-rank backlog
+# commit and is deleted here, a did-not-finish row does the same and is then
+# marked DNF; a `read` row stays as the awaiting-rank backlog
 # until the user scores it, at which point add_book promotes it and the staging
 # row is deleted. Nothing derived lives here, so it can never desync the engine.
 # Portable DDL (SQLite + Postgres); tenant-isolated by user_id (app-layer, no
 # RLS — matches the *_weight_overrides / profiles tables). `id`/`batch_id` are
 # Python-side uuid4 hex so we sidestep the AUTOINCREMENT/SERIAL portability
 # split. Lazily ensured on first use (like profiles / research_cache).
-_IMPORT_SHELVES = {"read", "to-read", "currently-reading"}
+_IMPORT_SHELVES = {"read", "to-read", "currently-reading", "did-not-finish"}
 _IMPORT_STATES = {"pending_review", "confirmed", "skipped"}
 _STAGING_COLS = (
     "id,user_id,source,batch_id,shelf,kind,title,author,genre,series,"
@@ -1902,7 +1904,7 @@ def stage_import_rows(user_id, rows, source="goodreads", batch_id=None):
     Skips any row whose title already exists in this tenant's library (books /
     recommendations / nonfiction_*) or already sits in staging — so a re-uploaded
     export never double-stages (mirrors add_book's per-tenant dup discipline).
-    `rows` are dicts from goodreads_import.parse_goodreads_csv. Metadata-only: no
+    `rows` are dicts from library_csv.parse_library_csv. Metadata-only: no
     scores, and genre is NOT validated here (the user fixes it in review;
     add_book / add_recommendation enforce it at promote time). Returns
     {batch_id, staged, skipped_existing, skipped_bad}."""
@@ -2170,11 +2172,14 @@ def commit_staged(user_id, batch_id=None, ids=None):
         add_recommendation, nonfiction via add_nonfiction_recommendation),
         require_scores=False so it lands metadata-only and is predicted later;
         its staging row is then deleted.
+      * did-not-finish -> the same recommendation, then mark_dnf, so it lands on the
+        Did Not Finish shelf. Needs a year (`year_read` = the year it was abandoned).
       * read -> LEFT as the ranking backlog (promoted one-by-one via add_book).
     A row missing `kind` or a valid taxonomy `genre` is SKIPPED and reported (never
     silently dropped) and stays in staging for the user to fix and re-commit.
     Optional `batch_id` / `ids` narrow the set. Returns
-    {committed, skipped:[{id,title,reason}], backlog}. Goes through the existing
+    {committed, dnf, skipped:[{id,title,reason}], backlog} — `committed` leaves the
+    did-not-finish books out. Goes through the existing
     validated writers only — no direct SQL into books/recommendations."""
     _ensure_import_staging()
     uid = user_id or db_backend.DEFAULT_USER_ID
@@ -2184,7 +2189,7 @@ def commit_staged(user_id, batch_id=None, ids=None):
         rows = [r for r in rows if r["id"] in idset]
     fic_genres = set(list_valid_genres(uid, "fiction"))
     non_genres = set(list_valid_genres(uid, "nonfiction"))
-    committed, backlog, skipped = 0, 0, []
+    committed, dnf, backlog, skipped = 0, 0, 0, []
     for r in rows:
         if r["shelf"] == "read":
             backlog += 1
@@ -2197,6 +2202,12 @@ def commit_staged(user_id, batch_id=None, ids=None):
         if not genre or genre not in (fic_genres if kind == "fiction" else non_genres):
             skipped.append({"id": r["id"], "title": title,
                             "reason": f"genre not set or not in your genres ({genre!r})"})
+            continue
+        # Checked BEFORE the recommendation is written: mark_dnf refuses a missing
+        # year, and by then the book would already be sitting on To-Read.
+        if r["shelf"] == "did-not-finish" and not r.get("year_read"):
+            skipped.append({"id": r["id"], "title": title,
+                            "reason": "the year you stopped reading it is missing"})
             continue
         try:
             if kind == "fiction":
@@ -2213,11 +2224,17 @@ def commit_staged(user_id, batch_id=None, ids=None):
             ok = False
         if ok:
             delete_staging_row(uid, r["id"])
-            committed += 1
+            if r["shelf"] != "did-not-finish":
+                committed += 1
+            elif mark_dnf(kind, title, r["year_read"], month=r.get("read_month"), user_id=uid):
+                dnf += 1
+            else:
+                skipped.append({"id": r["id"], "title": title,
+                                "reason": "added to To-Read, but not marked did-not-finish"})
         else:
             skipped.append({"id": r["id"], "title": title,
                             "reason": "could not add (already in your library?)"})
-    return {"committed": committed, "skipped": skipped, "backlog": backlog}
+    return {"committed": committed, "dnf": dnf, "skipped": skipped, "backlog": backlog}
 
 
 # ---------------------------------------------------------------------------

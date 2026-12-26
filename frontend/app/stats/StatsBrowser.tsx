@@ -102,9 +102,9 @@ export default function StatsBrowser({
     return (
       <EmptyState
         title="Your library is empty"
-        body={readOnly ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads history to start with everything at once."}
+        body={readOnly ? "No books have been rated yet." : "Rate a book you've read and it lands here — ranked, tiered and counted. Bring in your Goodreads or StoryGraph history to start with everything at once."}
         action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
-        secondary={readOnly ? undefined : { label: "Import from Goodreads", href: "/import" }}
+        secondary={readOnly ? undefined : { label: "Import your library", href: "/import" }}
       />
     );
   }

@@ -1174,7 +1174,34 @@ WA), forced read-only via `ReadOnlyProvider` +
 global `READONLY`, so every existing (unwrapped) page stays byte-identical.
 Regression guard: `test_public_profiles.py` (the gate) + `test_tenant_scope.py`.
 
-### Library export (`shelf_export.py`) — the exit door beside the Goodreads import
+### StoryGraph import (`library_csv.py`)
+
+StoryGraph publishes no column reference for its export, so the 23 header names and the
+value shapes were confirmed on 2026-12-25 against a real published 478-row export,
+BookWyrm's import fixture and several independent importers, which all agree. What that
+real file showed, and what the parser does about it:
+
+- **Rows with no Read Status** (11 of 478) are extra editions of a book, with no reading
+  data. They are skipped and counted, never imported as to-read.
+- **Dates come at any precision.** `Last Date Read` can be `2024/03/10`, `2024/03` or
+  `2024`. A year alone stays a year: the staged month is empty, the rating card opens on
+  "Not sure", and both add routes store an explicit `null` month as unknown (a month
+  that is simply left out still means this month).
+- **`Dates Read`** lists every read, comma-separated, as `start-finish` or a lone finish.
+  The latest finish wins. Earlier reads are counted for the reader but not kept: a
+  reread here (`book_reads`) carries its own scores, and the file has none.
+- **Did-not-finish books often have no date**, but `book_dnf` needs a year. They take the
+  year from `Date Added`, with no month; the review screen says so and the year is
+  editable. `commit_staged` checks the year BEFORE writing the recommendation, so a book
+  is never left on To-Read because its DNF mark was refused.
+- **`paused`** becomes to-read. There is no paused shelf here.
+- **No page count and no series.** `words` waits for the classify pass's estimate, and
+  the reader fills in a series later.
+
+`goodreads_rating` / `goodreads_review` hold either site's values (the schema is fixed);
+`import_staging.source` says which. Quarter stars are stored exactly.
+
+### Library export (`shelf_export.py`) — the exit door beside the library import
 
 `GET /api/export/library` (own) and `GET /api/users/{handle}/export/library` (a
 public profile, under the same `_cross_user_target` gate — a private handle 404s

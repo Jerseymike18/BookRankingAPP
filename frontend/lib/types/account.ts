@@ -1,4 +1,4 @@
-/** Profiles, library export and Goodreads import.
+/** Profiles, library export and library import.
  *  Part of lib/types — import from "@/lib/types", not this file. */
 
 /* ── Public profiles (opt-in cross-user browse) ── */
@@ -58,16 +58,19 @@ export interface LibraryExport {
   summary: LibraryExportSummary;
 }
 
-/* ── Goodreads import (onboarding) ────────────────────────────────────────── */
+/* ── Library import (onboarding): Goodreads or StoryGraph ─────────────────── */
 
 /** One staged import row — enriched METADATA only, never scores. Mirrors
  * db_write._staging_row. `shelf` routes it (read → ranking backlog; to-read /
- * currently-reading → recommendation on commit); `enrich_state` tracks the
- * background classify. `goodreads_rating` (1–5) is a memory hint, never a score. */
+ * currently-reading → recommendation on commit; did-not-finish → the same, then
+ * the DNF shelf); `enrich_state` tracks the background classify. `goodreads_rating`
+ * (1–5, quarter steps from StoryGraph) is a memory hint, never a score; its name
+ * predates StoryGraph — `source` says which site the row came from. */
 export interface ImportStagingRow {
   id: string;
+  source: string;
   batch_id: string | null;
-  shelf: "read" | "to-read" | "currently-reading";
+  shelf: "read" | "to-read" | "currently-reading" | "did-not-finish";
   kind: "fiction" | "nonfiction" | null;
   title: string;
   author: string | null;
@@ -90,10 +93,16 @@ export interface ImportParseSummary {
   dropped_bad_shelf: number;
   dropped_dupe_in_csv: number;
   by_shelf: Record<string, number>;
+  /** StoryGraph only: books read more than once (the latest read is kept). */
+  rereads?: number;
+  /** StoryGraph only: did-not-finish books dated by the year they were added. */
+  dnf_year_guessed?: number;
 }
 
 export interface ImportUploadResult {
   ok: boolean;
+  /** Which site's export this was, told from its header row. */
+  source: "goodreads" | "storygraph";
   parse: ImportParseSummary;
   enriching: boolean;
   batch_id: string;
@@ -129,7 +138,9 @@ export interface ImportStatus {
 
 export interface ImportCommitResult {
   ok: boolean;
+  /** Added to the predictions; did-not-finish books are counted in `dnf`. */
   committed: number;
+  dnf: number;
   skipped: { id: string; title: string; reason: string }[];
   backlog: number;
 }

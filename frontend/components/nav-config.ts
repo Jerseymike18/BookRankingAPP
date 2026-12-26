@@ -79,7 +79,7 @@ const COMMUNITY_ITEMS: NavItem[] = [
 // and Setup. All per-user, so the whole group is dropped on the
 // read-only build (each page also self-guards).
 const LIBRARY_ITEMS: NavItem[] = [
-  { href: "/import", label: "Import", blurb: "Bring in your Goodreads library" },
+  { href: "/import", label: "Import", blurb: "Bring in your Goodreads or StoryGraph library" },
   { href: "/weights", label: "Genres", blurb: "Add your own, set what counts" },
   { href: "/welcome", label: "Setup", blurb: "Rate a few books, see a first prediction" },
 ];

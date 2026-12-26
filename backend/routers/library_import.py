@@ -1,5 +1,5 @@
 """
-backend/routers/library_import.py — Goodreads import: upload, staging, enrichment and commit.
+backend/routers/library_import.py — library import (Goodreads or StoryGraph): upload, staging, enrichment and commit.
 
 Split out of backend/main.py. Shared state and helpers are read as
 `core.<name>` so a rebinding in backend.core is seen here.
@@ -14,17 +14,17 @@ from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends, Request
 from pydantic import BaseModel
 from typing import Optional
 import db_write
-import goodreads_import
+import library_csv
 import import_enrich
 import auth
 
 router = APIRouter()
 
 
-# ───────────────────────────── Goodreads import ─────────────────────────────
-# Onboarding accelerator: a signed-in user uploads their Goodreads "Export
-# Library" CSV; we parse it (goodreads_import — pure, no DB) and stage the
-# metadata per-user (db_write import_staging). No component scores are created
+# ────────────────────────────── Library import ──────────────────────────────
+# Onboarding accelerator: a signed-in user uploads their Goodreads or StoryGraph
+# export CSV; we tell which by its header row, parse it (library_csv — pure, no
+# DB) and stage the metadata per-user (db_write import_staging). No component scores are created
 # here. Read-shelf books become a ranking backlog the user works through;
 # to-read books drain to recommendations at commit (a later phase). Every route
 # is auth-gated on the caller + keyed to its own rate-limit bucket; all staging
@@ -32,7 +32,7 @@ router = APIRouter()
 _MAX_CSV_CHARS = 8_000_000  # ~8 MB of text — a very large library export
 
 
-class GoodreadsImportRequest(BaseModel):
+class LibraryImportRequest(BaseModel):
     csv_text: str
     filename: Optional[str] = None
 
@@ -57,10 +57,12 @@ class StagingRowUpdate(BaseModel):
     state: Optional[str] = None
 
 
+# The path predates StoryGraph support and is kept so an open page still uploads.
 @router.post("/api/import/goodreads")
-def import_goodreads(payload: GoodreadsImportRequest, background_tasks: BackgroundTasks,
-                     request: Request, user_id: str = Depends(auth.get_current_user_id)):
-    """Parse an uploaded Goodreads export CSV, stage its rows for review, and kick a
+def import_library(payload: LibraryImportRequest, background_tasks: BackgroundTasks,
+                   request: Request, user_id: str = Depends(auth.get_current_user_id)):
+    """Parse an uploaded Goodreads or StoryGraph export CSV (`source` in the reply
+    says which), stage its rows for review, and kick a
     background pass that classifies kind (fiction/nonfiction) + genre (cheap Sonnet).
     Returns the parse summary + how many rows were staged / skipped as duplicate, and
     whether background enrichment was scheduled (the client then polls
@@ -72,15 +74,17 @@ def import_goodreads(payload: GoodreadsImportRequest, background_tasks: Backgrou
             status_code=413,
             detail="CSV is too large — export a smaller library or split the file.")
     try:
-        rows, summary = goodreads_import.parse_goodreads_csv(text)
+        source, rows, summary = library_csv.parse_library_csv(text)
+    except library_csv.UnrecognisedExport as e:
+        raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"Could not parse CSV: {e}")
     if not rows:
         raise HTTPException(
             status_code=422,
-            detail="No importable rows found. Is this a Goodreads library export CSV?")
+            detail="No books found in that file. Is it your whole library export?")
     try:
-        result = db_write.stage_import_rows(user_id, rows, source="goodreads")
+        result = db_write.stage_import_rows(user_id, rows, source=source)
     except Exception as e:
         raise core._server_error(e)
     enriching = bool(result["staged"]) and os.environ.get("IMPORT_AUTOENRICH", "1") != "0"
@@ -92,7 +96,7 @@ def import_goodreads(payload: GoodreadsImportRequest, background_tasks: Backgrou
     if enriching:
         background_tasks.add_task(
             import_enrich.enrich_pending, user_id, batch_id=result["batch_id"])
-    return {"ok": True, "parse": summary, "enriching": enriching,
+    return {"ok": True, "source": source, "parse": summary, "enriching": enriching,
             "enrich_deferred": deferred, **result}
 
 
@@ -168,7 +172,8 @@ def commit_import(payload: ImportCommitRequest, request: Request,
                   user_id: str = Depends(auth.get_current_user_id),
                   user_md: dict = Depends(auth.get_current_user_metadata)):
     """Fan reviewed staging rows into the library: to-read + currently-reading become
-    recommendations (predicted later); read rows stay as the ranking backlog. Rows
+    recommendations (predicted later); did-not-finish books go to the DNF shelf; read
+    rows stay as the ranking backlog. Rows
     missing kind/genre are skipped and reported (they stay in staging to fix).
     Currently-reading is treated as a to-read recommendation here — `recommendations`
     has no status column, and a fiction book reads as "currently reading" by sitting at
