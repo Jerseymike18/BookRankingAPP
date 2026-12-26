@@ -70,13 +70,29 @@ def post_reset_weights(req: core.ResetWeightsRequest,
 @router.post("/api/weights/genre")
 def post_add_genre(req: core.AddGenreRequest,
                    user_id: str = Depends(auth.get_current_user_id)):
-    """Create a PRIVATE fiction genre for the caller (category weights + equal
-    component seeds). It becomes selectable when adding books and rankable."""
-    if not db_write.add_genre(req.name, req.weights, user_id=user_id):
+    """Create a PRIVATE fiction genre for the caller (category weights, plus
+    component splits when given, else equal). It becomes selectable when adding
+    books and rankable."""
+    if not db_write.add_genre(req.name, req.weights, user_id=user_id,
+                              component_weights=req.components):
         raise HTTPException(
             status_code=422,
             detail=f"Could not add genre “{req.name}”. It may already exist, or the "
                    "category weights are missing/invalid.")
+    core._invalidate_engine(user_id)
+    return {"ok": True}
+
+
+@router.patch("/api/weights/genre/{genre}")
+def patch_genre_name(genre: str, req: core.RenameGenreRequest,
+                     user_id: str = Depends(auth.get_current_user_id)):
+    """Rename one of the caller's PRIVATE fiction genres; its books, to-read books
+    and weights follow. Refused for built-in genres and names already in use."""
+    if not db_write.rename_user_genre(genre, req.name, user_id=user_id):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Could not rename “{genre}”. It must be one of your own genres, and "
+                   "the new name can't already be in use or contain a slash.")
     core._invalidate_engine(user_id)
     return {"ok": True}
 

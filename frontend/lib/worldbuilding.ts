@@ -70,13 +70,22 @@ function load(): Promise<ReadonlySet<string> | null> {
   return cached;
 }
 
+const listeners = new Set<() => void>();
+/** A genre was added or re-weighted: fetch the list again, everywhere it's shown. */
+export function refreshWorldbuildingGenres(): void {
+  cached = null;
+  listeners.forEach((f) => f());
+}
+
 /** The reader's worldbuilding genres (null until loaded / if unavailable). */
 export function useWorldbuildingGenres(): WorldbuildingGenres {
   const [wb, setWb] = useState<WorldbuildingGenres>(null);
   useEffect(() => {
     let live = true;
-    load().then((s) => live && setWb(s));
-    return () => { live = false; };
+    const pull = () => { load().then((s) => live && setWb(s)); };
+    pull();
+    listeners.add(pull);
+    return () => { live = false; listeners.delete(pull); };
   }, []);
   return wb;
 }

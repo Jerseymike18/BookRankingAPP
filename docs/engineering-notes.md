@@ -95,7 +95,8 @@ used for tier bands and series aggregation.
 
 ### The worldbuilding mask — a genre with none gets no worldbuilding score
 
-Nine of the sixteen fiction genres carry a **Worldbuilding category weight of 0**
+Nine of the original sixteen fiction genres (and all five added 2026-12-25: Romance, Mystery,
+Thriller, Horror, Young Adult) carry a **Worldbuilding category weight of 0**
 (Literary Fiction, Russian Literature, Historical Fiction, Gothic Fiction, Classical
 Drama/Epic, Speculative Literary Fiction, Magical Realism, Existentialist Fiction), and the
 rated library follows the convention: their books store the **0.0 "no worldbuilding"

@@ -36,7 +36,8 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    `set_year_read`, `set_status`, `update_queue`, `add_recommendation`,
    `set_recommendation_meta`, `update_recommendation_scores`, `update_book_metadata`,
    `set_series_number`, `set_done`, `set_score_anchors`, `reset_score_anchors`,
-   `set_series_complete`, plus the nonfiction equivalents — including
+   `set_series_complete`, `seed_builtin_genres`, `add_genre`, `rename_user_genre`,
+   `delete_user_genre`, plus the nonfiction equivalents — including
    `update_nonfiction_recommendation_scores`). Do not add write functions unless asked.
 3. **The DB schema is fixed.** `books`: `title, genre, author, series, series_number, words,
    year_read, status` + the 14 components (+ nullable `read_month`). `recommendations`: the
@@ -122,6 +123,18 @@ Thought-Provokingness) · **Worldbuilding** (Depth2, Integration, Originality).
 - **Stored 0 = "not scored"** (rendered "—"; masked to NaN in Total Average).
 - **Nonfiction** is a separate 12-component / 5-category schema with no Worldbuilding and no
   correction layer.
+
+**Genres** (owner, 2026-12-25). Fiction has 21 built-in genres in `genre_weights`, shared by
+every reader; five (Romance, Mystery, Thriller, Horror, Young Adult) come from
+`db_write.NEW_BUILTIN_GENRES` via `seed_builtin_genres()`, which only ever adds. A reader's
+own genres live in the override tables and are private.
+- One editor, `components/GenreSheet.tsx`, creates and edits: opened from `/weights` (titled
+  "Genres"), Add a Book and a book's Edit details. A new genre copies the weights of the one
+  it "starts like"; its scales are proportions, and an unmoved one keeps its exact weight.
+- **A private genre's name never enters the shared research cache**: pass
+  `db_write.shared_genre(genre)` to `research_book`, never the raw genre. Auto-detection
+  offers built-in genres only.
+- Guard: `test_user_genres.py`.
 
 **Worldbuilding mask** [→ *The worldbuilding mask*]. A genre whose effective (per-tenant)
 Worldbuilding weight is 0 gets no worldbuilding score:

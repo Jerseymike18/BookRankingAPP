@@ -13,7 +13,7 @@ export default async function WeightsPage() {
   if (READONLY) {
     return (
       <ComingSoon
-        title="Genre Weights"
+        title="Genres"
         subtitle="Not available on the read-only public site."
       />
     );

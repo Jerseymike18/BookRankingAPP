@@ -39,7 +39,7 @@ describe("activeGroup", () => {
     }
   });
 
-  it("Import, Genre Weights and Tutorial live under Your Library", () => {
+  it("Import, Genres and Tutorial live under Your Library", () => {
     // Your Library is dropped on the read-only build, so only assert when present.
     if (NAV_GROUPS.some((g) => g.id === "library")) {
       for (const p of ["/import", "/weights", "/welcome"]) expect(groupOf(p)).toBe("library");

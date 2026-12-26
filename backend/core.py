@@ -1457,6 +1457,12 @@ class ResetWeightsRequest(BaseModel):
 class AddGenreRequest(BaseModel):
     name: str                          # the new private genre's name
     weights: dict[str, float]          # its category weights (normalized server-side)
+    components: Optional[dict[str, dict[str, float]]] = None  # {category: {component: weight}},
+                                       # e.g. copied from the genre it starts like; None -> equal
+
+
+class RenameGenreRequest(BaseModel):
+    name: str                          # the private genre's new name
 
 
 # ---------------------------------------------------------------------------

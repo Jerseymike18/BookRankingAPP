@@ -1157,9 +1157,8 @@ export default function WelcomeClient({
           </div>
 
           <p className="text-xs mt-4" style={{ color: "var(--color-faint)" }}>
-            This is just a head start. You can tailor all genres — and the individual
-            components within each category, for fiction and nonfiction — any time
-            under More ▸ Genre Weights.
+            This is just a head start. You can change any genre, or add your own,
+            any time under More ▸ Genres.
           </p>
         </Panel>
       )}

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding, type AddBookResult } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
 import ScoreScale from "@/components/ScoreScale";
+import GenreSheet from "@/components/GenreSheet";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
 import type { LookupResult, BookKind, RepredictReport } from "@/lib/types";
@@ -286,7 +287,7 @@ export type AddBookSeed = {
 };
 
 export default function AddBookClient({
-  validGenres,
+  validGenres: initialGenres,
   showImportHint = true,
   initialKind = "fiction",
   shelfCounts,
@@ -319,6 +320,9 @@ export default function AddBookClient({
   // Form state
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
+  // Grows when the reader makes a genre from here (GenreSheet).
+  const [validGenres, setValidGenres] = useState(initialGenres);
+  const [newGenre, setNewGenre] = useState(false);
   const [genre, setGenre] = useState(validGenres[0] ?? "");
   const [series, setSeries] = useState("");
   const [seriesNumber, setSeriesNumber] = useState<number | null>(null);
@@ -815,6 +819,20 @@ export default function AddBookClient({
                   <option key={g} value={g}>{g}</option>
                 ))}
               </select>
+              <button type="button" onClick={() => setNewGenre(true)}
+                className="text-xs font-medium underline underline-offset-2 mt-1.5 py-1"
+                style={{ color: "var(--color-sage)" }}>
+                New genre
+              </button>
+              {newGenre && (
+                <GenreSheet kind="fiction" onClose={() => setNewGenre(false)}
+                  onDone={(name) => {
+                    setNewGenre(false);
+                    if (!name) return;
+                    setValidGenres((gs) => [...new Set([...gs, name])].sort());
+                    setGenre(name);
+                  }} />
+              )}
             </div>
           )}
           <div>

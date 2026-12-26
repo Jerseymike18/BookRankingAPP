@@ -12,6 +12,7 @@ import { useFmtScore, useSetting } from "@/lib/use-appearance";
 import { setSetting } from "@/lib/appearance";
 import { rateScoreCategory, showScoreCategory, useWorldbuildingGenres } from "@/lib/worldbuilding";
 import ScoreScale from "@/components/ScoreScale";
+import GenreSheet from "@/components/GenreSheet";
 import EmptyState from "@/components/EmptyState";
 import { CoverTintWash } from "@/lib/cover-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
@@ -278,12 +279,14 @@ function MetaField({
 
 function MetadataForm({
   form,
+  kind,
   validGenres,
   onChange,
   renameWarning,
   readMonth,
 }: {
   form: MetaForm;
+  kind: BookKind;
   validGenres: string[];
   onChange: (field: keyof MetaForm, val: string) => void;
   renameWarning: boolean;
@@ -292,6 +295,7 @@ function MetadataForm({
 }) {
   // Always include the current genre in the option list, even if it isn't in
   // the valid set yet (e.g. a legacy value), so the select renders correctly.
+  const [newGenre, setNewGenre] = useState(false);
   const genreOptions = useMemo(() => {
     const set = new Set(validGenres);
     if (form.genre) set.add(form.genre);
@@ -349,6 +353,15 @@ function MetadataForm({
             <option key={g} value={g}>{g}</option>
           ))}
         </select>
+        <button type="button" onClick={() => setNewGenre(true)}
+          className="text-xs font-medium underline underline-offset-2 mt-1 py-1"
+          style={{ color: "var(--color-sage)" }}>
+          New genre
+        </button>
+        {newGenre && (
+          <GenreSheet kind={kind} onClose={() => setNewGenre(false)}
+            onDone={(name) => { setNewGenre(false); if (name) onChange("genre", name); }} />
+        )}
       </MetaField>
 
       <MetaField label="Series">
@@ -854,6 +867,7 @@ function BookExpandedPanel({
           </p>
           <MetadataForm
             form={metaForm}
+            kind={kind}
             validGenres={validGenres}
             readMonth={book.read_month}
             renameWarning={metaForm.title.trim() !== book.title}

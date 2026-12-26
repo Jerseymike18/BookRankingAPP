@@ -80,17 +80,36 @@ export async function resetWeights(
 }
 
 /** Create a new PRIVATE genre (name + relative category weights, normalized
- *  server-side). It becomes selectable when adding books and rankable. */
+ *  server-side; component splits too when given, else equal). It becomes
+ *  selectable when adding books and rankable. */
 export async function addGenre(
   name: string,
   weights: Record<string, number>,
-  kind: BookKind = "fiction"
+  kind: BookKind = "fiction",
+  components?: Record<string, Record<string, number>>
 ): Promise<{ ok: boolean }> {
   assertWritable();
   const res = await apiFetch(`${base(kind)}/weights/genre`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, weights }),
+    body: JSON.stringify({ name, weights, components }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail ?? `API error ${res.status}`);
+  return data;
+}
+
+/** Rename one of the caller's private genres; its books and weights follow. */
+export async function renameGenre(
+  genre: string,
+  name: string,
+  kind: BookKind = "fiction"
+): Promise<{ ok: boolean }> {
+  assertWritable();
+  const res = await apiFetch(`${base(kind)}/weights/genre/${encodeURIComponent(genre)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail ?? `API error ${res.status}`);

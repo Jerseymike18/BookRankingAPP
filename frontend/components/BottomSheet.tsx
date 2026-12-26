@@ -37,6 +37,7 @@ export default function BottomSheet({
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef<number | null>(null);
   const closingRef = useRef(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => {
     if (closingRef.current) return;
@@ -69,7 +70,11 @@ export default function BottomSheet({
 
   // Escape closes; lock the page behind the sheet from scrolling.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // With one sheet open over another, Escape closes only the top one.
+    const onKey = (e: KeyboardEvent) => {
+      const all = document.querySelectorAll(".sheet-panel");
+      if (e.key === "Escape" && all[all.length - 1] === panelRef.current) close();
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -110,6 +115,7 @@ export default function BottomSheet({
         style={{ background: "var(--backdrop)" }}
       />
       <div
+        ref={panelRef}
         className={`sheet-panel absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl rounded-t-2xl flex flex-col ${
           closing ? "is-closing" : ""
         }`}

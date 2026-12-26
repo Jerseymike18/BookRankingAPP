@@ -68,6 +68,13 @@
       "Theme": 0.2,
       "Worldbuilding": 0.0
     },
+    "Horror": {
+      "Aesthetics": 0.2,
+      "Character": 0.25,
+      "Story": 0.4,
+      "Theme": 0.15,
+      "Worldbuilding": 0.0
+    },
     "Literary Fantasy": {
       "Aesthetics": 0.1,
       "Character": 0.3,
@@ -87,6 +94,20 @@
       "Character": 0.25,
       "Story": 0.2,
       "Theme": 0.25,
+      "Worldbuilding": 0.0
+    },
+    "Mystery": {
+      "Aesthetics": 0.15,
+      "Character": 0.225,
+      "Story": 0.5,
+      "Theme": 0.125,
+      "Worldbuilding": 0.0
+    },
+    "Romance": {
+      "Aesthetics": 0.15,
+      "Character": 0.4,
+      "Story": 0.35,
+      "Theme": 0.1,
       "Worldbuilding": 0.0
     },
     "Russian Literature": {
@@ -124,12 +145,26 @@
       "Theme": 0.25,
       "Worldbuilding": 0.0
     },
+    "Thriller": {
+      "Aesthetics": 0.1,
+      "Character": 0.225,
+      "Story": 0.55,
+      "Theme": 0.125,
+      "Worldbuilding": 0.0
+    },
     "Urban Fantasy": {
       "Aesthetics": 0.1,
       "Character": 0.275,
       "Story": 0.35,
       "Theme": 0.125,
       "Worldbuilding": 0.15
+    },
+    "Young Adult": {
+      "Aesthetics": 0.1,
+      "Character": 0.35,
+      "Story": 0.4,
+      "Theme": 0.15,
+      "Worldbuilding": 0.0
     }
   },
   "genre_component_weights": {
@@ -295,6 +330,32 @@
       },
       "Worldbuilding": {}
     },
+    "Horror": {
+      "Aesthetics": {
+        "Narration": 0.45,
+        "Prose": 0.55
+      },
+      "Character": {
+        "Depth": 0.4,
+        "Emotional Impact": 0.4,
+        "Motivations": 0.2
+      },
+      "Story": {
+        "Action": 0.1,
+        "Ending": 0.25,
+        "Entertainment": 0.35,
+        "Plot": 0.3
+      },
+      "Theme": {
+        "Insights": 0.4,
+        "Thought-Provokingness": 0.6
+      },
+      "Worldbuilding": {
+        "Depth2": 0.6,
+        "Integration": 0.3,
+        "Originality": 0.1
+      }
+    },
     "Literary Fantasy": {
       "Aesthetics": {
         "Narration": 0.45,
@@ -364,6 +425,58 @@
         "Thought-Provokingness": 0.538461538461539
       },
       "Worldbuilding": {}
+    },
+    "Mystery": {
+      "Aesthetics": {
+        "Narration": 0.4,
+        "Prose": 0.6
+      },
+      "Character": {
+        "Depth": 0.4,
+        "Emotional Impact": 0.2,
+        "Motivations": 0.4
+      },
+      "Story": {
+        "Action": 0.05,
+        "Ending": 0.3,
+        "Entertainment": 0.2,
+        "Plot": 0.45
+      },
+      "Theme": {
+        "Insights": 0.5,
+        "Thought-Provokingness": 0.5
+      },
+      "Worldbuilding": {
+        "Depth2": 0.6,
+        "Integration": 0.3,
+        "Originality": 0.1
+      }
+    },
+    "Romance": {
+      "Aesthetics": {
+        "Narration": 0.4,
+        "Prose": 0.6
+      },
+      "Character": {
+        "Depth": 0.35,
+        "Emotional Impact": 0.45,
+        "Motivations": 0.2
+      },
+      "Story": {
+        "Action": 0.05,
+        "Ending": 0.25,
+        "Entertainment": 0.4,
+        "Plot": 0.3
+      },
+      "Theme": {
+        "Insights": 0.5,
+        "Thought-Provokingness": 0.5
+      },
+      "Worldbuilding": {
+        "Depth2": 0.6,
+        "Integration": 0.3,
+        "Originality": 0.1
+      }
     },
     "Russian Literature": {
       "Aesthetics": {
@@ -487,6 +600,32 @@
       },
       "Worldbuilding": {}
     },
+    "Thriller": {
+      "Aesthetics": {
+        "Narration": 0.5,
+        "Prose": 0.5
+      },
+      "Character": {
+        "Depth": 0.4,
+        "Emotional Impact": 0.25,
+        "Motivations": 0.35
+      },
+      "Story": {
+        "Action": 0.2,
+        "Ending": 0.15,
+        "Entertainment": 0.3,
+        "Plot": 0.35
+      },
+      "Theme": {
+        "Insights": 0.5,
+        "Thought-Provokingness": 0.5
+      },
+      "Worldbuilding": {
+        "Depth2": 0.6,
+        "Integration": 0.3,
+        "Originality": 0.1
+      }
+    },
     "Urban Fantasy": {
       "Aesthetics": {
         "Narration": 0.3,
@@ -511,6 +650,32 @@
         "Depth2": 0.4,
         "Integration": 0.4,
         "Originality": 0.2
+      }
+    },
+    "Young Adult": {
+      "Aesthetics": {
+        "Narration": 0.5,
+        "Prose": 0.5
+      },
+      "Character": {
+        "Depth": 0.4,
+        "Emotional Impact": 0.4,
+        "Motivations": 0.2
+      },
+      "Story": {
+        "Action": 0.1,
+        "Ending": 0.2,
+        "Entertainment": 0.35,
+        "Plot": 0.35
+      },
+      "Theme": {
+        "Insights": 0.5,
+        "Thought-Provokingness": 0.5
+      },
+      "Worldbuilding": {
+        "Depth2": 0.6,
+        "Integration": 0.3,
+        "Originality": 0.1
       }
     }
   },
@@ -636,7 +801,7 @@
     ],
     "n_categories": 5,
     "n_components": 14,
-    "n_genres": 16
+    "n_genres": 21
   },
   "score_anchors": {
     "applied_to": "raw research components, before correction",

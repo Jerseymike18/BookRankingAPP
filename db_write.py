@@ -2992,21 +2992,157 @@ def reset_weights(user_id=None, genre=None, category=None):
 # ---------------------------------------------------------------------------
 # WRITE: add / delete a PRIVATE (per-user) genre
 # ---------------------------------------------------------------------------
-def add_genre(genre, category_weights, user_id=None):
+# Built-in fiction genres added after the original sixteen (owner, 2026-12-25), for
+# every reader. Category weights sum to 1.0 and so does each component split.
+# None carries a Worldbuilding weight — much of each genre is realist, and a
+# weighted category with nothing scored drags a WA down — so the worldbuilding
+# mask applies. The component rows still exist, so a reader who wants
+# worldbuilding to count can simply raise it.
+_NEW_GENRE_WB = {"Depth2": 0.6, "Integration": 0.3, "Originality": 0.1}
+NEW_BUILTIN_GENRES = {
+    "Romance": (
+        {"Story": 0.35, "Character": 0.40, "Theme": 0.10, "Aesthetics": 0.15, "Worldbuilding": 0.0},
+        {"Story": {"Plot": 0.30, "Entertainment": 0.40, "Action": 0.05, "Ending": 0.25},
+         "Character": {"Depth": 0.35, "Emotional Impact": 0.45, "Motivations": 0.20},
+         "Aesthetics": {"Prose": 0.60, "Narration": 0.40},
+         "Theme": {"Insights": 0.50, "Thought-Provokingness": 0.50},
+         "Worldbuilding": _NEW_GENRE_WB}),
+    "Mystery": (
+        {"Story": 0.50, "Character": 0.225, "Theme": 0.125, "Aesthetics": 0.15, "Worldbuilding": 0.0},
+        {"Story": {"Plot": 0.45, "Entertainment": 0.20, "Action": 0.05, "Ending": 0.30},
+         "Character": {"Depth": 0.40, "Emotional Impact": 0.20, "Motivations": 0.40},
+         "Aesthetics": {"Prose": 0.60, "Narration": 0.40},
+         "Theme": {"Insights": 0.50, "Thought-Provokingness": 0.50},
+         "Worldbuilding": _NEW_GENRE_WB}),
+    "Thriller": (
+        {"Story": 0.55, "Character": 0.225, "Theme": 0.125, "Aesthetics": 0.10, "Worldbuilding": 0.0},
+        {"Story": {"Plot": 0.35, "Entertainment": 0.30, "Action": 0.20, "Ending": 0.15},
+         "Character": {"Depth": 0.40, "Emotional Impact": 0.25, "Motivations": 0.35},
+         "Aesthetics": {"Prose": 0.50, "Narration": 0.50},
+         "Theme": {"Insights": 0.50, "Thought-Provokingness": 0.50},
+         "Worldbuilding": _NEW_GENRE_WB}),
+    "Horror": (
+        {"Story": 0.40, "Character": 0.25, "Theme": 0.15, "Aesthetics": 0.20, "Worldbuilding": 0.0},
+        {"Story": {"Plot": 0.30, "Entertainment": 0.35, "Action": 0.10, "Ending": 0.25},
+         "Character": {"Depth": 0.40, "Emotional Impact": 0.40, "Motivations": 0.20},
+         "Aesthetics": {"Prose": 0.55, "Narration": 0.45},
+         "Theme": {"Insights": 0.40, "Thought-Provokingness": 0.60},
+         "Worldbuilding": _NEW_GENRE_WB}),
+    "Young Adult": (
+        {"Story": 0.40, "Character": 0.35, "Theme": 0.15, "Aesthetics": 0.10, "Worldbuilding": 0.0},
+        {"Story": {"Plot": 0.35, "Entertainment": 0.35, "Action": 0.10, "Ending": 0.20},
+         "Character": {"Depth": 0.40, "Emotional Impact": 0.40, "Motivations": 0.20},
+         "Aesthetics": {"Prose": 0.50, "Narration": 0.50},
+         "Theme": {"Insights": 0.50, "Thought-Provokingness": 0.50},
+         "Worldbuilding": _NEW_GENRE_WB}),
+}
+
+
+def seed_builtin_genres():
+    """Add NEW_BUILTIN_GENRES to the GLOBAL genre tables, for every reader.
+    Idempotent and additive: a genre already in genre_weights is left exactly as it
+    is, so re-running never overwrites a retune. All or nothing. Returns the names
+    added, or None on failure."""
+    con = _connect()
+    try:
+        have = _valid_genres(con)
+        todo = [g for g in NEW_BUILTIN_GENRES if g not in have]
+        for g in todo:
+            cats, comps = NEW_BUILTIN_GENRES[g]
+            if set(cats) != set(CATEGORIES) or abs(sum(cats.values()) - 1.0) > 1e-9:
+                raise ValidationError(f"{g}: category weights must cover the 5 categories and sum to 1.0")
+            for cat, names in FICTION_CATEGORIES.items():
+                if set(comps[cat]) != set(names) or abs(sum(comps[cat].values()) - 1.0) > 1e-9:
+                    raise ValidationError(f"{g}/{cat}: component weights must cover the category and sum to 1.0")
+        if not todo:
+            return []
+        _backup_once()
+        for g in todo:
+            cats, comps = NEW_BUILTIN_GENRES[g]
+            con.execute(
+                "INSERT INTO genre_weights (genre,story,character,theme,aesthetics,worldbuilding) "
+                "VALUES (?,?,?,?,?,?)", (g, *[cats[c] for c in CATEGORIES]))
+            con.execute("DELETE FROM gcomp_weights WHERE genre=?", (g,))
+            con.executemany(
+                "INSERT INTO gcomp_weights (genre,category,component,weight) VALUES (?,?,?,?)",
+                [(g, cat, comp, w) for cat, m in comps.items() for comp, w in m.items()])
+        con.commit()
+        print(f"  ✓ Added built-in genres: {', '.join(todo)}.")
+        return todo
+    except ValidationError as e:
+        con.rollback()
+        print(f"  ✗ Built-in genres not added — {e}")
+        return None
+    finally:
+        con.close()
+
+
+GENRE_NAME_MAX = 60
+
+
+def _clean_genre_name(name, existing, noun="genre"):
+    """A usable name for a reader's own genre. Compared case-insensitively, so
+    "romance" can't sit beside "Romance"; no slash, because the name is a URL path
+    segment on the edit routes."""
+    name = " ".join((name or "").split())
+    if not name:
+        raise ValidationError(f"{noun} name is required")
+    if len(name) > GENRE_NAME_MAX:
+        raise ValidationError(f"{noun} name is longer than {GENRE_NAME_MAX} characters")
+    if "/" in name or "\\" in name:
+        raise ValidationError(f"{noun} name can't contain a slash")
+    clash = next((g for g in existing if g.lower() == name.lower()), None)
+    if clash:
+        raise ValidationError(f"{noun} '{clash}' already exists")
+    return name
+
+
+def _genre_component_rows(uid, genre, schema, component_weights):
+    """Override rows for a new genre's component splits: the caller's split where
+    one is given (it must name exactly that category's components), else equal."""
+    given = component_weights or {}
+    unknown = set(given) - set(schema)
+    if unknown:
+        raise ValidationError(f"unknown categories: {sorted(unknown)}")
+    rows = []
+    for cat, comps in schema.items():
+        split = given.get(cat)
+        if split is None:
+            vals = {c: 1.0 for c in comps}
+        else:
+            if set(split) != set(comps):
+                raise ValidationError(f"components for {cat} must be exactly {sorted(comps)}")
+            vals = {c: _coerce_weight(split[c], c) for c in comps}
+        total = sum(vals.values())
+        if total <= 0:
+            raise ValidationError(f"{cat} component weights sum to zero")
+        rows += [(uid, genre, cat, c, vals[c] / total) for c in comps]
+    return rows
+
+
+def shared_genre(genre):
+    """`genre` if it is a built-in fiction genre, else None. The research cache is
+    shared by every reader, so a reader's PRIVATE genre name must never be written
+    into it: research such a book with no genre given instead."""
+    con = _connect()
+    try:
+        return genre if genre in _valid_genres(con) else None
+    finally:
+        con.close()
+
+
+def add_genre(genre, category_weights, user_id=None, component_weights=None):
     """Create a PRIVATE fiction genre for one tenant: the 5 category weights
-    (normalized to sum 1.0) written to genre_weight_overrides, plus EQUAL within-
-    category component weights seeded into gcomp_weight_overrides so the engine can
-    roll up WA for books tagged with it. The global tables are never touched, and
+    (normalized to sum 1.0) written to genre_weight_overrides, plus the within-
+    category component weights in gcomp_weight_overrides so the engine can roll up
+    WA for books tagged with it — `component_weights` ({category: {component: w}},
+    e.g. copied from the genre it starts like), equal where not given. The global tables are never touched, and
     the name must not collide with a global or the user's existing genre."""
     con = _connect()
     uid = user_id or db_backend.DEFAULT_USER_ID
     cats = list(CATEGORIES)
     try:
-        genre = (genre or "").strip()
-        if not genre:
-            raise ValidationError("genre name is required")
-        if genre in _valid_genres(con, uid):
-            raise ValidationError(f"genre '{genre}' already exists")
+        genre = _clean_genre_name(genre, _valid_genres(con, uid))
         missing = [c for c in cats if c not in category_weights]
         if missing:
             raise ValidationError(f"missing category weights: {missing}")
@@ -3014,14 +3150,11 @@ def add_genre(genre, category_weights, user_id=None):
         total = sum(vals.values())
         if total <= 0:
             raise ValidationError("category weights sum to zero")
+        comp_rows = _genre_component_rows(uid, genre, FICTION_CATEGORIES, component_weights)
         _backup_once()
         con.executemany(
             "INSERT INTO genre_weight_overrides (user_id, genre, category, weight) "
             "VALUES (?,?,?,?)", [(uid, genre, c, vals[c] / total) for c in cats])
-        comp_rows = []
-        for cat, comps in FICTION_CATEGORIES.items():
-            w = 1.0 / len(comps)
-            comp_rows += [(uid, genre, cat, comp, w) for comp in comps]
         con.executemany(
             "INSERT INTO gcomp_weight_overrides "
             "(user_id, genre, category, component, weight) VALUES (?,?,?,?,?)", comp_rows)
@@ -3034,6 +3167,61 @@ def add_genre(genre, category_weights, user_id=None):
         return False
     finally:
         con.close()
+
+
+def _rename_private_genre(old, new, uid, *, valid, columns, noun):
+    """Rename one tenant's PRIVATE genre everywhere it is stored, in one
+    transaction: its weights and every book, to-read book, import row and logged
+    prediction carrying it. A label change only — no score or weight moves. Refuses
+    a built-in genre and a name already in use (a change of case alone is fine)."""
+    con = _connect()
+    try:
+        old = (old or "").strip()
+        if old in valid(con):  # no uid → global only
+            raise ValidationError(f"'{old}' is a built-in genre and can't be renamed.")
+        mine = valid(con, uid)
+        if old not in mine:
+            raise ValidationError(f"no custom {noun} '{old}' to rename")
+        new = _clean_genre_name(new, mine - {old}, noun)
+        if new == old:
+            return True
+        _backup_once()
+        for tbl, col, *only in columns:
+            extra = f" AND {only[0]}" if only else ""
+            con.execute(f"UPDATE {tbl} SET {col}=? WHERE user_id=? AND {col}=?{extra}",
+                        (new, uid, old))
+        con.commit()
+        print(f"  ✓ Renamed private {noun} '{old}' to '{new}' (user {uid[:8]}…).")
+        return True
+    except ValidationError as e:
+        con.rollback()
+        print(f"  ✗ Genre not renamed — {e}")
+        return False
+    finally:
+        con.close()
+
+
+def rename_user_genre(old, new, user_id=None):
+    """Rename a tenant's PRIVATE fiction genre (see _rename_private_genre)."""
+    _ensure_import_staging()
+    return _rename_private_genre(
+        old, new, user_id or db_backend.DEFAULT_USER_ID, valid=_valid_genres, noun="genre",
+        columns=(("genre_weight_overrides", "genre"), ("gcomp_weight_overrides", "genre"),
+                 ("books", "genre"), ("recommendations", "genre"),
+                 ("import_staging", "genre", "COALESCE(kind,'fiction')='fiction'"),
+                 ("delta_log", "pred_genre")))
+
+
+def rename_nonfiction_user_genre(old, new, user_id=None):
+    """Rename a tenant's PRIVATE nonfiction genre (see _rename_private_genre)."""
+    _ensure_import_staging()
+    return _rename_private_genre(
+        old, new, user_id or db_backend.DEFAULT_USER_ID, valid=_valid_nonfiction_genres,
+        noun="nonfiction genre",
+        columns=(("nonfiction_genre_weight_overrides", "genre"),
+                 ("nonfiction_gcomp_weight_overrides", "genre"),
+                 ("nonfiction_books", "genre"), ("nonfiction_recommendations", "genre"),
+                 ("import_staging", "genre", "kind='nonfiction'")))
 
 
 def delete_user_genre(genre, user_id=None):
@@ -4366,7 +4554,7 @@ def reset_nonfiction_weights(user_id=None, genre=None, category=None):
         con.close()
 
 
-def add_nonfiction_genre(genre, category_weights, user_id=None):
+def add_nonfiction_genre(genre, category_weights, user_id=None, component_weights=None):
     """Create a PRIVATE nonfiction genre for one tenant (mirror of add_genre):
     the Quality/Aesthetics/Theme category weights + equal component seeds, written
     to the nonfiction override tables. Global tables untouched; no name collision."""
@@ -4374,11 +4562,7 @@ def add_nonfiction_genre(genre, category_weights, user_id=None):
     uid = user_id or db_backend.DEFAULT_USER_ID
     cats = list(NONFICTION_CATEGORIES)  # dict keys → Quality/Aesthetics/Theme
     try:
-        genre = (genre or "").strip()
-        if not genre:
-            raise ValidationError("genre name is required")
-        if genre in _valid_nonfiction_genres(con, uid):
-            raise ValidationError(f"nonfiction genre '{genre}' already exists")
+        genre = _clean_genre_name(genre, _valid_nonfiction_genres(con, uid), "nonfiction genre")
         missing = [c for c in cats if c not in category_weights]
         if missing:
             raise ValidationError(f"missing category weights: {missing}")
@@ -4386,14 +4570,11 @@ def add_nonfiction_genre(genre, category_weights, user_id=None):
         total = sum(vals.values())
         if total <= 0:
             raise ValidationError("category weights sum to zero")
+        comp_rows = _genre_component_rows(uid, genre, NONFICTION_CATEGORIES, component_weights)
         _backup_once()
         con.executemany(
             "INSERT INTO nonfiction_genre_weight_overrides (user_id, genre, category, weight) "
             "VALUES (?,?,?,?)", [(uid, genre, c, vals[c] / total) for c in cats])
-        comp_rows = []
-        for cat, comps in NONFICTION_CATEGORIES.items():
-            w = 1.0 / len(comps)
-            comp_rows += [(uid, genre, cat, comp, w) for comp in comps]
         con.executemany(
             "INSERT INTO nonfiction_gcomp_weight_overrides "
             "(user_id, genre, category, component, weight) VALUES (?,?,?,?,?)", comp_rows)

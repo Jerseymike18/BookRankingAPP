@@ -76,11 +76,25 @@ def post_reset_nonfiction_weights(req: core.ResetWeightsRequest,
 def post_add_nonfiction_genre(req: core.AddGenreRequest,
                               user_id: str = Depends(auth.get_current_user_id)):
     """Create a PRIVATE nonfiction genre for the caller."""
-    if not db_write.add_nonfiction_genre(req.name, req.weights, user_id=user_id):
+    if not db_write.add_nonfiction_genre(req.name, req.weights, user_id=user_id,
+                                         component_weights=req.components):
         raise HTTPException(
             status_code=422,
             detail=f"Could not add nonfiction genre “{req.name}”. It may already exist, "
                    "or the category weights are missing/invalid.")
+    core._invalidate_nf_engine(user_id)
+    return {"ok": True}
+
+
+@router.patch("/api/nonfiction/weights/genre/{genre}")
+def patch_nonfiction_genre_name(genre: str, req: core.RenameGenreRequest,
+                                user_id: str = Depends(auth.get_current_user_id)):
+    """Rename one of the caller's PRIVATE nonfiction genres (books follow)."""
+    if not db_write.rename_nonfiction_user_genre(genre, req.name, user_id=user_id):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Could not rename “{genre}”. It must be one of your own genres, and "
+                   "the new name can't already be in use or contain a slash.")
     core._invalidate_nf_engine(user_id)
     return {"ok": True}
 

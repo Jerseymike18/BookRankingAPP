@@ -262,7 +262,9 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
     elif allow_research:
         try:
             client = rp.get_client()
-            sc, conf, *_ = rp.research_book(title, author, genre, client, cache)
+            # shared_genre: the cache is every reader's, so a private genre name
+            # never goes into it.
+            sc, conf, *_ = rp.research_book(title, author, db_write.shared_genre(genre), client, cache)
             mem = {c: float(sc[c]) for c in LIVE if c in sc}
             if len(mem) != len(LIVE):
                 return None, None, "research-incomplete"
@@ -341,7 +343,8 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
         if not trigger_cached and research_trigger and not dry_run:
             try:
                 client = rp.get_client()
-                rp.research_book(trigger_title, trigger_author, trigger_genre, client, cache)
+                rp.research_book(trigger_title, trigger_author,
+                                 db_write.shared_genre(trigger_genre), client, cache)
                 rp.save_cache(cache)
                 trigger_cached = _fully_cached(cache, trigger_title)
                 researched_now = trigger_cached

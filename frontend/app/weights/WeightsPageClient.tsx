@@ -6,7 +6,7 @@ import type { EffectiveWeights, BookKind } from "@/lib/types";
 import { KindTitle } from "@/components/Switches";
 
 /** Header + Fiction/Nonfiction toggle around the per-track editor. The editor is
- *  remounted (`key={kind}`) on toggle so its slider state re-seeds cleanly from
+ *  remounted (`key={kind}`) on toggle so its list re-seeds cleanly from
  *  the selected track's payload. */
 export default function WeightsPageClient({
   fiction,
@@ -30,12 +30,10 @@ export default function WeightsPageClient({
           value={kind}
           onChange={(k) => setKind(k as BookKind)}
         >
-          Genre Weights
+          Genres
         </KindTitle>
         <p className="mt-1 text-sm max-w-2xl" style={{ color: "var(--color-muted)" }}>
-          Tailor how much each category (and each component within it) counts
-          toward a genre’s weighted score. Sliders are relative — saved values are
-          normalized to 100%. Saving re-ranks your library immediately.
+          Add your own genres, and set what counts most in each one.
         </p>
       </div>
 
