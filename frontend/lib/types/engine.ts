@@ -277,6 +277,9 @@ export interface EngineParameters {
     // prediction); "favorites" = their stated favorite genres (a positive bump only).
     genre_prior_source?: "stars" | "favorites" | "off";
     slope_wa_per_dex?: number; // length slope (WA per 10× word count)
+    /** Small libraries only: how far the reader scores above or below the borrowed
+     *  calibration, from their first ratings. Applied to every prediction. */
+    own_level?: { offset: number; n_books: number };
     center_words?: number; // pivot word count (10^μ)
     n_books_fit?: number; // present only when source === "fitted"
     /** How the adjustment reaches the prediction: folded into the component scores,

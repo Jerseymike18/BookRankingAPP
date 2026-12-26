@@ -312,6 +312,7 @@ function coldStartStatus(params: EngineParameters) {
     genrePriorFromStars: cs.genre_prior_source === "stars",
     longer: (cs.slope_wa_per_dex ?? 0) >= 0,
     range: cs.range_words ?? null,
+    ownLevel: cs.own_level ?? null,
   };
 }
 
@@ -412,6 +413,19 @@ function SimpleView({
 
       <SectionHeader id="s-influence">Reviews vs. your taste</SectionHeader>
       <InfluenceSimple resp={influence} />
+
+      {cs.ownLevel && (
+        <>
+          <SectionHeader id="s-level">Your first ratings</SectionHeader>
+          <Body>
+            Your library is still small, so predictions borrow a larger one. Your first{" "}
+            {cs.ownLevel.n_books} rating{cs.ownLevel.n_books === 1 ? "" : "s"} already show how you score: books land about{" "}
+            {Math.abs(cs.ownLevel.offset).toFixed(2)} {cs.ownLevel.offset < 0 ? "below" : "above"} what that library
+            would guess, so every prediction moves by that much. From {params.library.min_own_fit ?? 15} rated books
+            your own library takes over.
+          </Body>
+        </>
+      )}
 
       <SectionHeader id="s-cold">Authors you&rsquo;ve never read</SectionHeader>
       <Body>
@@ -733,6 +747,21 @@ function TechnicalView({
         <span className="font-mono">{f2(wAuthor1)}</span>{" "}of the weight — it just refuses to let it fully overwrite the
         genre picture it&rsquo;s nested in. As the author pool grows, <TeX>{`w_a \\to 1`}</TeX> and the parent fades.
       </Callout>
+
+      {cs.ownLevel && (
+        <>
+          <SectionHeader id="own-level">Your own level</SectionHeader>
+          <Body>
+            Below {params.library.min_own_fit ?? 15} rated books the correction trains on a borrowed library, where a
+            few ratings of yours would be lost. Instead, the mean gap between your actual WA and what the borrowed
+            library alone predicts for the same books, shrunk by <span className="font-mono">n / (n + 4)</span>, is
+            added to every prediction: currently <span className="font-mono">{f2(cs.ownLevel.offset)}</span> from{" "}
+            <span className="font-mono">{cs.ownLevel.n_books}</span> book{cs.ownLevel.n_books === 1 ? "" : "s"}. It is taken
+            out of your ratings before they train the author and genre corrections, so it is never counted twice, and
+            it is carried by the component scores like the term below.
+          </Body>
+        </>
+      )}
 
       {/* ── Cold-start length term ── */}
       <SectionHeader id="cold-start">The cold-start length term</SectionHeader>

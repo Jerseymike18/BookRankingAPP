@@ -116,7 +116,7 @@ export interface AddBookPayload {
   series_number?: number;
   words?: number;
   year_read?: number;
-  read_month?: number; // 1-12
+  read_month?: number | null; // 1-12; null = not known (left out = this month)
 }
 
 /** A book's WA and rank by WA in its library (`of` books, itself included). */
@@ -205,7 +205,7 @@ export interface AddNonfictionBookPayload {
   series_number?: number;
   words?: number;
   year_read?: number;
-  read_month?: number; // 1-12
+  read_month?: number | null; // 1-12; null = not known (left out = this month)
 }
 
 export async function addNonfictionBook(

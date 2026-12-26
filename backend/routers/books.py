@@ -150,7 +150,7 @@ class AddBookRequest(BaseModel):
     series_number: Optional[int] = None
     words: Optional[int] = None
     year_read: Optional[int] = None
-    read_month: Optional[int] = None  # 1-12; defaults to the current month
+    read_month: Optional[int] = None  # 1-12; left out = this month, null = not known
 
 
 @router.post("/api/books")
@@ -160,8 +160,11 @@ def add_book(req: AddBookRequest, background_tasks: BackgroundTasks,
     """Add a newly-rated book via db_write.add_book, then dequeue it."""
     # Default the read month to "now" so a freshly-logged book flows straight into
     # the by-month Timeline (the client normally sends it, defaulted to this month,
-    # but an API caller may omit it). read_seq is auto-assigned in db_write.
-    read_month = req.read_month if req.read_month is not None else datetime.date.today().month
+    # but an API caller may omit it). An explicit null is a reader who doesn't know
+    # the month (an imported book dated only by year), so it is stored as unknown.
+    # read_seq is auto-assigned in db_write.
+    read_month = (req.read_month if "read_month" in req.model_fields_set
+                  else datetime.date.today().month)
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
@@ -275,10 +278,25 @@ def _run_repredict(token: str, title: str, author: str, genre: str, scores: dict
     report = None
     try:
         with core._repred_lock, spend_cap.paid_by(user_id):
+            books_e = core._get_engine(user_id)[0]
+            # Up to and INCLUDING the add that makes the library big enough: that is
+            # when every saved prediction moves onto the reader's own calibration.
+            small = user_id != core.SEED_USER_ID and len(books_e) <= core.MIN_OWN_FIT
+
+            def small_library():
+                con = db_backend.connect(db_write.DB, readonly=True)
+                saved = [tuple(r) for r in con.execute(
+                    "SELECT title, author FROM recommendations WHERE user_id=? AND COALESCE(done,0)=0",
+                    (user_id,))]
+                con.close()
+                core._warm_research(saved)
+                return core._correction_pool(user_id, books_e), core._user_cold_term(user_id, user_md)
+
             report = core._repred.on_book_added(
                 title, author, genre, scores,
                 get_engine=lambda: core._get_engine(user_id), user_id=user_id,
-                cold_term=core._user_cold_term(user_id, user_md))
+                cold_term=None if small else core._user_cold_term(user_id, user_md),
+                small_library=small_library if small else None)
     except Exception as exc:
         report = None
         print(f"  (background repredict failed for '{title}': {exc})")

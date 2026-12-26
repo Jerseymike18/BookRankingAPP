@@ -871,7 +871,7 @@ def save_recommendation(req: SaveRecommendationRequest,
     # snapshot old rows before inserting a score that already includes the prior.
     uid = core._uid(user_id)
     if not core._cold_fold_done(uid):
-        core._fold_saved_recs(uid, core._user_cold_term(uid, user_md))
+        core._fold_saved_recs(uid, core._without_own_level(core._user_cold_term(uid, user_md)))
     receipt = []
     blurb, series, series_number = req.blurb or None, req.series or None, req.series_number
 

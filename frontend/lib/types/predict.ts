@@ -57,6 +57,8 @@ export interface ResearchResult {
   pooled?: boolean;                  // half-width borrowed from a neighbour bucket
   calibrated_at?: string;            // residual table generation timestamp
   stale?: boolean;                   // table built by a different engine hash
+  /** Small libraries only: how far the reader's own first ratings moved this score. */
+  own_level?: { offset: number; n_books: number };
 }
 
 /** Public /try demo prediction (unauthenticated). A success is a full

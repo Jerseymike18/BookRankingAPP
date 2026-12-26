@@ -231,16 +231,17 @@ def _build_research_response(user_id, title, author, eff_genre, genre_auto_detec
     # module docstring for why both sides must not be remapped.
     scores = sa.remap_for_user(scores, user_id)
     try:
+        cold_term = core._get_cold_term(user_id, user_md.get("word_count_pref"),
+                                        user_md.get("fav_authors"),
+                                        user_md.get("fav_genres"),
+                                        user_md.get(core.STAR_GENRE_OFFSETS_KEY))
         corr_pool = core._correction_pool(user_id, books_e)   # borrow the seed's calibration if new
         pairs, corr_models = core._corr_statics(user_id, corr_pool)   # per-run statics, cached
         res = core._rp.correct_and_predict(
             title, author, eff_genre, scores, conf, resid_sd,
             corr_pool, gw_e, gcw_e, cache, blurb=blurb, keywords=keywords,
             corr_models=corr_models, words=words, pairs=pairs,
-            cold_term=core._get_cold_term(user_id, user_md.get("word_count_pref"),
-                                     user_md.get("fav_authors"),
-                                     user_md.get("fav_genres"),
-                                     user_md.get(core.STAR_GENRE_OFFSETS_KEY)),
+            cold_term=cold_term,
             # Rank / total / grounding counts scope to the tenant's OWN library
             # (books_e), never the seed-borrowed correction pool (corr_pool). The
             # correction VALUE still borrows the seed; only the display denominator
@@ -251,6 +252,7 @@ def _build_research_response(user_id, title, author, eff_genre, genre_auto_detec
         raise core._server_error(e, "Correction failed")
 
     # Category averages from corrected components (for display)
+    level = (cold_term or {}).get("own_level")
     cat_comps = books_e.attrs["category_components"]
     components_by_cat: dict = {}
     for cat, comps in cat_comps.items():
@@ -275,6 +277,9 @@ def _build_research_response(user_id, title, author, eff_genre, genre_auto_detec
         "sourcing": sourcing,
         "hybrid_available": hybrid_available,
     }
+    # A small library only: how far the reader's own first ratings moved this WA.
+    if level:
+        resp["own_level"] = {"offset": round(level["offset"], 2), "n_books": level["n"]}
     # Additive 80% conformal interval — the SAME density-bucketed table served by
     # /api/predict/instant. n_author is recomputed from the library exactly as the
     # instant path does, so bucketing can't drift from the LOO definition. The band

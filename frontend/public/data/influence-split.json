@@ -35,7 +35,7 @@
       },
       {
         "key": "cold",
-        "label": "Length and new-author priors",
+        "label": "Length, new-author and early-rating adjustments",
         "mean": -0.124,
         "mean_abs": 0.191
       }

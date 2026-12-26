@@ -18,7 +18,7 @@ class PredictionTiers(unittest.TestCase):
         research.correct_and_predict.return_value = dict(self.result, total=12, conf="low")
         with patch.multiple(core, _rp=research, _RESIDUALS=None,
                             _correction_pool=Mock(), _corr_statics=Mock(return_value=(None, None)),
-                            _get_cold_term=Mock()), patch.object(predict.sa, "remap_for_user", return_value={}):
+                            _get_cold_term=Mock(return_value={})), patch.object(predict.sa, "remap_for_user", return_value={}):
             result = predict._build_research_response(
                 "reader", "Example", "Writer", "Fantasy", False, {}, "low", "", "",
                 None, True, "memory", False, (self.books,) + (None,) * 7, {}, {})

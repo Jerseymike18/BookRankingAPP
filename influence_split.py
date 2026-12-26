@@ -53,7 +53,7 @@ LAYERS = [
     ("overall", "smooth", "overall", "Your overall gap to the reviews"),
     ("genre", "overall", "genre", "Genre"),
     ("author", "genre", "author", "Author"),
-    ("cold", "author", "final", "Length and new-author priors"),
+    ("cold", "author", "final", "Length, new-author and early-rating adjustments"),
 ]
 
 

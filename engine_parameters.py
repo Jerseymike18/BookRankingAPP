@@ -175,6 +175,10 @@ def _cold_start_block(cold_term):
         # (research_predict.fold_into_components) so the WA stays their roll-up.
         "carried_by": "components",
     }
+    # Only while the library is too small to calibrate itself (research_predict.own_level).
+    level = (cold_term or {}).get("own_level")
+    if level:
+        block["own_level"] = {"offset": round(float(level["offset"]), 2), "n_books": int(level["n"])}
     if slopes:
         block["slope_wa_per_dex"] = round(float(slopes[0]), 4)
         block["center_words"] = int(round(10 ** float(cold_term["mu"][0])))

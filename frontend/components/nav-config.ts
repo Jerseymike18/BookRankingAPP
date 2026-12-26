@@ -76,12 +76,12 @@ const COMMUNITY_ITEMS: NavItem[] = [
 ];
 
 // Your Library — set-up and tuning of the reader's own data: Import, Genres
-// and the Tutorial. All per-user, so the whole group is dropped on the
+// and Setup. All per-user, so the whole group is dropped on the
 // read-only build (each page also self-guards).
 const LIBRARY_ITEMS: NavItem[] = [
   { href: "/import", label: "Import", blurb: "Bring in your Goodreads library" },
   { href: "/weights", label: "Genres", blurb: "Add your own, set what counts" },
-  { href: "/welcome", label: "Tutorial", blurb: "Set up your taste from scratch" },
+  { href: "/welcome", label: "Setup", blurb: "Rate a few books, see a first prediction" },
 ];
 
 // For Nerds — how the engine works + diagnostics. Delta Log is intentionally

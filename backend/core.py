@@ -837,6 +837,9 @@ def _get_cold_term(user_id=None, word_count_pref=None, fav_authors=None, fav_gen
     gp = _build_genre_prior(fav_genres, genre_offsets)      # independent of library size
     if gp:
         term["genre_prior"] = gp
+    lv = _own_level(uid)                                    # small libraries only
+    if lv:
+        term["own_level"] = lv
     return term or None                                     # {} → nothing to apply
 
 
@@ -940,6 +943,11 @@ def _cold_fold_done(uid) -> bool:
     return done
 
 
+def _without_own_level(cold_term):
+    """The term as it was when WAs were adjusted beside their components."""
+    return {k: v for k, v in (cold_term or {}).items() if k != "own_level"} or None
+
+
 def _fold_saved_recs(uid, cold_term) -> None:
     """Convert one reader's saved recs (see the block comment above). Holds the
     re-predict write lock for the whole pass so no background re-predict or grounding
@@ -1013,7 +1021,8 @@ def _ensure_cold_folded(user_id, user_md) -> None:
         if uid in _cold_fold_started:
             return
         _cold_fold_started.add(uid)
-    cold_term = _user_cold_term(uid, user_md)
+    # Rows from before the fold predate own_level, and later ones already carry it.
+    cold_term = _without_own_level(_user_cold_term(uid, user_md))
     # Local SQLite: convert in-line (fast, one process), so no request ever sees a
     # half-converted library. Shared deployments convert in the background.
     if not _shared_state():
@@ -1043,10 +1052,71 @@ def _cold_adjust_rec_wa(wa, words, series_number, author, genre, n_author, n_gen
     old way, so nothing jumps while the conversion is pending."""
     if _cold_fold_done(_uid(user_id)):
         return wa
+    cold_term = _without_own_level(cold_term)
     if cold_term is None or _rp is None or (n_author != 0 and n_genre != 0):
         return wa
     return _rp.apply_cold_start_term(wa, words, series_number, author, genre,
                                      n_author, n_genre, cold_term)
+
+
+_own_level_cache = _LRUCache(_TENANT_CACHE_MAX)      # uid -> (key, level or None)
+
+
+def _small_library(user_id, n_books) -> bool:
+    """Still predicted from the borrowed library (see _correction_pool)?"""
+    return _uid(user_id) != SEED_USER_ID and n_books < MIN_OWN_FIT
+
+
+def _warm_research(works) -> None:
+    """Put durable research for these (title, author) pairs back into the file cache.
+    A deploy resets that file, and the corrections only see books that are in it. One
+    query, no API call; best-effort."""
+    try:
+        cache = _rp.load_cache()
+        missing = {_rp.rl.normalize_title(t): (t, a) for t, a in works
+                   if t and _rp.rl.cache_lookup(cache, t) is None}
+        if not missing:
+            return
+        for key, entry in db_write.get_research_cache_many(_rp.CACHE, list(missing)).items():
+            title, author = missing.get(key, (None, None))
+            if title and isinstance(entry, dict) and not _rp.author_mismatch(entry, author):
+                cache[title] = entry
+        _rp.save_cache(cache)
+    except Exception:
+        log.exception("durable research not restored to the file cache")
+
+
+def _own_level(user_id):
+    """How far a small-library reader scores above or below the borrowed calibration
+    (research_predict.own_level), or None: no rated book with research yet, or a library
+    big enough to calibrate itself. Cached like _corr_statics; never an API call."""
+    uid = _uid(user_id)
+    if uid == SEED_USER_ID or _rp is None:
+        return None
+    books, gw, gcw = _get_engine(uid)[:3]
+    if not len(books) or not _small_library(uid, len(books)):
+        return None
+    anchors = sa.load_anchors(uid)
+
+    def key():
+        return (_engine_epoch.get(uid, 0), _engine_epoch.get(SEED_USER_ID, 0),
+                _research_cache_mtime(), tuple(sorted(anchors.items())))
+    hit = _own_level_cache.get(uid)
+    if hit is not None and hit[0] == key():
+        return hit[1]
+    try:
+        _warm_research(zip(books["Book"], books["Author"]))
+        at = key()
+        seed_books = _get_engine(SEED_USER_ID)[0]
+        pairs, corr_models = _corr_statics(SEED_USER_ID, seed_books)
+        level = _rp.own_level(books, seed_books, gw, gcw, _rp.load_cache(),
+                              corr_models=corr_models, pairs=pairs,
+                              remap=lambda s: sa.remap_scores(s, anchors))
+    except Exception:
+        log.exception("own level not computed; predicting without it")
+        return None
+    _own_level_cache[uid] = (at, level)
+    return level
 
 
 def _correction_pool(user_id, books_e):
@@ -1066,8 +1136,14 @@ def _correction_pool(user_id, books_e):
     if user_id == SEED_USER_ID or len(books_e) >= MIN_OWN_FIT:
         return books_e
     seed_books = _get_engine(SEED_USER_ID)[0]
-    return pd.concat([seed_books, books_e]).drop_duplicates(
+    # Their overall level is added at the end (the cold-start term's own_level), so it
+    # comes OUT of the ratings that train here, or it would be counted twice.
+    level = _own_level(user_id)
+    own = _rp.remove_own_level(books_e, level["offset"]) if level else books_e
+    pool = pd.concat([seed_books, own]).drop_duplicates(
         subset=["Book"], keep="last").reset_index(drop=True)
+    pool.attrs["own_level"] = level["offset"] if level else None     # part of _corr_statics' key
+    return pool
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1101,7 +1177,7 @@ def _corr_statics(user_id, corr_pool):
     per-call behavior)."""
     uid = _uid(user_id)
     key = (_engine_epoch.get(uid, 0), _engine_epoch.get(SEED_USER_ID, 0),
-           _research_cache_mtime())
+           _research_cache_mtime(), corr_pool.attrs.get("own_level"))
     hit = _corr_statics_cache.get(uid)
     if hit is not None and hit[0] == key:
         return hit[1], hit[2]

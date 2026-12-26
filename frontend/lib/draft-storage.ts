@@ -20,7 +20,7 @@
  */
 
 export const DRAFT_KEYS = {
-  welcome: "trl:welcome-draft:v1",
+  welcome: "trl:welcome-draft:v2",
   addBook: "trl:add-book-draft:v1",
 } as const;
 

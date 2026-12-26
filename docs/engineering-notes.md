@@ -218,6 +218,42 @@ prediction interval; that band covered only ~31% of honest errors while claiming
   cached corpus is ever bulk re-researched on a new model, the DeltaTracker corrections should be
   recomputed against the new model's biases — otherwise old-model corrections get misapplied.
 
+## Own level
+
+A reader below `MIN_OWN_FIT` (15) books is corrected against the seed's library with their own
+few added. Among some 150 books, three to five ratings moved a prediction by 0.00 to 0.05, so
+rating books in setup changed nothing a reader could see.
+
+What a handful of ratings can show is a LEVEL: whether this reader scores above or below that
+library's calibration. `research_predict.own_level` is the mean of (their WA − the WA the seed
+alone predicts) over their rated books, times n/(n+4), capped at ±1.5.
+
+**Measured** (2026-12-25, zero API spend) on five simulated kinds of reader built from the
+owner's ratings. Average miss, before → after:
+
+| Books rated | A mix (loved, okay, let down) | Favourites only |
+|---|---|---|
+| 3 | 0.890 → 0.795 | 0.862 → 0.809 |
+| 5 | 0.883 → 0.753 | 0.893 → 0.841 |
+| 10 | 0.862 → 0.711 | 0.900 → 0.841 |
+
+A reader who scores just like the owner loses about 0.01. K = 8 was slightly weaker. These
+readers are simulated; the real check is Track Record once small libraries finish books they
+had predicted.
+
+**Taking it out of the training ratings.** The same ratings also train the author and genre
+corrections. With one or three rated books by the same author, adding the full level on top
+counted it twice (0.600 / 0.679 against 0.540 / 0.608 with no level, for an author the seed
+lacks). Subtracting it from the reader's ratings before they join the pool, then adding it back
+once at the end, was best or level with the best in every case (0.542 / 0.604, and 0.654 /
+0.610 where the seed has the author, against 0.732 / 0.710).
+
+**Refreshing saved predictions.** Each rated book moves the level, and with it every saved
+prediction. `on_book_added` takes `small_library`, looks at up to 80 of the others per add and
+rewrites those that moved by 0.05 or more. The same change fixed an older fault: that pass had
+corrected a small reader against only their own 1 to 14 books, so an automatic refresh and
+Predict could disagree about the same book.
+
 ## Rating-scale anchors (per-user prose→number scale)
 
 The research prompt converts reader sentiment into 0–10 component scores through a fixed
@@ -225,7 +261,7 @@ table of seven bands (`reresearch_and_measure.ANCHORS`: "really strong / recomme
 8.0–8.5, and so on). Those numbers were one reader's judgement, so each tenant can set their
 own — `score_anchors.py` (read side + the remap) over the per-user `score_anchors` table
 (`db_write.set_score_anchors` / `reset_score_anchors`, LONG format, sparse-by-user like the
-weight overrides), edited in the **fourth window of the `/welcome` wizard** and served by
+weight overrides), edited on the Genres page (`components/RatingScale.tsx`) and served by
 `GET/PUT /api/score-anchors` (+ `POST /api/score-anchors/reset`).
 
 - **It is a REMAP, not a per-user prompt.** The prompt and the research cache stay canonical
@@ -565,7 +601,7 @@ that undoing one silently re-slows the whole site.
   (`getUser`).** The proxy runs before the render on every navigation, so a round trip
   there is added to every tab switch; this project signs with ES256, the asymmetric case
   `getClaims` verifies against a cached JWKS. The trade is that `claims.user_metadata` is
-  as of token issue — which is why the welcome wizard calls `refreshSession()` right
+  as of token issue — which is why setup calls `refreshSession()` right
   after `updateUser()` (`updateUser` does **not** mint a new token, so without it the
   reader would be bounced straight back to `/welcome`, and their stated preferences would
   sit unused for up to a token lifetime). The backend already reads `user_metadata` from
@@ -1030,52 +1066,36 @@ sum to 1 in every built-in genre), and a series Finale reads the Story score as 
 A category already scored part by part shows its average and is only overwritten when the
 reader moves that scale; `ScoreScale` re-sends its value on blur, which `QuickScores` ignores.
 
-### The welcome wizard saves as it goes
+### Setup saves as it goes
 
-`/welcome` is a five-window wizard (tour · preferences · genre weights · rating scale ·
-Goodreads import) and it **commits each window on the way past**, rather than batching
-every write into the final one. It used to batch, and the failure that forced the change
-is the wizard's own last window: a reader who went looking for the import page before
-finishing was bounced back to `/welcome` by the proxy — they are not onboarded yet — and
-landed on window 1 with the favourite authors and genres they had just typed gone.
+`/welcome` was a five-window wizard (tour · preferences · genre weights · rating scale ·
+Goodreads import) that ended without a rated book or a prediction. Since 2026-12-25 it is
+three screens: genres (authors and book length behind an optional toggle), a few known books,
+a first prediction. Weights and the rating scale moved to `/weights`.
 
-Two layers, and the split matters:
+- **Why three books, and why a mix.** See *Own level* below: ratings of a loved, an okay and a
+  disappointing book cut the average miss about twice as much as three favourites.
+- **Why starter books.** Every title in `lib/starter-books.ts` is already in the committed
+  research cache, so rating or predicting one needs no research call. The cache holds almost
+  no romance, mystery, thriller, horror or young adult, so those readers mostly type theirs.
+- **Books are saved one by one**, by the same `POST /api/books` as Add a Book, with
+  `year_read` left out and `read_month: null` (not known).
+- **Preferences** go to Supabase `user_metadata` on leaving screen 1, followed by
+  `refreshSession()`: the API reads them from the token's claims, and the prediction two
+  screens later should use them. A failure there warns and is retried by `finish`, where it
+  does block. `prefsPayload` sends only what was answered until this setup has saved once, so
+  reopening it from the menu can't wipe earlier answers.
+- **Only `finish` sets `onboarded`.** Earlier, the proxy would release a half-set-up reader.
+- **A sessionStorage draft** (`lib/welcome-draft.ts`, key `trl:welcome-draft:v2`) holds the
+  rest, including a half-rated book, because the proxy bounces a not-yet-onboarded reader back
+  to `/welcome` from any other page. It is cleared on sign-out and on finish, and the restore
+  is shape-checked field by field.
+- **Effect order is load-bearing**: the mirror effect is declared BEFORE the hydrate effect.
+  Effects run in declaration order, so on the pass where hydrate restores the draft the mirror
+  has already run and skipped; declared after, it would write an empty draft over the one
+  hydrate had just read.
 
-- **Server commits, one per window** — preferences → Supabase `user_metadata`
-  (`word_count_pref` / `fav_authors` / `fav_genres`), weights → `setGenreWeights`,
-  the scale → `setScoreAnchors`. Four rules keep them honest:
-  - **Only `finish` sets `onboarded`.** Writing it from an earlier window would let the
-    proxy release a half-set-up reader into the app.
-  - **The Continue path and `finish` call the SAME three commit functions**, so the two
-    paths can never save two different things. Each is idempotent — it compares against a
-    signature of its own last successful write and no-ops when nothing moved — so `finish`
-    on the normal path does nothing but the `onboarded` flag.
-  - **A write that fails on the way past does NOT block.** It is reported as a warning,
-    the reader keeps going, and `finish` retries it — where a failure *does* stop them.
-    The draft below is holding the answers throughout, so nothing is riding on the retry.
-  - **The wizard may only clear overrides it created itself.** `writtenWeights` records
-    the genres it wrote; a reader who reverts one has it reset, and a pre-existing
-    override the wizard never touched is left alone (that is the `/weights` page's job).
-- **A sessionStorage draft** (`lib/welcome-draft.ts`, key `trl:welcome-draft:v1`) mirrors
-  the whole in-progress wizard so an interrupted one resumes where it stopped — including
-  the windows not yet committed — and says so on arrival rather than silently filling the
-  boxes. Same discipline as the Predict job snapshot, and for the same reasons:
-  sessionStorage not localStorage (a shared browser must not hand one reader's setup to
-  the next), cleared on sign-out **and** on finish (a leftover draft would offer to resume
-  a finished wizard), with a `stopped` latch so nothing re-creates it inside the window
-  where both callers await before navigating. The restore is **shape-checked field by
-  field** (`fromWelcomeDraft`), and restores only what the reader TYPED — which genres are
-  shown and what each category's default weight is are always rebuilt from the live
-  payload, so a stale blob can never resurrect a number as if the server still held it.
-- **Effect order is load-bearing**: the mirror effect is declared BEFORE the hydrate
-  effect. Effects run in declaration order, so on the pass where hydrate restores the
-  draft the mirror has already run and skipped; declared after, it would run in that same
-  pass still holding the pre-restore state and write an empty draft over the one hydrate
-  had just read.
-
-Regression guard: **`frontend/tests/welcome-draft.test.ts`** (the codec — round-trip,
-junk/truncated/wrong-typed blobs, the step bound, `isEmptyDraft`). Pure logic, node env,
-per the frontend-test scope rule under **Working rhythm**.
+Guards: `frontend/tests/welcome-draft.test.ts`, `starter-books.test.ts`, `early-guess.test.ts`.
 
 ### Goodreads import: the classification pass is CAPPED, and nothing re-runs it
 

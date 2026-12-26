@@ -3,6 +3,7 @@
 import { useState } from "react";
 import WeightsClient from "./WeightsClient";
 import type { EffectiveWeights, BookKind } from "@/lib/types";
+import RatingScale from "@/components/RatingScale";
 import { KindTitle } from "@/components/Switches";
 
 /** Header + Fiction/Nonfiction toggle around the per-track editor. The editor is
@@ -38,6 +39,7 @@ export default function WeightsPageClient({
       </div>
 
       <WeightsClient key={kind} initial={payloads[kind]} kind={kind} />
+      <RatingScale />
     </div>
   );
 }

@@ -93,6 +93,13 @@ RESIDUALS_PATH = os.path.join("calibration", "residuals.json")
 # `capped_genre_peers` — bounded churn, never a silent truncation.
 MAX_GENRE_PEERS_PER_ADD = 25
 
+# A reader whose library is still too small to calibrate predictions is predicted from
+# a borrowed one plus their own level (research_predict.own_level). Each book they add
+# moves that level, and with it EVERY saved prediction, not just the book's peers. One
+# add looks at this many of the others, taking turns, and rewrites those that moved.
+LEVEL_PEERS_PER_ADD = 80
+LEVEL_MIN_MOVE = 0.05
+
 
 # ---------------------------------------------------------------------------
 # Recent-report store. on-add re-prediction runs in the background (the add-book
@@ -298,7 +305,8 @@ def _raw_scores_for(title, author, genre, cache, web, web_cache_only, allow_rese
 def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=None,
                   *, get_engine, cache=None, web="auto", corr_models="auto",
                   research_trigger=True, web_cache_only=True, dry_run=False,
-                  verbose=True, user_id=None, full=False, cold_term=None):
+                  verbose=True, user_id=None, full=False, cold_term=None,
+                  small_library=None):
     """Re-predict the unread cohort whose baseline the finished book just moved.
 
     Call AFTER the finished book is committed and the engine invalidated, so the
@@ -324,6 +332,9 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
     cold_term   : the reader's cold-start term. Passed into correct_and_predict so
                   the rewritten components carry it (folded in — the stored WA is
                   their roll-up); None leaves it off, as before.
+    small_library : callable -> (correction pool, cold term), for a reader predicted from
+                  a borrowed library. Called after the finished book is researched, so
+                  both include it. Ranks and counts stay on get_engine()'s own books.
 
     Returns a JSON-serializable report dict (or None if the feature is inert).
     Never raises — callers keep add-book non-fatal.
@@ -332,6 +343,8 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
     try:
         engine = get_engine()
         books, gw, gcw, coeffs, r2, resid_sd, ginfo, upstream = engine
+        own = books          # ranks and "books by this author" are the reader's own;
+                             # `books` below is what the correction trains on
         anchors = sa.load_anchors(user_id)   # this tenant's rating scale (see step 4)
         if cache is None:
             cache = rp.load_cache()
@@ -342,7 +355,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 web = None
 
         # --- 1) Ensure the finished book is in the correction pool ------------
-        n_after_incl = _author_pool_n(books, cache, trigger_author)
+        n_after_incl = _author_pool_n(own, cache, trigger_author)
         trigger_cached = _fully_cached(cache, trigger_title)
         researched_now = False
         if not trigger_cached and research_trigger and not dry_run:
@@ -353,7 +366,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 rp.save_cache(cache)
                 trigger_cached = _fully_cached(cache, trigger_title)
                 researched_now = trigger_cached
-                n_after_incl = _author_pool_n(books, cache, trigger_author)
+                n_after_incl = _author_pool_n(own, cache, trigger_author)
             except Exception:
                 pass
         # The author n the cohort's correction now sees, and what it saw before
@@ -361,6 +374,9 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
         n_author_after = n_after_incl
         n_author_before = n_after_incl - (1 if trigger_cached else 0)
         author_is_new = trigger_cached and n_author_before == 0 and n_author_after >= 1
+
+        if small_library is not None:
+            books, cold_term = small_library()
 
         # Per-pass statics (latency only): the correction-training pairs table is
         # identical for every book in this pass, so build it ONCE — after the
@@ -417,7 +433,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
             # own-author support), cap the rest to bound on-add churn.
             def _author_support(a):
                 try:
-                    return int((books["Author"] == a).sum())
+                    return int((own["Author"] == a).sum())
                 except Exception:
                     return 0
             genre_only.sort(key=lambda r: _author_support(r["author"]))
@@ -430,8 +446,11 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
             suppressed_genre_peers = [r["title"] for r in genre_only]
 
         # --- 4) Re-predict, log delta (old→new), overwrite in place ----------
-        rows, skipped = [], []
-        for r in affected:
+        skipped = []
+
+        def refresh(r, min_move=0.0):
+            """Re-predict one saved row; its report entry, or None when it was skipped
+            or moved less than `min_move`."""
             title = r["title"]
             old = {c: r[c] for c in db_write.FICTION_COMPONENTS}
             old_complete = all(v is not None for v in old.values())
@@ -445,7 +464,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 web_cache_only=web_cache_only, allow_research=False)
             if raw is None:
                 skipped.append({"title": title, "reason": src})
-                continue
+                return None
             # This tenant's prose→number scale, applied to the raw research
             # vector before the correction — the same step the served predict
             # path takes, so an auto re-prediction lands where a manual one would.
@@ -455,12 +474,14 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 title, r["author"], r["genre"], raw, conf, resid_sd,
                 books, gw, gcw, cache, corr_models=corr_models, pairs=pairs,
                 words=r.get("words"), series_number=r.get("series_number"),
-                cold_term=cold_term, rank_pool=books if cold_term is not None else None)
+                cold_term=cold_term, rank_pool=own if cold_term is not None else None)
             new = {c: _clamp(v) for c, v in res["scores"].items()}
             new_wa = rp._wa_from_components(new, r["genre"], gw, gcw)
+            if old_wa is not None and abs(new_wa - old_wa) < min_move:
+                return None
 
-            old_rank = int((books["WA"] > old_wa).sum() + 1) if old_wa is not None else None
-            new_rank = int((books["WA"] > new_wa).sum() + 1)
+            old_rank = int((own["WA"] > old_wa).sum() + 1) if old_wa is not None else None
+            new_rank = int((own["WA"] > new_wa).sum() + 1)
             drivers = sorted(
                 ((c, (new.get(c) or 0) - (old.get(c) or 0)) for c in db_write.FICTION_COMPONENTS),
                 key=lambda x: abs(x[1]), reverse=True)[:3]
@@ -484,7 +505,7 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                                        user_id=user_id)
                 db_write.update_recommendation_scores(title, new, user_id=user_id)
 
-            rows.append({
+            return {
                 "title": title, "reason": r["_reason"], "source": src,
                 "old_wa": round(old_wa, 4) if old_wa is not None else None,
                 "new_wa": round(new_wa, 4),
@@ -492,7 +513,29 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
                 "old_rank": old_rank, "new_rank": new_rank,
                 "d_rank": (new_rank - old_rank) if old_rank is not None else None,
                 "drivers": [{"component": c, "delta": round(d, 2)} for c, d in drivers],
-            })
+            }
+
+        rows = [x for x in map(refresh, affected) if x]
+
+        # --- 5) A small library's own level moved: refresh the other predictions -----
+        level = None
+        if small_library is not None and not full:
+            done = {r["title"] for r in affected}
+            con = db_backend.connect(db_write.DB)
+            con.row_factory = sqlite3.Row
+            try:
+                others = [r for r in _recs_all(con, trigger_title, user_id) if r["title"] not in done]
+            finally:
+                con.close()
+            start = (max(0, len(own) - 1) * LEVEL_PEERS_PER_ADD) % max(1, len(others))
+            turn = (others[start:] + others[:start])[:LEVEL_PEERS_PER_ADD]
+            for r in turn:
+                r["_reason"] = "level"
+            moved = [x for x in (refresh(r, LEVEL_MIN_MOVE) for r in turn) if x]
+            moves = [x["d_wa"] for x in moved if x["d_wa"] is not None]
+            level = {"checked": len(turn), "updated": len(moved),
+                     "deferred": len(others) - len(turn),
+                     "mean_d_wa": round(float(np.mean(moves)), 4) if moves else None}
 
         deltas = [r["d_wa"] for r in rows if r["d_wa"] is not None]
         report = {
@@ -511,7 +554,8 @@ def on_book_added(trigger_title, trigger_author, trigger_genre, trigger_scores=N
             "suppressed_genre_peers": suppressed_genre_peers,
             "capped_genre_peers": capped_genre_peers,
             "cohort_mean_d_wa": round(float(np.mean(deltas)), 4) if deltas else None,
-            "written": 0 if dry_run else len(rows),
+            "level": level,
+            "written": 0 if dry_run else len(rows) + (level or {}).get("updated", 0),
             "skipped": skipped,
             "dry_run": dry_run,
             "full": full,

@@ -207,8 +207,21 @@ with deferrals reported. It writes via `update_recommendation_scores` + `log_del
 **Cold start.** `rank_pool` is always the reader's own library, never the borrowed seed —
 the rank-leak guard. `MIN_LIBRARY_BOOKS = 15` is the one "library big enough" threshold.
 
+**Own level** (`research_predict.own_level`, owner 2026-12-25) [→ *Own level*]. Below
+`MIN_OWN_FIT` (15) books a reader is predicted from the seed's library plus one number: how
+far their own ratings sit from what that library predicts, shrunk by n/(n+4), capped ±1.5.
+- It is part of the cold-start term (`own_level`), so it is folded into the components and
+  applies to **every** book, not only new authors. The seed and anyone at 15+ never have it.
+- `_correction_pool` takes it OUT of the reader's ratings before they train beside the
+  seed's. Drop either half and it is counted twice.
+- It uses cached research only, never a paid call. `_warm_research` restores what a deploy
+  dropped from the file cache.
+- `on_book_added` gets `small_library` for these readers, so a finished book refreshes their
+  other saved predictions too (at most `LEVEL_PEERS_PER_ADD`, reported as `level`).
+- Guard: `test_own_level.py`.
+
 **A predicted WA is always the roll-up of its predicted components** (owner rule,
-2026-11-29). The cold-start term (length slope, author prior, genre prior) is the only
+2026-11-29). The cold-start term (length slope, author prior, genre prior, own level) is the only
 WA-level adjustment, and `correct_and_predict` folds it into the components it returns
 (`research_predict.fold_into_components`: one common shift of every weighted component,
 clamped 0–10). Never add anything to a WA beside its components again.
@@ -244,7 +257,7 @@ over the engine) [→ *Genre recommendation*]:
   - Guard: `test_cold_term_cache.py`.
 - `/api/read-queue?blurbs=0` is for the read-queue page only. Blurbs lazy-load keyed on
   `blurb === undefined`, never on a mode flag. `keywords` stays inline.
-- `proxy.ts` verifies JWTs locally (`getClaims`). The welcome wizard must `refreshSession()`
+- `proxy.ts` verifies JWTs locally (`getClaims`). Setup must `refreshSession()`
   after `updateUser()`.
 - **DB round trips are the unit of latency.**
   - Pool `minconn` must never be 0.
@@ -343,9 +356,16 @@ over the engine) [→ *Genre recommendation*]:
   - Never flatten parts scored in Detailed unless the reader changes that category's scale.
   - Don't name or count a quick-rated book's parts as if judged apart (`isQuickRated`).
   - Guard: `test_quick_rating.py`, `frontend/tests/quick-rating.test.ts`.
-- **Welcome wizard** commits each window as the reader goes. Only `finish` sets `onboarded`.
-  Continue and `finish` share the same idempotent commit functions. The wizard clears only
-  the overrides it created.
+- **Setup** (`/welcome`, owner 2026-12-25) [→ *Setup saves as it goes*] is three screens:
+  genres (authors and length optional), rate a few known books, a first prediction. Each book
+  is saved when rated, with no date. Only `finish` sets `onboarded`; it shares `commitPrefs`
+  with Continue, and `prefsPayload` never blanks an answer the reader skipped.
+  - It asks for one book loved, one okay and one that let them down. Keep the mix: favourites
+    alone teach the own level half as much.
+  - `lib/starter-books.ts` may only list books already in the committed research cache
+    (`frontend/tests/starter-books.test.ts`).
+  - Genre weights and the rating scale live on `/weights` (`components/RatingScale.tsx`), not
+    in setup.
 - **Goodreads import:** classification is capped (`IMPORT_ENRICH_MAX`). The deferred count
   is surfaced, and `POST /api/import/enrich` re-runs it on the `llm` bucket. Never make the
   re-run automatic.

@@ -884,7 +884,7 @@ def correct_and_predict(title, author, genre, scores, conf, resid_sd,
         else:
             g_author = int((rank_pool["Author"] == author).sum())
             g_genre = int((rank_pool["Genre"] == genre).sum())
-        if g_author == 0 or g_genre == 0:
+        if g_author == 0 or g_genre == 0 or cold_term.get("own_level"):
             target = apply_cold_start_term(wa, words, series_number, author, genre,
                                            g_author, g_genre, cold_term)
             if abs(target - wa) > 1e-12:
@@ -976,11 +976,16 @@ def apply_cold_start_term(wa, words, series_number, author, genre,
         are SIGNED: a genre the reader rates below their own average yields a NEGATIVE
         offset and correctly lowers the prediction. Do not assume adj >= 0 here.
 
+      * an own level — {"offset": WA, "n": books} — how far a reader with a small library
+        scores above or below the borrowed calibration, from the few books they have rated
+        (own_level). It is about the reader, not the book, so it applies to EVERY book; it
+        is absent once their own library calibrates predictions.
+
     The word-count and author components fade per-author (the moment n_author > 0); the
     genre component fades per-genre (n_genre > 0). The adjusted WA is clamped to [0, 10]."""
     if coefs is None:
         return wa
-    adj = 0.0
+    adj = float((coefs.get("own_level") or {}).get("offset", 0.0))
     # Word-count slope + author prior — the AUTHOR cold slice, where the correction has no
     # same-author analog to learn book length / this author's taste from.
     if n_author == 0:
@@ -1008,6 +1013,51 @@ def apply_cold_start_term(wa, words, series_number, author, genre,
             adj += float(gp.get("base", 0.0)) * float(gp.get("map", {}).get(
                 normalize_genre(genre), 0.0))
     return float(min(max(wa + adj, 0.0), 10.0))
+
+
+# ── Own level: what a reader's first few ratings say about HOW they score ───────────
+# Until a reader has enough books, the correction borrows a larger library, and three to
+# five ratings are lost in it (they moved a prediction by 0.00–0.05). What a handful of
+# ratings CAN show is whether this reader scores above or below that calibration. Measured
+# on simulated readers (docs/engineering-notes.md, "Own level"): after five mixed picks the
+# average miss falls from 0.88 to 0.75.
+OWN_LEVEL_K = 4.0        # shrinkage: n ratings carry n/(n+K) of their mean residual
+OWN_LEVEL_CAP = 1.5      # a few extreme ratings can never swing a prediction further
+
+
+def own_level(own_books, pool, gw, gcw, cache, corr_models=None, pairs=None,
+              remap=lambda s: s):
+    """{"offset", "n"}: the shrunken mean of (actual WA − the WA the BORROWED pool alone
+    predicts) over a small library's rated books, or None when no rated book has a cached
+    research vector. `pool` must not hold the reader's own books' ratings; a title in both
+    is left out of its own training by correct_and_predict. `remap` is the reader's rating
+    scale, applied to raw scores exactly as the served path does. No API call."""
+    residuals = []
+    for _, b in own_books.iterrows():
+        entry = cache.get(b["Book"])
+        scores = entry.get("scores") if isinstance(entry, dict) else None
+        if not isinstance(scores, dict) or any(scores.get(c) is None for c in LIVE):
+            continue
+        raw = remap({c: float(scores[c]) for c in LIVE})
+        res = correct_and_predict(b["Book"], b["Author"], b["Genre"], raw, "?", 0.0,
+                                  pool, gw, gcw, cache, corr_models=corr_models, pairs=pairs)
+        residuals.append(float(b["WA"]) - res["wa"])
+    if not residuals:
+        return None
+    n = len(residuals)
+    offset = sum(residuals) / (n + OWN_LEVEL_K)
+    return {"offset": max(-OWN_LEVEL_CAP, min(OWN_LEVEL_CAP, offset)), "n": n}
+
+
+def remove_own_level(own_books, offset):
+    """The reader's ratings with their level taken out, for training beside a borrowed
+    library: the correction then learns what is particular to an author or genre, and the
+    level is added once, at the end. Stored 0 (not scored) stays 0."""
+    out = own_books.copy()
+    for c in LIVE:
+        v = out[c].astype(float)
+        out[c] = v.where(~(v > 0), (v - offset).clip(0.1, 10.0))
+    return out
 
 
 def fit_cold_start_term(books, cache, gw, gcw, corr_models=None,
