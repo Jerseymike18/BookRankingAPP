@@ -876,11 +876,12 @@ export default function WelcomeClient({
         <>
           <Section eyebrow="What this is" title="A taste engine, calibrated to you">
             <p>
-              A personal book-rating and prediction system. You rate every book you
-              read on 14 fine-grained components — grouped into five categories:{" "}
+              A personal book-rating and prediction system. You score every
+              book you read, 0–10, in five categories:{" "}
               <strong>Story</strong>, <strong>Character</strong>,{" "}
               <strong>Aesthetics</strong>, <strong>Theme</strong>, and{" "}
-              <strong>Worldbuilding</strong>{" "}— each scored 0–10. From those ratings the
+              <strong>Worldbuilding</strong>. One score per category is enough, or
+              rate the 14 finer parts behind them. From those ratings the
               engine learns your taste and predicts how much you&rsquo;ll enjoy a book
               you haven&rsquo;t read yet, before you open it.
             </p>
@@ -893,7 +894,7 @@ export default function WelcomeClient({
                   Log a book you&rsquo;ve read
                 </p>
                 <p style={{ color: "var(--color-muted)" }}>
-                  Enter its scores across the components; it drops into your rankings.{" "}
+                  Score it by category, or in finer detail; it drops into your rankings.{" "}
                   <LocationTag>Predictions ▸ Add a Book</LocationTag>
                 </p>
               </li>

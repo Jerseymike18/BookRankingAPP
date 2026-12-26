@@ -99,6 +99,10 @@ describe("building a Wrapped", () => {
     expect(w.topMarks).toBe(2);
     expect(w.mostTopMarks?.b.book.title).toBe("S1");
   });
+  it("a quick-rated book earns one top mark per category", () => {
+    const quick = fic(book("Quick", 9, { components: { Story: { Plot: 9.5, Ending: 9.5 }, Theme: { Insights: 8, "Thought-Provokingness": 8 } } }));
+    expect(buildWrapped(2026, [quick], { tierOf: new Map(), timelineRows: [], deltas: [] }).topMarks).toBe(1);
+  });
   it("splits co-authors and spots new ones", () => {
     expect(splitAuthors("Robert Jordan & Brandon Sanderson")).toEqual(["Robert Jordan", "Brandon Sanderson"]);
     expect(w.authors[0]).toEqual({ key: "Old Hand", count: 3 });

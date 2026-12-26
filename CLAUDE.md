@@ -335,6 +335,14 @@ over the engine) [→ *Genre recommendation*]:
   - `discard()` ≠ `clear()`: `clear()` latches the slot off for the rest of the page's life.
   - The mirror effect is declared **before** the hydrate effect.
   - A restore is shape-checked against current server truth.
+- **Quick rating** (owner, 2026-12-25) [→ *Quick rating*]: one score per category, which
+  fills all of that category's components (`lib/quick-rating.ts`, `components/QuickScores.tsx`).
+  It is entry only: no flag is stored, and the book ranks and trains predictions like any other.
+  - Add a Book opens on Quick below 15 rated books, on Detailed above. Every library import
+    opens on Quick for everyone.
+  - Never flatten parts scored in Detailed unless the reader changes that category's scale.
+  - Don't name or count a quick-rated book's parts as if judged apart (`isQuickRated`).
+  - Guard: `test_quick_rating.py`, `frontend/tests/quick-rating.test.ts`.
 - **Welcome wizard** commits each window as the reader goes. Only `finish` sets `onboarded`.
   Continue and `finish` share the same idempotent commit functions. The wizard clears only
   the overrides it created.

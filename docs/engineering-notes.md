@@ -1002,6 +1002,34 @@ Both pages say so when they restore, rather than silently filling the boxes.
 Regression guards: **`frontend/tests/welcome-draft.test.ts`** and
 **`frontend/tests/add-book-draft.test.ts`**.
 
+### Quick rating — one score per category
+
+Rating 11 to 14 components is the slowest step for a new reader, and an import multiplies it
+by a whole shelf. Quick rating asks for one score per category and writes it to every
+component of that category, so there is no new column, no engine change and no second class
+of book.
+
+**Why it counts fully.** The owner's reading history was replayed walk-forward (served hybrid
+input, training pool of 20+ books, 135 folds, 2026-12-25), changing only how the training
+books were rated and always scoring against the real detailed WA:
+
+| Training books | WA MAE | vs detailed (95% bootstrap) |
+|---|---|---|
+| Detailed, as rated | 0.581 | |
+| All quick, to the nearest 0.5 | 0.583 | +0.002 (−0.005 to +0.009) |
+| All quick, plus rating noise of SD 0.4 | 0.583 | +0.002 (−0.012 to +0.017) |
+| Half of them left out | 0.692 | +0.111 (+0.068 to +0.154) |
+
+Per-component error rises a little (0.815 to 0.840). Shaping the parts from the research
+vector instead of filling them flat won part of that back (0.823) but not WA, and would store
+scores the reader never gave, so it was not used. Caveat: one reader, whose quick scores were
+simulated from detailed ones. A book's own WA moved 0.06 on average, 0.22 at most.
+
+Consequences: WA is exactly the genre-weighted sum of the category scores (component weights
+sum to 1 in every built-in genre), and a series Finale reads the Story score as the Ending.
+A category already scored part by part shows its average and is only overwritten when the
+reader moves that scale; `ScoreScale` re-sends its value on blur, which `QuickScores` ignores.
+
 ### The welcome wizard saves as it goes
 
 `/welcome` is a five-window wizard (tour · preferences · genre weights · rating scale ·

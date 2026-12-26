@@ -10,6 +10,7 @@
  * WHEN IT OPENS: a finished year is always open; the current year opens on its
  * last day, December 31 (the reader's own clock). */
 
+import { isQuickRated } from "./quick-rating";
 import { pearson } from "@/lib/analytics";
 import { readIn, readYears } from "@/lib/reads";
 import type { DeltaLogEntry, TimelineRow } from "./types";
@@ -56,7 +57,8 @@ export const WORDS_PER_MINUTE = 250;
 export const LOTR_WORDS = 481_000;
 /** A doorstopper, in words. */
 export const DOORSTOPPER_WORDS = 300_000;
-/** A "top mark": a single component scored this high or higher. */
+/** A "top mark": a single component scored this high or higher. A quick-
+ *  rated book (one score per category) gets one mark per category, not per component. */
 export const TOP_MARK = 9.5;
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -228,9 +230,11 @@ export function buildWrapped(
     const best = maxBy(scored, (b) => b.book.category_avgs[cat]);
     if (best) champions.push({ category: cat, b: best, score: best.book.category_avgs[cat] });
   }
-  const marksOf = (b: YearBook) =>
-    Object.values(b.book.components ?? {}).flatMap((c) => Object.values(c ?? {}))
+  const marksOf = (b: YearBook) => {
+    const cats = Object.values(b.book.components ?? {}).map((c) => Object.values(c ?? {}));
+    return (isQuickRated(cats) ? cats.map((vals) => vals[0]) : cats.flat())
       .filter((v) => v != null && v >= TOP_MARK).length;
+  };
   const topMarks = fiction.reduce((s, b) => s + marksOf(b), 0);
   const markBook = maxBy(fiction, marksOf);
 

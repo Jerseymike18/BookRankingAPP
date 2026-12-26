@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { lookupBook, addBook, addNonfictionBook, fetchRepredictRecent, type BookStanding, type AddBookResult } from "@/lib/api";
 import { StandingPreview } from "@/components/StandingPreview";
 import ScoreScale from "@/components/ScoreScale";
+import QuickScores from "@/components/QuickScores";
 import GenreSheet from "@/components/GenreSheet";
 import { COMPONENT_CATEGORIES_BY_KIND } from "@/lib/component-schema";
 import BookCover from "@/components/BookCover";
@@ -23,7 +24,8 @@ import {
   scoredCount,
   writeAddBookDraft,
 } from "@/lib/add-book-draft";
-import { KindTitle } from "@/components/Switches";
+import { KindTitle, ViewModeButtons } from "@/components/Switches";
+import { RATING_MODES, hasDetail, missingCategories, openingRatingMode, requiredCategories, type RatingMode } from "@/lib/quick-rating";
 
 function fmtDelta(d: number): string {
   return `${d >= 0 ? "+" : ""}${d.toFixed(2)}`;
@@ -311,6 +313,10 @@ export default function AddBookClient({
   const router = useRouter();
   const [kind, setKind] = useState<BookKind>(initialKind);
   const categories = COMPONENT_CATEGORIES_BY_KIND[kind];
+  // Quick (one score per category) opens first for a reader with a small
+  // library; a restored draft scored part by part opens on Detailed.
+  const [mode, setMode] = useState<RatingMode>(
+    openingRatingMode((shelfCounts?.fiction ?? 0) + (shelfCounts?.nonfiction ?? 0)));
 
   // Lookup state
   const [lookupLoading, setLookupLoading] = useState(false);
@@ -421,6 +427,7 @@ export default function AddBookClient({
       // Merged onto a full set of boxes for the restored kind, so a component
       // added since the draft was written still gets an (empty) input.
       setScores({ ...defaultScores(d.kind), ...d.scores });
+      if (hasDetail(COMPONENT_CATEGORIES_BY_KIND[d.kind], d.scores)) setMode("detailed");
       setPrefilled(d.prefilled);
       setRestored(scoredCount(d));
     }
@@ -531,7 +538,11 @@ export default function AddBookClient({
     [categories, kind],
   );
 
-  const rated = requiredComps.filter(c => previewScores[c] !== undefined).length;
+  // Progress counts what the open form asks for: categories, or their parts.
+  const needed = mode === "quick" ? requiredCategories(categories, requiredComps).length : requiredComps.length;
+  const rated = mode === "quick"
+    ? needed - missingCategories(categories, requiredComps, previewScores).length
+    : requiredComps.filter(c => previewScores[c] !== undefined).length;
   const detailsRef = useRef<HTMLHeadingElement>(null);
   const ratingsRef = useRef<HTMLHeadingElement>(null);
   const finishRef = useRef<HTMLHeadingElement>(null);
@@ -551,7 +562,9 @@ export default function AddBookClient({
       .filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
     const missing = required.filter((c) => parsedScores[c] === undefined);
     if (missing.length > 0) {
-      setSaveError(`Missing required score(s): ${missing.join(", ")}.`);
+      const names = mode === "quick" ? missingCategories(categories, required, parsedScores)
+        : missing.map((c) => componentLabel(c, kind));
+      setSaveError(`Missing required score(s): ${names.join(", ")}.`);
       return;
     }
 
@@ -657,7 +670,7 @@ export default function AddBookClient({
         </KindTitle>
         <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
           {kind === "nonfiction"
-            ? "Scores are 0–10 across Substance / Reasoning / Exposition / Aesthetics / Impact (12 components)."
+            ? "Scores are 0–10 across Substance / Reasoning / Exposition / Aesthetics / Impact."
             : "Scores are 0–10. Worldbuilding is only asked for genres that have it."}
         </p>
       </div>
@@ -698,9 +711,9 @@ export default function AddBookClient({
 
       <nav aria-label="Add a book steps" className="entry-progress">
         <button onClick={() => jump(detailsRef.current)}>Book details</button>
-        <button onClick={() => jump(ratingsRef.current)}>Ratings <span>{rated}/{requiredComps.length}</span></button>
+        <button onClick={() => jump(ratingsRef.current)}>Ratings <span>{rated}/{needed}</span></button>
         <button onClick={() => jump(finishRef.current)}>Finish</button>
-        <progress aria-label="Required ratings completed" value={rated} max={requiredComps.length} />
+        <progress aria-label="Required ratings completed" value={rated} max={needed} />
       </nav>
       {/* ── Book details ── type a title, then Look up fills the rest ─────── */}
       <section
@@ -870,7 +883,16 @@ export default function AddBookClient({
           style={{ borderTop: "1px solid var(--color-rule)" }}
         >
           <h2 ref={ratingsRef} tabIndex={-1} className="section-title entry-step mb-3">Ratings</h2>
-          <ScoreGrid key={kind} categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} genre={genre} />
+          <ViewModeButtons modes={RATING_MODES} value={mode} onChange={setMode} ariaLabel="Rating form" className="mb-3" />
+          {mode === "quick" ? (
+            <>
+              <p className="text-sm mb-4 text-(--color-muted)">One score per category. You can add detail later in Rankings.</p>
+              <QuickScores categories={categories} scores={scores} kind={kind} genre={genre}
+                onScores={(changed) => setScores((prev) => ({ ...prev, ...changed }))} />
+            </>
+          ) : (
+            <ScoreGrid key={kind} categories={categories} scores={scores} onChange={handleScoreChange} kind={kind} genre={genre} />
+          )}
           {/* Pinned while scoring: where the book would land, live. */}
           <div className="score-dock">
             <StandingPreview kind={kind} genre={genre} scores={previewScores} required={requiredComps} onStanding={setLiveStanding} />
@@ -880,8 +902,8 @@ export default function AddBookClient({
 
       <h2 ref={finishRef} tabIndex={-1} className="section-title entry-step mb-2">Finish</h2>
       <p className="text-sm mb-3 text-(--color-muted)">
-        {!title.trim() || !author.trim() ? "Enter a title and author to save." : rated === requiredComps.length
-          ? "All required ratings entered." : `${requiredComps.length - rated} required ratings remaining.`}
+        {!title.trim() || !author.trim() ? "Enter a title and author to save." : rated === needed
+          ? "All required ratings entered." : `${needed - rated} required rating${needed - rated === 1 ? "" : "s"} remaining.`}
       </p>
       {/* Save feedback */}
       {saveError && (

@@ -22,6 +22,9 @@ import type {
   BookKind,
 } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
+import { RATING_MODES, missingCategories, type RatingMode } from "@/lib/quick-rating";
+import QuickScores from "@/components/QuickScores";
+import { ViewModeButtons } from "@/components/Switches";
 import { StandingPreview } from "@/components/StandingPreview";
 import { tierButtonStyle } from "@/lib/tier-tint";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -233,9 +236,12 @@ function RowCard({
 /* ── Rank one read book (mini Add-a-Book) ─────────────────────────────────── */
 
 function RankCard({
-  row, fictionGenres, nonfictionGenres, onSaved, onSkip,
+  row, fictionGenres, nonfictionGenres, mode, onMode, onSaved, onSkip,
 }: {
   row: ImportStagingRow;
+  /** Quick or Detailed — held by the page, so it carries to the next book. */
+  mode: RatingMode;
+  onMode: (m: RatingMode) => void;
   fictionGenres: string[];
   nonfictionGenres: string[];
   onSaved: (id: string) => void;
@@ -280,7 +286,9 @@ function RankCard({
     const required = Object.values(categories).flat().filter((c) => !OPTIONAL_COMPONENTS_BY_KIND[kind].has(c));
     const missing = required.filter((c) => parsed[c] === undefined);
     if (missing.length > 0) {
-      setError(`Missing required score(s): ${missing.join(", ")}.`);
+      const names = mode === "quick" ? missingCategories(categories, required, parsed)
+        : missing.map((c) => componentLabel(c, kind));
+      setError(`Missing required score(s): ${names.join(", ")}.`);
       return;
     }
     if (kind === "fiction" && !genre) {
@@ -379,7 +387,13 @@ function RankCard({
       </div>
 
       <div className="pt-4" style={{ borderTop: "1px solid var(--color-rule)" }}>
-        <ScoreGrid categories={categories} scores={scores} onChange={(c, v) => setScores((p) => ({ ...p, [c]: v }))} kind={kind} genre={genre} />
+        <ViewModeButtons modes={RATING_MODES} value={mode} onChange={onMode} ariaLabel="Rating form" className="mb-4" />
+        {mode === "quick" ? (
+          <QuickScores categories={categories} scores={scores} kind={kind} genre={genre}
+            onScores={(changed) => setScores((p) => ({ ...p, ...changed }))} />
+        ) : (
+          <ScoreGrid categories={categories} scores={scores} onChange={(c, v) => setScores((p) => ({ ...p, [c]: v }))} kind={kind} genre={genre} />
+        )}
         <StandingPreview kind={kind} genre={genre} scores={parsedScores} required={requiredComps} onStanding={setLiveStanding} />
       </div>
 
@@ -433,6 +447,8 @@ export default function ImportClient({
   // Ranking mode
   const [backlog, setBacklog] = useState<ImportStagingRow[]>([]);
   const [rankIndex, setRankIndex] = useState(0);
+  // A backlog is many books at once, so it opens on one score per category.
+  const [ratingMode, setRatingMode] = useState<RatingMode>("quick");
 
   const pollRef = useRef(0);
 
@@ -886,6 +902,8 @@ export default function ImportClient({
                 row={backlog[rankIndex]}
                 fictionGenres={fictionGenres}
                 nonfictionGenres={nonfictionGenres}
+                mode={ratingMode}
+                onMode={setRatingMode}
                 onSaved={(id) => { setRows((rs) => rs.filter((r) => r.id !== id)); setRankIndex((i) => i + 1); }}
                 onSkip={() => setRankIndex((i) => i + 1)}
               />
