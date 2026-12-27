@@ -349,7 +349,7 @@ interface PredictJobsValue {
   consumeArrivalFocus: () => boolean;
   dismissInterrupted: (kind: BookKind) => void;
   dismissGenError: (kind: BookKind) => void;
-  generate: (kind: BookKind) => void;
+  generate: (kind: BookKind, series?: boolean) => void;
   score: (kind: BookKind) => void;
   refineOne: (kind: BookKind, title: string) => void;
   refineRemaining: (kind: BookKind, targets: ScoredCandidate[]) => void;
@@ -1031,7 +1031,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
    *  ✕ never makes its call). One press now carries a request to ranked cards —
    *  which is also what makes a single named book a one-press prediction. */
   const generate = useCallback(
-    (kind: BookKind) => {
+    (kind: BookKind, series = false) => {
       const request = runsRef.current[kind].request.trim();
       // Refuse while this kind is still working. A run outlives the page, so an
       // overlapping Discover would have the old scoring loop write into the
@@ -1053,7 +1053,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       }));   // EMPTY_RUN also drops a previous run's savedNote
       void (async () => {
         try {
-          const result = await measured(signal, "discover", () => PREDICT_RUNNERS[kind].discover(request, signal));
+          const result = await measured(signal, "discover", () => PREDICT_RUNNERS[kind].discover(request, signal, series));
           if (signal.aborted) return;
           patch(kind, (r) => ({
             ...r,

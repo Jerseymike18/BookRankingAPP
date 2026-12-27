@@ -107,13 +107,14 @@ export async function predictNonfiction(
 export async function discoverNonfictionCandidates(
   request: string,
   n?: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  series = false,
 ): Promise<import("../types").NonfictionDiscoverResponse> {
   assertWritable();
   const res = await apiFetch(`${base("nonfiction")}/discover/candidates`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ request, n: n ?? null }),
+    body: JSON.stringify({ request, n: n ?? null, series }),
     signal,
   });
   const data = await res.json();
@@ -124,7 +125,9 @@ export async function discoverNonfictionCandidates(
 export async function discoverCandidates(
   request: string,
   maxCandidates?: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  /** The reader chose "A series": a name that is also a book means the series. */
+  series = false,
 ): Promise<DiscoverCandidatesResponse> {
   assertWritable();
   const res = await apiFetch(`${API}/api/discover/candidates`, {
@@ -133,6 +136,7 @@ export async function discoverCandidates(
     body: JSON.stringify({
       request,
       max_candidates: maxCandidates ?? null,
+      series,
     }),
     signal,
   });

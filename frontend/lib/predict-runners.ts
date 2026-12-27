@@ -77,7 +77,7 @@ export interface PredictRunner {
    *  (nonfiction). It lives here rather than in the page's presentation config
    *  because the background run needs it with no page mounted. */
   primaryScore: (r: ScoredCandidate) => number;
-  discover: (request: string, signal?: AbortSignal) => Promise<{
+  discover: (request: string, signal?: AbortSignal, series?: boolean) => Promise<{
     candidates: Candidate[]; request: string; note?: string; sources?: string[];
   }>;
   score: (c: Candidate, signal?: AbortSignal) => Promise<ScoredCandidate>;
@@ -99,7 +99,7 @@ export interface PredictRunner {
 
 const FICTION_RUNNER: PredictRunner = {
   primaryScore: (r) => r.wa,
-  discover: (request, signal) => discoverCandidates(request, undefined, signal),
+  discover: (request, signal, series) => discoverCandidates(request, undefined, signal, series),
   score: (c, signal) => predictResearch(c.title, c.author, c.genre ?? undefined, false, false, signal),
   refine: (r, signal) => predictResearch(r.title, r.author, r.genre, true, false, signal),
   // Re-predict = the no-cache refresh. Distinct from Refine: Refine upgrades
@@ -133,8 +133,8 @@ const FICTION_RUNNER: PredictRunner = {
 
 const NONFICTION_RUNNER: PredictRunner = {
   primaryScore: (r) => r.total_average ?? 0,
-  discover: async (request, signal) => {
-    const r = await discoverNonfictionCandidates(request, undefined, signal);
+  discover: async (request, signal, series) => {
+    const r = await discoverNonfictionCandidates(request, undefined, signal, series);
     return {
       candidates: r.candidates.map((c) => ({
         title: c.title,

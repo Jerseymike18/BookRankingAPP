@@ -566,6 +566,11 @@ class DiscoverRequest(BaseModel):
     # Optional upper bound. When omitted, the LLM infers the count from the
     # request wording (e.g. "the 5 main books of X" → 5).
     max_candidates: Optional[int] = None
+    # The reader chose "A series" on Predict, so a name that is also a book's title
+    # ("Red Rising") means the series.
+    series: bool = False
+
+
 # Of that deadline, the last stretch is kept for the memory-only fallback
 # (discover_fallback.py): when the Goodreads-grounded search is too slow, fiction
 # Discover asks the model once, with no tools, so the reader still gets a list.
@@ -594,7 +599,7 @@ def discover_candidates(req: DiscoverRequest, request: Request,
     library = list(zip(books["Book"].tolist(), books["Author"].tolist(),
                        books["Genre"].tolist()))
 
-    if req.max_candidates in (None, 1):
+    if req.max_candidates in (None, 1) and not req.series:
         rows = library + [(t, a, None) for t, a in tbr_books]
         rows.extend((t, entry["author"], entry.get("genre")) for t, entry in cache.items()
                     if entry.get("author"))
@@ -613,14 +618,16 @@ def discover_candidates(req: DiscoverRequest, request: Request,
         raise HTTPException(status_code=503,
                             detail="apikey.txt not found — add your Anthropic API key.")
 
+    import series_lookup
+    is_series = False
+    have = [t for t, _ in read_books] + [t for t, _ in tbr_books]
     try:
-        result = core._with_discover_deadline(
-            core._rp.generate_candidates,
-            req.request.strip(), allowed_genres, read_books,
-            tbr_books=tbr_books, n=req.max_candidates, client=core._discover_client(client),
-            library=library,
-            deadline_s=max(1.0, core._DISCOVER_DEADLINE_S - _DISCOVER_FALLBACK_S),
-        )
+        result, is_series = series_lookup.discover(
+            core, client, req.request.strip(), allowed_genres, have,
+            lambda llm: core._rp.generate_candidates(
+                req.request.strip(), allowed_genres, read_books, tbr_books=tbr_books,
+                n=req.max_candidates, client=llm, library=library),
+            as_series=req.series, memory_s=_DISCOVER_FALLBACK_S)
     except HTTPException as e:
         if e.status_code != 504:
             raise
@@ -648,7 +655,7 @@ def discover_candidates(req: DiscoverRequest, request: Request,
     # named single book, and never past the request's own count.
     import discover_fallback
     want = req.max_candidates or discover_fallback.requested_count(req.request)
-    is_list = not result.get("sources") and not any(c.get("requested") for c in candidates)
+    is_list = not is_series and not result.get("sources") and not any(c.get("requested") for c in candidates)
     short = (len(candidates) < want) if want else not candidates
     if is_list and short:
         avoid = ([t for t, _ in read_books] + [t for t, _ in tbr_books]

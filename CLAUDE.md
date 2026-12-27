@@ -182,6 +182,15 @@ classification = `DISCOVER_MODEL` (`claude-sonnet-4-6`). One named constant per 
 - A bulk re-research on a new model means the corrections must be refit against that
   model's biases.
 
+**Finding a series** (`series_lookup.py`, owner 2026-12-27) [→ *Finding a series*]: Predict's
+fiction and nonfiction Discover both go through `series_lookup.discover`, which wraps the
+Goodreads search in `research_predict.py` (a backtest-hash input: don't edit it for this).
+- The search is given nothing to avoid. The reader's own books come out afterwards, in
+  `finish`, and the note says how many. Never report books they own as "couldn't find".
+- An empty, failed or timed-out search falls back to the model's memory, labelled.
+- Predict's "A series" button sends `series: true`, so a name that is also a book's title
+  means the series. Guard: `test_series_lookup.py`.
+
 **Rating-scale anchors** [→ *Rating-scale anchors*]. Per-user anchors are a **remap** of the
 raw research vector, applied before smoothing and correction.
 - **Never** inject anchors into the prompt or key the research cache per user.

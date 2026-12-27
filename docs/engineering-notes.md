@@ -218,6 +218,28 @@ prediction interval; that band covered only ~31% of honest errors while claiming
   cached corpus is ever bulk re-researched on a new model, the DeltaTracker corrections should be
   recomputed against the new model's biases — otherwise old-model corrections get misapplied.
 
+### Finding a series
+
+Reported 2026-12-27: "the prediction llm is having trouble finding series that exist". The
+Goodreads search was not the problem: eight of nine real lookups returned the series in
+12–48 s (the ninth, "all Discworld books", ran past its 90 s limit). What failed was around it:
+
+- **Owned series.** Read and saved books were dropped inside the search, and an empty result
+  was worded "Couldn't find Goodreads entries". The owner has 115 series of three or more
+  books on the shelves, so this was the common case. `series_lookup.finish` now takes them
+  out afterwards and says how many.
+- **A series named after a book.** The router reads "Red Rising" or "The Poppy War" as one
+  book, even when "A series" was chosen on Predict: the button only changed the examples. It
+  now sends `series: true`. Under "A book" the same words still mean the book.
+- **No second try.** Only a timeout fell back to memory; an empty or
+  unreadable search did not. Now any of them does. The search's reply was also capped at
+  3,000 tokens (18 Dresden Files books took 2,700) and the memory list at 15 books.
+- **Counts.** "The first 3 books of Malazan" listed the whole series.
+- **Nonfiction** had no series search at all: it brainstormed eight loose books.
+
+Titles are compared without case, accents, punctuation or spaces ("Lightbringer" / "Light
+Bringer"). A long subtitle may be missing; a short one never is ("Thrawn: Treason").
+
 ## Own level
 
 A reader below `MIN_OWN_FIT` (15) books is corrected against the seed's library with their own

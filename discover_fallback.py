@@ -49,6 +49,8 @@ def generate_from_memory(
     avoid_titles: Iterable[str],
     client,
     model: str,
+    limit: int = FALLBACK_MAX,
+    max_tokens: int = 1500,
 ) -> dict:
     """Candidates for `request` from one tool-free model call."""
     allowed = sorted(set(allowed_genres))
@@ -59,14 +61,14 @@ def generate_from_memory(
 REQUEST: {request}
 
 If the request names a SERIES, list its main-sequence novels in reading order, with each one's number in the series. Use the English title the books are published under in English, and the English series name. Otherwise suggest a sensible handful (about 5-8) of books that fit the request.
-Never return more than {FALLBACK_MAX} books. Only include books you are confident exist.
+Never return more than {limit} books. Only include books you are confident exist.
 
 For each give: title, author, series (or null), series_number (or null), and the single best-fitting genre chosen EXACTLY from this list (copy the spelling exactly): {", ".join(allowed)}
 
 Respond with ONLY a JSON object — no prose, no markdown:
 {{"candidates": [{{"title": "...", "author": "...", "series": null, "series_number": null, "genre": "..."}}]}}'''
     msg = client.messages.create(
-        model=model, max_tokens=1500,
+        model=model, max_tokens=max_tokens,
         messages=[{"role": "user", "content": prompt}])
     try:
         data = rl._extract_json(msg.content[0].text.strip()) or {}
@@ -93,7 +95,7 @@ Respond with ONLY a JSON object — no prose, no markdown:
             "series": series,
             "series_number": _series_number(c.get("series_number")) if series else None,
         })
-        if len(kept) >= FALLBACK_MAX:
+        if len(kept) >= limit:
             break
     if any(c["series_number"] is not None for c in kept):
         kept.sort(key=lambda c: (c["series_number"] is None, c["series_number"] or 0))

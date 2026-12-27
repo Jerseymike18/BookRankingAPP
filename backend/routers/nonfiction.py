@@ -696,6 +696,7 @@ def predict_nf_research(req: NonfictionResearchRequest, request: Request,
 class NonfictionDiscoverRequest(BaseModel):
     request: core._CleanQuery
     n: Optional[int] = None
+    series: bool = False          # the reader chose "A series" on Predict
 
 
 @router.post("/api/nonfiction/discover/candidates")
@@ -719,7 +720,7 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
         con.close()
     have = {t.strip().lower() for t, _ in rows if t}
     nf_cache = core._rp.load_cache(core._nr.NF_CACHE)
-    if req.n in (None, 1):
+    if req.n in (None, 1) and not req.series:
         works = [(t, a, "Nonfiction") for t, a in rows]
         works.extend((t, e["author"], "Nonfiction") for t, e in nf_cache.items() if e.get("author"))
         try:
@@ -739,9 +740,12 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
     try:
         # Avoidance moved INTO the generator so an explicit single-book request
         # can be guaranteed as a candidate even when it's already in library/TBR.
-        cands = core._with_discover_deadline(
-            core._nr.discover_nonfiction_candidates,
-            request, n=req.n, client=core._discover_client(client), avoid_titles=have)
+        import series_lookup
+        found, is_series = series_lookup.discover(
+            core, client, request, ["Nonfiction"], [t for t, _ in rows],
+            lambda llm: core._nr.discover_nonfiction_candidates(
+                request, n=req.n, client=llm, avoid_titles=have),
+            as_series=req.series)
     except HTTPException:
         raise
     except Exception as e:
@@ -750,10 +754,16 @@ def discover_nf_candidates(req: NonfictionDiscoverRequest, request: Request,
     # shows cached/new like fiction. File cache only (cheap, no per-candidate DB
     # round-trip) — the durable store is still consulted at score time, matching
     # the fiction discover flow.
+    cands = found["candidates"] if is_series else found
     for c in cands:
         c["cached"] = core._rl.cache_lookup(nf_cache, c.get("title", "")) is not None
     note = "" if cands else "Every suggestion is already in your library or TBR — try a different request."
-    return {"candidates": cands, "request": request, "note": note, "sources": []}
+    if is_series:
+        for c in cands:
+            c["genre"] = "Nonfiction"
+        note = found["note"]
+    return {"candidates": cands, "request": request, "note": note,
+            "sources": found.get("sources", []) if is_series else []}
 
 
 # ─── Nonfiction TBR (recommendations + read queue) ───────────────────────────

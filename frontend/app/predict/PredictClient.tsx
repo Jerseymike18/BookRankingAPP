@@ -337,7 +337,7 @@ function PredictFlow({
             // ⌘/Ctrl+Enter predicts; plain Enter still makes a newline.
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
               e.preventDefault();
-              jobs.generate(kind);
+              jobs.generate(kind, guide === "A series");
             }
           }}
           placeholder={examples[0]}
@@ -351,7 +351,7 @@ function PredictFlow({
         />
         <div className="predict-actions flex flex-wrap items-center gap-3 mt-3">
           <SageButton
-            onClick={() => jobs.generate(kind)}
+            onClick={() => jobs.generate(kind, guide === "A series")}
             disabled={busy || !request.trim()}
           >
             {genLoading ? "Finding books…" : scoring ? "Scoring…" : "Predict"}
