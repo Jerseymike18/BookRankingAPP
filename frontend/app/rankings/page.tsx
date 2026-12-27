@@ -1,7 +1,7 @@
 import { fetchBooks, fetchStats, fetchTiers } from "@/lib/api";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import { getServerAccessToken } from "@/lib/supabase/server";
-import { parseRankingsFilter, rankingsHref } from "@/lib/rankings-link";
+import { parseRankingsFilter } from "@/lib/rankings-link";
 import RankingsBrowser from "./RankingsBrowser";
 
 export const dynamic = "force-dynamic";
@@ -28,8 +28,6 @@ export default async function RankingsPage({
   ]);
   return (
     <RankingsBrowser
-      // A new filter from the URL (the nav tab, a Stats link) starts afresh.
-      key={rankingsHref(filter)}
       filter={filter}
       fiction={fiction}
       nonfiction={nonfiction}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import EmptyState from "@/components/EmptyState";
 import Glyph from "@/components/Glyph";
 import RankingsView, { type RankingsTiers } from "@/components/views/RankingsView";
@@ -16,7 +17,7 @@ import type { BooksResponse, CombinedRankRow } from "@/lib/types";
  * chip beside the title; clearing it gives the full view on the same track.
  */
 export default function RankingsBrowser({
-  filter,
+  filter: linked,
   fiction,
   nonfiction,
   combined,
@@ -30,7 +31,15 @@ export default function RankingsBrowser({
 }) {
   useFillPages();
   const readOnly = useReadOnly();
-  const [narrowed, setNarrowed] = useState(isNarrowed(filter));
+  const router = useRouter();
+  // A new filter from the address (the nav tab, a Stats link) starts afresh. Clearing
+  // shows at once, so when its own address arrives a moment later nothing restarts.
+  const [filter, setFilter] = useState(linked);
+  const [address, setAddress] = useState(rankingsHref(linked));
+  if (rankingsHref(linked) !== address) {
+    setAddress(rankingsHref(linked));
+    if (rankingsHref(linked) !== rankingsHref(filter)) setFilter(linked);
+  }
 
   if (fiction.books.length === 0 && nonfiction.books.length === 0) {
     return (
@@ -47,13 +56,16 @@ export default function RankingsBrowser({
   }
 
   const views = { fiction, nonfiction, combined, tiers };
-  if (!narrowed) return <RankingsView {...views} initialType={filter.kind} />;
+  const key = rankingsHref(filter);
+  if (!isNarrowed(filter)) return <RankingsView key={key} {...views} initialType={filter.kind} />;
 
   const label = filterLabel(filter);
   const clear = () => {
-    setNarrowed(false);
-    // Keep the track; drop the year and genre from the address too.
-    window.history.replaceState(null, "", rankingsHref({ kind: filter.kind, year: null }));
+    // Keep the track; drop the year and genre from the address too. Through the router:
+    // after history.replaceState, closing Predict over this page reloads it.
+    const all = { kind: filter.kind, year: null };
+    setFilter(all);
+    router.replace(rankingsHref(all), { scroll: false });
   };
   return (
     <div>
@@ -70,7 +82,7 @@ export default function RankingsBrowser({
           <Glyph name="close" size={12} strokeWidth={2.5} />
         </button>
       </div>
-      <RankingsView {...views} embedded selection={filter} />
+      <RankingsView key={key} {...views} embedded selection={filter} />
     </div>
   );
 }
