@@ -35,6 +35,7 @@ import {
   type NotifyState,
 } from "@/lib/notify";
 import type { BookKind } from "@/lib/types";
+import { toReadHref } from "@/lib/to-read-link";
 import Glyph from "./Glyph";
 
 /** What a busy run is doing, phrased for a one-line pill. Ordered by which phase
@@ -202,7 +203,7 @@ function noticeSummary(notice: PredictNotice): {
   return {
     title: `${kindLabel} prediction finished`,
     body: `${parts.join(" · ")}.`,
-    href: "/predict",
+    href: notice.savedTitle ? toReadHref(notice.kind, notice.savedTitle) : "/predict",
     tab: "✓ Prediction finished",
   };
 }
@@ -468,7 +469,7 @@ export function PredictJobBanner() {
             className="inline-block mt-2 text-xs font-semibold underline"
             style={{ color: "var(--color-sage)" }}
           >
-            {notice.type === "repredict" ? "View in your queue" : "View results"}
+            {notice.type === "repredict" ? "View in your queue" : notice.savedTitle ? "View in To-Read" : "View results"}
           </Link>
         </div>
         <button

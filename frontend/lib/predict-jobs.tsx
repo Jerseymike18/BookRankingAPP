@@ -27,6 +27,7 @@
  * next. `clearPredictJobs()` additionally wipes it on sign-out.
  */
 
+import { ALREADY_LISTED } from "./to-read-link";
 import {
   createContext,
   useCallback,
@@ -237,6 +238,8 @@ export type PredictNotice =
       groundable: number;
       /** Books this run saved to the to-read list (auto-save). */
       saved?: number;
+      /** That book, when the run saved exactly one: the notice links straight to it. */
+      savedTitle?: string;
     }
   | {
       type: "repredict";
@@ -247,7 +250,7 @@ export type PredictNotice =
     };
 
 type NoticeInput =
-  | { type: "run"; kind: BookKind; scored: number; failed: number; grounded: number; groundable: number; saved?: number }
+  | { type: "run"; kind: BookKind; scored: number; failed: number; grounded: number; groundable: number; saved?: number; savedTitle?: string }
   | { type: "repredict"; kind: BookKind; title: string; report: RepredictOneReport };
 
 /** One saved book being re-predicted from the read-queue. Keyed by kind+title so
@@ -899,7 +902,11 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         if (isCancelled(e)) return false;
         patch(kind, (r) => ({
           ...r,
-          saveResults: { ...r.saveResults, [res.title]: `Error: ${e instanceof Error ? e.message : "Failed"}` },
+          saveResults: {
+            ...r.saveResults,
+            [res.title]: e instanceof Error && e.message === ALREADY_LISTED
+              ? ALREADY_LISTED : `Error: ${e instanceof Error ? e.message : "Failed"}`,
+          },
           saveProgress: { ...r.saveProgress, done: r.saveProgress.done + 1 },
         }));
         return false;
@@ -936,6 +943,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
       }));
       const results: ScoredCandidate[] = [];
       const saves: Promise<boolean>[] = [];
+      const saveTitles: string[] = [];   // parallel to `saves`
       await mapPool(candidates, SCORE_CONCURRENCY, async (c) => {
         // Checked per item: mapPool queues the rest behind the pool, so a Stop
         // (or a ✕ on a still-queued candidate) must keep them from going out.
@@ -974,7 +982,10 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
           saveProgress: res.error ? r.saveProgress : { ...r.saveProgress, total: r.saveProgress.total + 1 },
         }));
         // Logged to the to-read list straight away, as the quick estimate.
-        if (!res.error) saves.push(saveOne(kind, res, item));
+        if (!res.error) {
+          saves.push(saveOne(kind, res, item));
+          saveTitles.push(res.title);
+        }
       });
       if (signal.aborted) return;   // cancelRun already wrote the note + state
       // Scoring is done; the run stays busy (saving) until the last save lands,
@@ -1005,6 +1016,7 @@ export function PredictJobsProvider({ children }: { children: React.ReactNode })
         grounded,
         groundable,
         saved: nSaved,
+        savedTitle: nSaved === 1 ? saveTitles[savedFlags.indexOf(true)] : undefined,
       });
     },
     [patch, saveOne, announce],

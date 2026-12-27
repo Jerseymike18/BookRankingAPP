@@ -13,6 +13,7 @@ import { fetchBooks, fetchNonfictionReadQueue, fetchReadQueue } from "@/lib/api"
 import { isChromeless } from "@/components/nav-config";
 import { searchItems } from "@/lib/search";
 import type { Book, BookKind } from "@/lib/types";
+import { lockScroll } from "@/lib/scroll-lock";
 
 /**
  * SEARCH — find any book from anywhere: ⌘K / Ctrl-K, "/" or a search button
@@ -99,9 +100,7 @@ export default function SearchOverlay() {
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    return lockScroll();
   }, [open]);
 
   const results = useMemo(() => {

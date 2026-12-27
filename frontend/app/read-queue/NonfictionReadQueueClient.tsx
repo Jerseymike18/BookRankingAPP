@@ -328,11 +328,14 @@ export default function NonfictionReadQueueClient({
   data,
   initialQueue,
   view = "list",
+  openBook,
 }: {
   data: NonfictionReadQueueResponse;
   initialQueue: string[];
   /** Which page this is: "list" = To-Read, "queue" = Up Next. */
   view?: "list" | "queue";
+  /** A book to open on arrival (?book=). */
+  openBook?: string;
 }) {
   const { recommendations } = data;
   // Nonfiction has no server genre list here: offer the genres on the list, and
@@ -347,6 +350,7 @@ export default function NonfictionReadQueueClient({
       kind="nonfiction"
       recommendations={recommendations}
       view={view}
+      openBook={openBook}
       upNext={<UpNextQueue kind="nonfiction" initialQueue={initialQueue} recommendations={recommendations} />}
       moods={NF_MOOD_COMPONENTS}
       sortCategories={NF_SORT_CATEGORIES}

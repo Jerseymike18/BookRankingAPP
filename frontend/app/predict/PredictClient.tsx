@@ -22,6 +22,7 @@ import { tierBadgeFill, tierSpineClass } from "@/lib/tier-tint";
 import { CoverScore, TierTag } from "@/components/BookCover";
 import IntervalBar from "@/components/IntervalBar";
 import { componentLabel } from "@/lib/format";
+import { ALREADY_LISTED, toReadHref } from "@/lib/to-read-link";
 import BookDetailSheet from "@/components/BookDetailSheet";
 import BookCover from "@/components/BookCover";
 import ScanBarcodeButton from "@/components/BarcodeScanner";
@@ -288,7 +289,9 @@ function PredictFlow({
         >
           <span className="flex-1">
             {savedNote.startsWith("Added ") && "✓ "}{savedNote}{" "}
-            <Link href={config.queueHref} className="underline">Open it</Link>
+            <Link href={toReadHref(kind, saved.length === 1 ? saved[0] : undefined)} className="underline">
+              {saved.length === 1 ? "View it in To-Read" : "Open To-Read"}
+            </Link>
             {saved.length > 0 && !busy && (
               <>
                 {" · "}
@@ -501,7 +504,6 @@ function PredictFlow({
                   defaultOpen={!multi}
                   asSheet={multi}
                   saved={savedSet.has(r.title)}
-                  queueHref={config.queueHref}
                   primaryScore={config.primaryScore(r)}
                   showGroundingBadge={config.showGroundingBadge}
                   categoryOrder={r.category_order?.length ? r.category_order : categoryOrder}
@@ -747,13 +749,11 @@ function ScoredCard({
   lead = false,
   asSheet = false,
   saved = false,
-  queueHref = "/read-queue",
 }: {
   /** Open the detail in the book sheet (a multi-book run) rather than inline. */
   asSheet?: boolean;
   /** Already on the to-read list (auto-saved). */
   saved?: boolean;
-  queueHref?: string;
   result: ScoredCandidate;
   rank: number;
   /** The top card of a multi-book run — drawn larger, labelled "Best match". */
@@ -780,6 +780,7 @@ function ScoredCard({
   repredictError?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const alreadyListed = saveMsg === ALREADY_LISTED;
   const removalUnconfirmed = saveMsg === "Saved · removal unconfirmed";
   const landing = useLanding(result, kind);
   const scoreNode = useRef<HTMLSpanElement>(null);
@@ -817,8 +818,8 @@ function ScoredCard({
       }}
     >
 
-      {/* Saved: where it went, and the next step. */}
-      {saved && (
+      {/* On the list: where it went, and the next step. */}
+      {(saved || alreadyListed) && (
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
@@ -829,8 +830,8 @@ function ScoredCard({
           >
             {upNext === "added" ? "✓ In Up Next" : upNext === "adding" ? "Adding…" : "Add to Up Next"}
           </button>
-          <Link href={queueHref} className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ color: "var(--color-sage)" }}>
-            Open To-Read
+          <Link href={toReadHref(kind, result.title)} className="btn-quiet px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ color: "var(--color-sage)" }}>
+            View in To-Read
           </Link>
           {upNext === "error" && <span className="text-xs" style={{ color: "var(--color-danger)" }}>Couldn&rsquo;t add it — try again.</span>}
         </div>
@@ -1090,7 +1091,7 @@ function ScoredCard({
       {/* Save result row — only appears once this book has been saved. */}
       {saveMsg && (
         <div
-          className="px-5 py-2"
+          className="px-5 py-2 flex items-center justify-between gap-3"
           style={{
             borderTop: "1px solid var(--color-rule)",
             background: "var(--color-surface)",
@@ -1100,12 +1101,19 @@ function ScoredCard({
             className="text-xs"
             role="status"
             style={{ color: saveMsg.startsWith("Error") ? "var(--color-danger)"
-              : !removalUnconfirmed && saveMsg.startsWith("Saved") ? "var(--color-sage)" : "var(--color-warning)" }}
+              : !removalUnconfirmed && (alreadyListed || saveMsg.startsWith("Saved")) ? "var(--color-sage)" : "var(--color-warning)" }}
           >
             {removalUnconfirmed ? "Removal unconfirmed. Check To-Read before retrying."
               : saveMsg === "Saved" ? "✓ Saved to To-Read"
               : saveMsg.startsWith("Saved ·") ? "✓ " + saveMsg : saveMsg}
           </p>
+          {/* An open single-book card already has this button in its body. */}
+          {(saved || alreadyListed) && !removalUnconfirmed && (asSheet || !open) && (
+            <Link href={toReadHref(kind, result.title)} aria-label={`View ${result.title} in To-Read`}
+              className="btn-quiet shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold" style={{ color: "var(--color-sage)" }}>
+              View in To-Read
+            </Link>
+          )}
         </div>
       )}
     </div>
@@ -1145,8 +1153,6 @@ interface PredictFlowConfig {
   /** Per-new-candidate cost phrase in the candidate-table footer. */
   newCostHint: string;
   saveButtonNoun: string;  // "Save N to {saveButtonNoun}"
-  /** Where a saved book lands — linked from the "added to your read queue" note. */
-  queueHref: string;
   /** Whether this kind has a grounded-refine path at all (fiction only). When
    *  false the refine banner and every per-card Refine affordance disappear. */
   hasRefine: boolean;
@@ -1172,7 +1178,6 @@ function makeFictionConfig(categoryOrder: string[]): PredictFlowConfig {
     },
     newCostHint: "~1¢ and a few seconds each",
     saveButtonNoun: "To-Read",
-    queueHref: "/read-queue",
     hasRefine: !!PREDICT_RUNNERS.fiction.refine,
     hasRepredict: !!PREDICT_RUNNERS.fiction.repredict,
   };
@@ -1195,7 +1200,6 @@ function makeNonfictionConfig(categoryOrder: string[]): PredictFlowConfig {
     },
     newCostHint: "one Opus call each",
     saveButtonNoun: "To-Read",
-    queueHref: "/read-queue?type=nonfiction",
     hasRefine: !!PREDICT_RUNNERS.nonfiction.refine,
     hasRepredict: !!PREDICT_RUNNERS.nonfiction.repredict,
   };

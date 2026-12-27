@@ -412,6 +412,12 @@ over the engine) [→ *Genre recommendation*]:
   `ViewModeButtons` switch under the title, not an Explore page; `/predict/genres`
   redirects to `/predict?view=genres`. "Find books like this" fills the fiction request
   box and flips back to Books in place.
+- **A prediction links straight to its book** (owner, 2026-12-27): `toReadHref(kind, title)`
+  (`lib/to-read-link.ts`) opens `/read-queue?type=…&book=…` on that book, clearing any
+  filter. A book already on the list is `core.ALREADY_LISTED`, not an error. Clear `?book=`
+  with `router.replace`, never `history.replaceState`: that makes closing Predict reload the
+  page. Sheets lock page scroll through `lib/scroll-lock.ts` only. Guards:
+  `test_save_already_listed.py`, `frontend/tests/to-read-link.test.ts`, `scroll-lock.test.ts`.
 - **No sibling tabs:** a nav group with several pages (Books,
   Reading, Explore) opens a menu of its pages exactly like More — a bottom sheet on
   phones, a dropdown on desktop. No hub pages and no row of sibling-page tabs

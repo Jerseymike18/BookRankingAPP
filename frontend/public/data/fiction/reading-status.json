@@ -8,7 +8,7 @@
       "Theme": 9.07,
       "Worldbuilding": 0.0
     },
-    "days_reading": 1,
+    "days_reading": 2,
     "genre": "Russian Literature",
     "has_prediction": true,
     "interval_label": "some author data",
@@ -75,7 +75,7 @@
         "Theme": 9.07,
         "Worldbuilding": 0.0
       },
-      "days_reading": 1,
+      "days_reading": 2,
       "genre": "Russian Literature",
       "has_prediction": true,
       "interval_label": "some author data",
@@ -100,7 +100,7 @@
         "Theme": 8.63,
         "Worldbuilding": 6.77
       },
-      "days_reading": 1,
+      "days_reading": 2,
       "genre": "Literary Fantasy",
       "has_prediction": true,
       "interval_label": "author-rich",

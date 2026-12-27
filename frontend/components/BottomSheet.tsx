@@ -16,6 +16,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lockScroll } from "@/lib/scroll-lock";
 
 const EXIT_MS = 220;
 
@@ -76,11 +77,10 @@ export default function BottomSheet({
       if (e.key === "Escape" && all[all.length - 1] === panelRef.current) close();
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      unlock();
     };
   }, [close]);
 

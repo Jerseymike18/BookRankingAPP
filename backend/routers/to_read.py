@@ -923,7 +923,7 @@ def save_recommendation(req: SaveRecommendationRequest,
     out = buf.getvalue().strip()
     if not ok:
         msg = out.replace("✗", "").strip()
-        raise HTTPException(status_code=422, detail=msg or "Could not save recommendation.")
+        raise core.save_refusal("fiction", req.title, msg or "Could not save recommendation.", user_id)
 
     if not receipt:
         return {"ok": True, "message": "Save confirmed", "replayed": True}

@@ -8,8 +8,10 @@ import { KindTitle, ViewModeButtons } from "@/components/Switches";
 import { QueueSearch, MoodPanel, QueueFilterBar, FilterSelect } from "@/components/QueueToolbar";
 import EmptyState from "@/components/EmptyState";
 import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import type { BookKind } from "@/lib/types";
 import { useReadOnly } from "@/lib/readonly-context";
+import { findLinkedBook, withoutLinkedBook } from "@/lib/to-read-link";
 import { RESTORE_ROW_EVENT } from "@/components/DnfButton";
 import { comparisonBook } from "@/lib/prediction-comparison";
 import { QueueMobileList, ComparisonShelf } from "@/components/QueueMobileList";
@@ -80,6 +82,7 @@ export default function ToReadList<R extends ToReadRec>({
   resultsNote,
   interval,
   renderPanel,
+  openBook,
 }: {
   kind: BookKind;
   recommendations: R[];
@@ -103,8 +106,11 @@ export default function ToReadList<R extends ToReadRec>({
   interval?: (rec: R) => string | null;
   /** The row's detail panel. `onDelete` drops the row from this page's list. */
   renderPanel: (item: ToReadItem<R>, hasMoods: boolean, onDelete: () => void) => React.ReactNode;
+  /** A book to open on arrival (a link from Predict). */
+  openBook?: string;
 }) {
   const ro = useReadOnly();
+  const router = useRouter();
   const moodNames = useMemo(() => Object.keys(moods), [moods]);
   const [deletedTitles, setDeletedTitles] = useState<Set<string>>(new Set());
 
@@ -196,6 +202,24 @@ export default function ToReadList<R extends ToReadRec>({
   const [sortField, setSortField] = useState<SortField>("mood");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [expandedTitle, setExpandedTitle] = useState<string | null>(null);
+
+  // A link to one book: open it, whatever the list was filtered to. If it isn't here,
+  // search for it, which says so. In an effect because a sheet can't render on the server.
+  useEffect(() => {
+    if (!openBook) return;
+    const found = findLinkedBook(recommendations, openBook);
+    /* eslint-disable react-hooks/set-state-in-effect -- one-shot, driven by the address */
+    setMode("books");
+    setQueuedOnly(false);
+    setFGenre("All genres"); setFLength("Any"); setFType("Any");
+    setFQuery(found ? "" : openBook);
+    if (found) setDeletedTitles((prev) => { const n = new Set(prev); n.delete(found.title); return n; });
+    setExpandedTitle(found?.title ?? null);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // Through the router, not history.replaceState: that leaves the router's own record
+    // naming the book, and closing Predict's sheet over this page then reloads it.
+    router.replace(withoutLinkedBook(window.location.href), { scroll: false });
+  }, [openBook, recommendations, router]);
 
   const [moodOpen, setMoodOpen] = useState(false);
   const moodCount = Object.values(moodWeights).filter((v) => v > 0).length;

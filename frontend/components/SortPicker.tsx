@@ -12,6 +12,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Glyph from "@/components/Glyph";
+import { lockScroll } from "@/lib/scroll-lock";
 
 export type SortOption = { key: string; label: string };
 /** A category: its own sort key (the category score) plus its components. */
@@ -56,10 +57,9 @@ export default function SortPicker({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+    return () => { window.removeEventListener("keydown", onKey); unlock(); };
   }, [open]);
 
   return (

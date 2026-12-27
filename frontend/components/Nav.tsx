@@ -42,6 +42,7 @@ import {
   type IconName,
   type NavGroup,
 } from "@/components/nav-config";
+import { lockScroll } from "@/lib/scroll-lock";
 
 // Re-exported so existing imports (tests/nav-active.test.ts) keep working.
 export { activeItemHref } from "@/components/nav-config";
@@ -472,11 +473,10 @@ export function TabBar() {
     if (!moreOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetAt(null);
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      unlock();
     };
   }, [moreOpen]);
 

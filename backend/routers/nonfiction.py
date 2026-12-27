@@ -926,12 +926,12 @@ def add_nf_recommendation(req: NonfictionRecRequest,
                 series_number=req.series_number, words=req.words,
                 blurb=blurb or None, keywords=keywords or None, user_id=user_id, receipt=receipt, save_id=req.save_id)
     except db_write.ValidationError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise core.save_refusal("nonfiction", req.title, str(e), user_id)
     except Exception as e:
         raise core._server_error(e)
     out = buf.getvalue().strip()
     if not ok or "✗" in out:
-        raise HTTPException(status_code=422, detail=out.replace("✗", "").strip() or "Could not save.")
+        raise core.save_refusal("nonfiction", req.title, out.replace("✗", "").strip() or "Could not save.", user_id)
     if not receipt:
         return {"ok": True, "message": "Save confirmed", "replayed": True}
     if (not blurb or not keywords) and core._rp is not None:

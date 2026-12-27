@@ -2,6 +2,8 @@
 
 import { useFillPages } from "@/lib/use-fill-pages";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { linkedToReadBook } from "@/lib/to-read-link";
 import type { ReadQueueResponse, NonfictionReadQueueResponse } from "@/lib/types";
 import { type TypeScope } from "@/lib/scope";
 import { KindSwitchProvider } from "@/components/Switches";
@@ -29,6 +31,11 @@ export default function ReadQueueTypeSwitch({
   const [type, setType] = useState<TypeScope>(
     initialType === "nonfiction" ? "nonfiction" : "fiction",
   );
+  // ?book= opens that book on its own shelf. The list drops it from the address once
+  // the book is open, so the same link works again.
+  const params = useSearchParams();
+  const linked = view === "list" ? linkedToReadBook(params) : null;
+  if (linked?.kind && linked.kind !== type) setType(linked.kind);
   const isNon = type === "nonfiction";
   return (
     <div>
@@ -40,9 +47,9 @@ export default function ReadQueueTypeSwitch({
           : { fiction: fiction.data.recommendations.length, nonfiction: nonfiction.data.recommendations.length }}
       >
         {isNon ? (
-          <NonfictionReadQueueClient data={nonfiction.data} initialQueue={nonfiction.initialQueue} view={view} />
+          <NonfictionReadQueueClient data={nonfiction.data} initialQueue={nonfiction.initialQueue} view={view} openBook={linked?.title} />
         ) : (
-          <ReadQueueClient data={fiction.data} initialQueue={fiction.initialQueue} view={view} />
+          <ReadQueueClient data={fiction.data} initialQueue={fiction.initialQueue} view={view} openBook={linked?.title} />
         )}
       </KindSwitchProvider>
     </div>

@@ -492,11 +492,14 @@ export default function ReadQueueClient({
   data,
   initialQueue,
   view = "list",
+  openBook,
 }: {
   data: ReadQueueResponse;
   initialQueue: string[];
   /** Which page this is: "list" = To-Read (mood scores), "queue" = Up Next. */
   view?: "list" | "queue";
+  /** A book to open on arrival (?book=). */
+  openBook?: string;
 }) {
   const { recommendations, genres } = data;
   return (
@@ -505,6 +508,7 @@ export default function ReadQueueClient({
       kind="fiction"
       recommendations={recommendations}
       view={view}
+      openBook={openBook}
       upNext={<UpNextQueue kind="fiction" initialQueue={initialQueue} recommendations={recommendations} />}
       moods={MOOD_COMPONENTS}
       sortCategories={FICTION_SORT_CATEGORIES}

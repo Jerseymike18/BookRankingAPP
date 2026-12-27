@@ -1219,6 +1219,27 @@ def _apply_remote_invalidation(scope, user_id) -> None:
 log = logging.getLogger("reading_ledger")
 
 
+# Predict turns this exact answer into a link to the book (lib/to-read-link.ts).
+ALREADY_LISTED = "Already in To-Read."
+
+
+def save_refusal(kind: str, title: str, message: str, user_id) -> HTTPException:
+    """The 422 for a prediction that wasn't saved. A duplicate that is on To-Read right
+    now says so; one that was finished or given up on keeps the plain message."""
+    if "already exists" in message:
+        table = "recommendations" if kind == "fiction" else "nonfiction_recommendations"
+        uid = user_id or db_backend.DEFAULT_USER_ID
+        con = db_backend.connect(db_write.DB, readonly=True)
+        try:
+            live = con.execute(f"SELECT 1 FROM {table} WHERE user_id=? AND title=? AND COALESCE(done,0)=0",
+                               (uid, title.strip())).fetchone()
+        finally:
+            con.close()
+        if live and title.strip() not in db_write.dnf_titles(kind, uid):
+            message = ALREADY_LISTED
+    return HTTPException(status_code=422, detail=message)
+
+
 def _server_error(exc: Exception, context: str = "") -> HTTPException:
     """Map an unexpected exception to a safe HTTPException — raw exception text and
     stack traces never reach the client. Use for the `except Exception` fallbacks;
