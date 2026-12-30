@@ -346,6 +346,11 @@ over the engine) [→ *Genre recommendation*]:
   verified `app_metadata`, never `user_metadata`, which users can edit. The token
   stays in the URL fragment so it never reaches a server or log. Guard:
   `test_guest_link.py`.
+- **Password reset** (`/login` → email → `/reset-password`, owner's roadmap 2026-12-29)
+  [→ *Password reset*]: Supabase sends the email, from its own dashboard template. The token
+  rides in the URL fragment and is spent on "Save password", **never on page load** (mail
+  scanners open links). The request page never says whether an address has an account.
+  Guard: `frontend/tests/password-reset.test.ts`.
 - **Secrets:** `apikey.txt` / `apikey.py` stay untracked. Never commit, print or echo a key.
   Check staged new files before committing.
 - **The GitHub repo is public and tracks `books.db`.** No reader's own words may sit in
@@ -436,7 +441,7 @@ over the engine) [→ *Genre recommendation*]:
 
 Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `queue` · `dnf` ·
 `stats` · `rankings` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
-`delta-log` · `weights` · `welcome` · `login` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
+`delta-log` · `weights` · `welcome` · `login` · `reset-password` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
 `u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel, then "Across your ledger": one real figure from Rankings, Stats, To-Read, Series and Track Record, picked by `lib/home-glimpses.ts`). Stats has the year at a glance, the monthly strip and the year chart; Rankings has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`); the two share the Books tab. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via

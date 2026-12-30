@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Tester preparation (phase 4)** · Password reset released 2026-12-29; its emails need the Supabase setup. See the table below.
+
 **Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 built at `fed197c`. Signed-in cross-device verification remains open.
 
 **Personal cards** · Hover, keyboard and touch reveal for × shipped at `30b8cdc` and remain live at `fabcb70`. Your library homepage and direct card hiding live together at `233871a` on both sites. Customization is private to each reader. Original customization was first released on both Vercel sites at `6841caf` and Railway at `77d49c5`. The difference is a release note. Signed-in verification used simulated accounts only.
@@ -80,6 +82,19 @@ evidence after each milestone. Preserve past release evidence on reopen.
 | 3c Share the rating form, preserve drafts and verify finish → forecast | [x] | [x] | [x] |
 | 4 Validate onboarding, prediction transfer and retention | [ ] | [ ] | — |
 | 5 Review pricing, subscriptions, public signup and launch readiness | [ ] | [ ] | — |
+
+## Tester preparation
+
+What phase 4 needs before readers are invited. Features shipped between 2026-12-21 and
+2026-12-27 are recorded in the git history.
+
+| Order | Work | Status |
+|---|---|---|
+| 1 | Password reset | Released 2026-12-29 · emails need SMTP and the template in Supabase |
+| 2 | Delete my account | Pending |
+| 3 | Private results page: setup finished, came back, prediction miss against own average | Pending |
+| 4 | Fresh live account: sign-up, setup and an import (owner) | Pending |
+| 5 | Invite about 30 readers, 25 rated books each | Pending |
 
 ## Reader improvements
 

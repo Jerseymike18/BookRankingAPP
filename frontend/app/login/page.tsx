@@ -4,13 +4,8 @@ import { useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { signUp } from "@/lib/api";
 import { ProgressBar } from "@/components/ProgressBar";
-
-const inputStyle: React.CSSProperties = {
-  background: "var(--color-surface-2)",
-  border: "1px solid transparent",
-  color: "var(--color-ink)",
-  fontFamily: "var(--font-body)",
-};
+import { AuthCard, AuthError, AuthField, AuthSubmit } from "@/components/AuthCard";
+import { ResetRequest } from "@/components/ResetRequest";
 
 /** Where to land after signing in: the path the proxy attached as ?next=, or the
  *  home page. Resolved against this origin and rejected unless it stays here — a
@@ -32,11 +27,7 @@ function nextDestination(): string {
   }
 }
 
-const configured =
-  !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-  !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "forgot";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("signin");
@@ -86,109 +77,70 @@ export default function LoginPage() {
 
   const isSignup = mode === "signup";
 
-  return (
-    <div className="max-w-sm mx-auto w-full">
-      <div
-        className="rounded-xl p-6 mt-8"
-        style={{ background: "var(--color-surface)", boxShadow: "var(--shadow-card)" }}
-      >
-        <h1 className="font-display text-3xl font-bold leading-tight mb-1" style={{ color: "var(--color-ink)" }}>
-          The Reading Ledger
-        </h1>
-        <p className="text-xs mb-5" style={{ color: "var(--color-muted)" }}>
-          {isSignup ? "Create your ledger." : "Sign in to your ledger."}
+  const link = (to: Mode, label: string) => (
+    <button
+      type="button"
+      onClick={() => switchMode(to)}
+      className="font-medium underline"
+      style={{ color: "var(--color-sage)" }}
+    >
+      {label}
+    </button>
+  );
+
+  if (mode === "forgot") {
+    return (
+      <AuthCard subtitle="Reset your password.">
+        <ResetRequest initialEmail={email} />
+        <p className="text-xs mt-4" style={{ color: "var(--color-muted)" }}>
+          {link("signin", "Back to sign in")}
         </p>
+      </AuthCard>
+    );
+  }
 
-        {!configured ? (
-          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            Authentication is not configured for this deployment.
-          </p>
-        ) : (
-          <>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
-                Email
-                <input
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
-                  style={inputStyle}
-                />
-              </label>
-              <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
-                Password
-                <input
-                  type="password"
-                  autoComplete={isSignup ? "new-password" : "current-password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
-                  style={inputStyle}
-                />
-              </label>
-
-              {isSignup && (
-                <label className="text-xs font-medium" style={{ color: "var(--color-muted)" }}>
-                  Invite code
-                  <input
-                    type="text"
-                    autoComplete="off"
-                    required
-                    value={inviteCode}
-                    onChange={(e) => setInviteCode(e.target.value)}
-                    className="w-full mt-1 px-3 py-2 rounded-lg text-sm border focus:outline-none focus:ring-2"
-                    style={inputStyle}
-                  />
-                </label>
-              )}
-
-              {error && (
-                <p className="text-sm" style={{ color: "var(--color-spine-f)" }}>
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={busy || !email.trim() || !password || (isSignup && !inviteCode.trim())}
-                className="mt-1 px-6 py-3 rounded-xl font-semibold text-sm disabled:opacity-40 transition-colors"
-                style={{ background: "var(--color-action)", color: "var(--color-on-accent)" }}
-              >
-                {busy
-                  ? isSignup
-                    ? "Creating account…"
-                    : "Signing in…"
-                  : isSignup
-                    ? "Create account"
-                    : "Sign in"}
-              </button>
-              {busy && (
-                // Sign-up validates the invite, creates the account and then
-                // signs in — a multi-round-trip wait behind one button.
-                <ProgressBar
-                  label={isSignup ? "Creating your account…" : "Signing you in…"}
-                />
-              )}
-            </form>
-
-            <p className="text-xs mt-4" style={{ color: "var(--color-muted)" }}>
-              {isSignup ? "Already have an account?" : "Have an invite code?"}{" "}
-              <button
-                type="button"
-                onClick={() => switchMode(isSignup ? "signin" : "signup")}
-                className="font-medium underline"
-                style={{ color: "var(--color-sage)" }}
-              >
-                {isSignup ? "Sign in" : "Create an account"}
-              </button>
-            </p>
-          </>
+  return (
+    <AuthCard subtitle={isSignup ? "Create your ledger." : "Sign in to your ledger."}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <AuthField label="Email" type="email" autoComplete="email" value={email} onValue={setEmail} />
+        <AuthField
+          label="Password"
+          type="password"
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          value={password}
+          onValue={setPassword}
+        />
+        {isSignup && (
+          <AuthField label="Invite code" type="text" autoComplete="off" value={inviteCode} onValue={setInviteCode} />
         )}
-      </div>
-    </div>
+
+        {error && <AuthError>{error}</AuthError>}
+
+        <AuthSubmit disabled={busy || !email.trim() || !password || (isSignup && !inviteCode.trim())}>
+          {busy
+            ? isSignup
+              ? "Creating account…"
+              : "Signing in…"
+            : isSignup
+              ? "Create account"
+              : "Sign in"}
+        </AuthSubmit>
+        {busy && (
+          // Sign-up validates the invite, creates the account and then
+          // signs in — a multi-round-trip wait behind one button.
+          <ProgressBar label={isSignup ? "Creating your account…" : "Signing you in…"} />
+        )}
+      </form>
+
+      {!isSignup && (
+        <p className="text-xs mt-4" style={{ color: "var(--color-muted)" }}>
+          {link("forgot", "Forgot your password?")}
+        </p>
+      )}
+      <p className={`text-xs ${isSignup ? "mt-4" : "mt-2"}`} style={{ color: "var(--color-muted)" }}>
+        {isSignup ? "Already have an account?" : "Have an invite code?"}{" "}
+        {link(isSignup ? "signin" : "signup", isSignup ? "Sign in" : "Create an account")}
+      </p>
+    </AuthCard>
   );
 }

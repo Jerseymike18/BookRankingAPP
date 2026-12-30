@@ -10,7 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *      token near expiry) and write it back onto both the request (so the SSR
  *      render downstream reads the fresh token) and the response.
  *   2. Gate the app behind login — an unauthenticated request to any app route
- *      is redirected to /login; /login itself is exempt.
+ *      is redirected to /login; /login and /reset-password are exempt.
  *
  * LATENCY: this runs BEFORE the page render on EVERY navigation, so whatever it
  * does is added to every tab switch. It used to call `getUser()`, which is a round
@@ -76,6 +76,9 @@ export async function proxy(request: NextRequest) {
   // given a guest account. The token rides in the URL FRAGMENT, so it never
   // reaches this proxy, the server, or any log.
   const isGuest = path === "/guest";
+  // Where a password-reset email lands (app/reset-password). Reachable signed out
+  // (the point of it) and signed in; its token rides in the fragment too.
+  const isReset = path === "/reset-password";
   // Share links (app/share): signed-out pages for one book / a year / the top
   // 10 / the tier list of a PUBLIC profile. They call only the slim, read-only
   // /api/share routes, which 404 a private profile.
@@ -85,7 +88,7 @@ export async function proxy(request: NextRequest) {
   const onboarded =
     (user?.user_metadata as { onboarded?: boolean } | undefined)?.onboarded === true;
 
-  if (!user && !isLogin && !isTry && !isGuest && !isShare) {
+  if (!user && !isLogin && !isTry && !isGuest && !isReset && !isShare) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";
@@ -103,7 +106,7 @@ export async function proxy(request: NextRequest) {
   // Signed in but hasn't finished first-run setup → send to the tutorial. It is
   // exempt from this (so it can render), and completing it sets the flag above.
   // /try is exempt too, so the public demo always renders.
-  if (user && !onboarded && !isWelcome && !isTry && !isShare) {
+  if (user && !onboarded && !isWelcome && !isTry && !isReset && !isShare) {
     const welcome = request.nextUrl.clone();
     welcome.pathname = "/welcome";
     welcome.search = "";

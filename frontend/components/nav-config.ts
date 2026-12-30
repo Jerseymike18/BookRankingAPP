@@ -185,5 +185,5 @@ export function isRememberablePath(groups: NavGroup[], group: NavGroup, currentP
  *  the public no-login demo: the app's nav and "+" would only bounce a visitor
  *  to sign-in, so it draws its own slim header instead (app/try/TryClient). */
 export function isChromeless(currentPath: string): boolean {
-  return ["/login", "/try"].some((p) => currentPath === p || currentPath.startsWith(p + "/"));
+  return ["/login", "/reset-password", "/try"].some((p) => currentPath === p || currentPath.startsWith(p + "/"));
 }

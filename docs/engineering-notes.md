@@ -998,6 +998,40 @@ IS a publish.** The git hooks in `scripts/hooks/` (activate per-clone with
 - **Tier spine colors:** S+ #2D6A4F · S #4A7C59 · A #7BA87B · B #D4A853 · C #C07C5A ·
   D #7B8FA1 · F #C4B8AD.
 
+## Password reset
+
+`/login` → "Forgot your password?" → Supabase emails a link → `/reset-password` → signed in.
+There is no backend route: the browser calls Supabase Auth directly (`resetPasswordForEmail`,
+`verifyOtp`, `updateUser`), and Supabase applies its own limits (one email a minute per
+reader, plus a project-wide hourly cap).
+
+Two pieces live in the Supabase dashboard, not in this repo. Without them the page works but
+readers get no usable email:
+
+1. **Custom SMTP** (Authentication → Emails → SMTP Settings). Supabase's built-in mailer only
+   delivers to members of the project's own Supabase team; everyone else fails with
+   `email_address_not_authorized`, which the page shows as "Couldn't send the email".
+2. **The "Reset password" email template** (Authentication → Emails → Templates). Its link must be:
+
+   ```html
+   <h2>Reset your password</h2>
+   <p>Someone asked to reset the password for your Reading Ledger account.</p>
+   <p><a href="https://www.thereadingledger.com/reset-password#token_hash={{ .TokenHash }}">Choose a new password</a></p>
+   <p>If that wasn't you, ignore this email. Your password stays the same.</p>
+   ```
+
+Why not Supabase's default link (`{{ .ConfirmationURL }}`):
+- It is spent by the first thing that opens it, and mail scanners open links. Ours is spent
+  only when the reader presses "Save password".
+- With our cookie sessions (PKCE) it only works in the browser that asked for it. `TokenHash`
+  works on any device, so a reader can ask on a laptop and open the email on a phone.
+- The fragment (`#`) never reaches our server or its logs. Same reasoning as the guest link.
+
+A dead link shows the request form in place. A password the project refuses (too weak, or the
+same as before) can be corrected without a new email, because the page remembers that the link
+was already accepted. Saving signs every other device out, and drops any drafts or predictions
+the tab was holding for a previous reader.
+
 ## Pages (frontend/app/)
 
 Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `stats` ·
