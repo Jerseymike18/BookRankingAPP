@@ -69,9 +69,11 @@ export function seriesInHand(...statuses: (ReadingStatusResponse | null)[]): Set
   return out;
 }
 
-/** The overall top three by WA, as Rankings orders them. */
-export function topThree(rows: CombinedRankRow[]): CombinedRankRow[] {
-  return rows.filter((r) => r.wa != null).sort((a, b) => a.rank - b.rank).slice(0, 3);
+/** The overall best `n` by WA, as Rankings orders them (the home screen's top
+ *  three, Stats' all-time leaders). Never by `rank`: the
+ *  combined payload numbers its rows by Total Average, which can disagree. */
+export function topRanked(rows: CombinedRankRow[], n: number): CombinedRankRow[] {
+  return rows.filter((r) => r.wa != null).sort((a, b) => b.wa! - a.wa!).slice(0, n);
 }
 
 /** The latest year read and its count, from /api/stats per_year — the same

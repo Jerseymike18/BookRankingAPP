@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accuracyOf, readingPicks, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
+  accuracyOf, readingPicks, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topRanked,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse, Recommendation, SeriesEntry, TrackRecord } from "@/lib/types";
 
@@ -93,9 +93,20 @@ describe("home glimpses", () => {
     expect(seriesToContinue(books, [rec("Hitchhiker (omnibus ed.)", 9, "Hitchhiker", 1)], new Set())).toEqual([]);
   });
 
+  it("orders the top three by WA like Rankings, not by the payload's Total Average rank", () => {
+    const rows = [
+      { rank: 1, title: "Toll the Hounds", wa: 9.7, total_average: 9.66 },
+      { rank: 2, title: "The Crippled God", wa: 9.51, total_average: 9.5 },
+      { rank: 3, title: "The Neverending Story", wa: 9.14, total_average: 9.19 },
+      { rank: 12, title: "A Memory of Light", wa: 9.2, total_average: 8.92 },
+      { rank: 4, title: "Unscored", wa: null, total_average: 9.1 },
+    ] as unknown as CombinedStatsResponse["combined_ranking"];
+    expect(topRanked(rows, 3).map((r) => r.title)).toEqual(["Toll the Hounds", "The Crippled God", "A Memory of Light"]);
+  });
+
   it("reads the top three, latest year, top series and accuracy as their pages show them", () => {
     const rows = [3, 1, 2, 4].map((rank) => ({ rank, title: `#${rank}`, wa: 9 - rank })) as unknown as CombinedStatsResponse["combined_ranking"];
-    expect(topThree(rows).map((r) => r.title)).toEqual(["#1", "#2", "#3"]);
+    expect(topRanked(rows, 3).map((r) => r.title)).toEqual(["#1", "#2", "#3"]);
     const stats = { per_year: [{ year: 2025, books: 77 }, { year: 2026, books: 85 }] } as unknown as CombinedStatsResponse;
     expect(latestYear(stats)).toEqual({ year: 2026, books: 85, prevBooks: 77 });
     const series = [{ rank: 2, series: "WoT", adjusted_wa: 8.7, books: 15 }, { rank: 1, series: "Malazan", adjusted_wa: 9.58, books: 10 }] as unknown as SeriesEntry[];

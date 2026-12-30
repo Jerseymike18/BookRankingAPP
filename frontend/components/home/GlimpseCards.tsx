@@ -39,7 +39,7 @@ export default function GlimpseCards({ top, year, picks, topSeries, accuracy, co
                     <li key={`${b.type}:${b.title}`} className="flex items-center gap-3 min-w-0">
                       <span className="w-4 shrink-0 text-center text-xl leading-none font-display font-bold tabular-nums"
                         style={{ color: MEDAL[i] ?? "var(--color-muted)" }}>
-                        {b.rank}
+                        {i + 1}
                       </span>
                       <BookCover title={b.title} author={b.author} className="w-7 shrink-0" />
                       <span className="min-w-0 flex-1">

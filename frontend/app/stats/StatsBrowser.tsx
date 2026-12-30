@@ -16,6 +16,7 @@ import { LatestYearGlance } from "./YearGlance";
 import BookCover from "@/components/BookCover";
 import { useReadOnly } from "@/lib/readonly-context";
 import { biggestYearLine } from "@/lib/year-glance";
+import { topRanked } from "@/lib/home-glimpses";
 
 /**
  * The /stats page body: the latest year at a glance (four numbers, the pace
@@ -163,8 +164,8 @@ export default function StatsBrowser({
                 <span className="block text-(--color-sage) mt-1">View all →</span>
               </span>
               <span className="flex gap-2 min-w-0 overflow-hidden py-1">
-                {combined.slice(0, 5).map(b => (
-                  <span key={b.rank} className="shrink-0" title={b.title}>
+                {topRanked(combined, 5).map(b => (
+                  <span key={`${b.type}:${b.title}`} className="shrink-0" title={b.title}>
                     <BookCover title={b.title} author={b.author} className="w-8 sm:w-10" />
                   </span>
                 ))}

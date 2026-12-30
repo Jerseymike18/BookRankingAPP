@@ -1,6 +1,6 @@
 import { fetchReadQueue, fetchSeries, fetchTrackRecord } from "@/lib/api";
 import {
-  accuracyOf, readingPicks, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topThree,
+  accuracyOf, readingPicks, latestYear, seriesInHand, seriesToContinue, titlesToSkip, topSeries, topRanked,
 } from "@/lib/home-glimpses";
 import type { Book, CombinedStatsResponse, ReadingStatusResponse } from "@/lib/types";
 import type { ServerToken } from "@/lib/api/http";
@@ -34,7 +34,7 @@ export default async function LedgerGlimpses({
   const recs = queue?.recommendations ?? [];
   return (
     <GlimpseCards
-      top={topThree(stats.combined_ranking)}
+      top={topRanked(stats.combined_ranking, 3)}
       year={latestYear(stats)}
       picks={readingPicks(recs, skip, active, fiction)}
       topSeries={topSeries(series?.series ?? [])}
