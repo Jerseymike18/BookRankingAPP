@@ -39,6 +39,7 @@ import numpy as np
 # uses them: importing core loads the whole engine chain up front, as before.
 import db_loader
 import db_write
+import account_deletion
 import cache_sync
 import spend_cap
 import goodreads_import
@@ -1211,7 +1212,9 @@ def _corr_statics(user_id, corr_pool):
 def _apply_remote_invalidation(scope, user_id) -> None:
     """cache_sync callback: another worker wrote, so drop this process's caches for
     that tenant. LOCAL ONLY — it must never publish, or workers would ping-pong."""
-    if scope == "nf":
+    if scope == account_deletion.SCOPE:
+        account_deletion.reload()
+    elif scope == "nf":
         _invalidate_nf_engine_local(user_id)
     else:
         _invalidate_engine_local(user_id)
@@ -1401,12 +1404,14 @@ def _rate_limit(request: Optional[Request], bucket: str, max_calls: int, window_
 # call, so N workers each honouring the full budget would mean up to N times the
 # spend. They are also the cheapest to share — the demo's daily cap is a few dozen
 # rows a day, and every one of them sits in front of a multi-second API call, so the
-# round trip is not measurable. `signup` joins them for the same reason in kind: it
-# is a security gate on account creation, a handful of calls ever, and an N-times
-# looser one is not something to accept for free. Read-path buckets are deliberately
+# round trip is not measurable. `signup` and `account_delete` join them for the same
+# reason in kind: each is a security gate (on account creation, and on guessing a
+# password), a handful of calls ever, and an N-times looser one is not something to
+# accept for free. Read-path buckets are deliberately
 # NOT here: a DB write on every list request would spend exactly the latency this
 # release recovers.
-_SHARED_BUCKETS = frozenset({"llm", "demo_live", "demo_live_global", "signup", "guest_global"})
+_SHARED_BUCKETS = frozenset({"llm", "demo_live", "demo_live_global", "signup", "guest_global",
+                             "account_delete"})
 
 
 def _shared_state():
@@ -1439,6 +1444,8 @@ def _local_budget(bucket, max_calls):
 # a series fans out client-side into several calls) but cap runaway/abusive loops.
 _RL_LLM = dict(max_calls=40, window_s=60.0)
 _RL_SIGNUP = dict(max_calls=5, window_s=300.0)
+# Delete my account asks for the password, so this is also a password-guessing gate.
+_RL_ACCOUNT_DELETE = dict(max_calls=5, window_s=300.0)
 # Public-profile / cross-user browse (a NEW outside-facing read surface, so it
 # gets its own bucket even though the other data GETs are unthrottled). Keyed on
 # the VIEWER's user_id — a profile page load fans out into several endpoint calls,

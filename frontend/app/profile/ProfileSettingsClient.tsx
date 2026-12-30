@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Profile } from "@/lib/types";
 import { saveMyProfile } from "@/lib/api";
 import ExportLibraryButton from "@/components/ExportLibraryButton";
+import DeleteAccount from "./DeleteAccount";
 import GuestLinkSettings from "./GuestLinkSettings";
 
 export default function ProfileSettingsClient({
@@ -162,6 +163,7 @@ export default function ProfileSettingsClient({
       </div>
 
       <GuestLinkSettings />
+      <DeleteAccount />
       </div>
     </div>
   );

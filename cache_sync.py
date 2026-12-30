@@ -51,6 +51,7 @@ import threading
 import time
 import uuid
 
+import account_deletion
 import db_backend
 import db_write
 
@@ -249,6 +250,7 @@ def _run(on_invalidate):
                 if now >= next_sweep:
                     try:
                         db_write.app_state_sweep()
+                        account_deletion.sweep()
                     except Exception:
                         log.warning("cache_sync: sweep failed", exc_info=True)
                     next_sweep = now + SWEEP_S

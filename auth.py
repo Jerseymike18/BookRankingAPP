@@ -30,6 +30,7 @@ from fastapi import Header, HTTPException
 # importing this module (and thus backend/main.py) never requires them — the
 # snapshot export runs on a Python that only has the engine deps, not the auth deps.
 
+import account_deletion
 import db_backend
 import spend_cap
 
@@ -83,6 +84,8 @@ def get_current_user_id(authorization: str = Header(default=None)) -> str:
     sub = claims.get("sub")
     if not sub:
         raise HTTPException(status_code=401, detail="Token has no subject (sub).")
+    if account_deletion.is_blocked(sub):     # a token can outlive its account
+        raise HTTPException(status_code=401, detail="This account has been deleted.")
     # Whatever this request spends on AI is this reader's (spend_cap).
     app_md = claims.get("app_metadata")
     spend_cap.bill_to(sub, guest=isinstance(app_md, dict) and bool(app_md.get("guest_of")))
@@ -106,18 +109,22 @@ def get_current_user_metadata(authorization: str = Header(default=None)) -> dict
     return md if isinstance(md, dict) else {}
 
 
-def app_metadata_from_header(authorization) -> dict:
-    """The verified token's `app_metadata` — claims only the SERVICE ROLE can set
-    (unlike user_metadata, which the user can edit). {} locally, with no/invalid
-    token, or on any error. Takes the raw header value so a handler that already
-    has the Request can call it without another dependency."""
+def claims_from_header(authorization) -> dict:
+    """The verified token's claims; {} locally, with no/invalid token, or on any
+    error. Takes the raw header value so a handler that already has the Request can
+    call it without another dependency."""
     if not AUTH_ENABLED:
         return {}
     if not authorization or not authorization.lower().startswith("bearer "):
         return {}
     try:
-        claims = _verify(authorization.split(" ", 1)[1].strip())
+        return _verify(authorization.split(" ", 1)[1].strip())
     except Exception:
         return {}
-    md = claims.get("app_metadata")
+
+
+def app_metadata_from_header(authorization) -> dict:
+    """The verified token's `app_metadata` — claims only the SERVICE ROLE can set
+    (unlike user_metadata, which the user can edit). {} when there is none."""
+    md = claims_from_header(authorization).get("app_metadata")
     return md if isinstance(md, dict) else {}

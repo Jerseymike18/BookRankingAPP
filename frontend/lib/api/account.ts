@@ -106,6 +106,33 @@ export async function claimGuest(
   return data;
 }
 
+/* ── Delete my account (hosted app; see account_deletion.py) ────────────────── */
+
+/** What deleting this account asks for: the reader's password, or, for a guest-link
+ *  visitor who never saw one, the word DELETE. */
+export type DeleteConfirm = "password" | "word";
+
+/** Null where there is no account to delete (local, the showcase, the owner). */
+export async function fetchDeleteConfirm(): Promise<DeleteConfirm | null> {
+  if (STATIC || !AUTH_ON) return null;
+  const res = await apiFetch(`${API}/api/account`, { cache: "no-store" });
+  if (!res.ok) return null;
+  return (await res.json()).confirm;
+}
+
+/** Erase the caller's account and everything in it, for good. */
+export async function deleteAccount(kind: DeleteConfirm, typed: string): Promise<void> {
+  assertWritable();
+  const res = await apiFetch(`${API}/api/account/delete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(kind === "word" ? { confirm: typed } : { password: typed }),
+  });
+  if (res.ok) return;
+  const data = await res.json().catch(() => ({}));
+  throw new Error(data.detail ?? `Couldn’t delete your account (${res.status})`);
+}
+
 /* ── Public profiles (opt-in cross-user browse) ──────────────────────────────
  * Hosted-app-only: these hit the live backend and have no static snapshot, so in
  * a STATIC build they throw rather than silently 404. `handle`-scoped reads carry

@@ -1032,6 +1032,35 @@ same as before) can be corrected without a new email, because the page remembers
 was already accepted. Saving signs every other device out, and drops any drafts or predictions
 the tab was holding for a previous reader.
 
+## Delete my account
+
+My Profile → "Delete my account" → password → everything erased, signed out. Owner's
+choices (2026-12-30): it happens straight away with no grace period, no anonymous totals are
+kept, and the password is asked again. A guest-link visitor never saw a password, so they
+type DELETE. The owner gets a 404: every new reader is predicted from that library.
+
+`POST /api/account/delete` runs in a fixed order, and each step is there for a failure:
+1. **Block** the id (`deleted:<uid>` in `app_state`, an in-memory set in each worker).
+   Tokens are verified locally, so one issued before the deletion keeps working until it
+   expires; without this another device would quietly start a new library.
+2. **Erase** the rows (`db_write.delete_reader`, one transaction). If it fails nothing is gone.
+3. **Remove the sign-in** in Supabase. Last, because the reverse order could leave a library
+   nobody can sign in to delete. If it fails the block is lifted so the reader can retry.
+4. **Erase again**, for writes that were in flight. `cache_sync`'s five-minute sweep repeats
+   this for an hour, for background jobs. The marker itself expires after a week.
+
+`delete_reader` finds its tables by looking for a `user_id` column instead of keeping a list.
+A list would be wrong the first time someone added a table. On Postgres it looks in `public`
+only, because Supabase's own `auth` tables also have `user_id`.
+
+What stays: shared book research and covers (they name no reader), and Supabase's own database
+backups until they age out. A freed profile handle can be claimed by someone else.
+
+On the reader's other devices `lib/leave-deleted.ts` steps in when the backend refuses the
+session. It has to sign out locally: `proxy.ts` also verifies tokens locally, so `/login`
+would send that device straight back to a page that can't load. A page's requests are all
+refused together, so they share one answer.
+
 ## Pages (frontend/app/)
 
 Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `stats` ·

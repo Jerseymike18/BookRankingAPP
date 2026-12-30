@@ -505,6 +505,58 @@ def set_profile(user_id, handle, display_name=None, is_public=False):
 
 
 # ---------------------------------------------------------------------------
+# WRITE: erase a reader (Delete my account, owner-authorized 2026-12-30)
+# ---------------------------------------------------------------------------
+def delete_reader(user_id):
+    """Permanently erase everything stored about one reader, in one transaction.
+    Returns {table: rows erased}.
+
+    The tables are found by their user_id column rather than listed here, so a table
+    added later is covered without anyone remembering to. Shared research about books
+    (research_cache, covers) names no reader and stays. Takes no backup: a copy of the
+    data is the one thing this must not leave.
+
+    The owner can't be erased: their library is what every new reader is predicted
+    from. Nor can a missing id fall back to them, as it does elsewhere in this file."""
+    import uuid as _uuid
+    try:
+        uid = str(_uuid.UUID(str(user_id)))
+    except ValueError:
+        raise ValidationError("Not a reader's id.")
+    if uid == db_backend.DEFAULT_USER_ID:
+        raise ValidationError("The owner's library can't be deleted.")
+    _ensure_app_state()
+    erased = {}
+    con = _connect()
+    try:
+        for table in db_backend.tables_with_column(con, "user_id"):
+            erased[table] = con.execute(
+                f'DELETE FROM "{table}" WHERE user_id=?', (uid,)).rowcount
+        # Every per-reader key carries the id: epochs, spending, reports, flags. The
+        # one kept is the marker that stops them coming back (account_deletion).
+        erased["app_state"] = con.execute(
+            "DELETE FROM app_state WHERE key LIKE ? AND key <> ?",
+            (f"%{uid}%", f"deleted:{uid}")).rowcount
+        erased["rate_limit_hits"] = con.execute(
+            "DELETE FROM rate_limit_hits WHERE principal=?", (f"user:{uid}",)).rowcount
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+    if db_backend.backend() == "sqlite":     # notes live in their own file there
+        ncon = _notes_connect()
+        try:
+            erased["book_notes"] = ncon.execute(
+                "DELETE FROM book_notes WHERE user_id=?", (uid,)).rowcount
+            ncon.commit()
+        finally:
+            ncon.close()
+    return erased
+
+
+# ---------------------------------------------------------------------------
 # Component-correction table (DB-owned "DeltaTracker" layer)
 # ---------------------------------------------------------------------------
 # Per-component constant corrections + a global blend weight, versioned, with
@@ -5103,6 +5155,9 @@ _ensure_read_month()
 #                    expiring) — see book_covers.py.
 #                    'spend:<user_id>:<YYYYMMDD>:<worker>' (expiring; dollars of
 #                    AI calls) — see spend_cap.py.
+#                    'deleted:<user_id>' (expiring; a deleted reader's marker)
+#                    — see account_deletion.py. Any NEW per-reader key must hold
+#                    the user id, or delete_reader can't find it.
 #   rate_limit_hits  one row per counted call, for the buckets that gate MONEY.
 #                    See rate_limit_try for why only those.
 _app_state_ensured = False

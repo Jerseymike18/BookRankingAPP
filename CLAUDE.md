@@ -37,7 +37,7 @@ shared state in `backend/core.py`), Next.js App Router + Tailwind v4
    `set_recommendation_meta`, `update_recommendation_scores`, `update_book_metadata`,
    `set_series_number`, `set_done`, `set_score_anchors`, `reset_score_anchors`,
    `set_series_complete`, `seed_builtin_genres`, `add_genre`, `rename_user_genre`,
-   `delete_user_genre`, plus the nonfiction equivalents — including
+   `delete_user_genre`, `delete_reader`, plus the nonfiction equivalents — including
    `update_nonfiction_recommendation_scores`). Do not add write functions unless asked.
 3. **The DB schema is fixed.** `books`: `title, genre, author, series, series_number, words,
    year_read, status` + the 14 components (+ nullable `read_month`). `recommendations`: the
@@ -351,6 +351,13 @@ over the engine) [→ *Genre recommendation*]:
   rides in the URL fragment and is spent on "Save password", **never on page load** (mail
   scanners open links). The request page never says whether an address has an account.
   Guard: `frontend/tests/password-reset.test.ts`.
+- **Delete my account** (My Profile; owner's roadmap 2026-12-30) [→ *Delete my account*]:
+  immediate, nothing kept, confirmed by password (a guest types DELETE), never offered to
+  the owner. `db_write.delete_reader` finds tables by their `user_id` column, so a new
+  per-reader table must have one, and a new per-reader `app_state` key must hold the id.
+  Order in the route: block, erase, remove the sign-in, erase again. `account_deletion.py`
+  keeps a still-valid token out and `lib/leave-deleted.ts` signs their other devices out.
+  Guards: `test_account_deletion.py`, `frontend/tests/leave-deleted.test.ts`.
 - **Secrets:** `apikey.txt` / `apikey.py` stay untracked. Never commit, print or echo a key.
   Check staged new files before committing.
 - **The GitHub repo is public and tracks `books.db`.** No reader's own words may sit in

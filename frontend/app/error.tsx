@@ -1,6 +1,7 @@
 "use client"; // Error boundaries must be Client Components
 
 import { useEffect, useState } from "react";
+import { leaveIfDeleted } from "@/lib/leave-deleted";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /**
@@ -11,6 +12,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
  *
  * On the hosted (auth-configured) build it tries to recover gracefully:
  *   - no valid session   -> send the user to /login, preserving where they were;
+ *   - account deleted    -> sign out and say so (lib/leave-deleted);
  *   - valid session      -> the render most likely hit a stale server-side
  *                           cookie, so re-fetch the segment ONCE with the token
  *                           the browser just refreshed (retry).
@@ -47,6 +49,11 @@ export default function Error({
 
     let cancelled = false;
     (async () => {
+      // The account was deleted from another device: signs out and leaves. Asked
+      // first, because once it has signed out there is no session left to find.
+      if (await leaveIfDeleted()) return;
+      if (cancelled) return;
+
       let hasSession = false;
       try {
         // getSession() refreshes the access token when the refresh token is

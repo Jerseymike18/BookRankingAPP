@@ -113,8 +113,12 @@ export async function apiFetch(
   }
   if (res.status === 401 && typeof window !== "undefined") {
     const next = encodeURIComponent(window.location.pathname + window.location.search);
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the proxy re-runs; this is not a component, so there is no router
-    window.location.assign(`/login?next=${next}`);
+    // Imported here, not above: it reaches back to this file through predict-jobs.
+    const { leaveIfDeleted } = await import("../leave-deleted");
+    if (!(await leaveIfDeleted())) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load, so the proxy re-runs; this is not a component, so there is no router
+      window.location.assign(`/login?next=${next}`);
+    }
   }
   const method = (init.method ?? "GET").toUpperCase();
   if (res.ok && method !== "GET" && method !== "HEAD") writeListeners.forEach((f) => f());

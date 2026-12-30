@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { signUp } from "@/lib/api";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -27,9 +27,14 @@ function nextDestination(): string {
   }
 }
 
+/** True when the reader has just deleted their account (app/profile/DeleteAccount). */
+const wasDeleted = () => new URLSearchParams(window.location.search).has("deleted");
+const never = () => () => {};
+
 type Mode = "signin" | "signup" | "forgot";
 
 export default function LoginPage() {
+  const deleted = useSyncExternalStore(never, wasDeleted, () => false);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -101,6 +106,11 @@ export default function LoginPage() {
 
   return (
     <AuthCard subtitle={isSignup ? "Create your ledger." : "Sign in to your ledger."}>
+      {deleted && (
+        <p role="status" className="text-sm mb-4" style={{ color: "var(--color-ink)" }}>
+          Your account and everything in it has been deleted.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <AuthField label="Email" type="email" autoComplete="email" value={email} onValue={setEmail} />
         <AuthField

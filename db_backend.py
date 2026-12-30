@@ -562,6 +562,22 @@ def table_columns(con, table):
     return [r[1] for r in con.execute(f"PRAGMA table_info({table})").fetchall()]
 
 
+def tables_with_column(con, column):
+    """Every table of ours that has `column`, by name. On Postgres only the app's own
+    schema counts: Supabase's `auth` schema has user_id tables that aren't ours."""
+    if backend() == "postgres":
+        rows = con.execute(
+            "SELECT c.table_name FROM information_schema.columns c "
+            "JOIN information_schema.tables t ON t.table_schema = c.table_schema "
+            "AND t.table_name = c.table_name "
+            "WHERE c.column_name = ? AND c.table_schema = 'public' "
+            "AND t.table_type = 'BASE TABLE' ORDER BY c.table_name", (column,)).fetchall()
+        return [r[0] for r in rows]
+    names = [r[0] for r in con.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
+    return [n for n in names if column in table_columns(con, n)]
+
+
 if __name__ == "__main__":
     # Pure self-test of the paramstyle translator — no database needed.
     cases = [

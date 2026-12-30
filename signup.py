@@ -115,6 +115,48 @@ def set_user_metadata(user_id: str, patch: dict, existing: dict = None) -> bool:
         return False
 
 
+def _admin_request(path: str, method: str, body: dict = None):
+    """One service-role call to Supabase Auth, decoded. HTTPError passes through."""
+    req = urllib.request.Request(
+        f"{_SUPABASE_URL}/auth/v1/{path}", method=method,
+        data=None if body is None else json.dumps(body).encode())
+    req.add_header("Content-Type", "application/json")
+    req.add_header("apikey", _SERVICE_ROLE_KEY)
+    req.add_header("Authorization", f"Bearer {_SERVICE_ROLE_KEY}")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode() or "{}")
+    except urllib.error.HTTPError:
+        raise
+    except OSError:                          # URLError and timeouts
+        raise SignupError("Couldn't reach the sign-in service. Try again in a minute.")
+
+
+def check_password(user_id: str, email: str, password: str) -> bool:
+    """Is this the reader's password? Asked before a deletion, so that a signed-in
+    device alone isn't enough. False when wrong; SignupError when it can't be checked."""
+    if not email or not password:
+        return False
+    try:
+        got = _admin_request("token?grant_type=password", "POST",
+                             {"email": email, "password": password})
+    except urllib.error.HTTPError as exc:
+        if exc.code == 400:
+            return False
+        raise SignupError("Couldn't check your password. Try again in a minute.")
+    return (got.get("user") or {}).get("id") == user_id
+
+
+def delete_user(user_id: str) -> None:
+    """Remove the reader's sign-in (email, password, preferences). Already gone is
+    fine: a retry must be able to finish."""
+    try:
+        _admin_request(f"admin/users/{user_id}", "DELETE", {"should_soft_delete": False})
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise SignupError(f"The sign-in service refused ({exc.code}).")
+
+
 def _friendly(code: int, detail: str) -> str:
     d = detail.lower()
     if code == 422 or any(w in d for w in ("already", "registered", "exists")):

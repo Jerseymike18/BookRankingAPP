@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Tester preparation (phase 4)** · Password reset released 2026-12-29; its emails need the Supabase setup. See the table below.
+**Tester preparation (phase 4)** · Password reset released 2026-12-29; its emails need the Supabase setup. Delete my account released 2026-12-30. See the table below.
 
 **Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 built at `fed197c`. Signed-in cross-device verification remains open.
 
@@ -91,7 +91,7 @@ What phase 4 needs before readers are invited. Features shipped between 2026-12-
 | Order | Work | Status |
 |---|---|---|
 | 1 | Password reset | Released 2026-12-29 · emails need SMTP and the template in Supabase |
-| 2 | Delete my account | Pending |
+| 2 | Delete my account | Released 2026-12-30 · try it on one throwaway live account |
 | 3 | Private results page: setup finished, came back, prediction miss against own average | Pending |
 | 4 | Fresh live account: sign-up, setup and an import (owner) | Pending |
 | 5 | Invite about 30 readers, 25 rated books each | Pending |

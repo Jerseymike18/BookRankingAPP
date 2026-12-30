@@ -36,6 +36,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+import account_deletion
 import cache_sync
 import spend_cap
 import auth
@@ -57,6 +58,13 @@ async def lifespan(app_: FastAPI):
             core._cold_term_executor.submit(core._fitted_cold_term, core._uid(None))
         except Exception:
             pass
+    # Readers deleted in the last week, whose tokens may still verify.
+    if core._shared_state():
+        try:
+            account_deletion.reload()
+        except Exception:
+            logging.getLogger("uvicorn.error").warning(
+                "couldn't load deleted readers; the next sweep will", exc_info=True)
     # Listen for writes handled by OTHER worker processes. No-op on SQLite/local
     # dev (one process, nothing to synchronise) — see cache_sync.
     try:
