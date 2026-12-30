@@ -6,9 +6,9 @@
       "Prose": 9.0
     },
     "Character": {
-      "Depth": 8.8,
+      "Depth": 8.5,
       "Emotional Impact": 9.6,
-      "Motivations": 9.4
+      "Motivations": 9.1
     },
     "Story": {
       "Action": 9.4,
@@ -28,5 +28,5 @@
   },
   "genre": "Epic Fantasy",
   "title": "Deadhouse Gates",
-  "wa": 9.1687
+  "wa": 9.1157
 }

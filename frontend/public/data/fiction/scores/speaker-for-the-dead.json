@@ -6,14 +6,14 @@
       "Prose": 8.7
     },
     "Character": {
-      "Depth": 9.7,
+      "Depth": 9.4,
       "Emotional Impact": 9.8,
       "Motivations": 10.0
     },
     "Story": {
       "Action": 6.9,
       "Ending": 9.8,
-      "Entertainment": 9.0,
+      "Entertainment": 8.7,
       "Plot": 9.0
     },
     "Theme": {
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fiction (Soft)",
   "title": "Speaker For The Dead",
-  "wa": 9.1707
+  "wa": 9.1189
 }

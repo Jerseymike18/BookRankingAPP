@@ -105,10 +105,62 @@
       "year_read": 2026
     },
     {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "category_avgs": {
+        "Aesthetics": 8.4,
+        "Character": 9.3357,
+        "Story": 9.655,
+        "Theme": 8.5286,
+        "Worldbuilding": 8.6778
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.9,
+          "Emotional Impact": 10.0,
+          "Motivations": 9.2
+        },
+        "Story": {
+          "Action": 9.7,
+          "Ending": 9.9,
+          "Entertainment": 9.6,
+          "Plot": 9.5
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.8,
+          "Originality": 8.8
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-07-26",
+      "genre": "Epic Fantasy",
+      "pages": 920,
+      "rank": 3,
+      "read_month": 7,
+      "reading_days": 7,
+      "series": "The Wheel of Time",
+      "series_number": 14,
+      "slug": "a-memory-of-light",
+      "started_on": "2025-07-20",
+      "title": "A Memory of Light",
+      "wa": 9.2032,
+      "words": 350000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
       "author": "Michael Ende",
       "category_avgs": {
         "Aesthetics": 9.015,
-        "Character": 9.5875,
+        "Character": 9.175,
         "Story": 9.045,
         "Theme": 9.2,
         "Worldbuilding": 9.5333
@@ -119,9 +171,9 @@
           "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.5,
+          "Depth": 8.7,
           "Emotional Impact": 9.7,
-          "Motivations": 9.6
+          "Motivations": 9.5
         },
         "Story": {
           "Action": 6.6,
@@ -143,7 +195,7 @@
       "finished_on": "2025-06-30",
       "genre": "Literary Fantasy",
       "pages": 406,
-      "rank": 3,
+      "rank": 4,
       "read_month": 6,
       "reading_days": 2,
       "series": "Standalone",
@@ -151,218 +203,10 @@
       "slug": "the-neverending-story",
       "started_on": "2025-06-29",
       "title": "The Neverending Story",
-      "wa": 9.2679,
+      "wa": 9.1442,
       "words": 111000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "Robert Jordan & Brandon Sanderson",
-      "category_avgs": {
-        "Aesthetics": 8.25,
-        "Character": 9.4286,
-        "Story": 9.535,
-        "Theme": 8.5286,
-        "Worldbuilding": 9.1667
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.3,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 10.0,
-          "Motivations": 9.5
-        },
-        "Story": {
-          "Action": 9.7,
-          "Ending": 9.9,
-          "Entertainment": 9.4,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.2
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-07-26",
-      "genre": "Epic Fantasy",
-      "pages": 920,
-      "rank": 4,
-      "read_month": 7,
-      "reading_days": 7,
-      "series": "The Wheel of Time",
-      "series_number": 14,
-      "slug": "a-memory-of-light",
-      "started_on": "2025-07-20",
-      "title": "A Memory of Light",
-      "wa": 9.2146,
-      "words": 350000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "category_avgs": {
-        "Aesthetics": 8.6625,
-        "Character": 9.8375,
-        "Story": 8.74,
-        "Theme": 9.5692,
-        "Worldbuilding": 8.4
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.6,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.8,
-          "Motivations": 10.0
-        },
-        "Story": {
-          "Action": 6.9,
-          "Ending": 9.8,
-          "Entertainment": 9.0,
-          "Plot": 9.0
-        },
-        "Theme": {
-          "Insights": 9.2,
-          "Thought-Provokingness": 9.8
-        },
-        "Worldbuilding": {
-          "Depth2": 8.4,
-          "Integration": 8.6,
-          "Originality": 7.9
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-06-14",
-      "genre": "Science Fiction (Soft)",
-      "pages": 415,
-      "rank": 5,
-      "read_month": 6,
-      "reading_days": 1,
-      "series": "Ender's Game",
-      "series_number": 2,
-      "slug": "speaker-for-the-dead",
-      "started_on": "2025-06-14",
-      "title": "Speaker For The Dead",
-      "wa": 9.1707,
-      "words": 150000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
-      "author": "Steven Erikson",
-      "category_avgs": {
-        "Aesthetics": 8.95,
-        "Character": 9.1714,
-        "Story": 9.32,
-        "Theme": 8.8286,
-        "Worldbuilding": 9.2
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.9,
-          "Prose": 9.0
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.6,
-          "Motivations": 9.4
-        },
-        "Story": {
-          "Action": 9.4,
-          "Ending": 9.7,
-          "Entertainment": 9.2,
-          "Plot": 9.1
-        },
-        "Theme": {
-          "Insights": 8.2,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.5
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-01-15",
-      "genre": "Epic Fantasy",
-      "pages": 619,
-      "rank": 6,
-      "read_month": 1,
-      "reading_days": 4,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 2,
-      "slug": "deadhouse-gates",
-      "started_on": "2026-01-12",
-      "title": "Deadhouse Gates",
-      "wa": 9.1687,
-      "words": 267000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "Dan Simmons",
-      "category_avgs": {
-        "Aesthetics": 9.2125,
-        "Character": 9.2875,
-        "Story": 8.82,
-        "Theme": 9.2923,
-        "Worldbuilding": 9.2944
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.4,
-          "Prose": 9.1
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.4,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 8.5,
-          "Entertainment": 9.2,
-          "Plot": 9.6
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.6
-        },
-        "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 9.1,
-          "Originality": 9.2
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-06-08",
-      "genre": "Science Fiction (Soft)",
-      "pages": 489,
-      "rank": 7,
-      "read_month": 6,
-      "reading_days": 3,
-      "series": "Hyperion Cantos",
-      "series_number": 1,
-      "slug": "hyperion",
-      "started_on": "2026-06-06",
-      "title": "Hyperion",
-      "wa": 9.1394,
-      "words": 235000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Steven Erikson",
@@ -403,7 +247,7 @@
       "finished_on": "2026-02-09",
       "genre": "Epic Fantasy",
       "pages": 898,
-      "rank": 8,
+      "rank": 5,
       "read_month": 2,
       "reading_days": 7,
       "series": "Malazan: Book of the Fallen",
@@ -413,6 +257,110 @@
       "title": "Memories of Ice",
       "wa": 9.1275,
       "words": 355000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
+      "author": "Orson Scott Card",
+      "category_avgs": {
+        "Aesthetics": 8.6625,
+        "Character": 9.725,
+        "Story": 8.68,
+        "Theme": 9.5692,
+        "Worldbuilding": 8.4
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 9.8,
+          "Motivations": 10.0
+        },
+        "Story": {
+          "Action": 6.9,
+          "Ending": 9.8,
+          "Entertainment": 8.7,
+          "Plot": 9.0
+        },
+        "Theme": {
+          "Insights": 9.2,
+          "Thought-Provokingness": 9.8
+        },
+        "Worldbuilding": {
+          "Depth2": 8.4,
+          "Integration": 8.6,
+          "Originality": 7.9
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-06-14",
+      "genre": "Science Fiction (Soft)",
+      "pages": 415,
+      "rank": 6,
+      "read_month": 6,
+      "reading_days": 1,
+      "series": "Ender's Game",
+      "series_number": 2,
+      "slug": "speaker-for-the-dead",
+      "started_on": "2025-06-14",
+      "title": "Speaker For The Dead",
+      "wa": 9.1189,
+      "words": 150000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
+      "author": "Steven Erikson",
+      "category_avgs": {
+        "Aesthetics": 8.95,
+        "Character": 8.9786,
+        "Story": 9.32,
+        "Theme": 8.8286,
+        "Worldbuilding": 9.2
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.9,
+          "Prose": 9.0
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 9.6,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 9.4,
+          "Ending": 9.7,
+          "Entertainment": 9.2,
+          "Plot": 9.1
+        },
+        "Theme": {
+          "Insights": 8.2,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 9.1,
+          "Integration": 9.3,
+          "Originality": 9.5
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-01-15",
+      "genre": "Epic Fantasy",
+      "pages": 619,
+      "rank": 7,
+      "read_month": 1,
+      "reading_days": 4,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 2,
+      "slug": "deadhouse-gates",
+      "started_on": "2026-01-12",
+      "title": "Deadhouse Gates",
+      "wa": 9.1157,
+      "words": 267000,
       "year": 2026,
       "year_read": 2026
     },
@@ -455,7 +403,7 @@
       "finished_on": "2026-12-13",
       "genre": "Science Fiction (Soft)",
       "pages": 605,
-      "rank": 9,
+      "rank": 8,
       "read_month": 12,
       "reading_days": 2,
       "series": "Dune",
@@ -507,7 +455,7 @@
       "finished_on": "2026-11-15",
       "genre": "Literary Fantasy",
       "pages": 400,
-      "rank": 10,
+      "rank": 9,
       "read_month": 11,
       "reading_days": 7,
       "series": "Discworld: City Watch",
@@ -559,7 +507,7 @@
       "finished_on": "2026-08-08",
       "genre": "Epic Fantasy",
       "pages": 992,
-      "rank": 11,
+      "rank": 10,
       "read_month": 8,
       "reading_days": 3,
       "series": "A Song of Ice and Fire",
@@ -573,108 +521,56 @@
       "year_read": 2026
     },
     {
-      "author": "Robert Jordan & Brandon Sanderson",
+      "author": "Dan Simmons",
       "category_avgs": {
-        "Aesthetics": 8.15,
-        "Character": 9.5429,
-        "Story": 8.985,
-        "Theme": 9.0714,
-        "Worldbuilding": 8.3778
+        "Aesthetics": 9.2125,
+        "Character": 8.975,
+        "Story": 8.74,
+        "Theme": 9.2923,
+        "Worldbuilding": 9.1722
       },
       "components": {
         "Aesthetics": {
-          "Narration": 8.5,
-          "Prose": 7.8
+          "Narration": 9.4,
+          "Prose": 9.1
         },
         "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.8,
-          "Motivations": 8.7
+          "Depth": 9.2,
+          "Emotional Impact": 8.9,
+          "Motivations": 8.8
         },
         "Story": {
-          "Action": 8.6,
-          "Ending": 9.6,
-          "Entertainment": 9.0,
-          "Plot": 8.7
+          "Action": 7.2,
+          "Ending": 8.1,
+          "Entertainment": 9.2,
+          "Plot": 9.6
         },
         "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 9.5
+          "Insights": 8.8,
+          "Thought-Provokingness": 9.6
         },
         "Worldbuilding": {
-          "Depth2": 8.6,
-          "Integration": 8.0,
-          "Originality": 8.1
+          "Depth2": 9.2,
+          "Integration": 9.1,
+          "Originality": 9.2
         }
       },
       "earlier_reads": [],
-      "finished_on": "2025-07-09",
-      "genre": "Epic Fantasy",
-      "pages": 824,
-      "rank": 12,
-      "read_month": 7,
-      "reading_days": 2,
-      "series": "The Wheel of Time",
-      "series_number": 12,
-      "slug": "the-gathering-storm",
-      "started_on": "2025-07-08",
-      "title": "The Gathering Storm",
-      "wa": 9.005,
-      "words": 300000,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "category_avgs": {
-        "Aesthetics": 8.1125,
-        "Character": 9.6375,
-        "Story": 8.92,
-        "Theme": 9.0846,
-        "Worldbuilding": 8.2944
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.8,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.3,
-          "Motivations": 9.9
-        },
-        "Story": {
-          "Action": 7.6,
-          "Ending": 9.4,
-          "Entertainment": 9.0,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 8.9,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.1,
-          "Integration": 8.6,
-          "Originality": 8.6
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-06-12",
+      "finished_on": "2026-06-08",
       "genre": "Science Fiction (Soft)",
-      "pages": 349,
-      "rank": 13,
+      "pages": 489,
+      "rank": 11,
       "read_month": 6,
-      "reading_days": 1,
-      "series": "Ender's Game",
+      "reading_days": 3,
+      "series": "Hyperion Cantos",
       "series_number": 1,
-      "slug": "ender-s-game",
-      "started_on": "2025-06-12",
-      "title": "Ender's Game",
-      "wa": 9.0006,
-      "words": 100000,
-      "year": 2025,
-      "year_read": 2025
+      "slug": "hyperion",
+      "started_on": "2026-06-06",
+      "title": "Hyperion",
+      "wa": 9.0094,
+      "words": 235000,
+      "year": 2026,
+      "year_read": 2026
     },
     {
       "author": "Steven Erikson",
@@ -715,7 +611,7 @@
       "finished_on": "2026-03-17",
       "genre": "Epic Fantasy",
       "pages": 906,
-      "rank": 14,
+      "rank": 12,
       "read_month": 3,
       "reading_days": 5,
       "series": "Malazan: Book of the Fallen",
@@ -727,6 +623,58 @@
       "words": 355000,
       "year": 2026,
       "year_read": 2026
+    },
+    {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "category_avgs": {
+        "Aesthetics": 8.15,
+        "Character": 9.3429,
+        "Story": 8.985,
+        "Theme": 9.0714,
+        "Worldbuilding": 8.3778
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 9.8,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 9.6,
+          "Entertainment": 9.0,
+          "Plot": 8.7
+        },
+        "Theme": {
+          "Insights": 8.5,
+          "Thought-Provokingness": 9.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.0,
+          "Originality": 8.1
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-07-09",
+      "genre": "Epic Fantasy",
+      "pages": 824,
+      "rank": 13,
+      "read_month": 7,
+      "reading_days": 2,
+      "series": "The Wheel of Time",
+      "series_number": 12,
+      "slug": "the-gathering-storm",
+      "started_on": "2025-07-08",
+      "title": "The Gathering Storm",
+      "wa": 8.95,
+      "words": 300000,
+      "year": 2025,
+      "year_read": 2025
     },
     {
       "author": "Steven Erikson",
@@ -767,7 +715,7 @@
       "finished_on": "2026-03-07",
       "genre": "Epic Fantasy",
       "pages": 631,
-      "rank": 15,
+      "rank": 14,
       "read_month": 3,
       "reading_days": 6,
       "series": "Malazan: Book of the Fallen",
@@ -819,7 +767,7 @@
       "finished_on": "2025-03-23",
       "genre": "Science Fiction (Soft)",
       "pages": 800,
-      "rank": 16,
+      "rank": 15,
       "read_month": 3,
       "reading_days": 5,
       "series": "Red Rising",
@@ -871,7 +819,7 @@
       "finished_on": "2025-06-12",
       "genre": "Epic Fantasy",
       "pages": 921,
-      "rank": 17,
+      "rank": 16,
       "read_month": 6,
       "reading_days": 5,
       "series": "The Wheel of Time",
@@ -923,7 +871,7 @@
       "finished_on": "2026-06-18",
       "genre": "Science Fiction (Soft)",
       "pages": 561,
-      "rank": 18,
+      "rank": 17,
       "read_month": 6,
       "reading_days": 3,
       "series": "Hyperion Cantos",
@@ -935,6 +883,58 @@
       "words": 235000,
       "year": 2026,
       "year_read": 2026
+    },
+    {
+      "author": "Orson Scott Card",
+      "category_avgs": {
+        "Aesthetics": 8.1125,
+        "Character": 9.15,
+        "Story": 8.92,
+        "Theme": 9.0846,
+        "Worldbuilding": 8.2944
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.8,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.3,
+          "Motivations": 9.4
+        },
+        "Story": {
+          "Action": 7.6,
+          "Ending": 9.4,
+          "Entertainment": 9.0,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 8.9,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.1,
+          "Integration": 8.6,
+          "Originality": 8.6
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-06-12",
+      "genre": "Science Fiction (Soft)",
+      "pages": 349,
+      "rank": 18,
+      "read_month": 6,
+      "reading_days": 1,
+      "series": "Ender's Game",
+      "series_number": 1,
+      "slug": "ender-s-game",
+      "started_on": "2025-06-12",
+      "title": "Ender's Game",
+      "wa": 8.8543,
+      "words": 100000,
+      "year": 2025,
+      "year_read": 2025
     },
     {
       "author": "Steven Erikson",
@@ -1197,6 +1197,58 @@
       "year_read": 2025
     },
     {
+      "author": "Fyodor Dostoevsky",
+      "category_avgs": {
+        "Aesthetics": 8.5857,
+        "Character": 8.7933,
+        "Story": 8.355,
+        "Theme": 9.4,
+        "Worldbuilding": 0.0
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.7,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.7,
+          "Motivations": 8.0
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 8.1,
+          "Entertainment": 7.8,
+          "Plot": 8.9
+        },
+        "Theme": {
+          "Insights": 9.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2025-02-20",
+      "genre": "Russian Literature",
+      "pages": null,
+      "rank": 24,
+      "read_month": 2,
+      "reading_days": 18,
+      "series": "Standalone",
+      "series_number": null,
+      "slug": "the-idiot",
+      "started_on": "2025-02-03",
+      "title": "The Idiot",
+      "wa": 8.752,
+      "words": 164000,
+      "year": 2025,
+      "year_read": 2025
+    },
+    {
       "author": "Joe Abercrombie",
       "category_avgs": {
         "Aesthetics": 8.8,
@@ -1235,7 +1287,7 @@
       "finished_on": "2026-04-20",
       "genre": "Epic Fantasy",
       "pages": 672,
-      "rank": 24,
+      "rank": 25,
       "read_month": 4,
       "reading_days": 3,
       "series": "Standalone",
@@ -1287,7 +1339,7 @@
       "finished_on": "2025-07-06",
       "genre": "Epic Fantasy",
       "pages": 832,
-      "rank": 25,
+      "rank": 26,
       "read_month": 7,
       "reading_days": 4,
       "series": "The Wheel of Time",
@@ -1339,7 +1391,7 @@
       "finished_on": "2026-10-09",
       "genre": "Literary Fantasy",
       "pages": 384,
-      "rank": 26,
+      "rank": 27,
       "read_month": 10,
       "reading_days": 3,
       "series": "Discworld: City Watch",
@@ -1391,7 +1443,7 @@
       "finished_on": "2026-06-04",
       "genre": "Epic Fantasy",
       "pages": 502,
-      "rank": 27,
+      "rank": 28,
       "read_month": 6,
       "reading_days": 3,
       "series": "Lord of the Rings",
@@ -1443,7 +1495,7 @@
       "finished_on": "2026-09-03",
       "genre": "Science Fiction (Hard)",
       "pages": null,
-      "rank": 28,
+      "rank": 29,
       "read_month": 9,
       "reading_days": 2,
       "series": "Remembrance of Earth's Past",
@@ -1495,7 +1547,7 @@
       "finished_on": "2025-03-30",
       "genre": "Science Fiction (Soft)",
       "pages": 682,
-      "rank": 29,
+      "rank": 30,
       "read_month": 3,
       "reading_days": 4,
       "series": "Red Rising",
@@ -1547,7 +1599,7 @@
       "finished_on": "2026-05-30",
       "genre": "Epic Fantasy",
       "pages": 435,
-      "rank": 30,
+      "rank": 31,
       "read_month": 5,
       "reading_days": 2,
       "series": "Lord of the Rings",
@@ -1599,7 +1651,7 @@
       "finished_on": "2026-02-19",
       "genre": "Epic Fantasy",
       "pages": 732,
-      "rank": 31,
+      "rank": 32,
       "read_month": 2,
       "reading_days": 6,
       "series": "Malazan: Book of the Fallen",
@@ -1651,7 +1703,7 @@
       "finished_on": "2025-07-17",
       "genre": "Literary Fantasy",
       "pages": 586,
-      "rank": 32,
+      "rank": 33,
       "read_month": 7,
       "reading_days": 3,
       "series": "Standalone",
@@ -1703,7 +1755,7 @@
       "finished_on": "2025-03-08",
       "genre": "Science Fiction (Soft)",
       "pages": 464,
-      "rank": 33,
+      "rank": 34,
       "read_month": 3,
       "reading_days": 2,
       "series": "Red Rising",
@@ -1713,58 +1765,6 @@
       "title": "Golden Son",
       "wa": 8.6064,
       "words": 165735,
-      "year": 2025,
-      "year_read": 2025
-    },
-    {
-      "author": "Fyodor Dostoevsky",
-      "category_avgs": {
-        "Aesthetics": 8.5857,
-        "Character": 8.5267,
-        "Story": 8.14,
-        "Theme": 9.4,
-        "Worldbuilding": 0.0
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.7,
-          "Motivations": 7.2
-        },
-        "Story": {
-          "Action": 5.3,
-          "Ending": 8.1,
-          "Entertainment": 7.1,
-          "Plot": 8.7
-        },
-        "Theme": {
-          "Insights": 9.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2025-02-20",
-      "genre": "Russian Literature",
-      "pages": null,
-      "rank": 34,
-      "read_month": 2,
-      "reading_days": 18,
-      "series": "Standalone",
-      "series_number": null,
-      "slug": "the-idiot",
-      "started_on": "2025-02-03",
-      "title": "The Idiot",
-      "wa": 8.5942,
-      "words": 164000,
       "year": 2025,
       "year_read": 2025
     },
@@ -1873,6 +1873,58 @@
       "year_read": 2025
     },
     {
+      "author": "George R.R. Martin",
+      "category_avgs": {
+        "Aesthetics": 8.0,
+        "Character": 8.8357,
+        "Story": 8.61,
+        "Theme": 8.1571,
+        "Worldbuilding": 8.75
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 8.4
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.1,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 7.9,
+          "Entertainment": 8.6,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.6,
+          "Originality": 8.3
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-08-04",
+      "genre": "Epic Fantasy",
+      "pages": 801,
+      "rank": 37,
+      "read_month": 8,
+      "reading_days": 3,
+      "series": "A Song of Ice and Fire",
+      "series_number": 1,
+      "slug": "a-game-of-thrones",
+      "started_on": "2026-08-02",
+      "title": "A Game of Thrones",
+      "wa": 8.5685,
+      "words": 298000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Robert Jordan",
       "category_avgs": {
         "Aesthetics": 8.1,
@@ -1911,7 +1963,7 @@
       "finished_on": "2025-06-06",
       "genre": "Epic Fantasy",
       "pages": 984,
-      "rank": 37,
+      "rank": 38,
       "read_month": 6,
       "reading_days": 2,
       "series": "The Wheel of Time",
@@ -1923,58 +1975,6 @@
       "words": 393000,
       "year": 2025,
       "year_read": 2025
-    },
-    {
-      "author": "George R.R. Martin",
-      "category_avgs": {
-        "Aesthetics": 8.0,
-        "Character": 8.7357,
-        "Story": 8.61,
-        "Theme": 8.1571,
-        "Worldbuilding": 8.75
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.6,
-          "Prose": 8.4
-        },
-        "Character": {
-          "Depth": 9.2,
-          "Emotional Impact": 8.1,
-          "Motivations": 8.7
-        },
-        "Story": {
-          "Action": 8.2,
-          "Ending": 7.9,
-          "Entertainment": 8.6,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.7,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 8.6,
-          "Originality": 8.3
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-08-04",
-      "genre": "Epic Fantasy",
-      "pages": 801,
-      "rank": 38,
-      "read_month": 8,
-      "reading_days": 3,
-      "series": "A Song of Ice and Fire",
-      "series_number": 1,
-      "slug": "a-game-of-thrones",
-      "started_on": "2026-08-02",
-      "title": "A Game of Thrones",
-      "wa": 8.541,
-      "words": 298000,
-      "year": 2026,
-      "year_read": 2026
     },
     {
       "author": "Michael Ende",
@@ -2133,6 +2133,58 @@
       "year_read": 2026
     },
     {
+      "author": "George R.R. Martin",
+      "category_avgs": {
+        "Aesthetics": 7.65,
+        "Character": 8.9786,
+        "Story": 8.485,
+        "Theme": 7.6143,
+        "Worldbuilding": 8.8444
+      },
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 9.3,
+          "Emotional Impact": 8.8,
+          "Motivations": 8.3
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 9.2
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.7
+        },
+        "Worldbuilding": {
+          "Depth2": 9.2,
+          "Integration": 8.4,
+          "Originality": 8.0
+        }
+      },
+      "earlier_reads": [],
+      "finished_on": "2026-08-05",
+      "genre": "Epic Fantasy",
+      "pages": 761,
+      "rank": 42,
+      "read_month": 8,
+      "reading_days": 2,
+      "series": "A Song of Ice and Fire",
+      "series_number": 2,
+      "slug": "a-clash-of-kings",
+      "started_on": "2026-08-04",
+      "title": "A Clash of Kings",
+      "wa": 8.4643,
+      "words": 326000,
+      "year": 2026,
+      "year_read": 2026
+    },
+    {
       "author": "Terry Pratchett",
       "category_avgs": {
         "Aesthetics": 8.705,
@@ -2171,7 +2223,7 @@
       "finished_on": "2026-10-28",
       "genre": "Literary Fantasy",
       "pages": 415,
-      "rank": 42,
+      "rank": 43,
       "read_month": 10,
       "reading_days": 12,
       "series": "Discworld: City Watch",
@@ -2181,58 +2233,6 @@
       "title": "The Fifth Elephant",
       "wa": 8.4295,
       "words": 105000,
-      "year": 2026,
-      "year_read": 2026
-    },
-    {
-      "author": "George R.R. Martin",
-      "category_avgs": {
-        "Aesthetics": 7.65,
-        "Character": 8.8286,
-        "Story": 8.485,
-        "Theme": 7.6143,
-        "Worldbuilding": 8.8444
-      },
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 8.8,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 8.6,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 9.2
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.7
-        },
-        "Worldbuilding": {
-          "Depth2": 9.2,
-          "Integration": 8.4,
-          "Originality": 8.0
-        }
-      },
-      "earlier_reads": [],
-      "finished_on": "2026-08-05",
-      "genre": "Epic Fantasy",
-      "pages": 761,
-      "rank": 43,
-      "read_month": 8,
-      "reading_days": 2,
-      "series": "A Song of Ice and Fire",
-      "series_number": 2,
-      "slug": "a-clash-of-kings",
-      "started_on": "2026-08-04",
-      "title": "A Clash of Kings",
-      "wa": 8.4231,
-      "words": 326000,
       "year": 2026,
       "year_read": 2026
     },

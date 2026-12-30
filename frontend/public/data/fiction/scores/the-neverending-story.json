@@ -6,9 +6,9 @@
       "Prose": 8.7
     },
     "Character": {
-      "Depth": 9.5,
+      "Depth": 8.7,
       "Emotional Impact": 9.7,
-      "Motivations": 9.6
+      "Motivations": 9.5
     },
     "Story": {
       "Action": 6.6,
@@ -28,5 +28,5 @@
   },
   "genre": "Literary Fantasy",
   "title": "The Neverending Story",
-  "wa": 9.2679
+  "wa": 9.1442
 }

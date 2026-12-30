@@ -80,82 +80,6 @@
       "author": "Steven Erikson",
       "components": {
         "Aesthetics": {
-          "Narration": 8.9,
-          "Prose": 9.0
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.6,
-          "Motivations": 9.4
-        },
-        "Story": {
-          "Action": 9.4,
-          "Ending": 9.7,
-          "Entertainment": 9.2,
-          "Plot": 9.1
-        },
-        "Theme": {
-          "Insights": 8.2,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.5
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 3,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 2,
-      "tier": "S",
-      "title": "Deadhouse Gates",
-      "wa": 9.1687,
-      "words": 267000,
-      "year_read": 2026
-    },
-    {
-      "author": "Dan Simmons",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.4,
-          "Prose": 9.1
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.4,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 8.5,
-          "Entertainment": 9.2,
-          "Plot": 9.6
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.6
-        },
-        "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 9.1,
-          "Originality": 9.2
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 4,
-      "series": "Hyperion Cantos",
-      "series_number": 1,
-      "tier": "S",
-      "title": "Hyperion",
-      "wa": 9.1394,
-      "words": 235000,
-      "year_read": 2026
-    },
-    {
-      "author": "Steven Erikson",
-      "components": {
-        "Aesthetics": {
           "Narration": 8.5,
           "Prose": 8.7
         },
@@ -181,13 +105,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 5,
+      "rank": 3,
       "series": "Malazan: Book of the Fallen",
       "series_number": 3,
       "tier": "S",
       "title": "Memories of Ice",
       "wa": 9.1275,
       "words": 355000,
+      "year_read": 2026
+    },
+    {
+      "author": "Steven Erikson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.9,
+          "Prose": 9.0
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 9.6,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 9.4,
+          "Ending": 9.7,
+          "Entertainment": 9.2,
+          "Plot": 9.1
+        },
+        "Theme": {
+          "Insights": 8.2,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 9.1,
+          "Integration": 9.3,
+          "Originality": 9.5
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 4,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 2,
+      "tier": "S",
+      "title": "Deadhouse Gates",
+      "wa": 9.1157,
+      "words": 267000,
       "year_read": 2026
     },
     {
@@ -219,7 +181,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 6,
+      "rank": 5,
       "series": "Dune",
       "series_number": 1,
       "tier": "S",
@@ -257,7 +219,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 7,
+      "rank": 6,
       "series": "Discworld: City Watch",
       "series_number": 6,
       "tier": "S",
@@ -295,13 +257,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 8,
+      "rank": 7,
       "series": "A Song of Ice and Fire",
       "series_number": 3,
       "tier": "S",
       "title": "A Storm of Swords",
       "wa": 9.015,
       "words": 424000,
+      "year_read": 2026
+    },
+    {
+      "author": "Dan Simmons",
+      "components": {
+        "Aesthetics": {
+          "Narration": 9.4,
+          "Prose": 9.1
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 8.9,
+          "Motivations": 8.8
+        },
+        "Story": {
+          "Action": 7.2,
+          "Ending": 8.1,
+          "Entertainment": 9.2,
+          "Plot": 9.6
+        },
+        "Theme": {
+          "Insights": 8.8,
+          "Thought-Provokingness": 9.6
+        },
+        "Worldbuilding": {
+          "Depth2": 9.2,
+          "Integration": 9.1,
+          "Originality": 9.2
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 8,
+      "series": "Hyperion Cantos",
+      "series_number": 1,
+      "tier": "S",
+      "title": "Hyperion",
+      "wa": 9.0094,
+      "words": 235000,
       "year_read": 2026
     },
     {
@@ -768,7 +768,7 @@
           "Prose": 8.4
         },
         "Character": {
-          "Depth": 9.2,
+          "Depth": 9.4,
           "Emotional Impact": 8.1,
           "Motivations": 8.7
         },
@@ -794,7 +794,7 @@
       "series_number": 1,
       "tier": "A",
       "title": "A Game of Thrones",
-      "wa": 8.541,
+      "wa": 8.5685,
       "words": 298000,
       "year_read": 2026
     },
@@ -913,6 +913,44 @@
       "year_read": 2026
     },
     {
+      "author": "George R.R. Martin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 9.3,
+          "Emotional Impact": 8.8,
+          "Motivations": 8.3
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 9.2
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.7
+        },
+        "Worldbuilding": {
+          "Depth2": 9.2,
+          "Integration": 8.4,
+          "Originality": 8.0
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 25,
+      "series": "A Song of Ice and Fire",
+      "series_number": 2,
+      "tier": "B",
+      "title": "A Clash of Kings",
+      "wa": 8.4643,
+      "words": 326000,
+      "year_read": 2026
+    },
+    {
       "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
@@ -941,51 +979,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 25,
+      "rank": 26,
       "series": "Discworld: City Watch",
       "series_number": 5,
       "tier": "B",
       "title": "The Fifth Elephant",
       "wa": 8.4295,
       "words": 105000,
-      "year_read": 2026
-    },
-    {
-      "author": "George R.R. Martin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 8.8,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 8.6,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 9.2
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.7
-        },
-        "Worldbuilding": {
-          "Depth2": 9.2,
-          "Integration": 8.4,
-          "Originality": 8.0
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 26,
-      "series": "A Song of Ice and Fire",
-      "series_number": 2,
-      "tier": "B",
-      "title": "A Clash of Kings",
-      "wa": 8.4231,
-      "words": 326000,
       "year_read": 2026
     },
     {

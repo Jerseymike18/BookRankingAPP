@@ -77,6 +77,44 @@
       "year_read": 2026
     },
     {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.9,
+          "Emotional Impact": 10.0,
+          "Motivations": 9.2
+        },
+        "Story": {
+          "Action": 9.7,
+          "Ending": 9.9,
+          "Entertainment": 9.6,
+          "Plot": 9.5
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.8,
+          "Originality": 8.8
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 3,
+      "series": "The Wheel of Time",
+      "series_number": 14,
+      "tier": "S",
+      "title": "A Memory of Light",
+      "wa": 9.2032,
+      "words": 350000,
+      "year_read": 2025
+    },
+    {
       "author": "Michael Ende",
       "components": {
         "Aesthetics": {
@@ -84,9 +122,9 @@
           "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.5,
+          "Depth": 8.7,
           "Emotional Impact": 9.7,
-          "Motivations": 9.6
+          "Motivations": 9.5
         },
         "Story": {
           "Action": 6.6,
@@ -105,166 +143,14 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 3,
+      "rank": 4,
       "series": "Standalone",
       "series_number": null,
       "tier": "S",
       "title": "The Neverending Story",
-      "wa": 9.2679,
+      "wa": 9.1442,
       "words": 111000,
       "year_read": 2025
-    },
-    {
-      "author": "Robert Jordan & Brandon Sanderson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.3,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 10.0,
-          "Motivations": 9.5
-        },
-        "Story": {
-          "Action": 9.7,
-          "Ending": 9.9,
-          "Entertainment": 9.4,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.2
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 4,
-      "series": "The Wheel of Time",
-      "series_number": 14,
-      "tier": "S",
-      "title": "A Memory of Light",
-      "wa": 9.2146,
-      "words": 350000,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.6,
-          "Prose": 8.7
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.8,
-          "Motivations": 10.0
-        },
-        "Story": {
-          "Action": 6.9,
-          "Ending": 9.8,
-          "Entertainment": 9.0,
-          "Plot": 9.0
-        },
-        "Theme": {
-          "Insights": 9.2,
-          "Thought-Provokingness": 9.8
-        },
-        "Worldbuilding": {
-          "Depth2": 8.4,
-          "Integration": 8.6,
-          "Originality": 7.9
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 5,
-      "series": "Ender's Game",
-      "series_number": 2,
-      "tier": "S",
-      "title": "Speaker For The Dead",
-      "wa": 9.1707,
-      "words": 150000,
-      "year_read": 2025
-    },
-    {
-      "author": "Steven Erikson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.9,
-          "Prose": 9.0
-        },
-        "Character": {
-          "Depth": 8.8,
-          "Emotional Impact": 9.6,
-          "Motivations": 9.4
-        },
-        "Story": {
-          "Action": 9.4,
-          "Ending": 9.7,
-          "Entertainment": 9.2,
-          "Plot": 9.1
-        },
-        "Theme": {
-          "Insights": 8.2,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.5
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 6,
-      "series": "Malazan: Book of the Fallen",
-      "series_number": 2,
-      "tier": "S",
-      "title": "Deadhouse Gates",
-      "wa": 9.1687,
-      "words": 267000,
-      "year_read": 2026
-    },
-    {
-      "author": "Dan Simmons",
-      "components": {
-        "Aesthetics": {
-          "Narration": 9.4,
-          "Prose": 9.1
-        },
-        "Character": {
-          "Depth": 9.7,
-          "Emotional Impact": 9.4,
-          "Motivations": 8.8
-        },
-        "Story": {
-          "Action": 7.2,
-          "Ending": 8.5,
-          "Entertainment": 9.2,
-          "Plot": 9.6
-        },
-        "Theme": {
-          "Insights": 8.8,
-          "Thought-Provokingness": 9.6
-        },
-        "Worldbuilding": {
-          "Depth2": 9.4,
-          "Integration": 9.1,
-          "Originality": 9.2
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 7,
-      "series": "Hyperion Cantos",
-      "series_number": 1,
-      "tier": "S",
-      "title": "Hyperion",
-      "wa": 9.1394,
-      "words": 235000,
-      "year_read": 2026
     },
     {
       "author": "Steven Erikson",
@@ -295,13 +181,89 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 8,
+      "rank": 5,
       "series": "Malazan: Book of the Fallen",
       "series_number": 3,
       "tier": "S",
       "title": "Memories of Ice",
       "wa": 9.1275,
       "words": 355000,
+      "year_read": 2026
+    },
+    {
+      "author": "Orson Scott Card",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.7
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 9.8,
+          "Motivations": 10.0
+        },
+        "Story": {
+          "Action": 6.9,
+          "Ending": 9.8,
+          "Entertainment": 8.7,
+          "Plot": 9.0
+        },
+        "Theme": {
+          "Insights": 9.2,
+          "Thought-Provokingness": 9.8
+        },
+        "Worldbuilding": {
+          "Depth2": 8.4,
+          "Integration": 8.6,
+          "Originality": 7.9
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 6,
+      "series": "Ender's Game",
+      "series_number": 2,
+      "tier": "S",
+      "title": "Speaker For The Dead",
+      "wa": 9.1189,
+      "words": 150000,
+      "year_read": 2025
+    },
+    {
+      "author": "Steven Erikson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.9,
+          "Prose": 9.0
+        },
+        "Character": {
+          "Depth": 8.5,
+          "Emotional Impact": 9.6,
+          "Motivations": 9.1
+        },
+        "Story": {
+          "Action": 9.4,
+          "Ending": 9.7,
+          "Entertainment": 9.2,
+          "Plot": 9.1
+        },
+        "Theme": {
+          "Insights": 8.2,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 9.1,
+          "Integration": 9.3,
+          "Originality": 9.5
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 7,
+      "series": "Malazan: Book of the Fallen",
+      "series_number": 2,
+      "tier": "S",
+      "title": "Deadhouse Gates",
+      "wa": 9.1157,
+      "words": 267000,
       "year_read": 2026
     },
     {
@@ -333,7 +295,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 9,
+      "rank": 8,
       "series": "Dune",
       "series_number": 1,
       "tier": "S",
@@ -371,7 +333,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 10,
+      "rank": 9,
       "series": "Discworld: City Watch",
       "series_number": 6,
       "tier": "S",
@@ -409,7 +371,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 11,
+      "rank": 10,
       "series": "A Song of Ice and Fire",
       "series_number": 3,
       "tier": "S",
@@ -419,80 +381,42 @@
       "year_read": 2026
     },
     {
-      "author": "Robert Jordan & Brandon Sanderson",
+      "author": "Dan Simmons",
       "components": {
         "Aesthetics": {
-          "Narration": 8.5,
-          "Prose": 7.8
+          "Narration": 9.4,
+          "Prose": 9.1
         },
         "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.8,
-          "Motivations": 8.7
+          "Depth": 9.2,
+          "Emotional Impact": 8.9,
+          "Motivations": 8.8
         },
         "Story": {
-          "Action": 8.6,
-          "Ending": 9.6,
-          "Entertainment": 9.0,
-          "Plot": 8.7
+          "Action": 7.2,
+          "Ending": 8.1,
+          "Entertainment": 9.2,
+          "Plot": 9.6
         },
         "Theme": {
-          "Insights": 8.5,
-          "Thought-Provokingness": 9.5
+          "Insights": 8.8,
+          "Thought-Provokingness": 9.6
         },
         "Worldbuilding": {
-          "Depth2": 8.6,
-          "Integration": 8.0,
-          "Originality": 8.1
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 12,
-      "series": "The Wheel of Time",
-      "series_number": 12,
-      "tier": "S",
-      "title": "The Gathering Storm",
-      "wa": 9.005,
-      "words": 300000,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.8,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.3,
-          "Motivations": 9.9
-        },
-        "Story": {
-          "Action": 7.6,
-          "Ending": 9.4,
-          "Entertainment": 9.0,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 8.9,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.1,
-          "Integration": 8.6,
-          "Originality": 8.6
+          "Depth2": 9.2,
+          "Integration": 9.1,
+          "Originality": 9.2
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 13,
-      "series": "Ender's Game",
+      "rank": 11,
+      "series": "Hyperion Cantos",
       "series_number": 1,
       "tier": "S",
-      "title": "Ender's Game",
-      "wa": 9.0006,
-      "words": 100000,
-      "year_read": 2025
+      "title": "Hyperion",
+      "wa": 9.0094,
+      "words": 235000,
+      "year_read": 2026
     },
     {
       "author": "Steven Erikson",
@@ -523,7 +447,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 14,
+      "rank": 12,
       "series": "Malazan: Book of the Fallen",
       "series_number": 6,
       "tier": "A",
@@ -531,6 +455,44 @@
       "wa": 8.9872,
       "words": 355000,
       "year_read": 2026
+    },
+    {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 9.2,
+          "Emotional Impact": 9.8,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 9.6,
+          "Entertainment": 9.0,
+          "Plot": 8.7
+        },
+        "Theme": {
+          "Insights": 8.5,
+          "Thought-Provokingness": 9.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.0,
+          "Originality": 8.1
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 13,
+      "series": "The Wheel of Time",
+      "series_number": 12,
+      "tier": "A",
+      "title": "The Gathering Storm",
+      "wa": 8.95,
+      "words": 300000,
+      "year_read": 2025
     },
     {
       "author": "Steven Erikson",
@@ -561,7 +523,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 15,
+      "rank": 14,
       "series": "Malazan: Book of the Fallen",
       "series_number": 5,
       "tier": "A",
@@ -599,7 +561,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 16,
+      "rank": 15,
       "series": "Red Rising",
       "series_number": 5,
       "tier": "A",
@@ -637,7 +599,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 17,
+      "rank": 16,
       "series": "The Wheel of Time",
       "series_number": 6,
       "tier": "A",
@@ -675,7 +637,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 18,
+      "rank": 17,
       "series": "Hyperion Cantos",
       "series_number": 2,
       "tier": "A",
@@ -683,6 +645,44 @@
       "wa": 8.8759,
       "words": 235000,
       "year_read": 2026
+    },
+    {
+      "author": "Orson Scott Card",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.8,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.3,
+          "Motivations": 9.4
+        },
+        "Story": {
+          "Action": 7.6,
+          "Ending": 9.4,
+          "Entertainment": 9.0,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 8.9,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.1,
+          "Integration": 8.6,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 18,
+      "series": "Ender's Game",
+      "series_number": 1,
+      "tier": "A",
+      "title": "Ender's Game",
+      "wa": 8.8543,
+      "words": 100000,
+      "year_read": 2025
     },
     {
       "author": "Steven Erikson",
@@ -875,6 +875,44 @@
       "year_read": 2025
     },
     {
+      "author": "Fyodor Dostoevsky",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.7,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.7,
+          "Motivations": 8.0
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 8.1,
+          "Entertainment": 7.8,
+          "Plot": 8.9
+        },
+        "Theme": {
+          "Insights": 9.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Russian Literature",
+      "rank": 24,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "A",
+      "title": "The Idiot",
+      "wa": 8.752,
+      "words": 164000,
+      "year_read": 2025
+    },
+    {
       "author": "Joe Abercrombie",
       "components": {
         "Aesthetics": {
@@ -903,7 +941,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 24,
+      "rank": 25,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
@@ -941,7 +979,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 25,
+      "rank": 26,
       "series": "The Wheel of Time",
       "series_number": 11,
       "tier": "A",
@@ -979,7 +1017,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 26,
+      "rank": 27,
       "series": "Discworld: City Watch",
       "series_number": 1,
       "tier": "A",
@@ -1017,7 +1055,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 27,
+      "rank": 28,
       "series": "Lord of the Rings",
       "series_number": 3,
       "tier": "A",
@@ -1055,7 +1093,7 @@
         }
       },
       "genre": "Science Fiction (Hard)",
-      "rank": 28,
+      "rank": 29,
       "series": "Remembrance of Earth's Past",
       "series_number": 2,
       "tier": "A",
@@ -1093,7 +1131,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 29,
+      "rank": 30,
       "series": "Red Rising",
       "series_number": 6,
       "tier": "A",
@@ -1131,7 +1169,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 30,
+      "rank": 31,
       "series": "Lord of the Rings",
       "series_number": 2,
       "tier": "A",
@@ -1169,7 +1207,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 31,
+      "rank": 32,
       "series": "Malazan: Book of the Fallen",
       "series_number": 4,
       "tier": "A",
@@ -1207,7 +1245,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 32,
+      "rank": 33,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
@@ -1245,51 +1283,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 33,
+      "rank": 34,
       "series": "Red Rising",
       "series_number": 2,
       "tier": "A",
       "title": "Golden Son",
       "wa": 8.6064,
       "words": 165735,
-      "year_read": 2025
-    },
-    {
-      "author": "Fyodor Dostoevsky",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.7,
-          "Motivations": 7.2
-        },
-        "Story": {
-          "Action": 5.3,
-          "Ending": 8.1,
-          "Entertainment": 7.1,
-          "Plot": 8.7
-        },
-        "Theme": {
-          "Insights": 9.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Russian Literature",
-      "rank": 34,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "A",
-      "title": "The Idiot",
-      "wa": 8.5942,
-      "words": 164000,
       "year_read": 2025
     },
     {
@@ -1369,6 +1369,44 @@
       "year_read": 2025
     },
     {
+      "author": "George R.R. Martin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.6,
+          "Prose": 8.4
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.1,
+          "Motivations": 8.7
+        },
+        "Story": {
+          "Action": 8.2,
+          "Ending": 7.9,
+          "Entertainment": 8.6,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 7.7,
+          "Thought-Provokingness": 8.5
+        },
+        "Worldbuilding": {
+          "Depth2": 8.9,
+          "Integration": 8.6,
+          "Originality": 8.3
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 37,
+      "series": "A Song of Ice and Fire",
+      "series_number": 1,
+      "tier": "A",
+      "title": "A Game of Thrones",
+      "wa": 8.5685,
+      "words": 298000,
+      "year_read": 2026
+    },
+    {
       "author": "Robert Jordan",
       "components": {
         "Aesthetics": {
@@ -1397,7 +1435,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 37,
+      "rank": 38,
       "series": "The Wheel of Time",
       "series_number": 4,
       "tier": "A",
@@ -1405,44 +1443,6 @@
       "wa": 8.5599,
       "words": 393000,
       "year_read": 2025
-    },
-    {
-      "author": "George R.R. Martin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.6,
-          "Prose": 8.4
-        },
-        "Character": {
-          "Depth": 9.2,
-          "Emotional Impact": 8.1,
-          "Motivations": 8.7
-        },
-        "Story": {
-          "Action": 8.2,
-          "Ending": 7.9,
-          "Entertainment": 8.6,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.7,
-          "Thought-Provokingness": 8.5
-        },
-        "Worldbuilding": {
-          "Depth2": 8.9,
-          "Integration": 8.6,
-          "Originality": 8.3
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 38,
-      "series": "A Song of Ice and Fire",
-      "series_number": 1,
-      "tier": "A",
-      "title": "A Game of Thrones",
-      "wa": 8.541,
-      "words": 298000,
-      "year_read": 2026
     },
     {
       "author": "Michael Ende",
@@ -1559,6 +1559,44 @@
       "year_read": 2026
     },
     {
+      "author": "George R.R. Martin",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.5,
+          "Prose": 7.8
+        },
+        "Character": {
+          "Depth": 9.3,
+          "Emotional Impact": 8.8,
+          "Motivations": 8.3
+        },
+        "Story": {
+          "Action": 8.6,
+          "Ending": 7.5,
+          "Entertainment": 8.4,
+          "Plot": 9.2
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 7.7
+        },
+        "Worldbuilding": {
+          "Depth2": 9.2,
+          "Integration": 8.4,
+          "Originality": 8.0
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 42,
+      "series": "A Song of Ice and Fire",
+      "series_number": 2,
+      "tier": "B",
+      "title": "A Clash of Kings",
+      "wa": 8.4643,
+      "words": 326000,
+      "year_read": 2026
+    },
+    {
       "author": "Terry Pratchett",
       "components": {
         "Aesthetics": {
@@ -1587,51 +1625,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 42,
+      "rank": 43,
       "series": "Discworld: City Watch",
       "series_number": 5,
       "tier": "B",
       "title": "The Fifth Elephant",
       "wa": 8.4295,
       "words": 105000,
-      "year_read": 2026
-    },
-    {
-      "author": "George R.R. Martin",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.5,
-          "Prose": 7.8
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 8.8,
-          "Motivations": 8.3
-        },
-        "Story": {
-          "Action": 8.6,
-          "Ending": 7.5,
-          "Entertainment": 8.4,
-          "Plot": 9.2
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 7.7
-        },
-        "Worldbuilding": {
-          "Depth2": 9.2,
-          "Integration": 8.4,
-          "Originality": 8.0
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 43,
-      "series": "A Song of Ice and Fire",
-      "series_number": 2,
-      "tier": "B",
-      "title": "A Clash of Kings",
-      "wa": 8.4231,
-      "words": 326000,
       "year_read": 2026
     },
     {
@@ -6127,12 +6127,12 @@
     "Worldbuilding"
   ],
   "tier_counts": {
-    "A": 27,
+    "A": 29,
     "B": 42,
     "C": 40,
     "D": 22,
     "F": 17,
-    "S": 11,
+    "S": 9,
     "S+": 2
   },
   "tier_order": [

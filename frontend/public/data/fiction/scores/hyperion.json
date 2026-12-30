@@ -6,13 +6,13 @@
       "Prose": 9.1
     },
     "Character": {
-      "Depth": 9.7,
-      "Emotional Impact": 9.4,
+      "Depth": 9.2,
+      "Emotional Impact": 8.9,
       "Motivations": 8.8
     },
     "Story": {
       "Action": 7.2,
-      "Ending": 8.5,
+      "Ending": 8.1,
       "Entertainment": 9.2,
       "Plot": 9.6
     },
@@ -21,12 +21,12 @@
       "Thought-Provokingness": 9.6
     },
     "Worldbuilding": {
-      "Depth2": 9.4,
+      "Depth2": 9.2,
       "Integration": 9.1,
       "Originality": 9.2
     }
   },
   "genre": "Science Fiction (Soft)",
   "title": "Hyperion",
-  "wa": 9.1394
+  "wa": 9.0094
 }

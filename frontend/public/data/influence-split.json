@@ -1,6 +1,6 @@
 {
   "split": {
-    "author_layer_known_mean_abs": 0.414,
+    "author_layer_known_mean_abs": 0.416,
     "corr_online_final": 0.575,
     "layers": [
       {
@@ -18,8 +18,8 @@
       {
         "key": "overall",
         "label": "Your overall gap to the reviews",
-        "mean": -0.108,
-        "mean_abs": 0.108
+        "mean": -0.111,
+        "mean_abs": 0.111
       },
       {
         "key": "genre",
@@ -30,20 +30,20 @@
       {
         "key": "author",
         "label": "Author",
-        "mean": 0.044,
+        "mean": 0.045,
         "mean_abs": 0.097
       },
       {
         "key": "cold",
         "label": "Length, new-author and early-rating adjustments",
-        "mean": -0.085,
+        "mean": -0.084,
         "mean_abs": 0.147
       }
     ],
     "n_cached": 490,
     "n_known_author": 35,
     "n_measured": 150,
-    "n_predictions": 602,
+    "n_predictions": 604,
     "passthrough": {
       "bump": 0.5,
       "known_author": 0.96,
@@ -51,12 +51,12 @@
       "n_new_author": 42,
       "new_author": 0.76
     },
-    "sd_final": 0.713,
+    "sd_final": 0.714,
     "sd_online": 0.585,
-    "share_online": 0.472,
-    "share_taste": 0.528,
-    "taste_mean": -0.19,
-    "taste_mean_abs": 0.479
+    "share_online": 0.471,
+    "share_taste": 0.529,
+    "taste_mean": -0.191,
+    "taste_mean_abs": 0.481
   },
   "status": "ready"
 }

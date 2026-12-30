@@ -91,8 +91,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.545,
-      "actual_wa": 8.5942,
+      "abs_error": 0.7028,
+      "actual_wa": 8.752,
       "author": "Fyodor Dostoevsky",
       "genre": "Russian Literature",
       "pool_size": 7,
@@ -100,7 +100,7 @@
       "predicted_wa": 8.0492,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.545,
+      "signed_error": -0.7028,
       "title": "The Idiot",
       "year_read": 2025
     },
@@ -539,8 +539,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.3822,
-      "actual_wa": 9.0006,
+      "abs_error": 0.2359,
+      "actual_wa": 8.8543,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 39,
@@ -548,13 +548,13 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 1,
-      "signed_error": -0.3822,
+      "signed_error": -0.2359,
       "title": "Ender's Game",
       "year_read": 2025
     },
     {
-      "abs_error": 0.5523,
-      "actual_wa": 9.1707,
+      "abs_error": 0.5006,
+      "actual_wa": 9.1189,
       "author": "Orson Scott Card",
       "genre": "Science Fiction (Hard)",
       "pool_size": 40,
@@ -562,7 +562,7 @@
       "predicted_wa": 8.6184,
       "series": "Ender's Game",
       "series_number": 2,
-      "signed_error": -0.5523,
+      "signed_error": -0.5006,
       "title": "Speaker For The Dead",
       "year_read": 2025
     },
@@ -637,8 +637,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.568,
-      "actual_wa": 9.2679,
+      "abs_error": 0.4443,
+      "actual_wa": 9.1442,
       "author": "Michael Ende",
       "genre": "Literary Fantasy",
       "pool_size": 46,
@@ -646,7 +646,7 @@
       "predicted_wa": 8.6999,
       "series": "Standalone",
       "series_number": null,
-      "signed_error": -0.568,
+      "signed_error": -0.4443,
       "title": "The Neverending Story",
       "year_read": 2025
     },
@@ -679,8 +679,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.2165,
-      "actual_wa": 9.005,
+      "abs_error": 0.1615,
+      "actual_wa": 8.95,
       "author": "Robert Jordan & Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 49,
@@ -688,7 +688,7 @@
       "predicted_wa": 8.7885,
       "series": "The Wheel of Time",
       "series_number": 12,
-      "signed_error": -0.2165,
+      "signed_error": -0.1615,
       "title": "The Gathering Storm",
       "year_read": 2025
     },
@@ -763,8 +763,8 @@
       "year_read": 2025
     },
     {
-      "abs_error": 0.4261,
-      "actual_wa": 9.2146,
+      "abs_error": 0.4146,
+      "actual_wa": 9.2032,
       "author": "Robert Jordan & Brandon Sanderson",
       "genre": "Epic Fantasy",
       "pool_size": 55,
@@ -772,7 +772,7 @@
       "predicted_wa": 8.7885,
       "series": "The Wheel of Time",
       "series_number": 14,
-      "signed_error": -0.4261,
+      "signed_error": -0.4146,
       "title": "A Memory of Light",
       "year_read": 2025
     },
@@ -1085,8 +1085,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.2716,
-      "actual_wa": 9.1687,
+      "abs_error": 0.2185,
+      "actual_wa": 9.1157,
       "author": "Steven Erikson",
       "genre": "Epic Fantasy",
       "pool_size": 78,
@@ -1094,7 +1094,7 @@
       "predicted_wa": 8.8971,
       "series": "Malazan: Book of the Fallen",
       "series_number": 2,
-      "signed_error": -0.2716,
+      "signed_error": -0.2185,
       "title": "Deadhouse Gates",
       "year_read": 2026
     },
@@ -1659,8 +1659,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.5645,
-      "actual_wa": 9.1394,
+      "abs_error": 0.4345,
+      "actual_wa": 9.0094,
       "author": "Dan Simmons",
       "genre": "Science Fiction (Hard)",
       "pool_size": 119,
@@ -1668,7 +1668,7 @@
       "predicted_wa": 8.5749,
       "series": "Hyperion Cantos",
       "series_number": 1,
-      "signed_error": -0.5645,
+      "signed_error": -0.4345,
       "title": "Hyperion",
       "year_read": 2026
     },
@@ -1897,8 +1897,8 @@
       "year_read": 2026
     },
     {
-      "abs_error": 0.1279,
-      "actual_wa": 8.541,
+      "abs_error": 0.1554,
+      "actual_wa": 8.5685,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 136,
@@ -1906,13 +1906,13 @@
       "predicted_wa": 8.413,
       "series": "A Song of Ice and Fire",
       "series_number": 1,
-      "signed_error": -0.1279,
+      "signed_error": -0.1554,
       "title": "A Game of Thrones",
       "year_read": 2026
     },
     {
-      "abs_error": 0.3048,
-      "actual_wa": 8.4231,
+      "abs_error": 0.3461,
+      "actual_wa": 8.4643,
       "author": "George R.R. Martin",
       "genre": "Epic Fantasy",
       "pool_size": 137,
@@ -1920,7 +1920,7 @@
       "predicted_wa": 8.1182,
       "series": "A Song of Ice and Fire",
       "series_number": 2,
-      "signed_error": -0.3048,
+      "signed_error": -0.3461,
       "title": "A Clash of Kings",
       "year_read": 2026
     },
@@ -2221,9 +2221,9 @@
   ],
   "headline": {
     "n_books": 158,
-    "naive_wa_mae": 0.874,
-    "raw_wa_mae": 0.6291,
-    "wa_mae": 0.5122
+    "naive_wa_mae": 0.872,
+    "raw_wa_mae": 0.6306,
+    "wa_mae": 0.51
   },
   "interval_coverage": {
     "served_conformal": {
@@ -2242,9 +2242,9 @@
     },
     {
       "genre": "Science Fiction (Hard)",
-      "honest_mae": 0.6429,
+      "honest_mae": 0.6265,
       "n": 20,
-      "raw_mae": 0.5474
+      "raw_mae": 0.5472
     },
     {
       "genre": "Science Fiction (Soft)",
@@ -2254,9 +2254,9 @@
     },
     {
       "genre": "Literary Fantasy",
-      "honest_mae": 0.5052,
+      "honest_mae": 0.4999,
       "n": 23,
-      "raw_mae": 0.6015
+      "raw_mae": 0.6068
     },
     {
       "genre": "Classical Epic",
@@ -2266,15 +2266,15 @@
     },
     {
       "genre": "Epic Fantasy",
-      "honest_mae": 0.4788,
+      "honest_mae": 0.478,
       "n": 62,
-      "raw_mae": 0.6311
+      "raw_mae": 0.6302
     },
     {
       "genre": "Russian Literature",
-      "honest_mae": 0.4202,
+      "honest_mae": 0.4728,
       "n": 3,
-      "raw_mae": 0.3881
+      "raw_mae": 0.4407
     },
     {
       "genre": "Science Fantasy",

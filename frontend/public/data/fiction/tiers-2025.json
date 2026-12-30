@@ -1,6 +1,44 @@
 {
   "books": [
     {
+      "author": "Robert Jordan & Brandon Sanderson",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.6,
+          "Prose": 8.2
+        },
+        "Character": {
+          "Depth": 8.9,
+          "Emotional Impact": 10.0,
+          "Motivations": 9.2
+        },
+        "Story": {
+          "Action": 9.7,
+          "Ending": 9.9,
+          "Entertainment": 9.6,
+          "Plot": 9.5
+        },
+        "Theme": {
+          "Insights": 7.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 8.6,
+          "Integration": 8.8,
+          "Originality": 8.8
+        }
+      },
+      "genre": "Epic Fantasy",
+      "rank": 1,
+      "series": "The Wheel of Time",
+      "series_number": 14,
+      "tier": "S",
+      "title": "A Memory of Light",
+      "wa": 9.2032,
+      "words": 350000,
+      "year_read": 2025
+    },
+    {
       "author": "Michael Ende",
       "components": {
         "Aesthetics": {
@@ -8,9 +46,9 @@
           "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.5,
+          "Depth": 8.7,
           "Emotional Impact": 9.7,
-          "Motivations": 9.6
+          "Motivations": 9.5
         },
         "Story": {
           "Action": 6.6,
@@ -29,51 +67,13 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 1,
+      "rank": 2,
       "series": "Standalone",
       "series_number": null,
       "tier": "S",
       "title": "The Neverending Story",
-      "wa": 9.2679,
+      "wa": 9.1442,
       "words": 111000,
-      "year_read": 2025
-    },
-    {
-      "author": "Robert Jordan & Brandon Sanderson",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.3,
-          "Prose": 8.2
-        },
-        "Character": {
-          "Depth": 9.0,
-          "Emotional Impact": 10.0,
-          "Motivations": 9.5
-        },
-        "Story": {
-          "Action": 9.7,
-          "Ending": 9.9,
-          "Entertainment": 9.4,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 7.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 9.1,
-          "Integration": 9.3,
-          "Originality": 9.2
-        }
-      },
-      "genre": "Epic Fantasy",
-      "rank": 2,
-      "series": "The Wheel of Time",
-      "series_number": 14,
-      "tier": "S",
-      "title": "A Memory of Light",
-      "wa": 9.2146,
-      "words": 350000,
       "year_read": 2025
     },
     {
@@ -84,14 +84,14 @@
           "Prose": 8.7
         },
         "Character": {
-          "Depth": 9.7,
+          "Depth": 9.4,
           "Emotional Impact": 9.8,
           "Motivations": 10.0
         },
         "Story": {
           "Action": 6.9,
           "Ending": 9.8,
-          "Entertainment": 9.0,
+          "Entertainment": 8.7,
           "Plot": 9.0
         },
         "Theme": {
@@ -110,7 +110,7 @@
       "series_number": 2,
       "tier": "S",
       "title": "Speaker For The Dead",
-      "wa": 9.1707,
+      "wa": 9.1189,
       "words": 150000,
       "year_read": 2025
     },
@@ -122,7 +122,7 @@
           "Prose": 7.8
         },
         "Character": {
-          "Depth": 9.6,
+          "Depth": 9.2,
           "Emotional Impact": 9.8,
           "Motivations": 8.7
         },
@@ -146,48 +146,10 @@
       "rank": 4,
       "series": "The Wheel of Time",
       "series_number": 12,
-      "tier": "S",
+      "tier": "A",
       "title": "The Gathering Storm",
-      "wa": 9.005,
+      "wa": 8.95,
       "words": 300000,
-      "year_read": 2025
-    },
-    {
-      "author": "Orson Scott Card",
-      "components": {
-        "Aesthetics": {
-          "Narration": 7.8,
-          "Prose": 8.3
-        },
-        "Character": {
-          "Depth": 9.6,
-          "Emotional Impact": 9.3,
-          "Motivations": 9.9
-        },
-        "Story": {
-          "Action": 7.6,
-          "Ending": 9.4,
-          "Entertainment": 9.0,
-          "Plot": 9.3
-        },
-        "Theme": {
-          "Insights": 8.9,
-          "Thought-Provokingness": 9.2
-        },
-        "Worldbuilding": {
-          "Depth2": 8.1,
-          "Integration": 8.6,
-          "Originality": 8.6
-        }
-      },
-      "genre": "Science Fiction (Soft)",
-      "rank": 5,
-      "series": "Ender's Game",
-      "series_number": 1,
-      "tier": "S",
-      "title": "Ender's Game",
-      "wa": 9.0006,
-      "words": 100000,
       "year_read": 2025
     },
     {
@@ -219,7 +181,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 6,
+      "rank": 5,
       "series": "Red Rising",
       "series_number": 5,
       "tier": "A",
@@ -257,13 +219,51 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 7,
+      "rank": 6,
       "series": "The Wheel of Time",
       "series_number": 6,
       "tier": "A",
       "title": "Lord of Chaos",
       "wa": 8.8793,
       "words": 395000,
+      "year_read": 2025
+    },
+    {
+      "author": "Orson Scott Card",
+      "components": {
+        "Aesthetics": {
+          "Narration": 7.8,
+          "Prose": 8.3
+        },
+        "Character": {
+          "Depth": 8.8,
+          "Emotional Impact": 9.3,
+          "Motivations": 9.4
+        },
+        "Story": {
+          "Action": 7.6,
+          "Ending": 9.4,
+          "Entertainment": 9.0,
+          "Plot": 9.3
+        },
+        "Theme": {
+          "Insights": 8.9,
+          "Thought-Provokingness": 9.2
+        },
+        "Worldbuilding": {
+          "Depth2": 8.1,
+          "Integration": 8.6,
+          "Originality": 8.6
+        }
+      },
+      "genre": "Science Fiction (Soft)",
+      "rank": 7,
+      "series": "Ender's Game",
+      "series_number": 1,
+      "tier": "A",
+      "title": "Ender's Game",
+      "wa": 8.8543,
+      "words": 100000,
       "year_read": 2025
     },
     {
@@ -343,6 +343,44 @@
       "year_read": 2025
     },
     {
+      "author": "Fyodor Dostoevsky",
+      "components": {
+        "Aesthetics": {
+          "Narration": 8.7,
+          "Prose": 8.5
+        },
+        "Character": {
+          "Depth": 9.4,
+          "Emotional Impact": 8.7,
+          "Motivations": 8.0
+        },
+        "Story": {
+          "Action": 5.3,
+          "Ending": 8.1,
+          "Entertainment": 7.8,
+          "Plot": 8.9
+        },
+        "Theme": {
+          "Insights": 9.5,
+          "Thought-Provokingness": 9.3
+        },
+        "Worldbuilding": {
+          "Depth2": 0.0,
+          "Integration": 0.0,
+          "Originality": 0.0
+        }
+      },
+      "genre": "Russian Literature",
+      "rank": 10,
+      "series": "Standalone",
+      "series_number": null,
+      "tier": "A",
+      "title": "The Idiot",
+      "wa": 8.752,
+      "words": 164000,
+      "year_read": 2025
+    },
+    {
       "author": "Robert Jordan",
       "components": {
         "Aesthetics": {
@@ -371,7 +409,7 @@
         }
       },
       "genre": "Epic Fantasy",
-      "rank": 10,
+      "rank": 11,
       "series": "The Wheel of Time",
       "series_number": 11,
       "tier": "A",
@@ -409,7 +447,7 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 11,
+      "rank": 12,
       "series": "Red Rising",
       "series_number": 6,
       "tier": "A",
@@ -447,7 +485,7 @@
         }
       },
       "genre": "Literary Fantasy",
-      "rank": 12,
+      "rank": 13,
       "series": "Standalone",
       "series_number": null,
       "tier": "A",
@@ -485,51 +523,13 @@
         }
       },
       "genre": "Science Fiction (Soft)",
-      "rank": 13,
+      "rank": 14,
       "series": "Red Rising",
       "series_number": 2,
       "tier": "A",
       "title": "Golden Son",
       "wa": 8.6064,
       "words": 165735,
-      "year_read": 2025
-    },
-    {
-      "author": "Fyodor Dostoevsky",
-      "components": {
-        "Aesthetics": {
-          "Narration": 8.7,
-          "Prose": 8.5
-        },
-        "Character": {
-          "Depth": 9.4,
-          "Emotional Impact": 8.7,
-          "Motivations": 7.2
-        },
-        "Story": {
-          "Action": 5.3,
-          "Ending": 8.1,
-          "Entertainment": 7.1,
-          "Plot": 8.7
-        },
-        "Theme": {
-          "Insights": 9.5,
-          "Thought-Provokingness": 9.3
-        },
-        "Worldbuilding": {
-          "Depth2": 0.0,
-          "Integration": 0.0,
-          "Originality": 0.0
-        }
-      },
-      "genre": "Russian Literature",
-      "rank": 14,
-      "series": "Standalone",
-      "series_number": null,
-      "tier": "A",
-      "title": "The Idiot",
-      "wa": 8.5942,
-      "words": 164000,
       "year_read": 2025
     },
     {
@@ -2821,12 +2821,12 @@
     "Worldbuilding"
   ],
   "tier_counts": {
-    "A": 12,
+    "A": 14,
     "B": 16,
     "C": 21,
     "D": 9,
     "F": 11,
-    "S": 5,
+    "S": 3,
     "S+": 0
   },
   "tier_order": [

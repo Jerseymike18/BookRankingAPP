@@ -2,31 +2,31 @@
   "author": "Robert Jordan & Brandon Sanderson",
   "components": {
     "Aesthetics": {
-      "Narration": 8.3,
+      "Narration": 8.6,
       "Prose": 8.2
     },
     "Character": {
-      "Depth": 9.0,
+      "Depth": 8.9,
       "Emotional Impact": 10.0,
-      "Motivations": 9.5
+      "Motivations": 9.2
     },
     "Story": {
       "Action": 9.7,
       "Ending": 9.9,
-      "Entertainment": 9.4,
-      "Plot": 9.3
+      "Entertainment": 9.6,
+      "Plot": 9.5
     },
     "Theme": {
       "Insights": 7.5,
       "Thought-Provokingness": 9.3
     },
     "Worldbuilding": {
-      "Depth2": 9.1,
-      "Integration": 9.3,
-      "Originality": 9.2
+      "Depth2": 8.6,
+      "Integration": 8.8,
+      "Originality": 8.8
     }
   },
   "genre": "Epic Fantasy",
   "title": "A Memory of Light",
-  "wa": 9.2146
+  "wa": 9.2032
 }

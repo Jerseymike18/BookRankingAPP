@@ -15,7 +15,7 @@
       23000,
       520000
     ],
-    "slope_wa_per_dex": 1.0115,
+    "slope_wa_per_dex": 1.0124,
     "source": "fitted"
   },
   "genre_category_weights": {
@@ -738,8 +738,8 @@
       "Aesthetics",
       "Theme"
     ],
-    "r2": 0.9814,
-    "resid_sd": 0.1563
+    "r2": 0.9813,
+    "resid_sd": 0.1565
   },
   "schema": {
     "categories": [

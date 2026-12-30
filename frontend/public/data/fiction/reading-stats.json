@@ -12,7 +12,7 @@
     },
     {
       "author": "Orson Scott Card",
-      "avg_wa": 6.98,
+      "avg_wa": 6.96,
       "books": 11
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "author": "George R.R. Martin",
-      "avg_wa": 8.36,
+      "avg_wa": 8.38,
       "books": 5
     },
     {
@@ -57,12 +57,12 @@
     },
     {
       "author": "Dan Simmons",
-      "avg_wa": 8.25,
+      "avg_wa": 8.22,
       "books": 4
     },
     {
       "author": "Robert Jordan & Brandon Sanderson",
-      "avg_wa": 8.78,
+      "avg_wa": 8.76,
       "books": 3
     },
     {
@@ -102,12 +102,12 @@
     },
     {
       "author": "Michael Ende",
-      "avg_wa": 8.9,
+      "avg_wa": 8.84,
       "books": 2
     },
     {
       "author": "Fyodor Dostoevsky",
-      "avg_wa": 8.33,
+      "avg_wa": 8.41,
       "books": 2
     },
     {
@@ -268,8 +268,8 @@
   ],
   "by_genre": [
     {
-      "avg_total_average": 6.45,
-      "avg_wa": 8.14,
+      "avg_total_average": 6.48,
+      "avg_wa": 8.19,
       "avg_words": 106000.0,
       "books": 3,
       "genre": "Russian Literature"
@@ -311,7 +311,7 @@
     },
     {
       "avg_total_average": 7.69,
-      "avg_wa": 7.62,
+      "avg_wa": 7.61,
       "avg_words": 102565.0,
       "books": 23,
       "genre": "Literary Fantasy"
@@ -324,8 +324,8 @@
       "genre": "Classical Drama"
     },
     {
-      "avg_total_average": 7.28,
-      "avg_wa": 7.35,
+      "avg_total_average": 7.27,
+      "avg_wa": 7.34,
       "avg_words": 163680.0,
       "books": 39,
       "genre": "Science Fiction (Soft)"
@@ -362,14 +362,14 @@
     },
     {
       "avg_total_average": 7.6,
-      "avg_wa": 7.73,
+      "avg_wa": 7.72,
       "avg_words": 177457.0,
       "books": 87,
       "year": 2026
     }
   ],
   "summary": {
-    "avg_total_average": 7.46,
+    "avg_total_average": 7.45,
     "avg_wa": 7.62,
     "avg_words": 189941.0,
     "total_books": 161

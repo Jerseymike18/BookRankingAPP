@@ -119,7 +119,7 @@
         "pages": null,
         "reading_days": 18,
         "title": "The Idiot",
-        "wa": 8.59
+        "wa": 8.75
       },
       {
         "author": "William Gibson",
@@ -337,21 +337,14 @@
         "pages": 406,
         "reading_days": 2,
         "title": "The Neverending Story",
-        "wa": 9.27
+        "wa": 9.14
       },
       {
         "author": "Orson Scott Card",
         "pages": 415,
         "reading_days": 1,
         "title": "Speaker For The Dead",
-        "wa": 9.17
-      },
-      {
-        "author": "Orson Scott Card",
-        "pages": 349,
-        "reading_days": 1,
-        "title": "Ender's Game",
-        "wa": 9.0
+        "wa": 9.12
       },
       {
         "author": "Robert Jordan",
@@ -359,6 +352,13 @@
         "reading_days": 5,
         "title": "Lord of Chaos",
         "wa": 8.88
+      },
+      {
+        "author": "Orson Scott Card",
+        "pages": 349,
+        "reading_days": 1,
+        "title": "Ender's Game",
+        "wa": 8.85
       },
       {
         "author": "Robert Jordan",
@@ -444,14 +444,14 @@
         "pages": 920,
         "reading_days": 7,
         "title": "A Memory of Light",
-        "wa": 9.21
+        "wa": 9.2
       },
       {
         "author": "Robert Jordan & Brandon Sanderson",
         "pages": 824,
         "reading_days": 2,
         "title": "The Gathering Storm",
-        "wa": 9.0
+        "wa": 8.95
       },
       {
         "author": "Robert Jordan",
@@ -555,7 +555,7 @@
         "pages": 619,
         "reading_days": 4,
         "title": "Deadhouse Gates",
-        "wa": 9.17
+        "wa": 9.12
       },
       {
         "author": "Steven Erikson",
@@ -1004,7 +1004,7 @@
         "pages": 489,
         "reading_days": 3,
         "title": "Hyperion",
-        "wa": 9.14
+        "wa": 9.01
       },
       {
         "author": "Dan Simmons",
@@ -1127,14 +1127,14 @@
         "pages": 801,
         "reading_days": 3,
         "title": "A Game of Thrones",
-        "wa": 8.54
+        "wa": 8.57
       },
       {
         "author": "George R.R. Martin",
         "pages": 761,
         "reading_days": 2,
         "title": "A Clash of Kings",
-        "wa": 8.42
+        "wa": 8.46
       },
       {
         "author": "George R.R. Martin",
@@ -1204,17 +1204,17 @@
     {
       "aesthetics": 6.94,
       "authors": 5,
-      "avg_total_average": 6.76,
-      "avg_wa": 7.29,
+      "avg_total_average": 6.78,
+      "avg_wa": 7.33,
       "avg_words": 105788.0,
       "books": 5,
-      "character": 7.08,
+      "character": 7.13,
       "genres": 5,
       "month": 2,
-      "story": 6.91,
+      "story": 6.96,
       "theme": 7.86,
       "top_book": "The Idiot",
-      "top_wa": 8.59,
+      "top_wa": 8.75,
       "total_words": 528940,
       "worldbuilding": 4.99,
       "year": 2025
@@ -1276,37 +1276,37 @@
     {
       "aesthetics": 7.75,
       "authors": 5,
-      "avg_total_average": 7.9,
-      "avg_wa": 7.94,
+      "avg_total_average": 7.89,
+      "avg_wa": 7.92,
       "avg_words": 240917.0,
       "books": 15,
-      "character": 8.2,
+      "character": 8.15,
       "genres": 3,
       "month": 6,
       "story": 7.8,
       "theme": 7.71,
       "top_book": "The Neverending Story",
-      "top_wa": 9.27,
+      "top_wa": 9.14,
       "total_words": 3613750,
       "worldbuilding": 8.05,
       "year": 2025
     },
     {
-      "aesthetics": 7.19,
+      "aesthetics": 7.21,
       "authors": 5,
-      "avg_total_average": 7.28,
-      "avg_wa": 7.34,
+      "avg_total_average": 7.27,
+      "avg_wa": 7.33,
       "avg_words": 219333.0,
       "books": 9,
-      "character": 7.34,
+      "character": 7.31,
       "genres": 3,
       "month": 7,
-      "story": 7.29,
+      "story": 7.31,
       "theme": 7.38,
       "top_book": "A Memory of Light",
-      "top_wa": 9.21,
+      "top_wa": 9.2,
       "total_words": 1974000,
-      "worldbuilding": 7.17,
+      "worldbuilding": 7.12,
       "year": 2025
     },
     {
@@ -1403,16 +1403,16 @@
       "aesthetics": 6.13,
       "authors": 4,
       "avg_total_average": 6.46,
-      "avg_wa": 6.66,
+      "avg_wa": 6.65,
       "avg_words": 228000.0,
       "books": 5,
-      "character": 6.62,
+      "character": 6.58,
       "genres": 3,
       "month": 1,
       "story": 6.3,
       "theme": 7.2,
       "top_book": "Deadhouse Gates",
-      "top_wa": 9.17,
+      "top_wa": 9.12,
       "total_words": 1140000,
       "worldbuilding": 6.07,
       "year": 2026
@@ -1492,19 +1492,19 @@
     {
       "aesthetics": 7.88,
       "authors": 6,
-      "avg_total_average": 7.13,
-      "avg_wa": 7.38,
+      "avg_total_average": 7.12,
+      "avg_wa": 7.37,
       "avg_words": 169370.0,
       "books": 10,
-      "character": 7.39,
+      "character": 7.36,
       "genres": 4,
       "month": 6,
-      "story": 6.96,
+      "story": 6.95,
       "theme": 7.32,
       "top_book": "Hyperion",
-      "top_wa": 9.14,
+      "top_wa": 9.01,
       "total_words": 1693698,
-      "worldbuilding": 6.1,
+      "worldbuilding": 6.09,
       "year": 2026
     },
     {
@@ -1529,10 +1529,10 @@
       "aesthetics": 7.31,
       "authors": 3,
       "avg_total_average": 7.73,
-      "avg_wa": 7.88,
+      "avg_wa": 7.89,
       "avg_words": 260000.0,
       "books": 8,
-      "character": 8.14,
+      "character": 8.16,
       "genres": 3,
       "month": 8,
       "story": 7.6,
@@ -1622,18 +1622,18 @@
       "avg_wa": 7.5,
       "avg_words": 204618.0,
       "books": 74,
-      "character": 7.53,
-      "story": 7.48,
+      "character": 7.52,
+      "story": 7.49,
       "theme": 7.37,
       "worldbuilding": 6.61,
       "year": 2025
     },
     {
       "aesthetics": 7.69,
-      "avg_wa": 7.73,
+      "avg_wa": 7.72,
       "avg_words": 177457.0,
       "books": 87,
-      "character": 7.68,
+      "character": 7.67,
       "story": 7.57,
       "theme": 7.7,
       "worldbuilding": 7.38,

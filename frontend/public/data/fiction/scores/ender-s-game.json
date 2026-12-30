@@ -6,9 +6,9 @@
       "Prose": 8.3
     },
     "Character": {
-      "Depth": 9.6,
+      "Depth": 8.8,
       "Emotional Impact": 9.3,
-      "Motivations": 9.9
+      "Motivations": 9.4
     },
     "Story": {
       "Action": 7.6,
@@ -28,5 +28,5 @@
   },
   "genre": "Science Fiction (Soft)",
   "title": "Ender's Game",
-  "wa": 9.0006
+  "wa": 8.8543
 }
