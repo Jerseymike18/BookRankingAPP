@@ -64,7 +64,7 @@ export default function FinishedBook({ book, onAnother, children }: {
           <strong>{fmt(standing.wa)}</strong> · #{standing.rank} of {standing.of} in {kind}
           {standing.tier && <> · {standing.tier} tier</>}
         </p>
-        <LandingLadder title={title} author={author} standing={standing} neighboursOnly />
+        <LandingLadder title={title} author={author} standing={standing} compact />
         {kind === "fiction" && <ForecastHistory book={{ title, wa: standing.wa }} />}
       </section>}
       <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 my-5 text-sm font-semibold" aria-label="After finishing">

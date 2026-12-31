@@ -15,29 +15,56 @@ export function LandingLadder({
   author,
   standing,
   predicted = false,
-  neighboursOnly = false,
+  compact = false,
 }: {
   title: string;
   author: string;
   standing: BookStanding;
   /** A prediction, not a save: "Would land around #N". */
   predicted?: boolean;
-  neighboursOnly?: boolean;
+  /** The rows alone, for a page that already states the rank. A prediction's
+   *  own book is left out there; a finished book sits between its neighbours. */
+  compact?: boolean;
 }) {
   const fmt = useFmtScore();
   const { above, below, rank, of, tier } = standing;
   if (!above && !below) return null;
-  if (neighboursOnly) return (
+  const cls = tier ? tierSpineClass(tier) : undefined;
+  const fill = cls ? tierBadgeFill(cls, standing.tier_index ?? 0, standing.tier_count ?? 1) : null;
+  // This book: the same row shape as its neighbours (rank · cover · title ·
+  // score), set apart by its tint, a sage rank and a bold score.
+  const self = (
+    <li className={`ladder-self flex items-center gap-3 px-4 py-2.5${compact ? " rounded-xl" : ""}`} style={{ background: "var(--color-surface-2)" }}>
+      <span className="ladder-rank" style={{ color: "var(--color-sage)" }}>{rank}</span>
+      <BookCover title={title} author={author} className="w-9" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>
+          {title}
+        </span>
+        <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
+          {tier && fill && (
+            <>
+              <TierTag tier={tier} fill={fill} />{" "}
+            </>
+          )}
+          {author}
+        </span>
+      </span>
+      <span className="shrink-0 font-display text-base font-bold tabular-nums" style={{ color: "var(--color-sage)" }}>
+        {fmt(standing.wa)}
+      </span>
+    </li>
+  );
+  if (compact) return (
     <section>
       <h3 className="text-xs font-semibold mb-2">Nearby in your rankings</h3>
       <ul>
         {above && <Neighbour n={above} />}
+        {!predicted && self}
         {below && <Neighbour n={below} />}
       </ul>
     </section>
   );
-  const cls = tier ? tierSpineClass(tier) : undefined;
-  const fill = cls ? tierBadgeFill(cls, standing.tier_index ?? 0, standing.tier_count ?? 1) : null;
   // A saved book that lands at #1 or in S+ gets a small moment: the card is
   // ringed in its tier's colour and a light sweeps across its row once.
   const celebrate = !predicted && (rank === 1 || tier === "S+");
@@ -59,28 +86,7 @@ export function LandingLadder({
       </p>
       <ul>
         {above && <Neighbour n={above} />}
-        {/* This book: the same row shape as its neighbours (rank · cover · title ·
-            score), set apart by its tint, a sage rank and a bold score. */}
-        <li className="ladder-self flex items-center gap-3 px-4 py-2.5" style={{ background: "var(--color-surface-2)" }}>
-          <span className="ladder-rank" style={{ color: "var(--color-sage)" }}>{rank}</span>
-          <BookCover title={title} author={author} className="w-9" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-display font-semibold text-sm leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>
-              {title}
-            </span>
-            <span className="block text-xs mt-0.5 truncate" style={{ color: "var(--color-muted)" }}>
-              {tier && fill && (
-                <>
-                  <TierTag tier={tier} fill={fill} />{" "}
-                </>
-              )}
-              {author}
-            </span>
-          </span>
-          <span className="shrink-0 font-display text-base font-bold tabular-nums" style={{ color: "var(--color-sage)" }}>
-            {fmt(standing.wa)}
-          </span>
-        </li>
+        {self}
         {below && <Neighbour n={below} />}
       </ul>
     </div>

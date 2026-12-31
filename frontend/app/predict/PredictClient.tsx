@@ -871,7 +871,7 @@ function ScoredCard({
         </div>
       )}
       {asSheet && hasBand && <IntervalBar point={result.wa} low={result.wa_low!} high={result.wa_high!} reveal />}
-      {landing && <LandingLadder neighboursOnly={asSheet} predicted title={result.title} author={result.author} standing={landing} />}
+      {landing && <LandingLadder compact={asSheet} predicted title={result.title} author={result.author} standing={landing} />}
 
       <div className="flex items-center gap-3 text-sm flex-wrap">
         {!asSheet && !!result.words && (
