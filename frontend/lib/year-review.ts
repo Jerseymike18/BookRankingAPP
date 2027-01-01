@@ -36,12 +36,8 @@ export function reviewYears(books: YearBook[]): number[] {
     .sort((a, b) => b - a);
 }
 
-export function buildYearReview(
-  year: number,
-  library: YearBook[],
-  months: TimelineMonthRow[],
-  deltas: DeltaLogEntry[],
-): YearReview {
+/** Shared annual totals count each title once per year, including earlier reads. */
+export function annualReading(year: number, library: YearBook[]) {
   const books = library
     .filter((b) => readIn(b.book, year))
     .sort((a, b) => (b.book.wa ?? 0) - (a.book.wa ?? 0));
@@ -53,6 +49,17 @@ export function buildYearReview(
   const longest = withWords.length
     ? withWords.reduce((m, b) => ((b.book.words ?? 0) > (m.book.words ?? 0) ? b : m))
     : null;
+
+  return { books, words, pages, pagesCounted: withPages.length, longest };
+}
+
+export function buildYearReview(
+  year: number,
+  library: YearBook[],
+  months: TimelineMonthRow[],
+  deltas: DeltaLogEntry[],
+): YearReview {
+  const { books, words, pages, pagesCounted, longest } = annualReading(year, library);
 
   const genreCount = new Map<string, number>();
   for (const { book } of books) if (book.genre) genreCount.set(book.genre, (genreCount.get(book.genre) ?? 0) + 1);
@@ -84,7 +91,7 @@ export function buildYearReview(
     nonfiction: books.filter((b) => b.kind === "nonfiction").length,
     words,
     pages,
-    pagesCounted: withPages.length,
+    pagesCounted,
     longest,
     top: books.slice(0, 5),
     genres,

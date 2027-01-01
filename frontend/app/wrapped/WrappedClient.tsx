@@ -195,6 +195,18 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
   const ring = (b: YearBook, cls = "w-full") => (
     <CoverScore title={b.book.title} author={b.book.author} score={b.book.wa.toFixed(2)} badgeStyle={badge(b)} className={cls} />
   );
+  const championGrid = (winners: Wrapped["champions"]) => (
+          <div className="wrapped-champs">
+            {winners.map((c) => (
+              <button key={c.category} type="button" className="wrapped-champ book-tap" onClick={() => open(c.b)}>
+                <span className="wrapped-mini">{c.category}</span>
+                <BookCover title={c.b.book.title} author={c.b.book.author} className="w-full" />
+                <span className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{c.b.book.title}</span>
+                <span className="text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>{c.score.toFixed(2)}</span>
+              </button>
+            ))}
+          </div>
+  );
   const bookBtn = (b: YearBook, label?: string) => (
     <button type="button" className="wrapped-book book-tap" onClick={() => open(b)} aria-label={`${b.book.title}, details`}>
       <CoverTintWash title={b.book.title} author={b.book.author} under />
@@ -216,11 +228,11 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
           {n === 1 ? "book" : "books"} read
           {w.nonfiction > 0 ? ` — ${w.fiction} fiction, ${w.nonfiction} nonfiction` : ""}.
           {w.rereads > 0 && ` ${w.rereads} of them ${w.rereads === 1 ? "a reread" : "rereads"}.`}
-          {" "}That&rsquo;s {n >= 52 ? `more than one a week` : `one every ${Math.round(365 / n)} days`}.
+          {" "}That&rsquo;s {n > 52 ? `more than one a week` : `one every ${Math.round(365 / n)} days`}.
         </p>
         <div className="wrapped-fan" aria-hidden="true">
           {w.books.slice(0, 9).map((b) => (
-            <BookCover key={b.book.title} title={b.book.title} author={b.book.author} className="wrapped-fan-cover" />
+            <BookCover key={b.kind + ":" + b.book.title} title={b.book.title} author={b.book.author} className="wrapped-fan-cover" />
           ))}
         </div>
       </Card>
@@ -235,6 +247,14 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
             w.hours != null && [Math.round(w.hours).toLocaleString(), `hours of reading — ${(w.hours / 24).toFixed(1)} days nonstop, at ${WORDS_PER_MINUTE} words a minute`],
             w.wordsPerDay != null && [Math.round(w.wordsPerDay).toLocaleString(), "words a day, every day of the year"],
           ]} />
+        </Card>
+      )}
+
+      {w.words == null && w.pages != null && (
+        <Card key="volume" style={next()} kicker="Pages read">
+          <p className="wrapped-big"><CountUp text={w.pages.toLocaleString()} /></p>
+          <p className="wrapped-lede">pages across {w.pagesCounted} {w.pagesCounted === 1 ? "book" : "books"}.</p>
+          {w.pagesCounted < n && <p className="wrapped-sub">Page counts available for {w.pagesCounted} of {n} books.</p>}
         </Card>
       )}
 
@@ -376,7 +396,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
               <p className="wrapped-sub mt-4">Biggest binge: <strong>{w.binge.books.length} {w.binge.series} books</strong> back to back.</p>
               <div className="wrapped-strip">
                 {w.binge.books.map((b) => (
-                  <button key={b.book.title} type="button" className="book-tap" onClick={() => open(b)} aria-label={`${b.book.title}, details`}>
+                  <button key={b.kind + ":" + b.book.title} type="button" className="book-tap" onClick={() => open(b)} aria-label={`${b.book.title}, details`}>
                     {ring(b, "w-14")}
                   </button>
                 ))}
@@ -428,24 +448,22 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
 
       {/* 11 — Category champions */}
       {w.champions.length > 0 && (
-        <Card key="champions" style={next()} kicker="Category champions">
+        <Card key="champions" style={next()} kicker="Fiction category champions">
           <p className="wrapped-head">The best of the year, one category at a time.</p>
-          <div className="wrapped-champs">
-            {w.champions.map((c) => (
-              <button key={c.category} type="button" className="wrapped-champ book-tap" onClick={() => open(c.b)}>
-                <span className="wrapped-mini">{c.category}</span>
-                <BookCover title={c.b.book.title} author={c.b.book.author} className="w-full" />
-                <span className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--color-ink)" }}>{c.b.book.title}</span>
-                <span className="text-xs tabular-nums" style={{ color: "var(--color-muted)" }}>{c.score.toFixed(2)}</span>
-              </button>
-            ))}
-          </div>
+          {championGrid(w.champions)}
           {w.topMarks > 0 && (
             <Facts items={[
               [`${w.topMarks}`, `single scores of ${TOP_MARK} or higher, across all 14 components`],
               w.mostTopMarks && [`${w.mostTopMarks.count}`, `of them for ${w.mostTopMarks.b.book.title}, the most of any book`],
             ]} />
           )}
+        </Card>
+      )}
+
+      {w.nonfictionChampions.length > 0 && (
+        <Card key="nonfiction-champions" style={next()} kicker="Nonfiction category champions">
+          <p className="wrapped-head">Your highest nonfiction scores by category.</p>
+          {championGrid(w.nonfictionChampions)}
         </Card>
       )}
 
@@ -486,7 +504,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
             score: b.book.wa.toFixed(2), fill: fillOf(b), onSelect: () => open(b),
           }))} />
           <div className="flex flex-col gap-2">
-            {w.top.slice(3).map((b, i) => <div key={b.book.title}>{bookBtn(b, `#${i + 4}`)}</div>)}
+            {w.top.slice(3).map((b, i) => <div key={b.kind + ":" + b.book.title}>{bookBtn(b, `#${i + 4}`)}</div>)}
           </div>
         </Card>
       )}

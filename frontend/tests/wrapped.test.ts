@@ -127,3 +127,24 @@ describe("building a Wrapped", () => {
     expect(w.badges.map((b) => b.id)).toContain("series");
   });
 });
+
+describe("annual highlights", () => {
+  it("keeps category winners on their own shelf and omits unscored categories", () => {
+    const w = buildWrapped(2026, [
+      fic(book("Novel", 9, { category_avgs: { Aesthetics: 9 } })),
+      { kind: "nonfiction", book: book("Essay", 8, { category_avgs: { Aesthetics: 7, Impact: 0, Reasoning: 8 } }) },
+      { kind: "nonfiction", book: book("History", 7, { category_avgs: { Reasoning: 9 } }) },
+    ]);
+    expect(w.nonfictionChampions.map(c => [c.category, c.b.book.title])).toEqual([
+      ["Reasoning", "History"], ["Aesthetics", "Essay"],
+    ]);
+    expect(w.champions[0].b.book.title).toBe("Novel");
+  });
+  it("preserves partial pages without word counts, including earlier reads", () => {
+    const w = buildWrapped(2025, [
+      fic(book("A", 8, { words: null, pages: 210, earlier_reads: [{year_read: 2025, read_month: 2}] })),
+      fic(book("B", 7, { year_read: 2025, words: null })),
+    ]);
+    expect(w).toMatchObject({ pages: 210, pagesCounted: 1, words: null, longest: null });
+  });
+});

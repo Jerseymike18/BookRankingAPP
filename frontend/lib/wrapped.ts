@@ -14,7 +14,8 @@ import { isQuickRated } from "./quick-rating";
 import { pearson } from "@/lib/analytics";
 import { readIn, readYears } from "@/lib/reads";
 import type { DeltaLogEntry, TimelineRow } from "./types";
-import type { YearBook } from "./year-review";
+import { COMPONENT_CATEGORIES_BY_KIND } from "./component-schema";
+import { annualReading, type YearBook } from "./year-review";
 
 /* ── When a year's Wrapped opens ─────────────────────────────────────────── */
 
@@ -97,6 +98,7 @@ export interface Wrapped {
   bookOfYear: YearBook | null;
   lowest: YearBook | null;
   tiers: Count[];                    // fiction, in tier order, non-zero only
+  nonfictionChampions: Champion[];
   champions: Champion[];             // best book per fiction category
   topMarks: number;                  // component scores ≥ TOP_MARK
   mostTopMarks: { b: YearBook; count: number } | null;
@@ -205,8 +207,7 @@ export function buildWrapped(
   } = {},
 ): Wrapped {
   const { tierOf = new Map(), timelineRows = [], deltas = [] } = opts;
-  const books = library.filter((b) => readIn(b.book, year))
-    .sort((a, b) => (b.book.wa ?? 0) - (a.book.wa ?? 0));
+  const { books, words, pages, pagesCounted, longest } = annualReading(year, library);
   const fiction = books.filter((b) => b.kind === "fiction");
   const ordered = [...books].sort((a, b) => orderKey(a, year).localeCompare(orderKey(b, year)));
   const before = library.filter((b) => readYears(b.book).some((y) => y < year));
@@ -214,9 +215,6 @@ export function buildWrapped(
 
   // Volume + length
   const worded = books.filter((b) => W(b) > 0);
-  const words = worded.length ? worded.reduce((s, b) => s + W(b), 0) : null;
-  const paged = books.filter((b) => (b.book.pages ?? 0) > 0);
-  const pages = paged.length ? paged.reduce((s, b) => s + (b.book.pages ?? 0), 0) : null;
   const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
   const lenPairs = fiction.filter((b) => W(b) > 0);
   const lengthLove = lenPairs.length >= 8 ? pearson(lenPairs.map(W), lenPairs.map((b) => b.book.wa)) : null;
@@ -224,12 +222,16 @@ export function buildWrapped(
   // Score
   const tierCounts = tally(fiction.map((b) => tierOf.get(b.book.title)).filter((t): t is string => !!t));
   const tiers = TIER_ORDER.map((t) => tierCounts.find((c) => c.key === t)).filter((c): c is Count => !!c);
-  const champions: Champion[] = [];
-  for (const cat of FICTION_CATEGORIES) {
-    const scored = fiction.filter((b) => (b.book.category_avgs?.[cat] ?? 0) > 0);
-    const best = maxBy(scored, (b) => b.book.category_avgs[cat]);
-    if (best) champions.push({ category: cat, b: best, score: best.book.category_avgs[cat] });
+  function winners(shelf: YearBook[], categories: string[]): Champion[] {
+    return categories.flatMap(category => {
+      const scored = shelf.filter(b => (b.book.category_avgs?.[category] ?? 0) > 0);
+      const b = maxBy(scored, entry => entry.book.category_avgs[category]);
+      return b ? [{ category, b, score: b.book.category_avgs[category] }] : [];
+    });
   }
+  const champions = winners(fiction, FICTION_CATEGORIES);
+  const nonfictionChampions = winners(books.filter(b => b.kind === "nonfiction"),
+    Object.keys(COMPONENT_CATEGORIES_BY_KIND.nonfiction));
   const marksOf = (b: YearBook) => {
     const cats = Object.values(b.book.components ?? {}).map((c) => Object.values(c ?? {}));
     return (isQuickRated(cats) ? cats.map((vals) => vals[0]) : cats.flat())
@@ -344,18 +346,18 @@ export function buildWrapped(
     nonfiction: books.length - fiction.length,
     rereads: books.filter((b) => (b.book.earlier_reads?.length ?? 0) > 0).length,
     firstYear: before.length === 0,
-    words, pages, pagesCounted: paged.length,
+    words, pages, pagesCounted,
     hours: words != null ? words / WORDS_PER_MINUTE / 60 : null,
     wordsPerDay: words != null ? words / daysInYear : null,
     lotr: words != null ? words / LOTR_WORDS : null,
-    longest: maxBy(worded, W),
+    longest,
     shortest: minBy(worded, W),
     doorstoppers: worded.filter((b) => W(b) >= DOORSTOPPER_WORDS),
     lengthLove,
     top: books.slice(0, 5),
     bookOfYear: books[0] ?? null,
     lowest: books.length >= 3 ? books[books.length - 1] : null,
-    tiers, champions, topMarks,
+    tiers, champions, nonfictionChampions, topMarks,
     mostTopMarks: markBook && marksOf(markBook) > 0 ? { b: markBook, count: marksOf(markBook) } : null,
     months, monthWords,
     busiestMonth: maxBy(active, (x) => x.n)?.m ?? null,

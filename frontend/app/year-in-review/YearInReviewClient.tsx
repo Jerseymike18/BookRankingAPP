@@ -14,6 +14,9 @@ import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import StatTile from "@/components/StatTile";
 import EmptyState from "@/components/EmptyState";
+import Link from "next/link";
+import { useToday } from "@/lib/use-today";
+import { wrappedOpen } from "@/lib/wrapped";
 import HistoryControls from "@/components/HistoryControls";
 import { useSearchParams } from "next/navigation";
 import { historyYear } from "@/lib/reading-history";
@@ -45,6 +48,7 @@ export default function YearInReviewClient({
 }) {
   const years = useMemo(() => reviewYears(library), [library]);
   const { hidden } = useCards();
+  const today = useToday();
   const params = useSearchParams();
   const readOnly = useReadOnly();
   const type = parseTypeScope(params.get("type") ?? undefined, initialType);
@@ -110,6 +114,11 @@ export default function YearInReviewClient({
       {controls}
       <div className="mb-6">
         <h2 className="section-title">Your {year} in books</h2>
+        {today && wrappedOpen(year, today) && (
+          <Link className="inline-block py-3 mr-4 font-semibold text-(--color-sage)" href={`/wrapped?year=${year}`}>
+            Play {year} Wrapped →
+          </Link>
+        )}
         <ShareLinkButton path={(h) => sharePath.year(h, year)} title={`My ${year} in books`} label={`Share ${year}`} />
       </div>
 
