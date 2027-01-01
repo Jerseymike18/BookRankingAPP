@@ -1,6 +1,6 @@
 /**
  * RANKING BREAKDOWNS — other ways to cut the ranked library (the Stats page's
- * Breakdowns section). Presentation only: every score here is the server's
+ * Leaderboards section). Presentation only: every score here is the server's
  * (a book's WA and its category averages); this file only groups, filters and
  * orders them. It never re-scores, averages or rounds a WA.
  *

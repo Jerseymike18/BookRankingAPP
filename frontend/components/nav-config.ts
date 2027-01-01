@@ -16,7 +16,7 @@ import { READONLY } from "@/lib/readonly";
  *  the label in a section's menu. `section` sorts a long menu into labelled
  *  runs (see `navSections`): consecutive items with the same `section` sit
  *  under one small header. */
-export type NavItem = { href: string; label: string; short?: string; blurb?: string; section?: string };
+export type NavItem = { href: string; label: string; short?: string; blurb?: string; section?: string; aliases?: string[] };
 
 /** A nav group. `tab` = it gets its own slot in the phone tab bar; groups
  *  without it live behind the "More" tab. `icon` keys into the shell's icon set. */
@@ -30,12 +30,12 @@ export type NavGroup = {
 
 export type IconName = "stats" | "reading" | "predict" | "explore" | "community" | "library" | "nerds" | "more";
 
-// Books — Rankings (every rated book, best first) and Stats (the year at a
-// glance, month by month and the books-by-year chart, which link to Rankings
-// filtered). One tab; like Reading, it opens a menu of its two pages.
+// Books — the library itself: ranked list, tiers, series and reading totals.
 const BOOKS_ITEMS: NavItem[] = [
   { href: "/rankings", label: "Rankings", blurb: "Every book you've rated, best first" },
-  { href: "/stats", label: "Stats", blurb: "Your reading, year by year" },
+  { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F" },
+  { href: "/series", label: "Series", blurb: "Series ranked as a whole" },
+  { href: "/stats", label: "Stats", blurb: "Your library totals and reading activity" },
 ];
 
 // Reading — To-Read (the mood-scored list) and (write-only) Up Next (the
@@ -53,20 +53,13 @@ const READING_ITEMS: NavItem[] = [
 // from any page (components/Nav.tsx PredictFab), like Add a Book. Genre
 // Prediction is its Genres view (owner, 2026-12-19), not an Explore page.
 
-// Explore — seven pages, so its menu is sorted into three labelled runs:
-//   Your shelves — other ways to see the ranked books (each with its own
-//     in-page Fiction / Nonfiction toggle; Breakdowns = genre leaderboards,
-//     category champions, then vs now);
-//   Over time — the reading by year;
-//   Your taste — Taste Lab (patterns in the reader's own ratings).
+// Explore — four destinations. Reading History uses two underlying routes to
+// preserve per-page card customizations: both highlight the same menu item.
 const EXPLORE_ITEMS: NavItem[] = [
-  { href: "/tier-list", label: "Tier List", blurb: "Every book, S+ to F", section: "Your shelves" },
-  { href: "/series", label: "Series", blurb: "Series ranked as a whole", section: "Your shelves" },
-  { href: "/breakdowns", label: "Breakdowns", blurb: "Rankings by genre, category and over time", section: "Your shelves" },
-  { href: "/timeline", label: "Timeline", blurb: "What you read, and when", section: "Over time" },
-  { href: "/year-in-review", label: "Year in Review", short: "Year", blurb: "A year of reading at a glance", section: "Over time" },
-  { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31", section: "Over time" },
-  { href: "/analytics", label: "Taste Lab", blurb: "Patterns in your ratings", section: "Your taste" },
+  { href: "/breakdowns", label: "Leaderboards", blurb: "Top books by genre, category and changing rank" },
+  { href: "/timeline", aliases: ["/year-in-review"], label: "Reading History", blurb: "Timeline, calendar and annual reviews" },
+  { href: "/analytics", label: "Taste Lab", blurb: "Understand your reading preferences" },
+  { href: "/wrapped", label: "Wrapped", blurb: "Your year in books, unwrapped every Dec 31" },
 ];
 
 // Community — public profiles; needs the live backend + auth.
@@ -127,13 +120,19 @@ export function navSections(items: NavItem[]): { label: string | null; items: Na
  *  test lights up BOTH. Returns the active item's href, or null when the path is
  *  outside this section. The `href + "/"` boundary also stops "/predictfoo"
  *  matching "/predict". */
-export function activeItemHref(items: NavItem[], currentPath: string): string | null {
-  let best: string | null = null;
-  for (const { href } of items) {
-    const hit = currentPath === href || currentPath.startsWith(href + "/");
-    if (hit && (best === null || href.length > best.length)) best = href;
+function activeItemMatch(items: NavItem[], currentPath: string): { href: string; len: number } | null {
+  let best: { href: string; len: number } | null = null;
+  for (const { href, aliases = [] } of items) {
+    for (const path of [href, ...aliases]) {
+      const hit = currentPath === path || currentPath.startsWith(path + "/");
+      if (hit && (best === null || path.length > best.len)) best = { href, len: path.length };
+    }
   }
   return best;
+}
+
+export function activeItemHref(items: NavItem[], currentPath: string): string | null {
+  return activeItemMatch(items, currentPath)?.href ?? null;
 }
 
 /** Extra path → group claims for routes that are not nav items themselves but
@@ -150,8 +149,8 @@ const ROUTE_GROUP_HINTS: { prefix: string; group: string }[] = [
 export function activeGroup(groups: NavGroup[], currentPath: string): NavGroup | null {
   let best: { g: NavGroup; len: number } | null = null;
   for (const g of groups) {
-    const href = activeItemHref(g.items, currentPath);
-    if (href !== null && (best === null || href.length > best.len)) best = { g, len: href.length };
+    const match = activeItemMatch(g.items, currentPath);
+    if (match && (best === null || match.len > best.len)) best = { g, len: match.len };
   }
   if (best) return best.g;
   for (const { prefix, group } of ROUTE_GROUP_HINTS) {
@@ -165,7 +164,7 @@ export function activeGroup(groups: NavGroup[], currentPath: string): NavGroup |
 /** True when the path is a detail page beneath a nav destination rather than a
  *  destination itself (e.g. /u/<handle>) — the phone top bar shows Back there. */
 export function isDetailRoute(groups: NavGroup[], currentPath: string): boolean {
-  for (const g of groups) for (const { href } of g.items) if (href === currentPath) return false;
+  for (const g of groups) for (const { href, aliases = [] } of g.items) if (href === currentPath || aliases.includes(currentPath)) return false;
   return currentPath.split("/").filter(Boolean).length > 1;
 }
 

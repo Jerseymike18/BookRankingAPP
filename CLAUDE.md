@@ -449,11 +449,12 @@ over the engine) [→ *Genre recommendation*]:
 Top-level: `add-book` · `edit-ratings` · `predict` (Books and Genres views) · `read-queue` · `queue` · `dnf` ·
 `stats` · `rankings` · `breakdowns` · `analytics` · `calibration` · `track-record` · `methodology` · `series-breakdown` ·
 `delta-log` · `weights` · `welcome` · `login` · `reset-password` · `import` · `try` · `guest` · `share/book` · `share/year` · `share/top` · `share/tiers` (signed-out, under `/share/<handle>/`) · `directory` · `profile` · `year-in-review` · `wrapped` ·
-`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel, then "Across your ledger": one real figure from Rankings, Stats, To-Read, Series and Track Record, picked by `lib/home-glimpses.ts`). Stats has the year at a glance, the monthly strip and the year chart; Rankings has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`); the two share the Books tab. `tier-list`, `series` and
+`u` (`/u/[handle]` public profile), plus the `/` home screen (the Reading panel, then "Across your ledger": one real figure from Rankings, Stats, To-Read, Series and Track Record, picked by `lib/home-glimpses.ts`). Stats has the year at a glance, the monthly strip and the year chart; Rankings has the ranked list, which Stats links to filtered by `?type=` / `?year=` / `?genre=` (`lib/rankings-link.ts`); Rankings, Tier List, Series and Stats share the Books tab. Leaderboards (the existing `/breakdowns` route), Reading History, Taste Lab and Wrapped are under Explore. `tier-list`, `series` and
 `timeline` each carry an in-page fiction/nonfiction toggle over `components/views/*View.tsx`
 (Timeline's also has an "All books" shelf, its default: both tracks combined via
 `lib/timeline-merge.ts` — counts add, averages are book-weighted means of each track's own,
 no category breakdowns).
+Reading History shares one header, year selector and navigation entry across Timeline and Calendar (`/timeline`) and Year Review (`/year-in-review`). Keep both underlying URLs and their separate saved card preference keys; the annual review remains all-books, while Timeline and Calendar carry the selected shelf. Query-only history changes preserve the served numbers without new requests. The explicit Calendar view remains available even if its optional preview card is hidden on Timeline.
 `/fiction|nonfiction/rankings` redirect to `/rankings?type=` (`next.config.ts`); `reading` redirects to `/`,
 whose top is the Reading panel (`ReadingView.tsx`).
 

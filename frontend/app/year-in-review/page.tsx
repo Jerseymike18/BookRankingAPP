@@ -4,6 +4,7 @@ import { getServerAccessToken } from "@/lib/supabase/server";
 import { loadFictionTiers } from "@/lib/tiers-load";
 import ChartReveal from "@/components/ChartReveal";
 import YearInReviewClient from "./YearInReviewClient";
+import { openingShelfOrAll } from "@/lib/shelf.server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function YearInReviewPage() {
         ]}
         tiersByYear={tiers.byYear}
         timeline={timeline}
+        initialType={await openingShelfOrAll()}
       />
     </ChartReveal>
   );

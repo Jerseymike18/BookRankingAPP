@@ -70,7 +70,7 @@ export default async function Home() {
               <li><Link className="underline" href="/welcome">Rate three books you know</Link> and see a first prediction.</li>
               {total > 0 && <li><Link className="underline" href="/rankings">See your rankings</Link> or <Link className="underline" href="/add-book">rate another book</Link> to compare them.</li>}
               <li><Link className="underline" href="/read-queue">Browse To-Read</Link> to plan what comes next.</li>
-              <li><Link className="underline" href="/timeline">Open Timeline</Link> to see finishes by month. Include a finish month when rating a book.</li>
+              <li><Link className="underline" href="/timeline">Open Reading History</Link> to see finishes by month. Include a finish month when rating a book.</li>
             </ul>
           </section>
         </OptionalCard>

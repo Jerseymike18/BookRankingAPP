@@ -17,6 +17,7 @@ import BookCover from "@/components/BookCover";
 import { useReadOnly } from "@/lib/readonly-context";
 import { biggestYearLine } from "@/lib/year-glance";
 import { topRanked } from "@/lib/home-glimpses";
+import { historyHref } from "@/lib/reading-history";
 
 /**
  * The /stats page body: the latest year at a glance (four numbers, the pace
@@ -147,6 +148,9 @@ export default function StatsBrowser({
               />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <DnfYearCount year={sel.year} />
+                <Link href={historyHref("timeline", sel.year, sel.kind)} className="text-sm font-semibold text-(--color-sage) py-1">
+                  {sel.year != null ? `Explore ${sel.year} in Reading History →` : "Explore Reading History →"}
+                </Link>
                 <Link href={rankingsHref(sel)} className="ml-auto text-sm font-semibold text-(--color-sage) py-1">
                   {active ? `${label} in Rankings →` : "See all rankings →"}
                 </Link>

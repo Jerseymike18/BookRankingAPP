@@ -2,7 +2,7 @@ import { PageSkeleton, Skeleton, SkeletonCover, SkeletonPodium, SkeletonStatCard
 
 export default function Loading() {
   return (
-    <PageSkeleton title="Your year in books" subtitle={false}>
+    <PageSkeleton title="Reading History" subtitle={false}>
       <SkeletonStatCards count={4} cols="grid-cols-2 lg:grid-cols-4" />
       <Skeleton h="1.2rem" w="12rem" className="mt-10 mb-3" />
       <div aria-hidden className="review-mosaic">

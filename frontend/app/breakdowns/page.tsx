@@ -7,7 +7,7 @@ import BreakdownsClient from "./BreakdownsClient";
 
 export const dynamic = "force-dynamic";
 
-// Breakdowns (Explore): genre leaderboards, category champions and rank when
+// Leaderboards (Explore, existing /breakdowns URL): genre leaderboards, category champions and rank when
 // read vs. today. In-page Fiction / Nonfiction toggle, seeded by ?type= or the
 // reader's Default shelf. Tiers ride along only to colour each book's badge.
 export default async function BreakdownsPage({

@@ -19,15 +19,15 @@ import type { RankingsTiers } from "@/components/views/RankingsView";
 
 type Mode = "genre" | "category" | "then";
 const MODES = [
-  { id: "genre", label: "By genre" },
-  { id: "category", label: "Best in category" },
-  { id: "then", label: "Then vs now" },
+  { id: "genre", label: "Genre" },
+  { id: "category", label: "Category" },
+  { id: "then", label: "Then vs. Now" },
 ] as const;
 
 const SHORT = 5;
 
 /**
- * BREAKDOWNS (/breakdowns, under Explore) — three other cuts of the ranked
+ * LEADERBOARDS (/breakdowns, under Explore) — three other cuts of the ranked
  * library: a leaderboard per genre, the best books in each category, and where
  * each book ranked when you finished it vs. today. In-page Fiction / Nonfiction
  * toggle (no "All": the tracks' genre weights and categories differ) and a year
@@ -127,7 +127,7 @@ export default function BreakdownsClient({
     );
   const groupTitle = (title: string, note: string) => (
     <div className="flex items-baseline justify-between gap-3 mb-2">
-      <h3 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>{title}</h3>
+      <h2 className="font-display font-semibold text-lg" style={{ color: "var(--color-ink)" }}>{title}</h2>
       <span className="text-xs" style={{ color: "var(--color-muted)" }}>{note}</span>
     </div>
   );
@@ -151,15 +151,15 @@ export default function BreakdownsClient({
           options={["fiction", "nonfiction"]}
           counts={{ fiction: fiction.books.length, nonfiction: nonfiction.books.length }}
         >
-          Breakdowns
+          Leaderboards
         </KindTitle>
         <p className="text-sm mt-1" style={{ color: "var(--color-muted)" }}>
-          {mode === "genre" && "Each genre ranked on its own, since every genre weighs the categories differently."}
-          {mode === "category" && "The top books by each category's average score."}
-          {mode === "then" && "Where each book ranked among the books you'd read by the month you finished it, and where it ranks today."}
+          {mode === "genre" && "The highest-rated books within each genre, ranked using its own weights."}
+          {mode === "category" && "The highest-scoring books in each rating category."}
+          {mode === "then" && "Compare each book’s rank when you finished it with its rank in your library today."}
         </p>
       </div>
-      <ViewModeButtons modes={MODES} value={mode} onChange={setMode} ariaLabel="Breakdown" className="mb-4" />
+      <ViewModeButtons modes={MODES} value={mode} onChange={setMode} ariaLabel="Leaderboard view" className="mb-4" />
       {years.length > 1 && (
         <YearBars
           years={years.map((y) => ({ id: String(y), label: String(y), count: data.books.filter((b) => readIn(b, y)).length }))}

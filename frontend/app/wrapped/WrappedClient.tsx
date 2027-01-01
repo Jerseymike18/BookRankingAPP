@@ -529,7 +529,7 @@ function slideTree({ w, open, badge, fillOf, byTitle, dnf }: SlideProps) {
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5">
           <ShareLinkButton path={(h) => sharePath.year(h, w.year)} title={`My ${w.year} in books`} label={`Share ${w.year}`} />
-          <Link href="/year-in-review" className="text-sm" style={{ color: "var(--color-muted)" }}>Every book in Year in Review →</Link>
+          <Link href={`/year-in-review?year=${w.year}`} className="text-sm" style={{ color: "var(--color-muted)" }}>Every book in Reading History →</Link>
         </div>
       </Card>
     </>

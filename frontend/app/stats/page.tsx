@@ -6,12 +6,9 @@ import ChartReveal from "@/components/ChartReveal";
 
 export const dynamic = "force-dynamic";
 
-// Stats: the latest year at a glance, the month-by-month strip, the
-// books-per-year chart and the all-time leaders. Each links to /rankings,
-// filtered to what it shows (lib/rankings-link). The Reading panel is the home
-// screen (app/page.tsx). The headline tiles and tier summary live on
-// /profile (StatsClient section="summary"); this page renders only the chart
-// (section="years"). ?type= seeds the chart's starting track.
+// Stats is the library's overview of activity, current-year pace and goals,
+// lifetime rankings and the interactive books-by-year chart. Reading History
+// is the separate destination for a calendar, detailed chronology and reviews.
 export default async function StatsPage({
   searchParams,
 }: {

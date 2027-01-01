@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Explore redesign** · Phases 1–4 implemented locally on `dev/explore-redesign`. Reading History is one Explore entry with Timeline, Calendar and Year Review. Browser and automated checks passed locally. Next: Taste Lab structure and nonfiction support; keep scoring unchanged. No push or deployment authorized.
+
 **Tester preparation (phase 4)** · Password reset released 2026-12-29; its emails need the Supabase setup. Delete my account released 2026-12-30. See the table below.
 
 **Reader improvements** · 1–2 released at `16d88c5`. 3–5 live at `75ed3b0`. 6–10 built at `fed197c`. Signed-in cross-device verification remains open.
@@ -95,6 +97,22 @@ What phase 4 needs before readers are invited. Features shipped between 2026-12-
 | 3 | Private results page: setup finished, came back, prediction miss against own average | Pending |
 | 4 | Fresh live account: sign-up, setup and an import (owner) | Pending |
 | 5 | Invite about 30 readers, 25 rated books each | Pending |
+
+## Explore redesign
+
+| Step | Status |
+|---|---|
+| 1 Move Tier List and Series into Books; simplify Explore | Implemented locally; automated checks passed |
+| 2 Rename Breakdowns to Leaderboards; retain all three ranking views | Implemented locally; automated checks passed |
+| 3 Consolidate Timeline, calendar and Year in Review into Reading History | Implemented locally; browser and unit checks passed |
+| 4 Clarify Stats versus Reading History | Implemented locally; selected-year link verified |
+| 5 Restructure Taste Lab and assess nonfiction support | Pending |
+| 6 Share annual statistics with Wrapped where definitions agree | Pending |
+| 7 Cross-mode desktop/mobile, accessibility and regression review | Pending |
+
+- Phase 1–2 · 2026-12-31. Base `0a62631`; preserve `/breakdowns`, `/tier-list` and `/series` URLs. Books menu contains Rankings, Tier List, Series and Stats; Explore has five entries until the Reading History consolidation. All 360 frontend tests passed in normal and read-only modes, TypeScript and targeted ESLint passed, constraint lint passed, doc lint passed with engine count skipped. Read-only static local server returned 200 for both Leaderboards shelves, Tier List and Series; Leaderboards title present. Browser smoke was blocked because the sandbox's Chromium executable is missing. No data, engine, style or production changes.
+- Phase 3–4 · 2026-12-31. Both original routes and their saved card preferences retained under one navigation entry. Shared URL year/shelf selector, focused Calendar, and Stats and Wrapped year links. Query-only changes stay client-side. Calendar preview remains customizable; the explicit Calendar view is accessible even when preview is hidden. Timeline cover strips now include earlier read years without changing served counts or scores. Browser verified both previous Leaderboards changes and History view navigation, year/shelf persistence, browser Back and Explore menu at 390 and 1366px using the read-only snapshot and a disposable Chromium installation. Simulated local (static data, write UI enabled, no backend calls) verified independent hidden card settings and Stats year drilldown. All 379 frontend tests passed in normal and read-only modes; TypeScript, targeted ESLint, constraint lint and doc lint (engine-count check skipped) passed. Read-only production build passed, and the same 390px/1366px browser navigation smoke passed against that build. Live hosted settings and full accessibility checks remain unverified. No data or production changes.
+- Next · Restructure Taste Lab without changing the meaning of its analyses; determine which metrics are suitable for nonfiction, and keep the fiction/nonfiction rating schemas separate.
 
 ## Reader improvements
 

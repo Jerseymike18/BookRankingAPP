@@ -10,6 +10,7 @@ import { READONLY } from "@/lib/readonly";
 import {
   NAV_GROUPS,
   activeGroup,
+  activeItemHref,
   isChromeless,
   isDetailRoute,
   isRememberablePath,
@@ -24,7 +25,11 @@ describe("activeGroup", () => {
     ["/rankings", "books"],
     ["/edit-ratings", "books"],
     ["/read-queue", "reading"],
-    ["/tier-list", "explore"],
+    ["/tier-list", "books"],
+    ["/series", "books"],
+    ["/timeline", "explore"],
+    ["/year-in-review", "explore"],
+    ["/wrapped", "explore"],
     ["/methodology", "nerds"],
     ["/analytics", "explore"],
     ["/breakdowns", "explore"],
@@ -98,6 +103,9 @@ describe("isRememberablePath", () => {
   it("remembers a section's own pages and detail pages", () => {
     expect(remember("/queue")).toBe(!READONLY);
     expect(remember("/read-queue")).toBe(true);
+    expect(remember("/tier-list")).toBe(true);
+    expect(remember("/series")).toBe(true);
+    expect(remember("/breakdowns")).toBe(true);
     expect(remember("/u/someone")).toBe(!READONLY);
   });
   it("never remembers Add a Book, so the Reading tab can't reopen it", () => {
@@ -108,21 +116,26 @@ describe("isRememberablePath", () => {
 
 
 describe("navSections", () => {
-  it("sorts Explore into Your shelves, Over time and Your taste, in that order", () => {
+  it("keeps library browsing in Books and analysis in Explore", () => {
+    const books = NAV_GROUPS.find((g) => g.id === "books")!;
     const explore = NAV_GROUPS.find((g) => g.id === "explore")!;
-    const runs = navSections(explore.items);
-    expect(runs.map((r) => r.label)).toEqual(["Your shelves", "Over time", "Your taste"]);
-    expect(runs.map((r) => r.items.map((i) => i.href))).toEqual([
-      ["/tier-list", "/series", "/breakdowns"],
-      ["/timeline", "/year-in-review", "/wrapped"],
-      // Genre Prediction is Predict's Genres view now, not an Explore page.
-      ["/analytics"],
+    expect(books.items.map(({ href, label }) => [href, label])).toEqual([
+      ["/rankings", "Rankings"],
+      ["/tier-list", "Tier List"],
+      ["/series", "Series"],
+      ["/stats", "Stats"],
     ]);
-  });
-
-  it("every Explore page has a section, so none falls into an unlabelled run", () => {
-    const explore = NAV_GROUPS.find((g) => g.id === "explore")!;
-    for (const item of explore.items) expect(item.section).toBeTruthy();
+    expect(explore.items.map(({ href, label }) => [href, label])).toEqual([
+      ["/breakdowns", "Leaderboards"],
+      ["/timeline", "Reading History"],
+      ["/analytics", "Taste Lab"],
+      ["/wrapped", "Wrapped"],
+    ]);
+    expect(navSections(explore.items)).toEqual([{ label: null, items: explore.items }]);
+    expect(activeItemHref(explore.items, "/year-in-review")).toBe("/timeline");
+    expect(activeItemHref(explore.items, "/year-in-reviewed")).toBeNull();
+    expect(isDetailRoute(NAV_GROUPS, "/year-in-review")).toBe(false);
+    expect(isRememberablePath(NAV_GROUPS, explore, "/year-in-review")).toBe(true);
   });
 
   it("a group with no sections is one unlabelled run, drawn as a plain list", () => {

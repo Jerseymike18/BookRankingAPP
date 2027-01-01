@@ -14,7 +14,11 @@ import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import { Podium } from "@/components/Podium";
 import StatTile from "@/components/StatTile";
 import EmptyState from "@/components/EmptyState";
-import { YearBars } from "@/components/Switches";
+import HistoryControls from "@/components/HistoryControls";
+import { useSearchParams } from "next/navigation";
+import { historyYear } from "@/lib/reading-history";
+import { parseTypeScope, type TypeScope } from "@/lib/scope";
+import { useReadOnly } from "@/lib/readonly-context";
 import { fetchDeltaLog } from "@/lib/api";
 import { tierSpineClass } from "@/lib/tier-tint";
 import { buildYearReview, MONTH_NAMES, reviewYears, type YearBook } from "@/lib/year-review";
@@ -31,15 +35,23 @@ export default function YearInReviewClient({
   library,
   tiersByYear,
   timeline,
+  initialType = "all",
 }: {
   library: YearBook[];
   /** Fiction tiers per year (bands are computed within a year's cohort). */
   tiersByYear: Record<number, TiersResponse>;
   timeline: TimelineResponse;
+  initialType?: TypeScope;
 }) {
   const years = useMemo(() => reviewYears(library), [library]);
   const { hidden } = useCards();
-  const [year, setYear] = useState<number | null>(years[0] ?? null);
+  const params = useSearchParams();
+  const readOnly = useReadOnly();
+  const type = parseTypeScope(params.get("type") ?? undefined, initialType);
+  const year = historyYear(params.get("year"), years, "review");
+  const controls = <HistoryControls view="review" year={year} type={type} years={[...years].reverse().map((y) => ({
+    id: String(y), label: String(y), count: library.filter((b) => readIn(b.book, y)).length,
+  }))} />;
   const [deltas, setDeltas] = useState<DeltaLogEntry[]>([]);
   const [sheet, setSheet] = useState<SheetBook | null>(null);
 
@@ -57,11 +69,14 @@ export default function YearInReviewClient({
 
   if (year == null || !r) {
     return (
-      <EmptyState
-        title="No reading year yet"
-        body="Once your rated books have a year read, each year gets its own review here."
-        action={{ label: "Add a book", href: "/add-book" }}
-      />
+      <div>
+        {controls}
+        <EmptyState
+          title="No reading year yet"
+          body="Once your rated books have a year read, each year gets its own review here."
+          action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
+        />
+      </div>
     );
   }
 
@@ -92,25 +107,11 @@ export default function YearInReviewClient({
 
   return (
     <div>
+      {controls}
       <div className="mb-6">
-        <p className="detail-kicker">Year in review</p>
-        <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: "var(--color-ink)" }}>
-          Your {year} in books
-        </h1>
+        <h2 className="section-title">Your {year} in books</h2>
         <ShareLinkButton path={(h) => sharePath.year(h, year)} title={`My ${year} in books`} label={`Share ${year}`} />
       </div>
-      {years.length > 1 && (
-        <YearBars
-          years={[...years].reverse().map((y) => ({
-            id: String(y),
-            label: String(y),
-            count: library.filter((b) => readIn(b.book, y)).length,
-          }))}
-          value={String(year)}
-          onChange={(y) => setYear(Number(y))}
-          className="mb-8"
-        />
-      )}
 
       <DnfYearCount year={year} className="-mt-4 mb-6" />
 

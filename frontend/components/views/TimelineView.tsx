@@ -8,15 +8,14 @@ import EmptyState from "@/components/EmptyState";
 import { Fragment, useMemo, useState } from "react";
 import { LibraryBookSheet, type SheetBook } from "@/components/BookDetailSheet";
 import type { TimelineResponse, TimelineRow, TimelineMonthRow, TimelineMonthBook, BookKind } from "@/lib/types";
-import { type TypeScope } from "@/lib/scope";
+import { parseTypeScope, type TypeScope } from "@/lib/scope";
 import { mergeTimelines } from "@/lib/timeline-merge";
-import { KindTitle, KindSwitchProvider } from "@/components/Switches";
+import { useSearchParams } from "next/navigation";
+import HistoryControls from "@/components/HistoryControls";
+import { historyTimeline, historyYear, historyYearChoices, timelineHistoryView, type HistoryBook } from "@/lib/reading-history";
+import { useReadOnly } from "@/lib/readonly-context";
 import BookCover, { CoverScore } from "@/components/BookCover";
 import { CoverTintWash } from "@/lib/cover-tint";
-
-/** One book in a year card's strip (title + author for the cover, its WA, and
- *  its track — the All books shelf mixes both). */
-export type YearBook = { title: string; author: string; wa: number; kind?: BookKind; pages?: number | null };
 
 /** Open a book's detail sheet (TimelineSingle owns the sheet). */
 type OpenBook = (b: { title: string; author: string; wa?: number | null; kind?: BookKind }) => void;
@@ -28,16 +27,16 @@ type OpenBook = (b: { title: string; author: string; wa?: number | null; kind?: 
    cover colour. */
 const STRIP_MAX = 14;
 
-function YearCards({ rows, booksByYear, onOpen }: { rows: TimelineRow[]; booksByYear: Record<number, YearBook[]>; onOpen: OpenBook }) {
+function YearCards({ rows, booksByYear, onOpen, latestYear }: { rows: TimelineRow[]; booksByYear: Record<number, HistoryBook[]>; onOpen: OpenBook; latestYear: number | null }) {
   const years = [...rows].sort((a, b) => b.year - a.year);
   return (
     <div className="flex flex-col gap-3 mb-10">
-      {years.map((r, i) => {
+      {years.map((r) => {
         const books = booksByYear[r.year] ?? [];
         const best = books[0];
         const extra = books.length - STRIP_MAX;
         return (
-          <section key={r.year} className={`year-card${i === 0 ? " is-current" : ""}`}>
+          <section key={r.year} className={`year-card${r.year === latestYear ? " is-current" : ""}`}>
             {best && <CoverTintWash title={best.title} author={best.author} under />}
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
@@ -71,7 +70,7 @@ function YearCards({ rows, booksByYear, onOpen }: { rows: TimelineRow[]; booksBy
                 {books.slice(0, STRIP_MAX).map((b) => (
                   <button
                     type="button"
-                    key={b.title}
+                    key={`${b.kind}:${b.title}`}
                     className="year-strip-item book-tap"
                     title={`${b.title} · ${b.wa.toFixed(2)}`}
                     aria-label={`${b.title}, details`}
@@ -247,7 +246,7 @@ function LineChart({
 /* ── Table view ───────────────────────────────────────────────────────────── */
 
 function TimelineTable({ rows, categories, booksByYear = {} }: {
-  rows: TimelineRow[]; categories: string[]; booksByYear?: Record<number, YearBook[]>;
+  rows: TimelineRow[]; categories: string[]; booksByYear?: Record<number, HistoryBook[]>;
 }) {
   // Books + avg WA live on the year cards above; the table carries the rest.
   const headers = ["Year", ...categories, "Avg Words", "Avg Pages"];
@@ -462,34 +461,45 @@ function TimelineSingle({
   data,
   kind = "fiction",
   booksByYear = {},
+  calendarYear,
+  latestYear,
+  calendarOnly = false,
 }: {
   data: TimelineResponse;
   /** "all" = both tracks combined (mergeTimelines): no category breakdowns. */
   kind?: TypeScope;
   reads?: Finish[];
-  booksByYear?: Record<number, YearBook[]>;
+  booksByYear?: Record<number, HistoryBook[]>;
+  calendarYear: number | null;
+  latestYear: number | null;
+  calendarOnly?: boolean;
 }) {
+  const readOnly = useReadOnly();
   const [sheet, setSheet] = useState<SheetBook | null>(null);
   const all = kind === "all";
   const openBook: OpenBook = (b) => setSheet({
     kind: b.kind ?? (kind === "nonfiction" ? "nonfiction" : "fiction"),
     title: b.title, author: b.author, wa: b.wa ?? undefined,
   });
-  if (data.rows.length === 0) {
+  if (calendarOnly) {
     return (
       <div>
-        <KindTitle className="font-display text-3xl font-bold mb-2" style={{ color: "var(--color-ink)" }}>
-          Timeline
-        </KindTitle>
-        <div className="mt-4">
-          <EmptyState
-            title="No reading dates yet"
-            body={`${kind === "nonfiction" ? "Nonfiction books" : "Books"} get a place on the timeline once they have a year read.`}
-            action={{ label: "Add a book", href: "/add-book" }}
-          />
-        </div>
+        {calendarYear != null ? (
+          <ReadingCalendar key={calendarYear} year={calendarYear} reads={reads ?? []} open={openBook} />
+        ) : (
+          <EmptyState title="No reading dates yet" body="Record a reading date to see your finishes by month."
+            action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }} />
+        )}
+        {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
       </div>
     );
+  }
+  if (data.rows.length === 0) {
+    return <EmptyState
+      title="No reading dates for this selection"
+      body={readOnly ? "Choose another year or shelf to see more of your history." : "Choose another year or shelf, or add a book with a reading date."}
+      action={readOnly ? undefined : { label: "Add a book", href: "/add-book" }}
+    />;
   }
 
   const months = data.months ?? [];
@@ -497,18 +507,13 @@ function TimelineSingle({
 
   return (
     <div>
-      <div className="mb-6">
-        <KindTitle
-          className="font-display text-3xl font-bold leading-tight"
-          style={{ color: "var(--color-ink)" }}
-        >
-          Timeline
-        </KindTitle>
-      </div>
-
-      <OptionalCard id="calendar">{!!reads?.length && <ReadingCalendar reads={reads} open={openBook} />}</OptionalCard>
+      <OptionalCard id="calendar">
+        {calendarYear != null && !!reads?.some((r) => r.year === calendarYear) && (
+          <ReadingCalendar key={calendarYear} year={calendarYear} reads={reads} open={openBook} />
+        )}
+      </OptionalCard>
       <OptionalCard id="years">
-        <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} />
+        <YearCards rows={data.rows} booksByYear={booksByYear} onOpen={openBook} latestYear={latestYear} />
       </OptionalCard>
       {sheet && <LibraryBookSheet book={sheet} onClose={() => setSheet(null)} />}
 
@@ -580,31 +585,38 @@ export default function TimelineView({
   nonfiction: TimelineResponse;
   initialType?: TypeScope;
   reads?: Finish[];
-  booksByYear?: { fiction: Record<number, YearBook[]>; nonfiction: Record<number, YearBook[]>; all?: Record<number, YearBook[]> };
+  booksByYear?: { fiction: Record<number, HistoryBook[]>; nonfiction: Record<number, HistoryBook[]>; all?: Record<number, HistoryBook[]> };
 }) {
-  const [type, setType] = useState<TypeScope>(initialType);
+  const params = useSearchParams();
+  const type = parseTypeScope(params.get("type") ?? undefined, initialType);
+  const view = timelineHistoryView(params.get("view"));
   const merged = useMemo(() => {
     const m = mergeTimelines(fiction, nonfiction);
     return { ...m, categories: [] as string[] };
   }, [fiction, nonfiction]);
   const fCount = fiction.rows.reduce((n, r) => n + r.books, 0);
   const nCount = nonfiction.rows.reduce((n, r) => n + r.books, 0);
+  const years = merged.rows.map((r) => r.year);
+  const scopedReads = reads.filter((r) => type === "all" || type === r.kind);
+  const latestCalendarYear = scopedReads.length ? Math.max(...scopedReads.map((r) => r.year)) : undefined;
+  const year = historyYear(params.get("year"), years, view, view === "calendar" ? latestCalendarYear : undefined);
+  const data = type === "all" ? merged : type === "nonfiction" ? nonfiction : fiction;
   return (
     <div>
-      <KindSwitchProvider
-        value={type}
-        onChange={setType}
-        includeAll
-        counts={{ all: fCount + nCount, fiction: fCount, nonfiction: nCount }}
-      >
-        <TimelineSingle
-          reads={reads.filter(r => type === "all" || type === r.kind)}
-          key={type}
-          data={type === "all" ? merged : type === "nonfiction" ? nonfiction : fiction}
-          kind={type}
-          booksByYear={booksByYear?.[type]}
-        />
-      </KindSwitchProvider>
+      <HistoryControls
+        view={view} year={year} years={historyYearChoices(merged.rows)}
+        type={type} counts={{ all: fCount + nCount, fiction: fCount, nonfiction: nCount }}
+      />
+      <TimelineSingle
+        reads={scopedReads}
+        key={type + ":" + view}
+        data={historyTimeline(data, year)}
+        kind={type}
+        booksByYear={booksByYear?.[type]}
+        calendarYear={year ?? latestCalendarYear ?? null}
+        latestYear={data.rows.length ? Math.max(...data.rows.map((row) => row.year)) : null}
+        calendarOnly={view === "calendar"}
+      />
     </div>
   );
 }
