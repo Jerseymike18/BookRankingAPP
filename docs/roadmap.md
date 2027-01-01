@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Explore redesign** · Phases 1–4 implemented locally on `dev/explore-redesign`. Reading History is one Explore entry with Timeline, Calendar and Year Review. Browser and automated checks passed locally. Next: Taste Lab structure and nonfiction support; keep scoring unchanged. No push or deployment authorized.
+**Explore redesign** · Phases 1–4 live at `d2d951e` on both Vercel sites and Railway. Taste Lab remains local on `dev/taste-lab` at `67028dc`. Next refine the reader profile and verify hosted preferences.
 
 **Tester preparation (phase 4)** · Password reset released 2026-12-29; its emails need the Supabase setup. Delete my account released 2026-12-30. See the table below.
 
@@ -102,17 +102,18 @@ What phase 4 needs before readers are invited. Features shipped between 2026-12-
 
 | Step | Status |
 |---|---|
-| 1 Move Tier List and Series into Books; simplify Explore | Implemented locally; automated checks passed |
-| 2 Rename Breakdowns to Leaderboards; retain all three ranking views | Implemented locally; automated checks passed |
-| 3 Consolidate Timeline, calendar and Year in Review into Reading History | Implemented locally; browser and unit checks passed |
-| 4 Clarify Stats versus Reading History | Implemented locally; selected-year link verified |
-| 5 Restructure Taste Lab and assess nonfiction support | Pending |
+| 1 Move Tier List and Series into Books; simplify Explore | Live · d2d951e |
+| 2 Rename Breakdowns to Leaderboards; retain all three ranking views | Live · d2d951e |
+| 3 Consolidate Timeline, calendar and Year in Review into Reading History | Live · d2d951e |
+| 4 Clarify Stats versus Reading History | Live · d2d951e |
+| 5 Restructure Taste Lab and assess nonfiction support | In progress locally |
 | 6 Share annual statistics with Wrapped where definitions agree | Pending |
 | 7 Cross-mode desktop/mobile, accessibility and regression review | Pending |
 
 - Phase 1–2 · 2026-12-31. Base `0a62631`; preserve `/breakdowns`, `/tier-list` and `/series` URLs. Books menu contains Rankings, Tier List, Series and Stats; Explore has five entries until the Reading History consolidation. All 360 frontend tests passed in normal and read-only modes, TypeScript and targeted ESLint passed, constraint lint passed, doc lint passed with engine count skipped. Read-only static local server returned 200 for both Leaderboards shelves, Tier List and Series; Leaderboards title present. Browser smoke was blocked because the sandbox's Chromium executable is missing. No data, engine, style or production changes.
 - Phase 3–4 · 2026-12-31. Both original routes and their saved card preferences retained under one navigation entry. Shared URL year/shelf selector, focused Calendar, and Stats and Wrapped year links. Query-only changes stay client-side. Calendar preview remains customizable; the explicit Calendar view is accessible even when preview is hidden. Timeline cover strips now include earlier read years without changing served counts or scores. Browser verified both previous Leaderboards changes and History view navigation, year/shelf persistence, browser Back and Explore menu at 390 and 1366px using the read-only snapshot and a disposable Chromium installation. Simulated local (static data, write UI enabled, no backend calls) verified independent hidden card settings and Stats year drilldown. All 379 frontend tests passed in normal and read-only modes; TypeScript, targeted ESLint, constraint lint and doc lint (engine-count check skipped) passed. Read-only production build passed, and the same 390px/1366px browser navigation smoke passed against that build. Live hosted settings and full accessibility checks remain unverified. No data or production changes.
-- Next · Restructure Taste Lab without changing the meaning of its analyses; determine which metrics are suitable for nonfiction, and keep the fiction/nonfiction rating schemas separate.
+- Release · Owner authorized public push and production promotion. GitHub dev/explore-redesign and main contain d2d951e, identical tree to local 2351f0a. Branch CI and previews passed. Both Vercel deployments and Railway succeeded. Showcase /timeline rendered Reading History, personal /try returned 200, Railway /health recovered from a rollout 502 to 200 with ok true.
+- Taste Lab · 67028dc adds shelf selection, nonfiction category averages and annual trends. 380 frontend tests passed. Local Chromium verified shelf switching, annual trends and shelf-specific charts at 390 and 1366px.
 
 ## Reader improvements
 

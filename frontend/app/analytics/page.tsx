@@ -1,3 +1,4 @@
+import { openingShelf } from "@/lib/shelf.server";
 import ChartReveal from "@/components/ChartReveal";
 import { fetchBooks } from "@/lib/api";
 import { getServerAccessToken } from "@/lib/supabase/server";
@@ -9,10 +10,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
   const token = await getServerAccessToken();
-  const data = await fetchBooks("fiction", token);
+  const [fiction, nonfiction] = await Promise.all([fetchBooks("fiction", token), fetchBooks("nonfiction", token)]);
   return (
     <ChartReveal>
-      <AnalyticsClient books={data.books} />
+      <AnalyticsClient fiction={fiction.books} nonfiction={nonfiction.books}
+        initialKind={await openingShelf(fiction.books.length, nonfiction.books.length)} />
     </ChartReveal>
   );
 }

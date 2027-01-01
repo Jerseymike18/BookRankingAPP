@@ -7,7 +7,10 @@ import { OrderedCards, OptionalCard } from "@/components/PageCards";
 import ChartExplorer, { usePlotWidth } from "@/components/ChartExplorer";
 
 import { useMemo, useRef, useState } from "react";
-import type { Book } from "@/lib/types";
+import { KindTitle } from "@/components/Switches";
+import { tasteHistory } from "@/lib/taste-history";
+import { COMPONENT_CATEGORIES_BY_KIND, meanScored } from "@/lib/component-schema";
+import type { Book, BookKind } from "@/lib/types";
 import { componentLabel } from "@/lib/format";
 import { SortableTable } from "@/components/SortableTable";
 import type { ColDef } from "@/components/SortableTable";
@@ -501,7 +504,24 @@ function GenrePicker({ genres, selected, onSelect }: {
 
 /* ── Page ──────────────────────────────────────────────────────────────────── */
 
-export default function AnalyticsClient({ books }: { books: Book[] }) {
+export default function AnalyticsClient({ fiction, nonfiction, initialKind }: {
+  fiction: Book[]; nonfiction: Book[]; initialKind: BookKind;
+}) {
+  const [kind, setKind] = useState(initialKind);
+  const books = kind === "fiction" ? fiction : nonfiction;
+  return (
+    <div>
+      <KindTitle className="font-display text-3xl font-bold mb-4" value={kind}
+        options={["fiction", "nonfiction"]} onChange={(k) => setKind(k === "nonfiction" ? k : "fiction")}
+        counts={{ fiction: fiction.length, nonfiction: nonfiction.length }}>Taste Lab</KindTitle>
+      {books.length === 0 ? <p>No rated books on this shelf yet.</p> :
+        <ShelfAnalysis key={kind} books={books} kind={kind} />}
+    </div>
+  );
+}
+
+function ShelfAnalysis({ books, kind }: { books: Book[]; kind: BookKind }) {
+  const fiction = kind === "fiction";
   const [genre, setGenre] = useState<string | null>(null);
   const profile = useRef<HTMLElement>(null);
   const allGenres = useMemo(() => genreAffinity(books), [books]);
@@ -514,22 +534,23 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
 
   const header = useMemo(() => headerStats(filtered), [filtered]);
   const meanWA = useMemo(() => libraryMeanWA(filtered), [filtered]);
-  const fingerprint: CorrRow[] = useMemo(() => tasteFingerprint(filtered), [filtered]);
-  const discrimination: SdRow[] = useMemo(() => discriminationProfile(filtered), [filtered]);
-  const radar = useMemo(() => categoryRadar(filtered), [filtered]);
+  const fingerprint: CorrRow[] = useMemo(() => fiction ? tasteFingerprint(filtered) : [], [fiction, filtered]);
+  const discrimination: SdRow[] = useMemo(() => fiction ? discriminationProfile(filtered) : [], [fiction, filtered]);
+  const radar = useMemo(() => fiction ? categoryRadar(filtered) : [], [fiction, filtered]);
   const genres = useMemo(() => genreAffinity(filtered), [filtered]);
   const authors = useMemo(() => authorLeaderboard(filtered), [filtered]);
   const lengths: LengthSweetSpot = useMemo(() => lengthSweetSpot(filtered), [filtered]);
-  const strongest = useMemo(() => dnaTraits(filtered, fingerprint), [filtered, fingerprint]);
+  const strongest = useMemo(() => fiction ? dnaTraits(filtered, fingerprint) : [], [fiction, filtered, fingerprint]);
   const repeat = authors.filter(a => a.author && a.books >= 2).sort((a, b) => b.avgWA - a.avgWA)[0];
-  const heat: CoMovement = useMemo(() => coMovement(filtered), [filtered]);
+  const heat = useMemo(() => fiction ? coMovement(filtered) : null, [fiction, filtered]);
+  const history = useMemo(() => tasteHistory(filtered), [filtered]);
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-bold mb-4">Taste Lab</h1>
+
       <OptionalCard id="profile">
         <section className="taste-profile" tabIndex={-1} ref={profile} aria-labelledby="profile-heading">
-          <ReaderPortrait books={filtered} traits={strongest} genre={genre} />
+          {fiction ? <ReaderPortrait books={filtered} traits={strongest} genre={genre} /> : <h2 id="profile-heading" className="section-title">Your nonfiction ratings</h2>}
           <p className="taste-summary">
               {!genre && genres.length > 1 && genres[0].count > genres[1].count &&
                 <>You read <strong>{genres[0].genre}</strong> most often ({genres[0].count} books). </>}
@@ -541,7 +562,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
             <div><dt>Genres</dt><dd>{header.genres}</dd></div>
             <div><dt>Avg WA</dt><dd>{header.avgWA != null ? f2(header.avgWA) : "—"}</dd></div>
           </dl>
-          <ReadingDNA key={genre} books={filtered} traits={strongest} />
+          {fiction && <ReadingDNA key={genre} books={filtered} traits={strongest} />}
         </section>
       </OptionalCard>
       {allGenres.length > 0 && <GenrePicker genres={allGenres} selected={genre} onSelect={name => {
@@ -550,8 +571,21 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
         profile.current?.scrollIntoView({ block: "start" });
       }} />}
 
+      {history.length > 1 && <OptionalCard id="evolution">
+        <SectionHeading>Reading evolution</SectionHeading>
+        <Caption>Each title appears once per year you read it, using its current rating.</Caption>
+        <Panel>
+          <table className="w-full text-sm tabular-nums text-right">
+            <thead><tr><th className="text-left">Year</th><th>Titles</th><th>Authors</th><th>Avg WA</th></tr></thead>
+            <tbody>{history.map(row => <tr key={row.year}>
+              <th scope="row" className="text-left py-2">{row.year}</th>
+              <td>{row.books}</td><td>{row.authors}</td><td>{row.avgWA == null ? "—" : f2(row.avgWA)}</td>
+            </tr>)}</tbody>
+          </table>
+        </Panel>
+      </OptionalCard>}
       <OrderedCards>
-        <OptionalCard id="favorite">
+        {fiction && <OptionalCard id="favorite">
           {/* 1. Fingerprint */}
           <SectionHeading>What drives a favorite</SectionHeading>
           <Caption>
@@ -566,8 +600,8 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
             <NotEnough n={filtered.length} />
           )}
 
-        </OptionalCard>
-        <OptionalCard id="sharp">
+        </OptionalCard>}
+        {fiction && <OptionalCard id="sharp">
           {/* 2. Discrimination */}
           <SectionHeading>Where you rate sharply</SectionHeading>
           <Caption>
@@ -589,9 +623,20 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
             <NotEnough n={filtered.length} />
           )}
 
-        </OptionalCard>
+        </OptionalCard>}
         <OptionalCard id="radar">
-          {/* 3. Radar */}
+          {!fiction ? <>
+            <SectionHeading>Nonfiction category averages</SectionHeading>
+            <Caption>Average of your scored books in each category, out of 10.</Caption>
+            <Panel>
+              {Object.keys(COMPONENT_CATEGORIES_BY_KIND.nonfiction).map(category => {
+                const avg = meanScored(filtered.map(book => book.category_avgs[category]));
+                return <div key={category} className="flex justify-between py-2 text-sm">
+                  <span>{category}</span><strong>{avg == null ? "—" : f2(avg)}</strong>
+                </div>;
+              })}
+            </Panel>
+          </> : <>
           <SectionHeading>Your taste in five dimensions</SectionHeading>
           <Caption>
             Mean weighted score per category. Worldbuilding is averaged over only the books that
@@ -599,7 +644,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
           </Caption>
           <Panel>
             <RadarChart points={radar} />
-          </Panel>
+          </Panel></>}
 
         </OptionalCard>
         <OptionalCard id="genre">
@@ -653,7 +698,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
           )}
 
         </OptionalCard>
-        <OptionalCard id="links">
+        {heat && <OptionalCard id="links">
           {/* 7. Co-movement */}
           <SectionHeading>What travels together</SectionHeading>
           <Caption>
@@ -667,7 +712,7 @@ export default function AnalyticsClient({ books }: { books: Book[] }) {
           ) : (
             <NotEnough n={filtered.length} />
           )}
-        </OptionalCard>
+        </OptionalCard>}
       </OrderedCards>
     </div>
   );
