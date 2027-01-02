@@ -24,9 +24,9 @@ permissions:
 
 jobs:
   lint-constraints:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
-      - uses: actions/checkout@v4
+      - uses: useblacksmith/checkout@v1
         with:
           # Full history: the lint diffs each commit against its parent, and the
           # engine-change marker is read from real commit messages.
